@@ -150,11 +150,7 @@ Public releases are intentionally staged so each minor version adds a meaningful
 
 Planned progression:
 
-- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package.
-- **v1.1.0** — Structure + Undo.
-- **v1.2.0** — Health + Resource.cfg.
-- **v1.3.0** — Snapshots + Inbox.
-- **v1.4.0** — Metadata + Keep Together + relationship workflows.
+- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package, plus Structure + Undo, Health + Resource.cfg, Snapshots + Inbox, and Profiles/Metadata + Keep Together (originally planned for v1.1.0–v1.4.0).
 - **v1.5.0** — Technical Search + Package Compare + Dependencies.
 - **v1.6.0** — Advanced Mesh Analyzer.
 - **v1.7.x–v1.9.x** — reserved for meaningful capabilities discovered through real testing and beta feedback.

@@ -6,6 +6,7 @@
     <title>Veiga's S3CC Manager V1.0.0</title>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/winui.css" />
+    <link rel="stylesheet" href="./src/small-screens.css" />
       <link rel="stylesheet" href="./src/winui3-strict.css" />
   </head>
   <body class="release-v1">
@@ -26,7 +27,7 @@
           <button class="mode-btn active" data-tab="manager" data-i18n="manager" type="button" aria-selected="true">Manager</button>
           <button class="mode-btn" data-tab="duplicates" data-i18n="duplicates" type="button" aria-selected="false">Duplicates</button>
           <button class="mode-btn" data-tab="conflicts" data-i18n="conflicts" type="button" aria-selected="false">Conflicts</button>
-          <button class="mode-btn hidden" data-tab="structure" data-i18n="structure" type="button">Structure</button>
+          <button class="mode-btn" data-tab="structure" data-i18n="structure" type="button" aria-selected="false">Structure</button>
           <button class="mode-btn" data-tab="tools" data-i18n="tools" type="button" aria-selected="false">Tools</button>
           <button class="mode-btn hidden" data-tab="catalog" data-i18n="catalog" type="button">Catalog</button>
           <button class="mode-btn" data-tab="restore" data-i18n="restore" type="button" aria-selected="false">Restore</button>
@@ -369,17 +370,17 @@
             <div class="hero">
               <div>
                 <h2 data-i18n="tools">Tools</h2>
-                <p data-i18n="converterIntro">Convert Sims3Pack files and access recovery history.</p>
+                <p data-i18n="toolsIntro">Profiles, health, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.</p>
               </div>
               <div id="tools-state" class="scan-state"></div>
             </div>
 
             <div class="tools-subtabs" role="tablist">
-              <button class="secondary-btn tools-subtab hidden" data-tools-tab="profiles" data-i18n="profilesRules" type="button">Profiles</button>
-              <button class="secondary-btn tools-subtab hidden" data-tools-tab="health" data-i18n="healthResourceCfg" type="button">Health</button>
-              <button class="secondary-btn tools-subtab hidden" data-tools-tab="snapshots" data-i18n="snapshotsCompare" type="button">Snapshots</button>
-              <button class="secondary-btn tools-subtab hidden" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button">Inbox</button>
-              <button class="secondary-btn tools-subtab hidden" data-tools-tab="metadata" data-i18n="metadataGroups" type="button">Metadata</button>
+              <button class="secondary-btn tools-subtab" data-tools-tab="profiles" data-i18n="profilesRules" type="button">Profiles</button>
+              <button class="secondary-btn tools-subtab" data-tools-tab="health" data-i18n="healthResourceCfg" type="button">Health</button>
+              <button class="secondary-btn tools-subtab" data-tools-tab="snapshots" data-i18n="snapshotsCompare" type="button">Snapshots</button>
+              <button class="secondary-btn tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button">Inbox</button>
+              <button class="secondary-btn tools-subtab" data-tools-tab="metadata" data-i18n="metadataGroups" type="button">Metadata</button>
               <button class="secondary-btn tools-subtab active" data-tools-tab="technical" data-i18n="converter" type="button">Converter</button>
               <button class="secondary-btn tools-subtab" data-tools-tab="maintenance" data-i18n="maintenance" type="button">Maintenance</button>
               <button class="secondary-btn tools-subtab" data-tools-tab="history" data-i18n="operationHistory" type="button">History</button>

@@ -239,7 +239,7 @@ const I18N = {
     openStructureLocation: "Open Location",
     manualOperations: "Manual structure operations",
     tools: "Tools",
-    toolsIntro: "Profiles, health, snapshots, Inbox, metadata, dependencies and technical diagnostics.",
+    toolsIntro: "Profiles, health, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.",
     profilesRules: "Profiles",
     healthResourceCfg: "Health",
     snapshotsCompare: "Snapshots & Compare",
@@ -709,7 +709,7 @@ const I18N = {
     openStructureLocation: "Abrir Localização",
     manualOperations: "Operações manuais de estrutura",
     tools: "Ferramentas",
-    toolsIntro: "Perfis, saúde, snapshots, Inbox, metadados, dependências e diagnósticos técnicos.",
+    toolsIntro: "Perfis, saúde, snapshots, Inbox, metadados, conversão de Sims3Pack e manutenção.",
     profilesRules: "Perfis",
     healthResourceCfg: "Saúde",
     snapshotsCompare: "Snapshots e Comparação",
@@ -1178,7 +1178,7 @@ const I18N = {
     openStructureLocation: "Abrir Ubicación",
     manualOperations: "Operaciones manuales de estructura",
     tools: "Herramientas",
-    toolsIntro: "Perfiles, salud, snapshots, Inbox, metadatos, dependencias y diagnósticos técnicos.",
+    toolsIntro: "Perfiles, salud, snapshots, Inbox, metadatos, conversión de Sims3Pack y mantenimiento.",
     profilesRules: "Perfiles",
     healthResourceCfg: "Salud",
     snapshotsCompare: "Snapshots y Comparación",
@@ -1417,7 +1417,7 @@ const I18N = {
 const LANGUAGE_ORDER = ["en", "pt", "es"];
 
 const PREFS_KEY = "s3cc-manager-preferences-v1";
-const VALID_TABS = new Set(["manager", "duplicates", "conflicts", "tools", "restore"]);
+const VALID_TABS = new Set(["manager", "duplicates", "conflicts", "structure", "tools", "restore"]);
 
 function loadPreferences() {
   try {

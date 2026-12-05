@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWindow, LogicalPosition, LogicalSize } from "@tauri-apps/api/window";
 
 const THEME_KEY = "s3cc-manager-theme";
 const VALID_THEMES = new Set(["system","veiga-light","veiga-dark","mean-girls","ea-app","winui-light","winui-dark"]);
@@ -203,7 +203,30 @@ async function updateCaptionMaximize() {
   } catch { /* Browser preview: the static glyph stays visible. */ }
 }
 document.getElementById("titlebar-minimize")?.addEventListener("click",()=>appWindow.minimize());
-maximizeButton?.addEventListener("click",async()=>{ await appWindow.toggleMaximize(); void updateCaptionMaximize(); });
+maximizeButton?.addEventListener("click",async()=>{ await appWindow.toggleMaximize(); void updateCaptionMaximize();
+
+/* Small screens: the saved/default size can be taller than the usable screen
+   area (768p laptops, 125–150% scaling). Shrink and recenter the window so the
+   bottom of the app is never below the taskbar or off-screen. */
+async function fitWindowToScreen() {
+  try {
+    if (await appWindow.isMaximized()) return;
+    const margin=12;
+    const availWidth=Math.max(320,(window.screen.availWidth||0)-margin*2);
+    const availHeight=Math.max(320,(window.screen.availHeight||0)-margin*2);
+    if (!window.screen.availWidth || !window.screen.availHeight) return;
+    const scale=await appWindow.scaleFactor();
+    const outer=await appWindow.outerSize();
+    const width=outer.width/scale, height=outer.height/scale;
+    if (width<=availWidth && height<=availHeight) return;
+    const nextWidth=Math.min(width,availWidth), nextHeight=Math.min(height,availHeight);
+    await appWindow.setSize(new LogicalSize(nextWidth,nextHeight));
+    const left=(window.screen.availLeft||0)+(window.screen.availWidth-nextWidth)/2;
+    const top=(window.screen.availTop||0)+(window.screen.availHeight-nextHeight)/2;
+    await appWindow.setPosition(new LogicalPosition(Math.round(left),Math.round(top)));
+  } catch { /* Browser preview or missing permission: keep the current size. */ }
+}
+void fitWindowToScreen(); });
 document.getElementById("titlebar-close")?.addEventListener("click",()=>appWindow.close());
 appWindow.onResized(()=>{ void updateCaptionMaximize(); }).catch(()=>{});
 appWindow.onFocusChanged(({payload})=>{ if (payload) refreshNativeAppearance(); }).catch(()=>{});

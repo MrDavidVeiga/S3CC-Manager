@@ -36,6 +36,8 @@ Examples:
 
 ## v1.0.0 — Core Manager
 
+> The capabilities first planned for v1.1.0 (Structure & Undo), v1.2.0 (Health & Resource.cfg), v1.3.0 (Snapshots & Inbox) and v1.4.0 (Metadata & Relationships) are enabled in v1.0.0. Their sections below are kept as the feature reference.
+
 The first public release must already make the application clearly more than a CAS catalog.
 
 ### Manager

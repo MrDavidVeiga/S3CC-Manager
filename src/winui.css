@@ -114,6 +114,7 @@ body.release-v1 {
 .winui-caption-buttons button:hover { background:var(--winui-control-fill-hover); }
 .winui-caption-buttons button:active { background:var(--winui-control-fill-pressed); }
 .winui-caption-buttons .winui-caption-close:hover { background:#c42b1c; color:#fff; }
+.winui-caption-icon[hidden] { display:none; }
 .winui-caption-icon { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:square; }
 .winui-caption-buttons .winui-caption-close:active { background:#a82418; color:#fff; }
 
