@@ -1240,6 +1240,21 @@ fn resource_type_label(type_id: u32) -> String {
         0x7368_84F1 => "VPXY".to_string(),
         TYPE_CLIP_LOCAL => "CLIP".to_string(),
         0xD4D9_FBE5 => "Pattern".to_string(),
+        // Build catalog resources (s3pi CatalogResource names).
+        0x0418_FE2A => "CFEN".to_string(),
+        0x049C_A4CD => "CSTR".to_string(),
+        0x04C5_8103 => "CRAL".to_string(),
+        0x04ED_4BB2 => "CTPT".to_string(),
+        0x04F3_CC01 => "CFIR".to_string(),
+        0x0A36_F07A => "CCFP".to_string(),
+        0x316C_78F2 => "CFND".to_string(),
+        0x91ED_BD3E => "CRST".to_string(),
+        0xF1ED_BD86 => "CRMT".to_string(),
+        0x9151_E6BC => "CWST".to_string(),
+        0x515C_A4CD => "CWAL".to_string(),
+        0x04B3_0669 => "CTTL".to_string(),
+        0x060B_390C => "CWAT".to_string(),
+        0x04AC_5D93 => "CPRX".to_string(),
         other => format!("0x{other:08X}"),
     }
 }
