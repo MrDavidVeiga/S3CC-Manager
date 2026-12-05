@@ -4,14 +4,14 @@ A Windows desktop tool for **The Sims 3** to analyze, classify and organize cust
 
 ## Goals
 
-The Organizer is designed around six independent views:
+The Manager is designed around six independent views:
 
-- **Organizer** — classify packages from their actual game resources and propose a folder structure.
+- **Manager** — classify packages from their actual game resources and propose a folder structure.
 - **Duplicates** — distinguish exact copies, content duplicates, related variants/retextures and files that only share resources.
 - **Conflicts** — compare resource definitions and avoid treating every shared TGI/pattern as a real conflict.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
 - **Tools** — profiles/rules, protected folders, package metadata, health/Resource.cfg, snapshots, folder comparison, Inbox/New CC, groups, technical search, side-by-side comparison, conservative dependencies, Sims3Pack→Package conversion and unified history.
-- **Restore** — preview and execute transactional restoration from Organizer manifests.
+- **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. S3PI is used only as technical reference for known The Sims 3 resource/category information; S3PI code is not embedded as a dependency.
 
@@ -24,6 +24,12 @@ The application is implemented in **Rust + Tauri 2 + Vite**, following the same 
 5. Automated organization writes a restore manifest before moving files.
 6. Manual Structure operations never delete or silently overwrite content and are recorded in a local operation history.
 7. Restoring a previous layout must preserve files that were added later.
+
+## Data folder
+
+The Manager keeps its own working data (restore manifests, quarantine, snapshots, reviews, exports and workspace settings) in a `S3CC Manager` folder next to the selected Mods root, never inside the package tree.
+
+Data created by earlier builds published as "S3CC Organizer" is moved from the old `S3CC Organizer` folder into `S3CC Manager` the first time each subfolder is used. If a folder cannot be moved, the old location keeps being used so nothing becomes unreachable. Restore manifests with the old header are still accepted.
 
 ## Language-aware taxonomy
 
@@ -72,11 +78,11 @@ The first read-only scanner is now implemented. It recursively reads `.package` 
 
 See [docs/FIRST-SCAN-MILESTONE.md](docs/FIRST-SCAN-MILESTONE.md).
 
-## Organizer Planner milestone
+## Manager Planner milestone
 
-The read-only Organizer Planner is implemented. It previews selected file moves, checks SHA-256 collisions, calculates folders to create and generates the restore-manifest text without touching the filesystem.
+The read-only Manager Planner is implemented. It previews selected file moves, checks SHA-256 collisions, calculates folders to create and generates the restore-manifest text without touching the filesystem.
 
-See [docs/ORGANIZER-PLANNER.md](docs/ORGANIZER-PLANNER.md).
+See [docs/MANAGER-PLANNER.md](docs/MANAGER-PLANNER.md).
 
 ## Organization execution and Restore
 
@@ -144,7 +150,7 @@ Public releases are intentionally staged so each minor version adds a meaningful
 
 Planned progression:
 
-- **v1.0.0** — Organizer + Duplicates + Conflicts + Restore + Sims3Pack → Package.
+- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package.
 - **v1.1.0** — Structure + Undo.
 - **v1.2.0** — Health + Resource.cfg.
 - **v1.3.0** — Snapshots + Inbox.

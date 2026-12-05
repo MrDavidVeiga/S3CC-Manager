@@ -77,16 +77,12 @@ fn transaction_guard() -> Result<std::sync::MutexGuard<'static, ()>, String> {
         .map_err(|_| "Quarantine transaction lock is poisoned.".to_string())
 }
 
-fn workspace_base(root: &Path) -> PathBuf {
-    root.parent().unwrap_or(root).join("S3CC Organizer")
-}
-
 fn quarantine_base(root: &Path) -> PathBuf {
-    workspace_base(root).join("Quarantine")
+    crate::app_data::subdir(root, "Quarantine")
 }
 
 fn manifest_base(root: &Path) -> PathBuf {
-    workspace_base(root).join("Quarantine Manifests")
+    crate::app_data::subdir(root, "Quarantine Manifests")
 }
 
 fn canonical_root(folder: &str) -> Result<PathBuf, String> {
@@ -165,11 +161,13 @@ fn checked_join(base: &Path, relative: &Path) -> Result<PathBuf, String> {
 
 fn checked_workspace(root: &Path) -> Result<(), String> {
     let parent = root.parent().unwrap_or(root);
-    let rel = Path::new("S3CC Organizer");
-    let _ = checked_join(parent, rel)?;
-    for name in ["Quarantine", "Quarantine Manifests"] {
-        let sub = Path::new("S3CC Organizer").join(name);
-        let _ = checked_join(parent, &sub)?;
+    for base in [crate::app_data::DATA_DIR_NAME, crate::app_data::LEGACY_DATA_DIR_NAME] {
+        let rel = Path::new(base);
+        let _ = checked_join(parent, rel)?;
+        for name in ["Quarantine", "Quarantine Manifests"] {
+            let sub = Path::new(base).join(name);
+            let _ = checked_join(parent, &sub)?;
+        }
     }
     Ok(())
 }
@@ -498,7 +496,7 @@ pub fn build_quarantine_plan(folder: String, selected_paths: Vec<String>) -> Res
     }
     items.sort_by_key(|item| item.source_relative_path.to_ascii_lowercase());
     let mut preview = format!(
-        "S3CC ORGANIZER QUARANTINE PREVIEW\nmode=PREVIEW\nroot={}\nquarantine_root={}\nfiles={}\n",
+        "S3CC MANAGER QUARANTINE PREVIEW\nmode=PREVIEW\nroot={}\nquarantine_root={}\nfiles={}\n",
         root.display(), qroot.display(), items.len()
     );
     for item in &items {

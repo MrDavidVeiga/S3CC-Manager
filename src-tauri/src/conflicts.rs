@@ -614,7 +614,7 @@ pub fn analyze_conflicts_core(
 
         if readable {
             for resource in &cached.resources {
-                // NMAP and Organizer merge manifests are package-local metadata.
+                // NMAP and Manager merge manifests are package-local metadata.
                 // They can intentionally reuse the same TGI across unrelated packages
                 // (NMAP commonly uses instance 0), so indexing them as cross-package
                 // conflicts creates large numbers of false positives.

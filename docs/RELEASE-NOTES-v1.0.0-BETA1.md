@@ -4,7 +4,7 @@ First public beta of Veiga's S3CC Manager.
 
 ## Included in this beta
 
-### Organizer
+### Manager
 - Recursive .package scanning.
 - Resource-based classification instead of filename guessing.
 - CASP and OBJD classification plus supported package families.

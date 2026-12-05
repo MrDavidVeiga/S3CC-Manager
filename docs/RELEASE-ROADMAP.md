@@ -38,7 +38,7 @@ Examples:
 
 The first public release must already make the application clearly more than a CAS catalog.
 
-### Organizer
+### Manager
 
 - recursive package scan;
 - CASP/OBJD resource-based classification;

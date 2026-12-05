@@ -1,6 +1,6 @@
 # Organization execution
 
-The Organizer only enables execution after a fresh backend preflight reports a clean plan.
+The Manager only enables execution after a fresh backend preflight reports a clean plan.
 
 ## Safety order
 
@@ -67,14 +67,14 @@ If a move fails, all successfully moved files are processed in reverse order and
 Restore manifests are stored outside the selected Packages root:
 
 ```text
-<Packages parent>\S3CC Organizer\Restore Manifests\
+<Packages parent>\S3CC Manager\Restore Manifests\
 ```
 
 Example:
 
 ```text
 Mods\Packages
-Mods\S3CC Organizer\Restore Manifests\S3CC-Organizer-Restore-20260929-170000.txt
+Mods\S3CC Manager\Restore Manifests\S3CC-Manager-Restore-20260929-170000.txt
 ```
 
 ## Created directories

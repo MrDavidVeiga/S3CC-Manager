@@ -43,7 +43,7 @@ fn canonical_root(folder:&str)->Result<PathBuf,String>{
     Ok(root)
 }
 fn snapshots_dir(root:&Path)->PathBuf{
-    root.parent().unwrap_or(root).join("S3CC Organizer").join("Snapshots")
+    crate::app_data::subdir(root, "Snapshots")
 }
 fn package_path(path:&Path)->bool{
     path.extension().and_then(|v|v.to_str()).map(|v|v.eq_ignore_ascii_case("package")).unwrap_or(false)

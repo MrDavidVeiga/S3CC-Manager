@@ -180,10 +180,7 @@ fn validate_manual_destination(value: &str) -> Result<String, String> {
 }
 
 fn store_path(root: &Path) -> PathBuf {
-    root.parent()
-        .unwrap_or(root)
-        .join("S3CC Organizer")
-        .join("Workspace")
+    crate::app_data::subdir(root, "Workspace")
         .join("workspace-v1.json")
 }
 
@@ -249,7 +246,7 @@ pub fn active_profile(store: &WorkspaceStore) -> OrganizationProfile {
 
 pub fn ensure_writable(root: &Path) -> Result<(), String> {
     if load_from_root(root).read_only {
-        Err("The Organizer is in read-only mode for this Mods root.".to_string())
+        Err("The Manager is in read-only mode for this Mods root.".to_string())
     } else {
         Ok(())
     }

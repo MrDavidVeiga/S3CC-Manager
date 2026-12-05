@@ -253,7 +253,7 @@ button:disabled {
   overflow: hidden;
 }
 
-#page-organizer {
+#page-manager {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -564,7 +564,7 @@ button:disabled {
 }
 
 
-/* Organizer Planner */
+/* Manager Planner */
 
 .secondary-btn,
 .icon-btn {
@@ -4073,7 +4073,7 @@ button:disabled {
 }
 
 /* Packer parity — Manager filter + results list */
-.release-v1 #page-organizer .content-filter {
+.release-v1 #page-manager .content-filter {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4081,28 +4081,28 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-.release-v1 #page-organizer .content-filter-label {
+.release-v1 #page-manager .content-filter-label {
   color: var(--muted);
   font-weight: 700;
   font-size: .9rem;
 }
 
-.release-v1 #page-organizer .content-filter-dropdown {
+.release-v1 #page-manager .content-filter-dropdown {
   min-width: 210px;
 }
 
-.release-v1 #page-organizer .content-filter-toggle-btn {
+.release-v1 #page-manager .content-filter-toggle-btn {
   width: 100%;
   min-width: 210px;
 }
 
-.release-v1 #page-organizer .content-filter-current {
+.release-v1 #page-manager .content-filter-current {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.release-v1 #page-organizer .content-filter-menu {
+.release-v1 #page-manager .content-filter-menu {
   min-width: 100%;
   max-height: min(58vh, 520px);
   overflow-y: auto;
@@ -4111,20 +4111,20 @@ button:disabled {
   scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
-.release-v1 #page-organizer .content-filter-menu-item {
+.release-v1 #page-manager .content-filter-menu-item {
   white-space: nowrap;
 }
 
-.release-v1 #page-organizer .content-filter-menu-item.active,
-.release-v1 #page-organizer .content-filter-menu-item:disabled {
+.release-v1 #page-manager .content-filter-menu-item.active,
+.release-v1 #page-manager .content-filter-menu-item:disabled {
   color: var(--text);
   background: rgba(var(--accent-rgb),.18);
   opacity: 1;
   cursor: default;
 }
 
-.release-v1 #page-organizer .manager-list-card,
-.release-v1 #page-organizer .preview-card {
+.release-v1 #page-manager .manager-list-card,
+.release-v1 #page-manager .preview-card {
   height: 100%;
   min-height: 0;
   border-radius: 18px;
@@ -4132,7 +4132,7 @@ button:disabled {
   background: var(--surface);
 }
 
-.release-v1 #page-organizer .manager-list-card {
+.release-v1 #page-manager .manager-list-card {
   --list-end-gap: 28px;
   display: flex;
   flex-direction: column;
@@ -4141,7 +4141,7 @@ button:disabled {
   padding-bottom: var(--list-end-gap);
 }
 
-.release-v1 #page-organizer .list-header {
+.release-v1 #page-manager .list-header {
   display: grid;
   grid-template-columns: 48px 1fr;
   min-height: var(--list-end-gap);
@@ -4155,7 +4155,7 @@ button:disabled {
   flex: 0 0 auto;
 }
 
-.release-v1 #page-organizer .manager-list-card .package-list {
+.release-v1 #page-manager .manager-list-card .package-list {
   flex: 1 1 auto;
   min-height: 0;
   height: auto;
@@ -4174,60 +4174,60 @@ button:disabled {
   scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
-.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar {
+.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar {
   width: 10px;
 }
 
-.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar-track {
+.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-track {
   background: transparent;
   border-radius: 999px;
 }
 
-.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar-thumb {
+.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-thumb {
   background: rgba(255,255,255,.28);
   border-radius: 999px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
-.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar-thumb:hover {
+.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-thumb:hover {
   background: rgba(255,255,255,.45);
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 
 @media (max-width: 1100px) {
-  .release-v1 #page-organizer .content-filter-dropdown,
-  .release-v1 #page-organizer .content-filter-toggle-btn {
+  .release-v1 #page-manager .content-filter-dropdown,
+  .release-v1 #page-manager .content-filter-toggle-btn {
     min-width: 170px;
   }
 }
 
 @media (max-width: 920px) {
-  .release-v1 #page-organizer .results-query-controls {
+  .release-v1 #page-manager .results-query-controls {
     gap: 7px;
   }
 
-  .release-v1 #page-organizer .content-filter {
+  .release-v1 #page-manager .content-filter {
     gap: 7px;
   }
 
-  .release-v1 #page-organizer .content-filter-dropdown,
-  .release-v1 #page-organizer .content-filter-toggle-btn {
+  .release-v1 #page-manager .content-filter-dropdown,
+  .release-v1 #page-manager .content-filter-toggle-btn {
     min-width: 145px;
   }
 }
 
 @media (max-width: 700px) {
-  .release-v1 #page-organizer .results-query-controls {
+  .release-v1 #page-manager .results-query-controls {
     gap: 6px;
     flex-wrap: wrap;
   }
 
-  .release-v1 #page-organizer .content-filter,
-  .release-v1 #page-organizer .content-filter-dropdown,
-  .release-v1 #page-organizer .content-filter-toggle-btn,
-  .release-v1 #page-organizer .results-search-input {
+  .release-v1 #page-manager .content-filter,
+  .release-v1 #page-manager .content-filter-dropdown,
+  .release-v1 #page-manager .content-filter-toggle-btn,
+  .release-v1 #page-manager .results-search-input {
     width: 100%;
     max-width: none;
   }

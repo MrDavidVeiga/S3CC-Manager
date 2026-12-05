@@ -1,6 +1,6 @@
 # Package family classifier
 
-The Organizer first attempts authoritative CASP/OBJD catalog classification.
+The Manager first attempts authoritative CASP/OBJD catalog classification.
 
 Only when no supported catalog classification exists does it attempt package-level classification by resource family.
 
@@ -58,7 +58,7 @@ Base destination:
 CAS\Sliders
 ```
 
-For direct morph sliders, the Organizer then reads the slider's **internal name**, not the CAS panel/category in which the creator placed the control.
+For direct morph sliders, the Manager then reads the slider's **internal name**, not the CAS panel/category in which the creator placed the control.
 
 Evidence order:
 
@@ -181,4 +181,4 @@ Needs Review
 
 All candidate destinations are shown.
 
-The Organizer never chooses one arbitrarily.
+The Manager never chooses one arbitrarily.

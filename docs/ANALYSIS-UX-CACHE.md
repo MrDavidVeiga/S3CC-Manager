@@ -6,7 +6,7 @@ This milestone improves large Mods-folder workflows without changing organizatio
 
 The following read-only analyses expose live operation state:
 
-- Organizer Scan
+- Manager Scan
 - Duplicates
 - Conflicts
 
@@ -71,13 +71,13 @@ $XDG_CACHE_HOME/Veiga's S3CC Manager/Cache/fingerprints-v1.json
 (or ~/.cache/... when XDG_CACHE_HOME is not set)
 ```
 
-A valid legacy cache from the old `S3CC Organizer\Cache` location is migrated automatically when possible.
+A valid legacy cache from the old `S3CC Manager\Cache` location is migrated automatically when possible.
 
 The Manager never writes cache files inside the selected package hierarchy.
 
 ### Corrupt or incompatible cache
 
-If the cache JSON cannot be read, or its version is unsupported, the Organizer silently starts with a clean cache.
+If the cache JSON cannot be read, or its version is unsupported, the Manager silently starts with a clean cache.
 
 This affects performance only; it never changes package files.
 
@@ -96,7 +96,7 @@ This prevents partial resource fingerprints from creating false duplicate result
 
 ## Technical Details
 
-The Organizer preview includes an on-demand Technical Details action.
+The Manager preview includes an on-demand Technical Details action.
 
 It reports:
 
@@ -120,7 +120,7 @@ No technical-details request modifies a package.
 When a Mods root is selected, the Restore page lists manifests from:
 
 ```text
-<selected-root-parent>\S3CC Organizer\Restore Manifests
+<selected-root-parent>\S3CC Manager\Restore Manifests
 ```
 
 Each row includes:

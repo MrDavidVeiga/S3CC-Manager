@@ -38,10 +38,7 @@ impl Default for ConflictDecisionStore {
 }
 
 fn store_path(root: &Path) -> PathBuf {
-    root.parent()
-        .unwrap_or(root)
-        .join("S3CC Organizer")
-        .join("Review")
+    crate::app_data::subdir(root, "Review")
         .join("conflict-decisions-v1.json")
 }
 
@@ -181,7 +178,7 @@ mod tests {
     fn store_path_is_outside_packages_tree() {
         let root = Path::new(r"C:\Mods\Packages");
         let path = store_path(root).to_string_lossy().to_string();
-        assert!(path.contains("S3CC Organizer"));
+        assert!(path.contains("S3CC Manager"));
         assert!(path.contains("Review"));
     }
 }

@@ -38,7 +38,7 @@ pub fn get_operation_history(folder:String)->Result<Vec<OperationHistoryItem>,St
         });
     }
     let root=PathBuf::from(folder.trim()).canonicalize().map_err(|e|format!("Could not resolve root: {e}"))?;
-    let quarantine_dir=root.parent().unwrap_or(&root).join("S3CC Organizer").join("Quarantine Manifests");
+    let quarantine_dir=crate::app_data::subdir(&root, "Quarantine Manifests");
     if quarantine_dir.is_dir(){
         for entry in std::fs::read_dir(&quarantine_dir).map_err(|e|e.to_string())?.filter_map(Result::ok){
             if !entry.path().is_file() || entry.path().extension().and_then(|s|s.to_str()) != Some("json"){continue;}
@@ -56,7 +56,7 @@ pub fn get_operation_history(folder:String)->Result<Vec<OperationHistoryItem>,St
             });
         }
     }
-    let inbox_dir=root.parent().unwrap_or(&root).join("S3CC Organizer").join("Inbox Manifests");
+    let inbox_dir=crate::app_data::subdir(&root, "Inbox Manifests");
     if inbox_dir.is_dir(){
         for entry in std::fs::read_dir(inbox_dir).map_err(|e|e.to_string())?.filter_map(Result::ok){
             if !entry.path().is_file(){continue;}

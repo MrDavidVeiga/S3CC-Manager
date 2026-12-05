@@ -174,10 +174,7 @@ fn resolve_existing(root: &Path, relative: &Path) -> Result<PathBuf, String> {
 }
 
 fn log_path(root: &Path) -> PathBuf {
-    root.parent()
-        .unwrap_or(root)
-        .join("S3CC Organizer")
-        .join("Manual Operations")
+    crate::app_data::subdir(root, "Manual Operations")
         .join("manual-operations-v1.jsonl")
 }
 
@@ -593,7 +590,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let base = std::env::temp_dir().join(format!("s3cc-organizer-structure-{nonce}"));
+        let base = std::env::temp_dir().join(format!("s3cc-manager-structure-{nonce}"));
         let root = base.join("Packages");
         fs::create_dir_all(&root).unwrap();
         root
@@ -617,7 +614,7 @@ mod tests {
         let root = Path::new(r"C:\Mods\Packages");
         assert!(log_path(root)
             .to_string_lossy()
-            .contains("S3CC Organizer"));
+            .contains("S3CC Manager"));
     }
 
     #[test]

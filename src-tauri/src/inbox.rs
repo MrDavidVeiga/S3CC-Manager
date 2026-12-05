@@ -112,7 +112,7 @@ pub fn execute_inbox_import(folder:String,source_folder:String,selected_paths:Ve
         }
         copied.push(dst);
     }
-    let reports=root.parent().unwrap_or(&root).join("S3CC Organizer").join("Inbox Manifests");
+    let reports=crate::app_data::subdir(&root, "Inbox Manifests");
     let path=reports.join(format!("Inbox-Import-{}.json",Local::now().format("%Y%m%d-%H%M%S")));
     let mut warnings=Vec::new();
     let mut manifest_path=String::new();

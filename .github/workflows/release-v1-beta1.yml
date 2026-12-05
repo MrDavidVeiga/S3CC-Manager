@@ -21,7 +21,7 @@ jobs:
           - platform: windows-2022
             target: ""
             build_args: --no-bundle
-            binary_name: s3cc-organizer.exe
+            binary_name: s3cc-manager.exe
             packaged_binary: "Veiga's S3CC Manager.exe"
             artifact_name: S3CC-Manager-Windows-x64
             release_slug: Windows_x64
@@ -29,7 +29,7 @@ jobs:
           - platform: ubuntu-22.04
             target: ""
             build_args: --no-bundle
-            binary_name: s3cc-organizer
+            binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
             artifact_name: S3CC-Manager-Linux-x64
             release_slug: Linux_x64
@@ -37,7 +37,7 @@ jobs:
           - platform: macos-15-intel
             target: x86_64-apple-darwin
             build_args: --target x86_64-apple-darwin --no-bundle
-            binary_name: s3cc-organizer
+            binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
             artifact_name: S3CC-Manager-macOS-Intel
             release_slug: macOS_Intel
@@ -45,7 +45,7 @@ jobs:
           - platform: macos-15
             target: aarch64-apple-darwin
             build_args: --target aarch64-apple-darwin --no-bundle
-            binary_name: s3cc-organizer
+            binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
             artifact_name: S3CC-Manager-macOS-Apple-Silicon
             release_slug: macOS_Apple_Silicon

@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 
-const PREFS_KEY = "s3cc-organizer-preferences-v1";
+const PREFS_KEY = "s3cc-manager-preferences-v1";
 
 const TEXT = {
   en: {

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Veiga's S3CC Manager | v1.0.0 Beta 2</title>
+    <title>Veiga's S3CC Manager V1.0.0</title>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/winui.css" />
       <link rel="stylesheet" href="./src/winui3-strict.css" />
@@ -13,17 +13,17 @@
       <header class="winui-titlebar" data-tauri-drag-region>
         <div class="winui-titlebar-identity" data-tauri-drag-region>
           <img class="winui-app-icon" src="/manager-icon.png" alt="" aria-hidden="true" />
-          <span class="winui-window-title" data-tauri-drag-region>Veiga's S3CC Manager | v1.0.0 Beta 2</span>
+          <span class="winui-window-title" data-tauri-drag-region>Veiga's S3CC Manager V1.0.0</span>
         </div>
         <div class="winui-caption-buttons" aria-label="Window controls">
-          <button id="titlebar-minimize" type="button" aria-label="Minimize" title="Minimize"><span aria-hidden="true">─</span></button>
-          <button id="titlebar-maximize" type="button" aria-label="Maximize" title="Maximize"><span aria-hidden="true">□</span></button>
-          <button id="titlebar-close" class="winui-caption-close" type="button" aria-label="Close" title="Close"><span aria-hidden="true">×</span></button>
+          <button id="titlebar-minimize" type="button" aria-label="Minimize" title="Minimize"><svg class="winui-caption-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5H9.5"/></svg></button>
+          <button id="titlebar-maximize" type="button" aria-label="Maximize" title="Maximize"><svg class="winui-caption-icon winui-maximize-glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7"/></svg><svg class="winui-caption-icon winui-restore-glyph" viewBox="0 0 12 12" aria-hidden="true" hidden><path d="M4.5 2H10V8M2 4H8V10H2V4Z"/></svg></button>
+          <button id="titlebar-close" class="winui-caption-close" type="button" aria-label="Close" title="Close"><svg class="winui-caption-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5 9.5 9.5M9.5 2.5 2.5 9.5"/></svg></button>
         </div>
       </header>
       <header class="topbar winui-navview">
         <div class="tabs input-mode-switch topbar-mode-switcher" role="tablist">
-          <button class="mode-btn active" data-tab="organizer" data-i18n="organizer" type="button" aria-selected="true">Manager</button>
+          <button class="mode-btn active" data-tab="manager" data-i18n="manager" type="button" aria-selected="true">Manager</button>
           <button class="mode-btn" data-tab="duplicates" data-i18n="duplicates" type="button" aria-selected="false">Duplicates</button>
           <button class="mode-btn" data-tab="conflicts" data-i18n="conflicts" type="button" aria-selected="false">Conflicts</button>
           <button class="mode-btn hidden" data-tab="structure" data-i18n="structure" type="button">Structure</button>
@@ -48,7 +48,7 @@
 
           <div class="theme-control">
             <button id="theme-button" class="theme-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" title="Theme">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.25a6.75 6.75 0 1 0 0 13.5V1.25Zm0 1.1v11.3a5.65 5.65 0 0 1 0-11.3Z"/></svg>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.25a6.75 6.75 0 1 0 0 13.5V1.25Zm0 1.1v11.3a5.65 5.65 0 0 1 0-11.3Z"/></svg><span id="theme-button-label">Theme</span>
             </button>
             <div id="theme-flyout" class="theme-flyout hidden" role="menu" aria-label="Theme">
               <div class="theme-flyout-title">Theme</div>
@@ -60,7 +60,7 @@
               <div class="theme-flyout-divider"></div>
               <button class="theme-option" data-theme="winui-light" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Light</strong></span><span class="theme-swatch system-swatch"></span></button>
               <button class="theme-option" data-theme="winui-dark" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Dark</strong></span><span class="theme-swatch system-swatch"></span></button>
-              <div class="theme-flyout-footnote">System theme and accent are read from the operating system.</div>
+              <div class="theme-flyout-footnote">System theme and accent are read from the operating system when supported.</div>
             </div>
           </div>
       </header>
@@ -116,7 +116,7 @@
           </footer>
         </aside>
         <section class="content right-panel card">
-          <section id="page-organizer" class="tool-page">
+          <section id="page-manager" class="tool-page">
             <div class="hero">
               <div>
                 <h2 data-i18n="analyzeBefore">Analyze before organizing</h2>
@@ -929,6 +929,7 @@
       </section>
     </div>
 
+    <script type="module" src="./src/storage-migration.js"></script>
     <script type="module" src="./src/cc-catalog.js"></script>
     <script type="module" src="./src/sims3pack-converter.js"></script>
     <script type="module" src="./src/theme.js"></script>

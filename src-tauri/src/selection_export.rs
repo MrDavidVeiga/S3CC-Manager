@@ -13,7 +13,7 @@ fn canonical_root(folder:&str)->Result<PathBuf,String>{
     if !root.is_dir(){return Err("Selected root is not a directory.".into());}Ok(root)
 }
 fn export_dir(root:&Path)->PathBuf{
-    root.parent().unwrap_or(root).join("S3CC Organizer").join("Exports")
+    crate::app_data::subdir(root, "Exports")
 }
 #[tauri::command]
 pub fn save_selection_export(folder:String,format:String,content:String)->Result<SelectionExportResult,String>{

@@ -71,7 +71,7 @@ Existing paths are canonicalized and must remain under the selected root.
 Every successful manual operation is appended to:
 
 ```text
-<Packages parent>\S3CC Organizer\Manual Operations\manual-operations-v1.jsonl
+<Packages parent>\S3CC Manager\Manual Operations\manual-operations-v1.jsonl
 ```
 
 The log records:

@@ -284,7 +284,7 @@ mod tests {
     #[test]
     fn advanced_control_flow_marks_precedence_as_unreliable() {
         let dir = std::env::temp_dir();
-        let path = dir.join("s3cc-organizer-resource-test.cfg");
+        let path = dir.join("s3cc-manager-resource-test.cfg");
         std::fs::write(
             &path,
             "Priority 500\nPackedFile Packages/*.package\nScan Overrides\n",

@@ -73,7 +73,7 @@ fn is_packages_root(root: &Path) -> bool {
         .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("packages"))
 }
 
-// When the user selected Mods rather than Mods/Packages, the organizer's
+// When the user selected Mods rather than Mods/Packages, the Manager's
 // destination folders must still stay inside Packages, even if the selected
 // package has no reliable Resource.cfg rule.
 fn ensure_packages_destination(root: &Path, parts: &[String]) -> Vec<String> {

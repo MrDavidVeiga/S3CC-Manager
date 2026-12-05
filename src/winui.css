@@ -114,6 +114,7 @@ body.release-v1 {
 .winui-caption-buttons button:hover { background:var(--winui-control-fill-hover); }
 .winui-caption-buttons button:active { background:var(--winui-control-fill-pressed); }
 .winui-caption-buttons .winui-caption-close:hover { background:#c42b1c; color:#fff; }
+.winui-caption-icon { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:square; }
 .winui-caption-buttons .winui-caption-close:active { background:#a82418; color:#fff; }
 
 .release-v1 .topbar.winui-navview {
@@ -151,7 +152,9 @@ body.release-v1 {
 .release-v1 .lang-menu-item:hover { background:var(--winui-control-fill-hover); }
 
 .theme-control { position:relative; display:flex; align-items:center; }
-.theme-button { width:32px; padding:0; display:grid; place-items:center; cursor:pointer; }
+.theme-button { min-width:32px; padding:0 11px; display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; }
+#theme-button-label { white-space:nowrap; }
+@media (max-width: 980px) { #theme-button-label { display:none; } .theme-button { padding:0; width:32px; } }
 .theme-button svg { width:16px; height:16px; fill:currentColor; }
 .theme-button[aria-expanded="true"] { background:var(--winui-control-fill-hover); }
 .theme-flyout { position:absolute; right:0; top:calc(100% + 7px); z-index:120; width:250px; padding:6px; }
@@ -215,8 +218,8 @@ body.release-v1 {
 .release-v1 .stats article { border-color:var(--winui-control-stroke); border-radius:var(--winui-control-radius); background:var(--winui-card-fill); }
 .release-v1 .stats span,.release-v1 .hero p,.release-v1 .scan-state,.release-v1 .path-label,.release-v1 .package-main span { color:var(--winui-text-secondary); }
 
-.release-v1 .package-list,.release-v1 .preview-card,.release-v1 #page-organizer .manager-list-card,
-.release-v1 #page-organizer .preview-card,.release-v1 .duplicates-list,.release-v1 .conflicts-list {
+.release-v1 .package-list,.release-v1 .preview-card,.release-v1 #page-manager .manager-list-card,
+.release-v1 #page-manager .preview-card,.release-v1 .duplicates-list,.release-v1 .conflicts-list {
   border-color:var(--winui-control-stroke); border-radius:var(--winui-control-radius); background:var(--winui-card-fill-alt);
 }
 .release-v1 .package-row,.release-v1 .duplicate-row,.release-v1 .conflict-row { border-radius:var(--winui-control-radius); background:transparent; }
@@ -545,8 +548,8 @@ html[data-theme-choice="ea-app"] .release-v1 .sidebar-diagnostics {
 
 html[data-theme-choice="ea-app"] .release-v1 .package-list,
 html[data-theme-choice="ea-app"] .release-v1 .preview-card,
-html[data-theme-choice="ea-app"] .release-v1 #page-organizer .manager-list-card,
-html[data-theme-choice="ea-app"] .release-v1 #page-organizer .preview-card,
+html[data-theme-choice="ea-app"] .release-v1 #page-manager .manager-list-card,
+html[data-theme-choice="ea-app"] .release-v1 #page-manager .preview-card,
 html[data-theme-choice="ea-app"] .release-v1 .duplicates-list,
 html[data-theme-choice="ea-app"] .release-v1 .conflicts-list {
   background: #202434;

@@ -1,6 +1,6 @@
 # Resource.cfg load-order support
 
-The Organizer reads Resource.cfg only to add evidence to conflict analysis.
+The Manager reads Resource.cfg only to add evidence to conflict analysis.
 
 It does not modify Resource.cfg.
 
@@ -44,7 +44,7 @@ A package can match more than one rule. The highest matching Priority is retaine
 
 ## Safety
 
-The Organizer only says one package has higher configured priority when:
+The Manager only says one package has higher configured priority when:
 
 - both packages matched supported PackedFile rules;
 - their numeric priorities differ;

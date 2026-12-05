@@ -1072,7 +1072,7 @@ fn top_level_relative_folder(relative: &str) -> Option<String> {
 }
 
 // Only real, named mod folders may propagate a script's destination to
-// companions. Standard resource roots and broad organizer categories group
+// companions. Standard resource roots and broad Manager categories group
 // unrelated packages and must never become implicit mod identities.
 fn named_mod_companion_folder(relative: &str) -> Option<String> {
     let folder = top_level_relative_folder(relative)?;

@@ -1,13 +1,13 @@
 # Restore manifest and Restore engine
 
-The Organizer writes a **human-readable TXT manifest before moving any package**.
+The Manager writes a **human-readable TXT manifest before moving any package**.
 
 The TXT is both the user-readable snapshot and the canonical input for Restore.
 
 ## Example
 
 ```text
-S3CC ORGANIZER RESTORE MANIFEST
+S3CC MANAGER RESTORE MANIFEST
 version=1
 created_at=2026-09-29T17:00:00-03:00
 organization_language=pt
@@ -32,6 +32,8 @@ original=Gameplay\MyMod.package
 organized=Gameplay\MyMod.package
 [/file]
 ```
+
+Manifests written by earlier builds published as "S3CC Organizer" (header `S3CC ORGANIZER RESTORE MANIFEST`) are still accepted by Restore.
 
 ## Complete baseline snapshot
 
@@ -111,7 +113,7 @@ Files newly relocated to Not Categorized participate in the same rollback transa
 
 ## Directory cleanup
 
-The organization manifest records directories created by the Organizer.
+The organization manifest records directories created by the Manager.
 
 After a successful Restore, only those recorded directories are candidates for cleanup, and only if empty.
 

@@ -21,7 +21,7 @@ The finding also exposes each package's complete file SHA-256 for audit purposes
 Saved decisions are stored outside the selected Packages tree:
 
 ```text
-<Packages parent>\S3CC Organizer\Review\conflict-decisions-v1.json
+<Packages parent>\S3CC Manager\Review\conflict-decisions-v1.json
 ```
 
 The store contains:
@@ -55,9 +55,9 @@ The sidebar exposes an Audit Report panel.
 Export creates two files for the currently selected Mods root:
 
 ```text
-<Packages parent>\S3CC Organizer\Reports\
-    S3CC-Organizer-Audit-YYYYMMDD-HHMMSS.md
-    S3CC-Organizer-Audit-YYYYMMDD-HHMMSS.json
+<Packages parent>\S3CC Manager\Reports\
+    S3CC-Manager-Audit-YYYYMMDD-HHMMSS.md
+    S3CC-Manager-Audit-YYYYMMDD-HHMMSS.json
 ```
 
 Reports never overwrite an existing file.
@@ -67,13 +67,13 @@ Reports never overwrite an existing file.
 The human-readable Markdown report includes, when available:
 
 - selected root and interface language;
-- Organizer scan/classification summary;
+- Manager scan/classification summary;
 - package status, category, proposed destination and classification evidence;
 - Duplicates groups and relations;
 - Conflicts findings;
 - saved/temporary review decision shown for each conflict;
 - persistent Intentional Override records, including records that are not present in the current conflict result;
-- manual Structure operations recorded by the Organizer;
+- manual Structure operations recorded by the Manager;
 - available performance timings.
 
 If Scan, Duplicates or Conflicts has not been run in the current session, the section is explicitly marked as not analyzed.
@@ -86,7 +86,7 @@ It contains:
 
 - schema version;
 - generation time;
-- Organizer results;
+- Manager results;
 - Duplicates analysis;
 - Conflicts analysis;
 - review decisions;

@@ -29,10 +29,7 @@ fn manifests_dir(root: &Path) -> PathBuf {
 }
 
 fn legacy_manifests_dir(root: &Path) -> PathBuf {
-    root.parent()
-        .unwrap_or(root)
-        .join("S3CC Organizer")
-        .join("Restore Manifests")
+    crate::app_data::legacy_base_dir(root).join("Restore Manifests")
 }
 
 fn collect_directory(

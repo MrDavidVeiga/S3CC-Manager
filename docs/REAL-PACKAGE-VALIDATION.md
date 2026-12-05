@@ -56,7 +56,7 @@ If the real resource flags disagree with the filename, **the resource flags win*
 
 A user-provided Sliders folder was validated locally without committing any `.package` files to this repository.
 
-This was a byte-level validation against the same Sims 3 DBPF index layout and RefPack compression rules implemented by the Organizer. It is not a substitute for the later compiled Tauri runtime validation.
+This was a byte-level validation against the same Sims 3 DBPF index layout and RefPack compression rules implemented by the Manager. It is not a substitute for the later compiled Tauri runtime validation.
 
 ### Corpus
 

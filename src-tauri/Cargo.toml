@@ -1,15 +1,15 @@
 [package]
-name = "s3cc-organizer"
+name = "s3cc-manager"
 version = "1.0.0"
 edition = "2021"
-default-run = "s3cc-organizer"
+default-run = "s3cc-manager"
 
 [[bin]]
-name = "s3cc-organizer"
+name = "s3cc-manager"
 path = "src/main.rs"
 
 [lib]
-name = "s3cc_organizer_lib"
+name = "s3cc_manager_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

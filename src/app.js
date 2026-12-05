@@ -4,7 +4,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 
 const I18N = {
   en: {
-    organizer: "Manager",
+    manager: "Manager",
     duplicates: "Duplicates",
     conflicts: "Conflicts",
     catalog: "Catalog",
@@ -474,7 +474,7 @@ const I18N = {
     conflictsNext: "Resource-level conflict analysis is implemented in read-only mode.",
   },
   pt: {
-    organizer: "Gerenciador",
+    manager: "Gerenciador",
     duplicates: "Duplicados",
     conflicts: "Conflitos",
     catalog: "Catálogo",
@@ -943,7 +943,7 @@ const I18N = {
     conflictsNext: "A análise de conflitos por resource está implementada em modo somente leitura.",
   },
   es: {
-    organizer: "Gestor",
+    manager: "Gestor",
     duplicates: "Duplicados",
     conflicts: "Conflictos",
     catalog: "Catálogo",
@@ -1416,8 +1416,8 @@ const I18N = {
 
 const LANGUAGE_ORDER = ["en", "pt", "es"];
 
-const PREFS_KEY = "s3cc-organizer-preferences-v1";
-const VALID_TABS = new Set(["organizer", "duplicates", "conflicts", "tools", "restore"]);
+const PREFS_KEY = "s3cc-manager-preferences-v1";
+const VALID_TABS = new Set(["manager", "duplicates", "conflicts", "tools", "restore"]);
 
 function loadPreferences() {
   try {
@@ -1430,12 +1430,12 @@ function loadPreferences() {
 
 const preferences = loadPreferences();
 const savedLanguage =
-  localStorage.getItem("s3cc-organizer-language") || preferences.language || "en";
+  localStorage.getItem("s3cc-manager-language") || preferences.language || "en";
 
 
 const state = {
   language: savedLanguage,
-  tab: "organizer",
+  tab: "manager",
   folder: typeof preferences.folder === "string" ? preferences.folder : "",
   items: [],
   stats: null,
@@ -2172,7 +2172,7 @@ function buildAuditSnapshot() {
     : null;
 
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
     analysisStatus: {
       manager: analysisReportStatus("manager"),
       duplicates: analysisReportStatus("duplicates"),
@@ -2181,7 +2181,7 @@ function buildAuditSnapshot() {
     generatedAt: new Date().toISOString(),
     root: state.folder,
     language: state.language,
-    organizer: state.stats
+    manager: state.stats
       ? {
           stats: state.stats,
           packages: state.items.map((item) => ({
@@ -2243,17 +2243,17 @@ function buildAuditMarkdown(snapshot) {
   if (snapshot.analysisStatus.manager.error) {
     lines.push(`- ${t("analysisErrorLabel")}: ${snapshot.analysisStatus.manager.error}`, "");
   }
-  if (!snapshot.organizer) {
+  if (!snapshot.manager) {
     lines.push(t("reportNotAnalyzed"), "");
   } else {
-    const stats = snapshot.organizer.stats || {};
+    const stats = snapshot.manager.stats || {};
     lines.push(
-      `Packages: ${stats.packages ?? snapshot.organizer.packages.length} · ${t("classified")}: ${stats.classified ?? 0} · ${t("mixed")}: ${stats.mixed ?? 0} · ${t("needsReview")}: ${stats.needsReview ?? 0} · ${t("invalid")}: ${stats.invalid ?? 0}`,
+      `Packages: ${stats.packages ?? snapshot.manager.packages.length} · ${t("classified")}: ${stats.classified ?? 0} · ${t("mixed")}: ${stats.mixed ?? 0} · ${t("needsReview")}: ${stats.needsReview ?? 0} · ${t("invalid")}: ${stats.invalid ?? 0}`,
       "",
       "| Package | Status | Confidence | Creator / Mod | Category | Destination | Evidence |",
       "| --- | --- | --- | --- | --- | --- | --- |"
     );
-    for (const item of snapshot.organizer.packages) {
+    for (const item of snapshot.manager.packages) {
       lines.push(
         `| ${reportCell(item.relativePath || item.name)} | ${reportCell(item.status)} | ${reportCell(item.classificationConfidence)} | ${reportCell([item.creator, item.modName].filter(Boolean).join(" / "))} | ${reportCell([item.gameplayCategory, item.category, item.subCategory].filter(Boolean).join(" / "))} | ${reportCell(item.destinationPath)} | ${reportCell(item.classificationReason)} |`
       );
@@ -5877,7 +5877,7 @@ function scheduleManagerVirtualRows() {
   if (view.raf) return;
   view.raf = window.requestAnimationFrame(() => {
     view.raf = 0;
-    if (state.tab === "organizer" && state.stats) {
+    if (state.tab === "manager" && state.stats) {
       renderManagerVirtualRows(visibleItems());
     }
   });
@@ -6235,7 +6235,7 @@ function closeConfirm() {
 function render() {
   renderLanguage();
   renderTabs();
-  if (state.tab === "organizer") renderStats();
+  if (state.tab === "manager") renderStats();
   if (state.tab === "restore") {
     renderRestore();
     renderRestoreHistory();
@@ -6292,7 +6292,7 @@ function render() {
     el.scanState.className = "scan-state";
   }
 
-  if (state.tab === "organizer") renderResults(true);
+  if (state.tab === "manager") renderResults(true);
   if (state.plan && !el.planModal.classList.contains("hidden")) renderPlan();
 }
 
@@ -6825,7 +6825,7 @@ function selectNoneVisible() {
 
 for (const button of el.tabs) {
   button.addEventListener("click", () => {
-    state.tab = button.dataset.tab || "organizer";
+    state.tab = button.dataset.tab || "manager";
     persistPreferences();
     render();
     if (state.tab === "restore" && state.folder) void loadRestoreHistory();
@@ -6859,7 +6859,7 @@ for (const button of el.languageMenuItems) {
     }
 
     state.language = nextLanguage;
-    localStorage.setItem("s3cc-organizer-language", state.language);
+    localStorage.setItem("s3cc-manager-language", state.language);
     persistPreferences();
     render();
 

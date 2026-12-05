@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Veiga's S3CC Organizer — Mockup</title>
+<title>Veiga's S3CC Manager — Mockup</title>
 <style>
 :root{
   --bg:#0a0d10;--panel:rgba(20,25,30,.9);--surface:#10161a;--border:rgba(186,196,206,.24);
@@ -56,7 +56,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
 <div class="app">
 <header class="top">
   <nav class="tabs">
-    <button class="tab active" data-page="organizer">Organizador</button>
+    <button class="tab active" data-page="manager">Gerenciador</button>
     <button class="tab" data-page="duplicates">Duplicados</button>
     <button class="tab" data-page="conflicts">Conflitos</button>
     <button class="tab" data-page="structure">Estrutura</button>
@@ -68,7 +68,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
 
 <main class="shell">
 <aside class="sidebar card">
-  <div class="title">Veiga's S3CC Organizer</div>
+  <div class="title">Veiga's S3CC Manager</div>
   <div style="padding:9px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(0,0,0,.14);font-size:.67rem;color:var(--muted);margin-bottom:8px">
     <strong style="color:var(--text)">Cache de Análise</strong><br>
     1.247 packages · 18,4 MB<br>
@@ -80,7 +80,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
     <button class="ghost" style="width:100%;margin-top:7px">Exportar Relatório</button>
   </div>
 
-  <div class="context active" data-context="organizer">
+  <div class="context active" data-context="manager">
     <button class="primary">▣ &nbsp; Escolher Pasta de Mods</button>
     <div class="path">C:\Users\David\Documents\Electronic Arts\The Sims 3\Mods\Packages</div>
     <button class="primary">⌕ &nbsp; Analisar CCs</button>
@@ -125,7 +125,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
 
   <div class="context" data-context="restore">
     <button class="primary">▤ &nbsp; Escolher Manifesto</button>
-    <div class="path">...\S3CC Organizer\Restore Manifests\S3CC-Organizer-Restore.txt</div>
+    <div class="path">...\S3CC Manager\Restore Manifests\S3CC-Manager-Restore.txt</div>
     <button class="primary">⌕ &nbsp; Visualizar Restauração</button>
     <button class="primary">↶ &nbsp; Restaurar Estrutura</button>
     <div class="note">Nada é sobrescrito. Arquivos novos são preservados em Não Categorizado.</div>
@@ -133,7 +133,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
 </aside>
 
 <section class="content card">
-  <div class="page active" id="organizer">
+  <div class="page active" id="manager">
     <div class="hero"><div><h2>Analise antes de organizar</h2><p>Os packages são classificados pelos resources reais. Revise o plano antes de qualquer movimentação.</p></div><div class="state">Análise concluída</div></div>
     <div class="stats"><div class="stat"><b>1.247</b><span>Packages</span></div><div class="stat"><b>1.086</b><span>Classificados</span></div><div class="stat"><b>14</b><span>Mistos</span></div><div class="stat"><b>31</b><span>Requer Revisão</span></div><div class="stat"><b>2</b><span>Inválidos</span></div></div>
     <div class="toolbar"><input class="input" placeholder="Pesquisar packages, categorias ou destinos…"><select class="input"><option>Todos os estados</option><option>Classificados</option><option>Mistos</option></select><button class="ghost">Selecionar Tudo</button><button class="ghost">Selecionar Nenhum</button></div>
@@ -209,7 +209,7 @@ button,input,select{font:inherit}.app{height:100%;max-width:1720px;margin:auto;p
 
   <div class="page" id="restore">
     <div class="hero"><div><h2>Restaurar</h2><p>Use o manifesto salvo para visualizar e desfazer a organização anterior.</p></div><div class="state">Preview pronto</div></div>
-    <div class="restorebar"><button class="primary">▤ &nbsp; Escolher Manifesto</button><div class="manifest">...\S3CC Organizer\Restore Manifests\S3CC-Organizer-Restore.txt</div><button class="ghost">Visualizar Restauração</button><button class="primary">Restaurar Estrutura</button></div>
+    <div class="restorebar"><button class="primary">▤ &nbsp; Escolher Manifesto</button><div class="manifest">...\S3CC Manager\Restore Manifests\S3CC-Manager-Restore.txt</div><button class="ghost">Visualizar Restauração</button><button class="primary">Restaurar Estrutura</button></div>
 <div class="reason" style="border-color:rgba(127,173,45,.4);color:#d8eccb">Raiz do manifesto = Pasta de Mods selecionada ✓</div>
     <div class="stats"><div class="stat"><b>1.247</b><span>Rastreados</span></div><div class="stat"><b>1.086</b><span>Prontos</span></div><div class="stat"><b>4</b><span>Arquivos Novos</span></div><div class="stat"><b>0</b><span>Colisões</span></div><div class="stat"><b>0</b><span>Bloqueados</span></div></div>
     <div class="list" style="flex:1;min-height:0"><div class="row restore-row"><span></span><div class="row-main"><strong>FemaleTop.package</strong><small>CAS\Roupas\Feminino\YA-A\Top → Creator\FemaleTop.package</small></div><span class="badge">PRONTO</span></div><div class="row restore-row"><span></span><div class="row-main"><strong>NewHair.package</strong><small>CAS\Cabelos\Feminino\NewHair.package → Não Categorizado\CAS\Cabelos\Feminino\NewHair.package</small></div><span class="badge">NOVO</span></div></div>

@@ -14,7 +14,7 @@
 - More detailed Build/Buy classification using s3pi-aligned **OBJD function and subcategory flags**.
 - Creator candidates and script-mod name detection, with corroboration from internal package data before confident assignments.
 - Separate scanner metadata for creator, mod name, gameplay category and **classification confidence**.
-- Classification evidence in the Organizer preview and exported audit reports.
+- Classification evidence in the Manager preview and exported audit reports.
 
 ### Package conversion
 - Best-effort recovery of missing matching thumbnails from The Sims 3 thumbnail caches during **Sims3Pack → Package** conversion.
@@ -31,11 +31,11 @@
 - Corrected preservation/reconstruction of **_KEY / NMAP** naming information during combined conversion.
 - Improved classification precedence for **S3SA** gameplay scripts to reduce incorrect assignment as ordinary CAS or object content.
 - Addressed cases where missing thumbnail-cache references prevented best-effort thumbnail recovery.
-- Prevented the Organizer from silently overwriting an existing destination file.
+- Prevented the Manager from silently overwriting an existing destination file.
 
 ## Improved
 
-### Organizer and classification
+### Manager and classification
 - Improved category decisions based on real package resources, rather than unsupported filename-only assumptions.
 - Better preservation of **Room** and **RoomSubCategory** as metadata while using functional categories for physical Build/Buy organization.
 - More conservative creator and script-mod classification when evidence is incomplete.
@@ -111,5 +111,5 @@ Advanced **Health**, **Structure**, **Snapshots**, **Inbox**, **Metadata** and *
 
 This is a testing release. Please report reproducible issues with the affected package or Sims3Pack, the expected classification or destination, the observed result, and relevant diagnostic output.
 
-**Published release:** [v1.0.0 Beta 2](https://github.com/MrDavidVeiga/S3CCOrganizer/releases/tag/v1.0.0-beta.2)  
+**Published release:** [v1.0.0 Beta 2](https://github.com/MrDavidVeiga/S3CC-Manager/releases/tag/v1.0.0-beta.2)  
 **Release roadmap:** [docs/RELEASE-ROADMAP.md](RELEASE-ROADMAP.md)

@@ -66,8 +66,7 @@ fn outside_packages(root:&Path)->Vec<String>{
     let mut out=Vec::new();
     for e in walkdir::WalkDir::new(parent).follow_links(false).max_depth(6).into_iter().filter_map(Result::ok){
         if !e.file_type().is_file() || !is_package(e.path()) || e.path().starts_with(root){continue;}
-        let text=e.path().to_string_lossy();
-        if text.contains("S3CC Organizer"){continue;}
+        if crate::app_data::is_data_path(e.path()){continue;}
         out.push(e.path().to_string_lossy().to_string());
     }
     out.sort_by_key(|v|v.to_ascii_lowercase());out

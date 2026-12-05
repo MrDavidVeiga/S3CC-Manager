@@ -55,7 +55,7 @@ jobs:
       - name: Package diagnostic executable
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path "src-tauri/target" -Filter "s3cc-organizer.exe" -Recurse -File |
+          $exe = Get-ChildItem -Path "src-tauri/target" -Filter "s3cc-manager.exe" -Recurse -File |
             Where-Object { $_.FullName -match '\\release\\' -and $_.FullName -notmatch '\\bundle\\' } |
             Select-Object -First 1 -ExpandProperty FullName
           if (!$exe) { throw "Diagnostic executable was not produced." }

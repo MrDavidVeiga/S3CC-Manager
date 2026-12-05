@@ -133,11 +133,81 @@ document.addEventListener("click",closeThemeFlyout);
 document.addEventListener("keydown",event=>{ if (event.key==="Escape") closeThemeFlyout(); });
 osDark.addEventListener?.("change",()=>{ if ((document.documentElement.dataset.themeChoice || "system")==="system") applyTheme("system",{persist:false}); });
 
+/* Theme and window-control labels follow the interface language (same texts as Splitter/Packer). */
+const localizedThemeNames={
+  en:["System","Veiga Light","Veiga Dark","Mean Girls","EA App","WinUI Light","WinUI Dark"],
+  pt:["Sistema","Veiga Claro","Veiga Escuro","Meninas Malvadas","EA App","WinUI Claro","WinUI Escuro"],
+  es:["Sistema","Veiga Claro","Veiga Oscuro","Chicas Malas","EA App","WinUI Claro","WinUI Oscuro"]
+};
+const themeFootnotes={
+  en:"System theme and accent are read from the operating system when supported.",
+  pt:"O tema e a cor de destaque do sistema são utilizados quando disponíveis.",
+  es:"Se utilizan el tema y el color de acento del sistema cuando están disponibles."
+};
+const captionLabels={
+  en:{minimize:"Minimize",maximize:"Maximize",restore:"Restore down",close:"Close",windowControls:"Window controls"},
+  pt:{minimize:"Minimizar",maximize:"Maximizar",restore:"Restaurar tamanho",close:"Fechar",windowControls:"Controles da janela"},
+  es:{minimize:"Minimizar",maximize:"Maximizar",restore:"Restaurar tamaño",close:"Cerrar",windowControls:"Controles de ventana"}
+};
+function currentInterfaceLanguage() {
+  const code=document.getElementById("language-code")?.textContent?.trim().toLowerCase() || "en";
+  return code.startsWith("pt") ? "pt" : code.startsWith("es") ? "es" : "en";
+}
+function setControlLabel(id,label) {
+  const control=document.getElementById(id);
+  if (!control) return;
+  control.setAttribute("aria-label",label);
+  control.title=label;
+}
+function isRestoreGlyphShown() {
+  return !document.querySelector("#titlebar-maximize .winui-restore-glyph")?.hasAttribute("hidden");
+}
+function syncThemeLanguage() {
+  const lang=currentInterfaceLanguage();
+  const captions=captionLabels[lang];
+  setControlLabel("titlebar-minimize",captions.minimize);
+  setControlLabel("titlebar-close",captions.close);
+  setControlLabel("titlebar-maximize",isRestoreGlyphShown()?captions.restore:captions.maximize);
+  document.querySelector(".winui-caption-buttons")?.setAttribute("aria-label",captions.windowControls);
+  const label="pt"===lang||"es"===lang ? "Tema" : "Theme";
+  themeButton?.setAttribute("aria-label",label);
+  themeButton?.setAttribute("title",label);
+  const themeText=document.getElementById("theme-button-label");
+  if (themeText) themeText.textContent=label;
+  themeFlyout?.setAttribute("aria-label",label);
+  const title=themeFlyout?.querySelector(".theme-flyout-title");
+  if (title) title.textContent=label;
+  themeFlyout?.querySelectorAll(".theme-option strong").forEach((element,index)=>{
+    const name=localizedThemeNames[lang][index];
+    if (name) element.textContent=name;
+  });
+  const footnote=themeFlyout?.querySelector(".theme-flyout-footnote");
+  if (footnote) footnote.textContent=themeFootnotes[lang];
+}
+syncThemeLanguage();
+const languageIndicator=document.getElementById("language-code");
+if (languageIndicator) {
+  new MutationObserver(syncThemeLanguage).observe(languageIndicator,{childList:true,characterData:true,subtree:true});
+}
+
 const appWindow=getCurrentWindow();
+const maximizeButton=document.getElementById("titlebar-maximize");
+async function updateCaptionMaximize() {
+  if (!maximizeButton) return;
+  try {
+    const maximized=await appWindow.isMaximized();
+    maximizeButton.querySelector(".winui-maximize-glyph")?.toggleAttribute("hidden",maximized);
+    maximizeButton.querySelector(".winui-restore-glyph")?.toggleAttribute("hidden",!maximized);
+    const captions=captionLabels[currentInterfaceLanguage()];
+    setControlLabel("titlebar-maximize",maximized?captions.restore:captions.maximize);
+  } catch { /* Browser preview: the static glyph stays visible. */ }
+}
 document.getElementById("titlebar-minimize")?.addEventListener("click",()=>appWindow.minimize());
-document.getElementById("titlebar-maximize")?.addEventListener("click",()=>appWindow.toggleMaximize());
+maximizeButton?.addEventListener("click",async()=>{ await appWindow.toggleMaximize(); void updateCaptionMaximize(); });
 document.getElementById("titlebar-close")?.addEventListener("click",()=>appWindow.close());
+appWindow.onResized(()=>{ void updateCaptionMaximize(); }).catch(()=>{});
 appWindow.onFocusChanged(({payload})=>{ if (payload) refreshNativeAppearance(); }).catch(()=>{});
+void updateCaptionMaximize();
 
 applyTheme(currentChoice(),{persist:false});
 refreshNativeAppearance();

@@ -80,9 +80,7 @@ fn canonical_key(path: &Path) -> Result<String, String> {
 }
 
 fn legacy_cache_path(root: &Path) -> PathBuf {
-    root.parent()
-        .unwrap_or(root)
-        .join("S3CC Organizer")
+    crate::app_data::legacy_base_dir(root)
         .join("Cache")
         .join("fingerprints-v1.json")
 }

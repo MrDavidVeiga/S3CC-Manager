@@ -1,4 +1,5 @@
 pub mod analyzer;
+pub mod app_data;
 pub mod audit_report;
 pub mod catalog;
 pub mod cc_catalog;

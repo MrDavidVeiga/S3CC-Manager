@@ -3,10 +3,10 @@
 This milestone closes application-side work before the first local Rust/Tauri build.
 
 ## UI preferences
-Stored locally under `s3cc-organizer-preferences-v1`:
+Stored locally under `s3cc-manager-preferences-v1`:
 - language and active tab;
 - last Mods folder;
-- Organizer/Duplicates/Conflicts normal filters and searches;
+- Manager/Duplicates/Conflicts normal filters and searches;
 - sidebar width.
 
 Session-only Conflict marks are not persisted.
@@ -21,7 +21,7 @@ They only open existing paths. The UI can reveal a package and open the cache/ma
 ## Cache and diagnostics
 The sidebar exposes cache entry count, size, path, Open Cache and Clear Cache.
 
-Clear Cache only removes the Organizer fingerprint cache after internal confirmation.
+Clear Cache only removes the Manager fingerprint cache after internal confirmation.
 
 Performance diagnostics report:
 - Scan total;
@@ -54,7 +54,7 @@ Exact/Content duplicate members can be selected for a quarantine preflight.
 
 Destination:
 ```text
-<Packages parent>\S3CC Organizer\Quarantine\<timestamp>\...
+<Packages parent>\S3CC Manager\Quarantine\<timestamp>\...
 ```
 
 Execution is explicit and transactional. It rechecks SHA-256 + size, never overwrites, writes a durable quarantine manifest *before* moving data, rolls back on failure and can be restored later from Unified History.
@@ -81,7 +81,7 @@ The read-only ZIP census tool and its Python regression tests are in `tools/`. E
 
 ## Next step
 
-The **v1.0.0 public scope is now frozen** to Organizer + Duplicates + Conflicts + Restore + Sims3Pack → Package.
+The **v1.0.0 public scope is now frozen** to Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package.
 
 Development code may remain ahead of the public roadmap, but release validation should focus first on the v1.0.0 feature set:
 

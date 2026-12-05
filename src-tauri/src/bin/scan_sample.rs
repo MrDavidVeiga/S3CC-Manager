@@ -1,4 +1,4 @@
-use s3cc_organizer_lib::{i18n::AppLanguage, scanner::scan_packages};
+use s3cc_manager_lib::{i18n::AppLanguage, scanner::scan_packages};
 use std::env;
 
 fn main() {

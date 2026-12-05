@@ -623,7 +623,7 @@ fn verify_identity(path: &Path, hash: &str, size: u64) -> Result<(), String> {
     Ok(())
 }
 
-fn remove_organizer_directories(root: &Path, manifest: &RestoreManifest) {
+fn remove_organized_directories(root: &Path, manifest: &RestoreManifest) {
     let mut directories = manifest
         .created_directories
         .iter()
@@ -804,7 +804,7 @@ pub fn execute_restore(
         });
     }
 
-    remove_organizer_directories(&root, &manifest);
+    remove_organized_directories(&root, &manifest);
     manifest.status = "RESTORED".to_string();
     replace_manifest_atomic(&manifest_file, &manifest)?;
 

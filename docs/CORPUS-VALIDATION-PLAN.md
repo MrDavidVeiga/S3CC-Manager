@@ -8,7 +8,7 @@ The authoritative real-world corpus for the next classification audit is the use
 C:\Users\David\Documents\Electronic Arts\The Sims 3\Mods\Packages
 ```
 
-This replaces the earlier ZIP-batch plan as the primary audit source. The previously supplied ZIPs remain useful historical samples, but new classifier decisions should be validated against the complete folder whenever Codex/local execution is available.
+This replaces the earlier ZIP-batch plan as the primary audit source. The previously supplied ZIPs remain useful historical samples, but new classifier decisions should be validated against the complete folder whenever a local run is possible.
 
 The audit must preserve the existing directory structure as evidence. Folder names may help identify relationships between packages, but **must never be treated as sufficient proof of a package category**.
 
@@ -81,11 +81,11 @@ For every proposed move, compare the resulting relative path against the actual 
 
 The Manager may compact taxonomy levels only when necessary to keep the destination loadable. It must preserve a required literal package prefix (for example `Packages\`) and must not claim a path is safe when advanced traversal directives cannot be interpreted reliably.
 
-## Codex pass
+## Local corpus pass
 
-When Codex quota/local access is available, give Codex access to the complete folder above and the current Manager repository.
+Run this pass locally with the complete folder above and the current Manager repository.
 
-Codex should:
+The pass should:
 
 1. run the current scanner against the complete corpus;
 2. export a before snapshot;

@@ -1,6 +1,6 @@
-# Advanced Organizer Tools
+# Advanced Manager Tools
 
-This phase extends Veiga's S3CC Organizer without adding package notes.
+This phase extends Veiga's S3CC Manager without adding package notes.
 
 ## Tools workspace
 
@@ -8,7 +8,7 @@ The sixth main view, **Tools**, groups advanced features into focused subtabs so
 
 ### Profiles & Rules
 
-The Organizer stores per-root workspace settings outside the selected package tree.
+The Manager stores per-root workspace settings outside the selected package tree.
 
 A profile can define:
 
@@ -47,7 +47,7 @@ Read-only mode blocks modifications to the selected Mods tree:
 
 Analysis remains available.
 
-Organizer metadata, reports, cache and snapshots are stored outside the selected package tree and may still be updated.
+Manager metadata, reports, cache and snapshots are stored outside the selected package tree and may still be updated.
 
 ## Package metadata
 
@@ -61,7 +61,7 @@ Available fields:
 
 No free-form package notes are implemented in this phase.
 
-Tags and status participate in Organizer search.
+Tags and status participate in Manager search.
 
 ## Keep Together groups
 
@@ -193,7 +193,7 @@ free text
 
 Results can be exported as TXT, CSV or JSON.
 
-If no technical-search rows are selected, export can use the current Organizer package selection.
+If no technical-search rows are selected, export can use the current Manager package selection.
 
 ## Side-by-side package comparison
 
@@ -283,7 +283,7 @@ This is intentionally conservative because binary TGI evidence can still contain
 Exact/content duplicate selections can now move to:
 
 ```text
-<Packages parent>\S3CC Organizer\Quarantine\<session>\...
+<Packages parent>\S3CC Manager\Quarantine\<session>\...
 ```
 
 Execution requires a fresh preflight and:

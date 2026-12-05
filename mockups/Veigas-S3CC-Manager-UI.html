@@ -24,7 +24,7 @@
 /* Splitter/Packer parity */
 .app{--sidebar-width:clamp(205px,20vw,320px);grid-template-rows:auto minmax(0,1fr) auto}
 .layout{grid-template-columns:var(--sidebar-width) minmax(0,1fr)}
-.organizer-actions,.analysis-actions{display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,24vw,360px);gap:clamp(8px,1.1vw,16px);margin-bottom:9px}
+.manager-actions,.analysis-actions{display:grid;grid-template-columns:minmax(0,1fr) clamp(185px,24vw,360px);gap:clamp(8px,1.1vw,16px);margin-bottom:9px}
 .query-controls{display:flex;align-items:center;gap:8px;min-width:0}.query-controls .input[type="search"]{flex:1 1 auto;min-width:0}.query-controls select{flex:0 0 170px}.query-controls .primary{flex:0 0 auto;white-space:nowrap}
 .selection-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .results,.two-pane{grid-template-columns:minmax(0,1fr) clamp(185px,24vw,360px);gap:clamp(8px,1.1vw,16px)}
@@ -39,7 +39,7 @@
 <div class="app">
 <header class="topbar">
 <nav class="tabs">
-<button class="tab active" data-page="organizer">Organizer</button>
+<button class="tab active" data-page="manager">Manager</button>
 <button class="tab" data-page="duplicates">Duplicates</button>
 <button class="tab" data-page="conflicts">Conflicts</button>
 <button class="tab" data-page="structure">Structure</button>
@@ -64,10 +64,10 @@
 </aside>
 
 <section class="content card">
-<section class="page" data-page="organizer">
+<section class="page" data-page="manager">
 <div class="hero"><div><h2>Analisar antes de organizar</h2><p>Packages são classificados pelos resources reais e só são movidos depois do Preview do Plano.</p></div><div class="status">Análise concluída</div></div>
 <div class="stats"><article class="stat"><b>1.284</b><span>Packages</span></article><article class="stat"><b>1.161</b><span>Classificados</span></article><article class="stat"><b>38</b><span>Mistos</span></article><article class="stat"><b>79</b><span>Revisão</span></article><article class="stat"><b>6</b><span>Inválidos</span></article></div>
-<div class="organizer-actions"><div class="query-controls"><select class="input"><option>Todos</option><option>Classificados</option><option>Revisão</option></select><input class="input" type="search" placeholder="Buscar por nome ou Instance ID"></div><div class="selection-controls"><button class="secondary">Selecionar Tudo</button><button class="secondary">Selecionar Nenhum</button></div></div>
+<div class="manager-actions"><div class="query-controls"><select class="input"><option>Todos</option><option>Classificados</option><option>Revisão</option></select><input class="input" type="search" placeholder="Buscar por nome ou Instance ID"></div><div class="selection-controls"><button class="secondary">Selecionar Tudo</button><button class="secondary">Selecionar Nenhum</button></div></div>
 <div class="results">
 <div class="list">
 <div class="row active"><input class="check" type="checkbox" checked><div class="row-main"><strong>HairUltra_Long.package</strong><span>CAS › Hair · Female › YA-A</span></div><div class="row-side"><span>24,8 MB</span><i class="status-dot classified"></i></div></div>
@@ -146,7 +146,7 @@
 
 <section class="page hidden" data-page="restore">
 <div class="hero"><div><h2>Restore</h2><p>Pré-visualize e restaure uma organização anterior pelo manifesto.</p></div><div class="status">Raiz verificada</div></div>
-<div class="restore-grid" style="margin-top:12px"><div class="pane"><div class="manifest active"><strong>Organizer-20261003-014212.txt</strong><small>COMPLETE · 299 files</small></div><div class="manifest"><strong>Organizer-20261002-231044.txt</strong><small>COMPLETE · 1.112 files</small></div><div class="manifest"><strong>Quarantine-20261002-185401.json</strong><small>RESTORED · 2 files</small></div></div><div class="pane"><div class="preview-header"><h3>Preview da Restauração</h3><span class="badge ok">Roots correspondem</span></div><div class="meta"><div class="meta-row"><span>Raiz do manifesto</span><strong>C:\...\Mods\Packages</strong></div><div class="meta-row"><span>Arquivos rastreados</span><strong>299</strong></div><div class="meta-row"><span>Prontos</span><strong>299</strong></div><div class="meta-row"><span>Colisões</span><strong>0</strong></div></div><h4 class="section-title">Movimentos</h4><div class="restore-item"><code>CAS\Sliders\Body\Arms\Bloom_ArmTwist.package → Bloom_ArmTwist.package</code><span class="ok">Ready</span></div><div class="restore-item"><code>CAS\Sliders\Face\Nose\NoseTipHeight.package → NoseTipHeight.package</code><span class="ok">Ready</span></div><div class="restore-item"><code>CAS\Sliders\Jonha Sliders BASE.package → Jonha Sliders BASE.package</code><span class="ok">Ready</span></div><button class="primary" style="margin-top:12px;width:100%">Executar Restore</button></div></div>
+<div class="restore-grid" style="margin-top:12px"><div class="pane"><div class="manifest active"><strong>Manager-20261003-014212.txt</strong><small>COMPLETE · 299 files</small></div><div class="manifest"><strong>Manager-20261002-231044.txt</strong><small>COMPLETE · 1.112 files</small></div><div class="manifest"><strong>Quarantine-20261002-185401.json</strong><small>RESTORED · 2 files</small></div></div><div class="pane"><div class="preview-header"><h3>Preview da Restauração</h3><span class="badge ok">Roots correspondem</span></div><div class="meta"><div class="meta-row"><span>Raiz do manifesto</span><strong>C:\...\Mods\Packages</strong></div><div class="meta-row"><span>Arquivos rastreados</span><strong>299</strong></div><div class="meta-row"><span>Prontos</span><strong>299</strong></div><div class="meta-row"><span>Colisões</span><strong>0</strong></div></div><h4 class="section-title">Movimentos</h4><div class="restore-item"><code>CAS\Sliders\Body\Arms\Bloom_ArmTwist.package → Bloom_ArmTwist.package</code><span class="ok">Ready</span></div><div class="restore-item"><code>CAS\Sliders\Face\Nose\NoseTipHeight.package → NoseTipHeight.package</code><span class="ok">Ready</span></div><div class="restore-item"><code>CAS\Sliders\Jonha Sliders BASE.package → Jonha Sliders BASE.package</code><span class="ok">Ready</span></div><button class="primary" style="margin-top:12px;width:100%">Executar Restore</button></div></div>
 </section>
 </section>
 </main>

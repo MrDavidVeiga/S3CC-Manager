@@ -2,7 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
 
-const PREFS_KEY = "s3cc-organizer-preferences-v1";
+const PREFS_KEY = "s3cc-manager-preferences-v1";
 const UI_KEY = "s3cc-manager-catalog-ui-v1";
 const PAGE_SIZE = 250;
 
