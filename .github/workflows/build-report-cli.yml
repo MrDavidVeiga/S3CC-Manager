@@ -25,6 +25,8 @@ jobs:
       - name: Build frontend
         run: |
           npm install
+          node -e "const fs=require('fs');fs.writeFileSync('src-tauri/icons/manager-icon.png',Buffer.from(fs.readFileSync('src-tauri/icons/manager-icon.b64','utf8').trim(),'base64'))"
+          npm run tauri icon src-tauri/icons/manager-icon.png
           npm run build
 
       - name: Set up Rust
