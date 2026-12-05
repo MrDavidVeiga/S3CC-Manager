@@ -51,6 +51,7 @@ const I18N = {
     originalPath: "Current path",
     warnings: "Review notes",
     noDestination: "No automatic destination",
+    outsidePackages: "Outside Mods/Packages: this file stays where it is and is never moved.",
     noResults: "No packages match the current filters.",
     scanComplete: "Scan complete",
     scanFailed: "Scan failed",
@@ -521,6 +522,7 @@ const I18N = {
     originalPath: "Caminho atual",
     warnings: "Notas para revisão",
     noDestination: "Sem destino automático",
+    outsidePackages: "Fora de Mods/Packages: este arquivo fica onde está e nunca é movido.",
     noResults: "Nenhum package corresponde aos filtros atuais.",
     scanComplete: "Análise concluída",
     scanFailed: "Falha na análise",
@@ -990,6 +992,7 @@ const I18N = {
     originalPath: "Ruta actual",
     warnings: "Notas para revisión",
     noDestination: "Sin destino automático",
+    outsidePackages: "Fuera de Mods/Packages: este archivo se queda donde está y nunca se mueve.",
     noResults: "Ningún package coincide con los filtros actuales.",
     scanComplete: "Análisis completado",
     scanFailed: "Error en el análisis",
@@ -2452,12 +2455,29 @@ function t(key) {
   return I18N[state.language]?.[key] ?? I18N.en[key] ?? key;
 }
 
+// Mods scans can inspect Overrides and other sources, but only files inside
+// Packages are eligible for automatic organization.
+// A Mods root is recognized by its name or by scanned files under Packages\,
+// so copies such as "Mods - Copy" are handled too.
+let modsRootCache = { items: null, folder: null, value: false };
+function scanRootIsModsRoot() {
+  if (modsRootCache.items === state.items && modsRootCache.folder === state.folder) {
+    return modsRootCache.value;
+  }
+  const value = /[\\/]Mods[\\/]*$/i.test(state.folder || "") ||
+    (state.items || []).some((entry) => /^Packages[\\/]/i.test(String(entry.relativePath || "")));
+  modsRootCache = { items: state.items, folder: state.folder, value };
+  return value;
+}
+
+function isOutsidePackages(item) {
+  return scanRootIsModsRoot() &&
+    !/^Packages[\\/]/i.test(String(item?.relativePath || ""));
+}
+
 function eligibleForPlan(item) {
   if (!item?.path || item.status !== "classified" || !item.destinationPath) return false;
-  // Mods scans can inspect Overrides and other sources, but only files inside
-  // Packages are eligible for automatic organization.
-  if (/[\\/]Mods[\\/]*$/i.test(state.folder || "") &&
-      !/^Packages[\\/]/i.test(String(item.relativePath || ""))) return false;
+  if (isOutsidePackages(item)) return false;
   return item.classificationConfidence === "high" || item.classificationConfidence === "manual";
 }
 
@@ -5659,17 +5679,18 @@ function renderPreview() {
   appendMeta(meta, t("usageCategories"), item.usageCategories);
   appendMeta(meta, t("resources"), `${item.resourceCount} · ${(item.resourceTypes || []).join(", ")}`);
   appendMeta(meta, t("originalPath"), item.relativePath);
-  appendMeta(meta, t("suggestedDestination"), item.destinationPath || t("noDestination"));
+  const outsidePackages = isOutsidePackages(item);
+  appendMeta(meta, t("suggestedDestination"), outsidePackages ? t("outsidePackages") : (item.destinationPath || t("noDestination")));
   appendMeta(meta, t("classificationReason"), item.classificationReason);
   const localMetadata = metadataForItem(item);
   appendMeta(meta, t("tags"), localMetadata?.tags);
   appendMeta(meta, t("testStatus"), localMetadata?.testStatus);
   if (localMetadata?.favorite) appendMeta(meta, t("favorite"), "★");
 
-  if (!item.destinationPath && item.candidateDestinations?.length) {
+  if (!outsidePackages && !item.destinationPath && item.candidateDestinations?.length) {
     appendMeta(meta, t("possibleDestinations"), item.candidateDestinations);
   }
-  if (!eligibleForPlan(item)) {
+  if (!outsidePackages && !eligibleForPlan(item)) {
     appendMeta(meta, t("organizationPlan"), t("notEligible"));
   }
 
@@ -5706,7 +5727,7 @@ function renderPreview() {
   }
 
   const existingManual = manualClassificationForItem(item);
-  if (item.status !== "invalid" && (!eligibleForPlan(item) || existingManual || (item.detectedFrom || []).includes("ManualReview"))) {
+  if (item.status !== "invalid" && !outsidePackages && (!eligibleForPlan(item) || existingManual || (item.detectedFrom || []).includes("ManualReview"))) {
     const review = document.createElement("div");
     review.className = "manual-review-box";
     const title = document.createElement("strong");

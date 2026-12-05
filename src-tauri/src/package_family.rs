@@ -17,6 +17,17 @@ pub const TYPE_MANIFEST: u32 = 0x73E9_3EEB;
 pub const TYPE_FBLN: u32 = 0xB52F_5055;
 pub const TYPE_PTRN: u32 = 0xD4D9_FBE5;
 
+// Build-mode catalog resources that are not OBJD (fences, roofs, stairs...).
+pub const TYPE_CFEN: u32 = 0x0418_FE2A; // fence
+pub const TYPE_CSTR: u32 = 0x049C_A4CD; // stairs
+pub const TYPE_CRAL: u32 = 0x04C5_8103; // railing
+pub const TYPE_CTPT: u32 = 0x04ED_4BB2; // terrain paint
+pub const TYPE_CFIR: u32 = 0x04F3_CC01; // fireplace
+pub const TYPE_CCFP: u32 = 0x0A36_F07A; // fountain / pool
+pub const TYPE_CFND: u32 = 0x316C_78F2; // foundation
+pub const TYPE_CRST: u32 = 0x91ED_BD3E; // roof style
+pub const TYPE_CRMT: u32 = 0xF1ED_BD86; // roof pattern
+
 #[derive(Debug, Clone)]
 pub struct PackageFamilyClassification {
     pub main_category: String,
@@ -72,6 +83,39 @@ fn classification(
     }
 }
 
+/// Build catalog families detected from non-OBJD catalog resources.
+fn build_catalog_candidates(
+    types: &BTreeSet<u32>,
+    language: AppLanguage,
+) -> Vec<PackageFamilyClassification> {
+    let families: [(&[u32], &[&str], (&str, &str, &str)); 8] = [
+        (&[TYPE_CFEN], &["CFEN"], ("Fences", "Cercas", "Vallas")),
+        (&[TYPE_CRAL], &["CRAL"], ("Railings", "Corrimãos", "Barandillas")),
+        (&[TYPE_CSTR], &["CSTR"], ("Stairs", "Escadas", "Escaleras")),
+        (&[TYPE_CRST, TYPE_CRMT], &["CRST", "CRMT"], ("Roofs", "Telhados", "Tejados")),
+        (&[TYPE_CTPT], &["CTPT"], ("Terrain Paints", "Pinturas de Terreno", "Pinturas de Terreno")),
+        (&[TYPE_CFIR], &["CFIR"], ("Fireplaces", "Lareiras", "Chimeneas")),
+        (&[TYPE_CFND], &["CFND"], ("Foundations", "Fundações", "Cimientos")),
+        (&[TYPE_CCFP], &["CCFP"], ("Fountains & Pools", "Fontes e Piscinas", "Fuentes y Piscinas")),
+    ];
+    let root = localized(language, "Build", "Construção", "Construcción");
+    let mut out = Vec::new();
+    for (type_ids, labels, (en, pt, es)) in families {
+        let detected = type_ids
+            .iter()
+            .zip(labels.iter())
+            .filter(|(type_id, _)| types.contains(*type_id))
+            .map(|(_, label)| *label)
+            .collect::<Vec<_>>();
+        if detected.is_empty() {
+            continue;
+        }
+        let sub = localized(language, en, pt, es);
+        out.push(classification(root, Some(sub), vec![root, sub], detected));
+    }
+    out
+}
+
 fn has_any(types: &BTreeSet<u32>, candidates: &[u32]) -> bool {
     candidates.iter().any(|resource_type| types.contains(resource_type))
 }
@@ -116,6 +160,15 @@ pub fn classify_package_family(
             ],
             vec!["S3SA"],
         ));
+    }
+
+    // Build catalog resources are authoritative for their package.
+    let build = build_catalog_candidates(types, language);
+    if build.len() == 1 {
+        return PackageFamilyResult::Classified(build.into_iter().next().unwrap());
+    }
+    if build.len() > 1 {
+        return PackageFamilyResult::Ambiguous(build);
     }
 
     let mut candidates = Vec::new();
@@ -250,6 +303,32 @@ mod tests {
 
     fn set(values: &[u32]) -> BTreeSet<u32> {
         values.iter().copied().collect()
+    }
+
+    #[test]
+    fn fence_catalog_is_classified_as_build_fences() {
+        let result = classify_package_family(&set(&[TYPE_CFEN, TYPE_IMG, TYPE_STBL]), AppLanguage::Pt);
+        let PackageFamilyResult::Classified(classification) = result else {
+            panic!("expected a fence classification");
+        };
+        assert_eq!(classification.folder_parts, vec!["Construção", "Cercas"]);
+        assert_eq!(classification.detected_from, vec!["CFEN"]);
+    }
+
+    #[test]
+    fn roof_style_and_pattern_share_one_folder() {
+        let result = classify_package_family(&set(&[TYPE_CRST, TYPE_CRMT, TYPE_IMG]), AppLanguage::En);
+        let PackageFamilyResult::Classified(classification) = result else {
+            panic!("expected a roof classification");
+        };
+        assert_eq!(classification.folder_parts, vec!["Build", "Roofs"]);
+        assert_eq!(classification.detected_from, vec!["CRST", "CRMT"]);
+    }
+
+    #[test]
+    fn different_build_catalogs_need_review() {
+        let result = classify_package_family(&set(&[TYPE_CFEN, TYPE_CSTR]), AppLanguage::En);
+        assert!(matches!(result, PackageFamilyResult::Ambiguous(candidates) if candidates.len() == 2));
     }
 
     #[test]

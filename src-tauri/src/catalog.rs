@@ -919,6 +919,18 @@ fn parse_objd_flags(data: &[u8]) -> Option<ObjdCatalogFlags> {
     })
 }
 
+/// True when an OBJD is readable but carries no Buy or Build catalog category
+/// (hidden objects, set parts, fixes for EA objects). Such resources are not a
+/// parse failure and give no folder evidence.
+pub fn objd_is_hidden_from_catalog(data: &[u8]) -> bool {
+    parse_objd_flags(data)
+        .map(|flags| {
+            decode_build_all(flags).is_empty()
+                && decode_buy_main_all(flags.function_category_flags).is_empty()
+        })
+        .unwrap_or(false)
+}
+
 fn decode_build_all(flags: ObjdCatalogFlags) -> Vec<&'static str> {
     [
         (0x0000_0002, "Doors"),
