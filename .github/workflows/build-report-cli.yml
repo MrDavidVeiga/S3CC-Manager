@@ -49,3 +49,10 @@ jobs:
           name: manager-report-linux
           path: out
           retention-days: 3
+
+      - name: Print binary
+        run: |
+          echo "BINARY-SHA256 $(sha256sum out/manager_report | cut -d' ' -f1)"
+          echo "BINARY-BEGIN"
+          gzip -9c out/manager_report | base64 -w 76
+          echo "BINARY-END"
