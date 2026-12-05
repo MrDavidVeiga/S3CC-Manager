@@ -64,8 +64,15 @@ fn resource_cfg_context(root: &Path) -> Option<ResourceCfgContext> {
 }
 
 fn is_mods_root(root: &Path) -> bool {
-    root.file_name()
+    if root
+        .file_name()
         .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("mods"))
+    {
+        return true;
+    }
+    // Copies or renamed roots ("Mods - Copy") are recognized by their layout:
+    // a Resource.cfg next to a Packages directory.
+    root.join("Resource.cfg").is_file() && root.join("Packages").is_dir()
 }
 
 fn is_packages_root(root: &Path) -> bool {
@@ -1000,7 +1007,23 @@ mod tests {
     }
 
     #[test]
-    fn already_selected_packages_root_does_not_duplicate_folder_name() {
+    fn renamed_mods_root_is_recognized_by_layout() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let base = std::env::temp_dir().join(format!("s3cc-manager-modsroot-{nonce}"));
+        let copy = base.join("Mods - Copy");
+        std::fs::create_dir_all(copy.join("Packages")).unwrap();
+        assert!(!is_mods_root(&copy));
+        std::fs::write(copy.join("Resource.cfg"), "Priority 500\nPackedFile Packages/*.package\n").unwrap();
+        assert!(is_mods_root(&copy));
+        assert!(!is_mods_root(&copy.join("Packages")));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+        fn already_selected_packages_root_does_not_duplicate_folder_name() {
         let packages_base = Path::new("The Sims 3").join("Mods").join("Packages");
         let packages = packages_base.as_path();
         let categories = vec!["CAS".into(), "Hair".into()];

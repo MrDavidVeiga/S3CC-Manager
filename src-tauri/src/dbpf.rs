@@ -8,6 +8,11 @@ use std::{
 };
 
 const MAGIC_DBPF: u32 = 0x4650_4244;
+/// "DBPP": protected/encrypted packages downloaded from the EA Store (DCCache
+/// content). The game only loads them through its own cache, never from Mods.
+const MAGIC_DBPP: u32 = 0x5050_4244;
+/// Stable error text used to recognize encrypted Store packages.
+pub const ENCRYPTED_STORE_PACKAGE_ERROR: &str = "encrypted EA Store package (DBPP)";
 const INDEX_VERSION: u32 = 3;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -92,6 +97,9 @@ impl Package {
 
         let mut file = File::open(path).with_context(|| format!("open {}", path.display()))?;
         let magic = file.read_u32::<LittleEndian>()?;
+        if magic == MAGIC_DBPP {
+            bail!(ENCRYPTED_STORE_PACKAGE_ERROR);
+        }
         let major = file.read_u32::<LittleEndian>()?;
         let minor = file.read_u32::<LittleEndian>()?;
 
@@ -250,6 +258,21 @@ impl Package {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn encrypted_store_package_is_reported() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let path = std::env::temp_dir().join(format!("s3cc-manager-dbpp-{nonce}.package"));
+        let mut bytes = b"DBPP".to_vec();
+        bytes.resize(128, 0xA5);
+        std::fs::write(&path, bytes).unwrap();
+        let error = super::Package::load(&path).err().expect("DBPP must not load").to_string();
+        let _ = std::fs::remove_file(&path);
+        assert_eq!(error, super::ENCRYPTED_STORE_PACKAGE_ERROR);
+    }
+
     use super::*;
 
     #[test]

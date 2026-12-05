@@ -1286,6 +1286,12 @@ fn localized_warning(language: AppLanguage, key: &str) -> &'static str {
         (AppLanguage::En, "family_ambiguous") => "The package contains multiple authoritative resource families and needs review.",
         (AppLanguage::Pt, "family_ambiguous") => "O package contém várias famílias de resources autoritativas e precisa de revisão.",
         (AppLanguage::Es, "family_ambiguous") => "El package contiene varias familias de resources autoritativas y necesita revisión.",
+        (AppLanguage::En, "hidden_objd") => "OBJD resources without a Buy/Build catalog category (hidden objects or fixes) were ignored for classification.",
+        (AppLanguage::Pt, "hidden_objd") => "Resources OBJD sem categoria de Compra/Construção (objetos ocultos ou correções) foram ignorados na classificação.",
+        (AppLanguage::Es, "hidden_objd") => "Se ignoraron en la clasificación los resources OBJD sin categoría de Compra/Construcción (objetos ocultos o correcciones).",
+        (AppLanguage::En, "encrypted_store") => "Encrypted EA Store package (DBPP). The game does not load it from Mods; install the item through the launcher or use the .Sims3Pack.",
+        (AppLanguage::Pt, "encrypted_store") => "Package criptografado da Store da EA (DBPP). O jogo não o carrega da pasta Mods; instale o item pelo launcher ou use o .Sims3Pack.",
+        (AppLanguage::Es, "encrypted_store") => "Package cifrado de la Store de EA (DBPP). El juego no lo carga desde Mods; instala el objeto desde el launcher o usa el .Sims3Pack.",
         _ => "Unknown",
     }
 }
@@ -1312,6 +1318,7 @@ fn scan_one(
     let package = match Package::load(path) {
         Ok(package) => package,
         Err(error) => {
+            let encrypted_store = error.to_string() == crate::dbpf::ENCRYPTED_STORE_PACKAGE_ERROR;
             return ScanPackageItem {
                 id,
                 name,
@@ -1323,7 +1330,7 @@ fn scan_one(
                 resource_types: Vec::new(),
                 instances: Vec::new(),
                 scripted: false,
-                content_source: "unknown".to_string(),
+                content_source: if encrypted_store { "the_sims_3_store" } else { "unknown" }.to_string(),
                 source_confidence: None,
                 status: "invalid".to_string(),
                 classification_confidence: "low".to_string(),
@@ -1342,7 +1349,11 @@ fn scan_one(
                 candidate_destinations: Vec::new(),
                 classifications: Vec::new(),
                 classification_reason: None,
-                warnings: vec![error.to_string()],
+                warnings: vec![if encrypted_store {
+                    localized_warning(language, "encrypted_store").to_string()
+                } else {
+                    error.to_string()
+                }],
             };
         }
     };
@@ -1353,6 +1364,8 @@ fn scan_one(
     let mut classifications = Vec::new();
     let mut warnings = Vec::new();
     let mut catalog_resource_count = 0usize;
+    let mut hidden_objd_count = 0usize;
+    let mut objd_with_evidence = 0usize;
 
     for entry in &package.entries {
         type_ids.insert(entry.type_id);
@@ -1366,7 +1379,19 @@ fn scan_one(
 
         match package.data(entry) {
             Ok(data) => match classify_resource(entry.type_id, &data, language) {
-                Some(classification) => classifications.push(classification),
+                Some(classification) => {
+                    if entry.type_id == TYPE_OBJD {
+                        objd_with_evidence += 1;
+                    }
+                    classifications.push(classification)
+                }
+                None if entry.type_id == TYPE_OBJD
+                    && crate::catalog::objd_is_hidden_from_catalog(&data) =>
+                {
+                    // Readable OBJD without catalog placement: not evidence.
+                    hidden_objd_count += 1;
+                    catalog_resource_count -= 1;
+                }
                 None => warnings.push(format!(
                     "{} {}",
                     localized_warning(language, "parse"),
@@ -1374,6 +1399,21 @@ fn scan_one(
                 )),
             },
             Err(error) => warnings.push(format!("{}: {error}", entry.key_string())),
+        }
+    }
+
+    if hidden_objd_count > 0 {
+        warnings.push(format!(
+            "{} ({hidden_objd_count})",
+            localized_warning(language, "hidden_objd")
+        ));
+        let objd_label = resource_type_label(TYPE_OBJD);
+        if objd_with_evidence == 0
+            && !package.entries.iter().any(|entry| {
+                entry.type_id == TYPE_OBJD && warnings.iter().any(|w| w.ends_with(&entry.key_string()))
+            })
+        {
+            detected_from.remove(&objd_label);
         }
     }
 
@@ -1660,7 +1700,9 @@ fn physical_destination_parts(root: &Path, parts: &[String]) -> Vec<String> {
     {
         parts.remove(usize::from(has_packages_prefix));
     }
-    if root.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("Mods"))
+    let mods_root = root.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("Mods"))
+        || (root.join("Resource.cfg").is_file() && root.join("Packages").is_dir());
+    if mods_root
         && !has_packages_prefix && !parts.is_empty()
     {
         parts.insert(0, "Packages".to_string());
