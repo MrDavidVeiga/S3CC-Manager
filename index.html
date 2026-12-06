@@ -24,9 +24,8 @@
       </header>
       <header class="topbar winui-navview">
         <div class="tabs input-mode-switch topbar-mode-switcher" role="tablist">
-          <button class="mode-btn active" data-tab="manager" data-i18n="manager" type="button" aria-selected="true">Manager</button>
-          <button class="mode-btn" data-tab="duplicates" data-i18n="duplicates" type="button" aria-selected="false">Duplicates</button>
-          <button class="mode-btn" data-tab="conflicts" data-i18n="conflicts" type="button" aria-selected="false">Conflicts</button>
+          <button class="mode-btn active" data-tab="manager" data-i18n="manager" type="button" aria-selected="true">Organize</button>
+          <button class="mode-btn" data-tab="dashboard" data-i18n="dashboard" type="button" aria-selected="false">Cleanup</button>
           <button class="mode-btn" data-tab="structure" data-i18n="structure" type="button" aria-selected="false">Structure</button>
           <button class="mode-btn" data-tab="tools" data-i18n="tools" type="button" aria-selected="false">Tools</button>
           <button class="mode-btn hidden" data-tab="catalog" data-i18n="catalog" type="button">Catalog</button>
@@ -209,6 +208,66 @@
             </div>
           </section>
 
+          <section id="page-dashboard" class="tool-page hidden dashboard-page">
+            <div class="hero">
+              <div>
+                <h2 data-i18n="dashboard">Cleanup</h2>
+                <p data-i18n="dashboardIntro">Every package in one list, colored by what needs attention. Select packages and move them to quarantine without deleting anything.</p>
+              </div>
+              <div id="dashboard-state" class="scan-state"></div>
+            </div>
+
+            <div class="dashboard-toolbar analysis-toolbar-grid">
+              <div class="analysis-query-controls">
+                <input id="dashboard-search" class="text-input analysis-search-input" type="search" autocomplete="off" spellcheck="false" />
+                <select id="dashboard-filter" class="text-input analysis-filter-input"></select>
+              </div>
+            </div>
+
+            <div id="dashboard-summary" class="dashboard-summary"></div>
+
+            <div id="dashboard-empty" class="empty">
+              <span data-i18n="dashboardEmpty">Scan a Mods folder to see every package and its state.</span>
+            </div>
+
+            <div id="dashboard-results" class="dashboard-results hidden">
+              <div class="dashboard-list-head">
+                <label class="dashboard-check"><input id="dashboard-select-visible" type="checkbox" /></label>
+                <span data-i18n="dashboardColPackage">Package</span>
+                <span data-i18n="dashboardColFolder">Folder</span>
+                <span data-i18n="dashboardColType">Type</span>
+                <span data-i18n="dashboardColSize">Size</span>
+                <span data-i18n="dashboardColState">State</span>
+                <span data-i18n="dashboardColAction">Recommendation</span>
+              </div>
+              <div id="dashboard-list" class="dashboard-list" aria-live="polite"></div>
+            </div>
+
+            <div id="dashboard-legend" class="dashboard-legend"></div>
+
+            <details id="dashboard-loading" class="dashboard-loading">
+              <summary data-i18n="dashboardLoadingTitle">Game loading and Resource.cfg</summary>
+              <div class="dashboard-loading-body">
+
+              <div class="tool-actions"><button id="tools-health-run" class="primary-btn" type="button" data-i18n="analyzeHealth">Analyze Health</button></div>
+              <div id="tools-health-summary" class="stats tools-stats"></div>
+              <div class="tools-grid two">
+                <section class="tools-card"><h3 data-i18n="resourceCfgViewer">Resource.cfg Viewer / Load Order</h3><div id="tools-resourcecfg"></div></section>
+                <section class="tools-card"><h3 data-i18n="healthFindings">Health Findings</h3><div id="tools-health-findings" class="tools-list"></div></section>
+              </div>
+            
+              </div>
+            </details>
+
+            <div class="analysis-footer-actions dashboard-actions">
+              <span id="dashboard-selection" class="dashboard-selection"></span>
+              <button id="dashboard-export-btn" class="secondary-btn" type="button" data-i18n="exportAuditReport">Export Report</button>
+              <button id="dashboard-apply-btn" class="secondary-btn" type="button">Apply Recommendations</button>
+              <button id="dashboard-clear-btn" class="secondary-btn" type="button" data-i18n="clearSelection">Clear Selection</button>
+              <button id="dashboard-quarantine-btn" class="danger-btn" type="button" data-i18n="dashboardQuarantine">Move to Quarantine</button>
+            </div>
+          </section>
+
           <section id="page-duplicates" class="tool-page hidden duplicates-page">
             <div class="hero">
               <div>
@@ -370,14 +429,13 @@
             <div class="hero">
               <div>
                 <h2 data-i18n="tools">Tools</h2>
-                <p data-i18n="toolsIntro">Profiles, health, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.</p>
+                <p data-i18n="toolsIntro">Profiles, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.</p>
               </div>
               <div id="tools-state" class="scan-state"></div>
             </div>
 
             <div class="tools-subtabs" role="tablist">
               <button class="secondary-btn tools-subtab" data-tools-tab="profiles" data-i18n="profilesRules" type="button">Profiles</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="health" data-i18n="healthResourceCfg" type="button">Health</button>
               <button class="secondary-btn tools-subtab" data-tools-tab="snapshots" data-i18n="snapshotsCompare" type="button">Snapshots</button>
               <button class="secondary-btn tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button">Inbox</button>
               <button class="secondary-btn tools-subtab" data-tools-tab="metadata" data-i18n="metadataGroups" type="button">Metadata</button>
@@ -420,15 +478,6 @@
                   </div>
                   <div id="tools-rules-list" class="tools-list"></div>
                 </section>
-              </div>
-            </div>
-
-            <div id="tools-health" class="tools-panel hidden">
-              <div class="tool-actions"><button id="tools-health-run" class="primary-btn" type="button" data-i18n="analyzeHealth">Analyze Health</button></div>
-              <div id="tools-health-summary" class="stats tools-stats"></div>
-              <div class="tools-grid two">
-                <section class="tools-card"><h3 data-i18n="resourceCfgViewer">Resource.cfg Viewer / Load Order</h3><div id="tools-resourcecfg"></div></section>
-                <section class="tools-card"><h3 data-i18n="healthFindings">Health Findings</h3><div id="tools-health-findings" class="tools-list"></div></section>
               </div>
             </div>
 
