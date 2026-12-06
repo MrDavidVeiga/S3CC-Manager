@@ -158,6 +158,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item "${{ steps.locate_windows.outputs.artifact_path }}" (Join-Path $stage "${{ matrix.packaged_binary }}")
           Copy-Item "README.md" (Join-Path $stage "README.md")
+          Copy-Item "LICENSE.txt" (Join-Path $stage "LICENSE.txt")
+          Copy-Item "THIRD-PARTY-NOTICES.md" (Join-Path $stage "THIRD-PARTY-NOTICES.md")
+          foreach ($required in @("LICENSE.txt", "THIRD-PARTY-NOTICES.md")) {
+            if (-not (Test-Path (Join-Path $stage $required))) { throw "Missing $required in portable package" }
+          }
           Copy-Item "docs/RELEASE-NOTES-v1.0.0-BETA2.md" (Join-Path $stage "RELEASE-NOTES.md")
 
           $zip = "VeigasS3CCManager_v1.0.0_Beta2_${{ matrix.release_slug }}.zip"
@@ -175,6 +180,11 @@ jobs:
           cp "${{ steps.locate_unix.outputs.artifact_path }}" "$stage/${{ matrix.packaged_binary }}"
           chmod +x "$stage/${{ matrix.packaged_binary }}"
           cp README.md "$stage/README.md"
+          cp LICENSE.txt "$stage/LICENSE.txt"
+          cp THIRD-PARTY-NOTICES.md "$stage/THIRD-PARTY-NOTICES.md"
+          for required in LICENSE.txt THIRD-PARTY-NOTICES.md; do
+            [[ -f "$stage/$required" ]] || { echo "Missing $required in portable package" >&2; exit 1; }
+          done
           cp docs/RELEASE-NOTES-v1.0.0-BETA2.md "$stage/RELEASE-NOTES.md"
 
           zip_name="VeigasS3CCManager_v1.0.0_Beta2_${{ matrix.release_slug }}.zip"
