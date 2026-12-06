@@ -297,6 +297,9 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
+    reorganizeTitle: "Organize again?",
+    reorganizeMessage: "The quarantine freed {packages} package(s) in Manager Review and emptied {folders} folder(s). Scan again and organize what can now be placed? You will see the plan before anything moves.",
+    reorganizeAction: "Organize Again",
     planToReview: "To Manager Review",
     goesToReview: "Goes to Manager Review",
     busyPlanTitle: "Preparing the plan…",
@@ -878,6 +881,9 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
+    reorganizeTitle: "Organizar de novo?",
+    reorganizeMessage: "A quarentena liberou {packages} pacote(s) na Manager Review e esvaziou {folders} pasta(s). Analisar de novo e organizar o que agora pode ser colocado no lugar? Você vai ver o plano antes de qualquer mudança.",
+    reorganizeAction: "Organizar de Novo",
     planToReview: "Para Manager Review",
     goesToReview: "Vai para Manager Review",
     busyPlanTitle: "Preparando o plano…",
@@ -1458,6 +1464,9 @@ const I18N = {
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
+    reorganizeTitle: "¿Organizar de nuevo?",
+    reorganizeMessage: "La cuarentena liberó {packages} paquete(s) en Manager Review y vació {folders} carpeta(s). ¿Analizar de nuevo y organizar lo que ahora se puede colocar? Verás el plan antes de que se mueva nada.",
+    reorganizeAction: "Organizar de Nuevo",
     planToReview: "A Manager Review",
     goesToReview: "Va a Manager Review",
     busyPlanTitle: "Preparando el plan…",
@@ -3075,6 +3084,8 @@ async function executeQuarantine() {
   if (!state.folder || !state.quarantinePlan?.canExecute || !state.quarantineSelected.size || state.quarantineBusy || analysisReadsBusy()) return;
   state.quarantineBusy = true;
   renderDuplicatesPreview();
+  const freedContext = quarantineFreedContext([...state.quarantineSelected]);
+  let rescanned = false;
   try {
     const result = await invoke("execute_quarantine", {
       folder: state.folder,
@@ -3089,6 +3100,7 @@ async function executeQuarantine() {
     await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
     state.quarantineBusy = false;
     await scanFolder(false, true);
+    rescanned = true;
   } catch (error) {
     state.duplicatesError = String(error);
   } finally {
@@ -3097,6 +3109,86 @@ async function executeQuarantine() {
     el.confirmModal.classList.add("hidden");
     render();
   }
+  if (rescanned) offerReorganizeAfterQuarantine(freedContext);
+}
+
+const REVIEW_FOLDER = "Manager Review";
+
+function inReviewFolder(item) {
+  const relative = normalizeRelativeText(item?.relativePath);
+  const review = REVIEW_FOLDER.toLowerCase();
+  return relative.startsWith(`${review}\\`) || relative.includes(`\\${review}\\`);
+}
+
+function parentFolderKey(relativePath) {
+  const normalized = normalizeRelativeText(relativePath);
+  const index = normalized.lastIndexOf("\\");
+  return index > 0 ? normalized.slice(0, index) : "";
+}
+
+// Before quarantine: the copies paired with what is removed, and their folders.
+function quarantineFreedContext(paths) {
+  const removed = new Set(paths.map(dashboardPathKey));
+  const partners = new Set();
+  for (const group of dashboardDuplicateGroups()) {
+    const members = group.members || [];
+    if (!members.some((member) => removed.has(dashboardPathKey(member.path)))) continue;
+    for (const member of members) {
+      if (!removed.has(dashboardPathKey(member.path))) partners.add(dashboardPathKey(member.path));
+    }
+  }
+  for (const finding of state.conflictsAnalysis?.findings || []) {
+    const left = dashboardPathKey(finding.left?.path);
+    const right = dashboardPathKey(finding.right?.path);
+    if (removed.has(left) && !removed.has(right)) partners.add(right);
+    if (removed.has(right) && !removed.has(left)) partners.add(left);
+  }
+  const folders = new Set();
+  for (const item of state.items || []) {
+    if (removed.has(dashboardPathKey(item.path))) {
+      const folder = parentFolderKey(item.relativePath);
+      if (folder) folders.add(folder);
+    }
+  }
+  return { partners, folders };
+}
+
+// After quarantine and the new scan: ask to organize again when something was freed.
+function offerReorganizeAfterQuarantine(context) {
+  if (!context || !state.items?.length) return;
+  const freed = state.items.filter((item) =>
+    context.partners.has(dashboardPathKey(item.path)) && inReviewFolder(item) && eligibleForPlan(item)
+  );
+  const occupied = new Set(state.items.map((item) => parentFolderKey(item.relativePath)));
+  const emptied = [...context.folders].filter((folder) =>
+    ![...occupied].some((used) => used === folder || used.startsWith(`${folder}\\`))
+  );
+  if (!freed.length && !emptied.length) return;
+  state.pendingAction = "reorganize";
+  el.confirmTitle.textContent = t("reorganizeTitle");
+  el.confirmMessage.textContent = t("reorganizeMessage")
+    .replace("{packages}", String(freed.length))
+    .replace("{folders}", String(emptied.length));
+  el.confirmActionBtn.textContent = t("reorganizeAction");
+  el.confirmModal.classList.remove("hidden");
+  el.confirmModal.setAttribute("aria-hidden", "false");
+}
+
+// Selects everything Organize can place and opens the plan; nothing moves
+// until the plan is confirmed.
+async function reorganizeAfterCleanup() {
+  state.pendingAction = "";
+  el.confirmModal.classList.add("hidden");
+  el.confirmModal.setAttribute("aria-hidden", "true");
+  state.selectedForPlan = new Set(state.items.filter(eligibleForPlan).map((item) => item.id));
+  state.plan = null;
+  state.tab = "manager";
+  render();
+  // The duplicate/conflict pass that follows a scan must finish first.
+  for (let waited = 0; analysisReadsBusy() && waited < 120000; waited += 250) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  if (state.selectedForPlan.size) await buildPlan();
 }
 
 function openDuplicateDetails() {
@@ -7448,6 +7540,7 @@ el.confirmActionBtn.addEventListener("click", async () => {
   if (state.pendingAction === "organize") await executeOrganization();
   else if (state.pendingAction === "restore") await executeRestore();
   else if (state.pendingAction === "quarantine") await executeQuarantine();
+  else if (state.pendingAction === "reorganize") await reorganizeAfterCleanup();
   else if (state.pendingAction === "clear_cache") {
     await clearAnalysisCache();
     state.pendingAction = "";
