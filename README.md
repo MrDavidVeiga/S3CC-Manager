@@ -13,7 +13,7 @@ The Manager is designed around six independent views:
 - **Tools** — profiles/rules, protected folders, package metadata, health/Resource.cfg, snapshots, folder comparison, Inbox/New CC, groups, technical search, side-by-side comparison, conservative dependencies, Sims3Pack→Package conversion and unified history.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
-The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. S3PI is used only as technical reference for known The Sims 3 resource/category information; S3PI code is not embedded as a dependency.
+The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.
 
 ## Safety principles
 
@@ -214,3 +214,12 @@ Still pending before release:
 - large mixed Mods-folder performance testing;
 - additional authoritative package-family classifiers only when real samples prove safe resource-level rules;
 - portable/release workflows after runtime validation.
+
+## License and credits
+
+Veiga's S3CC Manager is released under the [MIT License](LICENSE.txt) — Copyright (c) 2026 Veiga Sims.
+
+- **Kitlith** and **Ticki** — the RefPack decompressor is adapted from Kitlith's [sims3-rs](https://github.com/kitlith/sims3-rs) (MIT).
+- **Peter L Jones** — [s3pi](https://sourceforge.net/projects/sims3tools/), the reference for the package format, catalog types and Buy/Build categories.
+
+See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for details.
