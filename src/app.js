@@ -4383,8 +4383,9 @@ function renderStructure() {
   el.structureCurrentPath.title = el.structureCurrentPath.textContent;
 
   const locked = structureLocked();
+  // The root's parent path is "" (empty but valid): only null means "no parent".
   el.structureUpBtn.disabled =
-    !hasRoot || locked || !listing?.parentRelativePath;
+    !hasRoot || locked || listing?.parentRelativePath == null;
   el.structureRefreshBtn.disabled = !hasRoot || locked;
   const readOnly = workspaceReadOnly();
   el.structureCreateBtn.disabled = !hasRoot || locked || readOnly;
