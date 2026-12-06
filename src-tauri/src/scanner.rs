@@ -29,6 +29,9 @@ pub struct ScanPackageItem {
     pub path: String,
     pub relative_path: String,
     pub file_size: u64,
+    /// Last modification time (Unix ms), used to prefer newer copies.
+    #[serde(default)]
+    pub modified_ms: Option<u64>,
     pub resource_count: usize,
     pub catalog_resource_count: usize,
     pub resource_types: Vec<String>,
@@ -1328,7 +1331,13 @@ fn scan_one(
         .unwrap_or("package")
         .to_string();
     let id = path.to_string_lossy().to_string();
-    let file_size = fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    let metadata = fs::metadata(path).ok();
+    let file_size = metadata.as_ref().map(|m| m.len()).unwrap_or(0);
+    let modified_ms = metadata
+        .as_ref()
+        .and_then(|m| m.modified().ok())
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|duration| duration.as_millis() as u64);
 
     let package = match Package::load(path) {
         Ok(package) => package,
@@ -1340,6 +1349,7 @@ fn scan_one(
                 path: path.to_string_lossy().to_string(),
                 relative_path: relative,
                 file_size,
+                modified_ms,
                 resource_count: 0,
                 catalog_resource_count: 0,
                 resource_types: Vec::new(),
@@ -1672,6 +1682,7 @@ fn scan_one(
         path: path.to_string_lossy().to_string(),
         relative_path: relative,
         file_size,
+        modified_ms,
         resource_count: package.entries.len(),
         catalog_resource_count,
         resource_types: type_set.into_iter().collect(),
@@ -1775,28 +1786,83 @@ pub fn scan_packages_core(
         crate::cache::FingerprintCache::default()
     };
 
-    for (index, path) in package_paths.iter().enumerate() {
-        if let Some(kind) = operation_kind {
-            if operation::is_cancelled(kind) {
-                if fill_fingerprints {
-                    let _ = crate::cache::save_cache(&root, &fingerprint_cache);
-                }
-                return Err(CANCELLED_ERROR.to_string());
+    // Packages are read in parallel; results keep the sorted path order.
+    let workers = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(4)
+        .clamp(1, 6)
+        .min(package_paths.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let processed = std::sync::atomic::AtomicUsize::new(0);
+    let cancelled = std::sync::atomic::AtomicBool::new(false);
+    type Fingerprint = Option<(String, crate::cache::CachedPackage, bool)>;
+    let mut slots: Vec<Option<(ScanPackageItem, Fingerprint)>> =
+        (0..package_paths.len()).map(|_| None).collect();
+    let cache_snapshot = &fingerprint_cache;
+
+    let worker_results = std::thread::scope(|scope| {
+        let handles = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut local_sliders = HashSet::<u64>::new();
+                    let mut local = Vec::new();
+                    loop {
+                        if let Some(kind) = operation_kind {
+                            if operation::is_cancelled(kind) {
+                                cancelled.store(true, std::sync::atomic::Ordering::Relaxed);
+                                break;
+                            }
+                        }
+                        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(path) = package_paths.get(index) else { break };
+                        let item = scan_one(&root, path, language, &mut local_sliders);
+                        // Fingerprint errors are reported by the Duplicates/Conflicts analyses.
+                        let fingerprint = if fill_fingerprints {
+                            crate::cache::lookup_or_build(path, cache_snapshot)
+                                .ok()
+                                .map(|(key, entry, metrics)| (key, entry, metrics.cache_hit))
+                        } else {
+                            None
+                        };
+                        local.push((index, item, fingerprint));
+                        let done = processed.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                        if let Some(kind) = operation_kind {
+                            if done == package_paths.len() || done % 8 == 0 {
+                                operation::update(kind, done, None, "scanning");
+                            }
+                        }
+                    }
+                    (local, local_sliders)
+                })
+            })
+            .collect::<Vec<_>>();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().expect("scan worker panicked"))
+            .collect::<Vec<_>>()
+    });
+
+    for (local, local_sliders) in worker_results {
+        slider_instances.extend(local_sliders);
+        for (index, item, fingerprint) in local {
+            slots[index] = Some((item, fingerprint));
+        }
+    }
+    for slot in slots.into_iter().flatten() {
+        let (item, fingerprint) = slot;
+        if let Some((key, entry, cache_hit)) = fingerprint {
+            if !cache_hit {
+                crate::cache::insert_entry(&mut fingerprint_cache, key, entry);
             }
         }
+        items.push(item);
+    }
 
-        items.push(scan_one(&root, path, language, &mut slider_instances));
-        // Fingerprint errors are reported by the Duplicates/Conflicts analyses.
+    if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
         if fill_fingerprints {
-            let _ = crate::cache::get_or_build_with_metrics(path, &mut fingerprint_cache);
+            let _ = crate::cache::save_cache(&root, &fingerprint_cache);
         }
-
-        if let Some(kind) = operation_kind {
-            let processed = index + 1;
-            if processed == package_paths.len() || processed % 8 == 0 {
-                operation::update(kind, processed, None, "scanning");
-            }
-        }
+        return Err(CANCELLED_ERROR.to_string());
     }
 
     // A cache that cannot be written only means the other tabs read packages again.
@@ -2018,7 +2084,7 @@ mod tests {
         let mut item = ScanPackageItem {
             id: String::new(), name: String::new(), path: String::new(),
             relative_path: "Baking Mod/Cakes/Example.package".into(),
-            file_size: 0, resource_count: 0, catalog_resource_count: 1,
+            file_size: 0, modified_ms: None, resource_count: 0, catalog_resource_count: 1,
             resource_types: Vec::new(), instances: Vec::new(),
             scripted: false, content_source: String::new(), source_confidence: None,
             status: "classified".into(), classification_confidence: "high".into(),

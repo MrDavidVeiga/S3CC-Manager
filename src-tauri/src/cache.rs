@@ -151,6 +151,20 @@ pub fn get_or_build_with_metrics(
     path: &Path,
     cache: &mut FingerprintCache,
 ) -> Result<(CachedPackage, CacheBuildMetrics), String> {
+    let (key, built, metrics) = lookup_or_build(path, cache)?;
+    if !metrics.cache_hit {
+        cache.entries.insert(key, built.clone());
+    }
+    Ok((built, metrics))
+}
+
+/// Read-only variant: returns the cached entry when it is fresh, otherwise
+/// builds a new one without touching the cache. Safe to run from several
+/// threads; the caller inserts new entries with `insert_entry`.
+pub fn lookup_or_build(
+    path: &Path,
+    cache: &FingerprintCache,
+) -> Result<(String, CachedPackage, CacheBuildMetrics), String> {
     let total_started = Instant::now();
     let key = canonical_key(path)?;
     let (size, modified_ns) = metadata_signature(path)?;
@@ -158,6 +172,7 @@ pub fn get_or_build_with_metrics(
     if let Some(existing) = cache.entries.get(&key) {
         if existing.size == size && existing.modified_ns == modified_ns {
             return Ok((
+                key.clone(),
                 existing.clone(),
                 CacheBuildMetrics {
                     cache_hit: true,
@@ -226,8 +241,8 @@ pub fn get_or_build_with_metrics(
     };
     let resource_decode_ms = decode_started.elapsed().as_millis();
 
-    cache.entries.insert(key, built.clone());
     Ok((
+        key,
         built,
         CacheBuildMetrics {
             cache_hit: false,
@@ -237,6 +252,10 @@ pub fn get_or_build_with_metrics(
             resource_decode_ms,
         },
     ))
+}
+
+pub fn insert_entry(cache: &mut FingerprintCache, key: String, entry: CachedPackage) {
+    cache.entries.insert(key, entry);
 }
 
 pub fn get_or_build(

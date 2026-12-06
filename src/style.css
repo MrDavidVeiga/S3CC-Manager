@@ -4831,3 +4831,16 @@ body.release-v1 .conflicts-results {
   .dashboard-list-head,
   .dashboard-row { grid-template-columns: 28px minmax(130px, 2fr) minmax(90px, 1.2fr) 60px minmax(100px, 1fr) minmax(130px, 1.5fr) 30px; }
 }
+/* Cleanup: game loading / Resource.cfg section */
+.dashboard-loading {
+  margin-top: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 11px;
+  padding: 8px 12px;
+}
+.dashboard-loading > summary {
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.dashboard-loading-body { margin-top: 10px; }

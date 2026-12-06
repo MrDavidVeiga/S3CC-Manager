@@ -4,9 +4,9 @@ import { open } from "@tauri-apps/plugin-dialog";
 
 const I18N = {
   en: {
-    manager: "Manager",
-    dashboard: "Dashboard",
-    dashboardIntro: "Every package in one list, colored by what needs attention. Select packages and move them to quarantine without deleting anything.",
+    manager: "Organize",
+    dashboard: "Cleanup",
+    dashboardIntro: "What needs attention in your Mods: duplicates, conflicts, files the game ignores. Follow the recommendations or choose yourself, and move to quarantine without deleting anything.",
     dashboardEmpty: "Scan a Mods folder to see every package and its state.",
     dashboardColPackage: "Package",
     dashboardColFolder: "Folder",
@@ -25,6 +25,11 @@ const I18N = {
     dashboardStateReview: "Needs review",
     dashboardStateOk: "OK",
     dashboardSelectState: "Select all",
+    recReasonSamePriority: "Same priority as {name}: which one wins is not guaranteed.",
+    recReasonGameIgnores: "Loses to {name} where they overlap; its other resources still load.",
+    recReasonGameUses: "The game uses this one where they overlap (higher priority than {name}).",
+    recReasonKeeperNewest: "Newest version of this file.",
+    dashboardLoadingTitle: "Game loading and Resource.cfg",
     recReasonKeeperWinner: "Wins the conflict: higher load priority.",
     recReasonKeeperChosen: "Chosen by you.",
     recReasonKeeperFirst: "First copy by folder.",
@@ -66,7 +71,7 @@ const I18N = {
     progressComparing: "Comparing candidates…",
     progressCancelling: "Cancelling…",
     analyzeBefore: "Analyze before organizing",
-    safetyMessage: "Packages are classified from their actual resources. Review the plan before any move.",
+    safetyMessage: "Packages are classified from their actual resources. Scanning only reads files: you can just browse your CC. Nothing moves until you review a plan and confirm it.",
     readOnlyStage: "Analyze first, preview every move, then organize.",
     packages: "Packages",
     classified: "Classified",
@@ -284,7 +289,7 @@ const I18N = {
     openStructureLocation: "Open Location",
     manualOperations: "Manual structure operations",
     tools: "Tools",
-    toolsIntro: "Profiles, health, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.",
+    toolsIntro: "Profiles, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.",
     profilesRules: "Profiles",
     healthResourceCfg: "Health",
     snapshotsCompare: "Snapshots & Compare",
@@ -519,9 +524,9 @@ const I18N = {
     conflictsNext: "Resource-level conflict analysis is implemented in read-only mode.",
   },
   pt: {
-    manager: "Gerenciador",
-    dashboard: "Painel",
-    dashboardIntro: "Todos os packages numa lista só, coloridos pelo que precisa de atenção. Selecione e mande para a quarentena sem apagar nada.",
+    manager: "Organizar",
+    dashboard: "Limpeza",
+    dashboardIntro: "O que precisa de atenção no seu Mods: duplicados, conflitos, arquivos que o jogo ignora. Siga as recomendações ou escolha você, e mande para a quarentena sem apagar nada.",
     dashboardEmpty: "Escaneie uma pasta Mods para ver todos os packages e o estado de cada um.",
     dashboardColPackage: "Package",
     dashboardColFolder: "Pasta",
@@ -540,6 +545,11 @@ const I18N = {
     dashboardStateReview: "Precisa de revisão",
     dashboardStateOk: "OK",
     dashboardSelectState: "Selecionar todos",
+    recReasonSamePriority: "Mesma prioridade de {name}: não é garantido qual dos dois vence.",
+    recReasonGameIgnores: "Perde para {name} nos recursos em comum; os outros recursos dele continuam carregando.",
+    recReasonGameUses: "O jogo usa este nos recursos em comum (prioridade maior que {name}).",
+    recReasonKeeperNewest: "Versão mais nova deste arquivo.",
+    dashboardLoadingTitle: "Carregamento do jogo e Resource.cfg",
     recReasonKeeperWinner: "Vence o conflito: prioridade de carregamento maior.",
     recReasonKeeperChosen: "Escolhida por você.",
     recReasonKeeperFirst: "Primeira cópia pela pasta.",
@@ -581,7 +591,7 @@ const I18N = {
     progressComparing: "Comparando candidatos…",
     progressCancelling: "Cancelando…",
     analyzeBefore: "Analise antes de organizar",
-    safetyMessage: "Os packages são classificados pelos resources reais. Revise o plano antes de qualquer movimentação.",
+    safetyMessage: "Os packages são classificados pelos resources reais. Escanear só lê os arquivos: dá para apenas ver seu CC. Nada é movido até você revisar um plano e confirmar.",
     readOnlyStage: "Analise primeiro, visualize cada movimento e só depois organize.",
     packages: "Packages",
     classified: "Classificados",
@@ -799,7 +809,7 @@ const I18N = {
     openStructureLocation: "Abrir Localização",
     manualOperations: "Operações manuais de estrutura",
     tools: "Ferramentas",
-    toolsIntro: "Perfis, saúde, snapshots, Inbox, metadados, conversão de Sims3Pack e manutenção.",
+    toolsIntro: "Perfis, snapshots, Inbox, metadados, conversão de Sims3Pack e manutenção.",
     profilesRules: "Perfis",
     healthResourceCfg: "Saúde",
     snapshotsCompare: "Snapshots e Comparação",
@@ -1033,9 +1043,9 @@ const I18N = {
     conflictsNext: "A análise de conflitos por resource está implementada em modo somente leitura.",
   },
   es: {
-    manager: "Gestor",
-    dashboard: "Panel",
-    dashboardIntro: "Todos los packages en una sola lista, coloreados por lo que necesita atención. Selecciona y envía a cuarentena sin borrar nada.",
+    manager: "Organizar",
+    dashboard: "Limpieza",
+    dashboardIntro: "Lo que necesita atención en tu Mods: duplicados, conflictos, archivos que el juego ignora. Sigue las recomendaciones o elige tú, y envía a cuarentena sin borrar nada.",
     dashboardEmpty: "Escanea una carpeta Mods para ver todos los packages y su estado.",
     dashboardColPackage: "Package",
     dashboardColFolder: "Carpeta",
@@ -1054,6 +1064,11 @@ const I18N = {
     dashboardStateReview: "Necesita revisión",
     dashboardStateOk: "OK",
     dashboardSelectState: "Seleccionar todos",
+    recReasonSamePriority: "Misma prioridad que {name}: no está garantizado cuál gana.",
+    recReasonGameIgnores: "Pierde contra {name} en los recursos comunes; sus otros recursos siguen cargando.",
+    recReasonGameUses: "El juego usa este en los recursos comunes (mayor prioridad que {name}).",
+    recReasonKeeperNewest: "Versión más nueva de este archivo.",
+    dashboardLoadingTitle: "Carga del juego y Resource.cfg",
     recReasonKeeperWinner: "Gana el conflicto: mayor prioridad de carga.",
     recReasonKeeperChosen: "Elegida por ti.",
     recReasonKeeperFirst: "Primera copia por carpeta.",
@@ -1095,7 +1110,7 @@ const I18N = {
     progressComparing: "Comparando candidatos…",
     progressCancelling: "Cancelando…",
     analyzeBefore: "Analiza antes de organizar",
-    safetyMessage: "Los packages se clasifican por sus resources reales. Revisa el plan antes de cualquier movimiento.",
+    safetyMessage: "Los packages se clasifican por sus resources reales. Escanear solo lee los archivos: puedes solo ver tu CC. Nada se mueve hasta que revises un plan y lo confirmes.",
     readOnlyStage: "Analiza primero, revisa cada movimiento y luego organiza.",
     packages: "Packages",
     classified: "Clasificados",
@@ -1313,7 +1328,7 @@ const I18N = {
     openStructureLocation: "Abrir Ubicación",
     manualOperations: "Operaciones manuales de estructura",
     tools: "Herramientas",
-    toolsIntro: "Perfiles, salud, snapshots, Inbox, metadatos, conversión de Sims3Pack y mantenimiento.",
+    toolsIntro: "Perfiles, snapshots, Inbox, metadatos, conversión de Sims3Pack y mantenimiento.",
     profilesRules: "Perfiles",
     healthResourceCfg: "Salud",
     snapshotsCompare: "Snapshots y Comparación",
@@ -3170,7 +3185,11 @@ function renderDuplicatesPreview() {
       const body = card.querySelector(".duplicate-member-body");
       const folder = document.createElement("small");
       folder.className = "duplicate-member-folder";
-      folder.textContent = packageFolderLabel(member);
+      const memberItem = dashboardItemsByPath().get(dashboardPathKey(member.path));
+      const modified = memberItem?.modifiedMs
+        ? new Date(memberItem.modifiedMs).toLocaleDateString(state.language === "pt" ? "pt-BR" : state.language === "es" ? "es" : "en")
+        : "";
+      folder.textContent = [packageFolderLabel(member), modified].filter(Boolean).join(" · ");
       body?.insertBefore(folder, body.querySelector(".duplicate-member-meta-grid"));
       if (recommendedKeeper.keep?.path === member.path) {
         const badge = document.createElement("small");
@@ -5496,7 +5515,11 @@ async function analyzeHealth() {
   try {
     state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
   } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
+  finally {
+    state.toolsBusy = false;
+    renderTools();
+    if (state.tab === "dashboard") renderDashboard();
+  }
 }
 
 async function createSnapshotTool() {
@@ -7621,6 +7644,8 @@ function renderDashboard() {
     return item;
   }));
   renderDashboardSelection(visible);
+  // Resource.cfg coverage, load order and health findings live in this tab.
+  renderHealthTools();
 }
 
 function renderDashboardSelection(visible = visibleDashboardEntries()) {
@@ -7738,10 +7763,12 @@ function recommendDuplicateKeeper(group) {
     const loaded = coverage ? (coverage.covered ? 1 : 0) : 1;
     const priority = coverage?.priority ?? 0;
     const organized = dashboardIsOrganized(item) ? 1 : 0;
-    return { member, loaded, priority, organized };
+    // Exact copies are byte-identical, so dates say nothing there.
+    const modified = group.kind === "content_duplicate" ? (item?.modifiedMs ?? 0) : 0;
+    return { member, loaded, priority, organized, modified };
   });
   scored.sort((a, b) =>
-    b.loaded - a.loaded || b.priority - a.priority || b.organized - a.organized ||
+    b.loaded - a.loaded || b.priority - a.priority || b.modified - a.modified || b.organized - a.organized ||
     String(a.member.relativePath || "").localeCompare(String(b.member.relativePath || ""))
   );
   const best = scored[0];
@@ -7750,6 +7777,8 @@ function recommendDuplicateKeeper(group) {
   let reason = t("recReasonKeeperFirst");
   if (runnerUp && (best.loaded !== runnerUp.loaded || best.priority !== runnerUp.priority) && best.priority) {
     reason = t("recReasonKeeperLoaded").replace("{priority}", String(best.priority));
+  } else if (runnerUp && best.modified !== runnerUp.modified) {
+    reason = t("recReasonKeeperNewest");
   } else if (runnerUp && best.organized !== runnerUp.organized) {
     reason = t("recReasonKeeperOrganized");
   }
@@ -7803,6 +7832,12 @@ function dashboardRecommendations() {
     if (winner && loserItem && (finding.sharedResourceCount ?? 0) >= (loserItem.resourceCount ?? Infinity)) {
       set(loser.path, { action: "remove", reason: t("recReasonOverridden").replace("{name}", winner.name || "") });
       set(winner.path, { action: "keep", reason: t("recReasonKeeperWinner") });
+    } else if (winner && loser) {
+      set(winner.path, { action: "review", reason: t("recReasonGameUses").replace("{name}", loser.name || "") });
+      set(loser.path, { action: "review", reason: t("recReasonGameIgnores").replace("{name}", winner.name || "") });
+    } else if (finding.loadOrderStatus === "same_priority") {
+      set(finding.left?.path, { action: "review", reason: t("recReasonSamePriority").replace("{name}", finding.right?.name || "") });
+      set(finding.right?.path, { action: "review", reason: t("recReasonSamePriority").replace("{name}", finding.left?.name || "") });
     } else {
       set(finding.left?.path, { action: "review", reason: t("recReasonConflictReview") });
       set(finding.right?.path, { action: "review", reason: t("recReasonConflictReview") });

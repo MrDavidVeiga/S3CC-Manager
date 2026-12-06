@@ -4,13 +4,12 @@ A Windows desktop tool for **The Sims 3** to analyze, classify and organize cust
 
 ## Goals
 
-The Manager is designed around six independent views:
+The Manager is designed around five views:
 
-- **Manager** — classify packages from their actual game resources and propose a folder structure.
-- **Duplicates** — distinguish exact copies, content duplicates, related variants/retextures and files that only share resources.
-- **Conflicts** — compare resource definitions and avoid treating every shared TGI/pattern as a real conflict.
+- **Organize** — classify packages from their actual game resources and propose a folder structure. Scanning only reads files; nothing moves until a plan is reviewed and confirmed.
+- **Cleanup** — every package that needs attention (duplicates, conflicts, unreadable or encrypted Store files, packages Resource.cfg does not load), with a recommendation of what stays and what can leave, bulk selection and quarantine. Includes the Resource.cfg load order and health findings. Clicking a duplicate or conflict opens its side-by-side details.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
-- **Tools** — profiles/rules, protected folders, package metadata, health/Resource.cfg, snapshots, folder comparison, Inbox/New CC, groups, technical search, side-by-side comparison, conservative dependencies, Sims3Pack→Package conversion and unified history.
+- **Tools** — profiles/rules, protected folders, package metadata and keep-together groups, snapshots and folder comparison, Inbox/New CC, Sims3Pack→Package conversion, maintenance and unified history.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.
