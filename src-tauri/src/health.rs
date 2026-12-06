@@ -110,10 +110,18 @@ pub fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
     let mut unreadable=Vec::new();
     let mut stats=HealthStats::default();
 
+    // The latest scan already knows which packages are readable; only files it
+    // did not see (added after the scan) are opened here.
+    let scanned=crate::scanner::cached_scan_readability(&root);
     for e in walkdir::WalkDir::new(&root).follow_links(false).into_iter().filter_map(Result::ok){
         if !e.file_type().is_file() || !is_package(e.path()){continue;}
         stats.packages+=1;
-        match Package::load(e.path()){Ok(_)=>stats.readable+=1,Err(_)=>{stats.unreadable+=1;unreadable.push(rel(&root,e.path()));}}
+        let key=crate::scanner::relative_key(&rel(&root,e.path()));
+        let readable=match scanned.as_ref().and_then(|map|map.get(&key).copied()){
+            Some(value)=>value,
+            None=>Package::load(e.path()).is_ok(),
+        };
+        if readable{stats.readable+=1;}else{stats.unreadable+=1;unreadable.push(rel(&root,e.path()));}
         let priority=match (&resource_cfg,&cfg_dir){
             (Some(cfg),Some(dir))=>package_priority(cfg,dir,e.path()),
             _=>None

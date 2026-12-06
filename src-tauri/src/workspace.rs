@@ -261,7 +261,10 @@ pub fn is_protected(relative_path: &str, profile: &OrganizationProfile) -> bool 
     profile.protected_folders.iter().any(|folder| {
         let protected = normalize_relative_text(folder);
         !protected.is_empty()
-            && (relative == protected || relative.starts_with(&(protected + "\\")))
+            && (relative == protected
+                || relative.starts_with(&format!("{protected}\\"))
+                // "NRaas" also protects "Packages\NRaas\..." at any depth.
+                || relative.contains(&format!("\\{protected}\\")))
     })
 }
 
@@ -507,6 +510,8 @@ mod tests {
         };
         assert!(is_protected(r"NRaas\MasterController.package", &profile));
         assert!(!is_protected(r"CAS\Hair.package", &profile));
+        assert!(is_protected(r"Packages\NRaas\MasterController.package", &profile));
+        assert!(!is_protected(r"Packages\NRaasFake\Mod.package", &profile));
     }
 
     #[test]

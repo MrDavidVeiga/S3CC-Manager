@@ -5,10 +5,81 @@ use std::{
     collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
+    sync::{Mutex, OnceLock},
     time::{Instant, UNIX_EPOCH},
 };
 
 const CACHE_VERSION: u32 = 1;
+
+/// Whole-file SHA-256 values already computed in this session, keyed by the
+/// canonical path and valid only while size and modified time are unchanged.
+/// The scan fills it, so building or executing a plan right after a scan does
+/// not read every selected package again.
+static FILE_HASHES: OnceLock<Mutex<HashMap<String, (u64, u128, String)>>> = OnceLock::new();
+
+fn file_hashes() -> &'static Mutex<HashMap<String, (u64, u128, String)>> {
+    FILE_HASHES.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+pub fn remember_file_hash(key: &str, size: u64, modified_ns: u128, sha256: &str) {
+    if let Ok(mut map) = file_hashes().lock() {
+        map.insert(key.to_string(), (size, modified_ns, sha256.to_string()));
+    }
+}
+
+/// SHA-256 of a file, reusing a hash from this session when the file is unchanged.
+pub fn file_sha256(path: &Path) -> Result<String, String> {
+    let key = canonical_key(path)?;
+    let (size, modified_ns) = metadata_signature(path)?;
+    if let Ok(map) = file_hashes().lock() {
+        if let Some((known_size, known_modified, hash)) = map.get(&key) {
+            if *known_size == size && *known_modified == modified_ns {
+                return Ok(hash.clone());
+            }
+        }
+    }
+    let (hash, _) =
+        sha256_file(path).map_err(|error| format!("Could not hash {}: {error}", path.display()))?;
+    remember_file_hash(&key, size, modified_ns, &hash);
+    Ok(hash)
+}
+
+/// Hashes many files on a few threads; results keep the input order.
+pub fn file_sha256_many(paths: &[PathBuf]) -> Vec<Result<String, String>> {
+    let workers = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(4)
+        .clamp(1, 6)
+        .min(paths.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let mut results: Vec<Option<Result<String, String>>> = (0..paths.len()).map(|_| None).collect();
+    let parts = std::thread::scope(|scope| {
+        let handles = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut local = Vec::new();
+                    loop {
+                        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(path) = paths.get(index) else { break };
+                        local.push((index, file_sha256(path)));
+                    }
+                    local
+                })
+            })
+            .collect::<Vec<_>>();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().expect("hash worker panicked"))
+            .collect::<Vec<_>>()
+    });
+    for (index, result) in parts.into_iter().flatten() {
+        results[index] = Some(result);
+    }
+    results
+        .into_iter()
+        .map(|result| result.unwrap_or_else(|| Err("Hash was not computed.".to_string())))
+        .collect()
+}
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct CacheBuildMetrics {
@@ -171,6 +242,7 @@ pub fn lookup_or_build(
 
     if let Some(existing) = cache.entries.get(&key) {
         if existing.size == size && existing.modified_ns == modified_ns {
+            remember_file_hash(&key, size, modified_ns, &existing.file_sha256);
             return Ok((
                 key.clone(),
                 existing.clone(),
@@ -187,6 +259,7 @@ pub fn lookup_or_build(
     let (file_sha256, _) =
         sha256_file(path).map_err(|error| format!("Could not hash {}: {error}", path.display()))?;
     let hash_ms = hash_started.elapsed().as_millis();
+    remember_file_hash(&key, size, modified_ns, &file_sha256);
 
     let load_started = Instant::now();
     let loaded = Package::load(path);

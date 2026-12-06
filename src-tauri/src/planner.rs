@@ -633,10 +633,16 @@ pub fn build_organization_plan(
         ));
     }
 
+    // Hashes from the scan are reused; anything changed since then is hashed
+    // again, on several threads.
+    let selected_list = selected.iter().cloned().collect::<Vec<_>>();
     let mut selected_hashes = HashMap::<PathBuf, String>::new();
     let mut selected_hash_set = HashSet::<String>::new();
-    for path in &selected {
-        let (hash, _) = sha256_file(path)
+    for (path, hash) in selected_list
+        .iter()
+        .zip(crate::cache::file_sha256_many(&selected_list))
+    {
+        let hash = hash
             .map_err(|error| format!("Could not hash selected package {}: {error}", path.display()))?;
         selected_hashes.insert(path.clone(), hash.clone());
         selected_hash_set.insert(hash);
@@ -676,12 +682,16 @@ pub fn build_organization_plan(
     ordered.sort_by_key(|item| item.relative_path.to_ascii_lowercase());
 
     for item in ordered {
+        // A protected package simply stays where it is; it never blocks the rest
+        // of the plan.
         if is_protected(&item.relative_path, &profile) {
-            stats.blocked += 1;
-            items.push(make_blocked(
+            stats.kept_uncategorized += 1;
+            let mut kept = make_blocked(
                 item,
-                "The active profile protects this folder from automatic organization.".to_string(),
-            ));
+                "This package is inside a protected folder and stays where it is.".to_string(),
+            );
+            kept.plan_status = "protected".to_string();
+            items.push(kept);
             continue;
         }
 
@@ -715,9 +725,25 @@ pub fn build_organization_plan(
             continue;
         }
 
-        if item.status != "classified"
-            || item.destination_parts.is_empty()
-            || !matches!(item.classification_confidence.as_str(), "high" | "manual")
+        // Custom rules also cover packages the scanner could not classify
+        // (but never unreadable ones).
+        let rule = if item.status == "invalid" {
+            None
+        } else {
+            matching_rule(
+                &profile,
+                &item.name,
+                &item.relative_path,
+                item.category.as_deref(),
+                item.sub_category.as_deref(),
+                &item.detected_from,
+            )
+        };
+
+        if rule.is_none()
+            && (item.status != "classified"
+                || item.destination_parts.is_empty()
+                || !matches!(item.classification_confidence.as_str(), "high" | "manual"))
         {
             let source_size = fs::metadata(&source)
                 .map_err(|error| format!("Could not stat {}: {error}", source.display()))?
@@ -748,14 +774,7 @@ pub fn build_organization_plan(
         let mut destination_parts = item.destination_parts.clone();
         let mut classification_reason = item.classification_reason.clone();
 
-        if let Some(rule) = matching_rule(
-            &profile,
-            &item.name,
-            &item.relative_path,
-            item.category.as_deref(),
-            item.sub_category.as_deref(),
-            &item.detected_from,
-        ) {
+        if let Some(rule) = rule {
             destination_parts = split_destination(&rule.destination);
             classification_reason = Some(format!(
                 "{} | Custom rule '{}' => {}",
@@ -959,7 +978,7 @@ pub fn build_organization_plan(
 
     stats.kept_uncategorized = items
         .iter()
-        .filter(|item| item.plan_status == "keep_uncategorized")
+        .filter(|item| matches!(item.plan_status.as_str(), "keep_uncategorized" | "protected"))
         .count();
     stats.ready = items
         .iter()

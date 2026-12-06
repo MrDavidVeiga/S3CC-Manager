@@ -304,3 +304,95 @@ html[data-theme-choice] body.release-v1 .quarantine-history-actions > button {
   flex:0 0 auto;
   width:auto;
 }
+
+/* Cleanup › Game loading and Resource.cfg */
+html[data-theme-choice] body.release-v1 .health-intro {
+  margin:0 0 10px;
+  max-width:90ch;
+  color:var(--winui-text-secondary);
+  font:400 13px/19px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .health-grid { align-items:start; }
+html[data-theme-choice] body.release-v1 .health-grid > .tools-card { min-width:0; }
+/* Both lists scroll vertically and sideways; long paths stay on one line. */
+html[data-theme-choice] body.release-v1 .health-scroll {
+  display:flex;
+  flex-direction:column;
+  max-height:320px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding-right:2px;
+}
+html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item {
+  flex:0 0 auto;
+  width:max-content;
+  min-width:100%;
+  box-sizing:border-box;
+  white-space:nowrap;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 52px;
+}
+html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item > button {
+  align-self:flex-start;
+  width:auto;
+}
+html[data-theme-choice] body.release-v1 .health-cfg {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  overflow-x:auto;
+}
+html[data-theme-choice] body.release-v1 .health-cfg > .tools-list-item { white-space:nowrap; width:max-content; min-width:100%; box-sizing:border-box; }
+html[data-theme-choice] body.release-v1 .health-load-order > summary {
+  cursor:pointer;
+  margin:4px 0 8px;
+  color:var(--winui-text-primary);
+  font:600 13px/20px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .health-stat-bad b { color:var(--manager-caution); }
+html[data-theme-choice] body.release-v1 .tools-health-bad strong { color:var(--winui-text-primary); }
+html[data-theme-choice] body.release-v1 .tools-health-bad small { color:var(--manager-caution); }
+/* WinUI caution colors (SystemFillColorCaution) for dark and light themes. */
+html[data-theme-choice] { --manager-caution:#FCE100; }
+html[data-theme-choice][data-resolved-mode="light"] { --manager-caution:#9D5D00; }
+
+/* Structure: the page fills the window; the folder list scrolls on its own and
+   the details panel keeps its natural height instead of following the list. */
+html[data-theme-choice] body.release-v1 #page-structure:not(.hidden) {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+html[data-theme-choice] body.release-v1 #page-structure > :not(.structure-results) { flex:0 0 auto; }
+html[data-theme-choice] body.release-v1 #page-structure .structure-toolbar { flex-wrap:wrap; }
+html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+  flex:1 1 0;
+  min-height:240px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(240px,28vw,360px);
+  grid-template-rows:minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+}
+html[data-theme-choice] body.release-v1 #page-structure .structure-list {
+  align-self:stretch;
+  height:100%;
+  min-height:0;
+  overflow:auto;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 #page-structure .structure-preview {
+  align-self:start;
+  max-height:100%;
+  min-height:0;
+  overflow:auto;
+  box-sizing:border-box;
+}
+@media (max-width:900px) {
+  html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(160px,1fr) auto;
+  }
+  html[data-theme-choice] body.release-v1 #page-structure .structure-preview { max-height:240px; }
+}
+html[data-theme-choice] body.release-v1 .tool-inline.tool-inline-3 { grid-template-columns:minmax(0,1fr) auto auto; }

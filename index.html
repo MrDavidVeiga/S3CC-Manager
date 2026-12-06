@@ -254,14 +254,23 @@
             <details id="dashboard-loading" class="dashboard-loading">
               <summary data-i18n="dashboardLoadingTitle">Game loading and Resource.cfg</summary>
               <div class="dashboard-loading-body">
-
-              <div class="tool-actions"><button id="tools-health-run" class="primary-btn" type="button" data-i18n="analyzeHealth">Analyze Health</button></div>
-              <div id="tools-health-summary" class="stats tools-stats"></div>
-              <div class="tools-grid two">
-                <section class="tools-card"><h3 data-i18n="resourceCfgViewer">Resource.cfg Viewer / Load Order</h3><div id="tools-resourcecfg"></div></section>
-                <section class="tools-card"><h3 data-i18n="healthFindings">Health Findings</h3><div id="tools-health-findings" class="tools-list"></div></section>
-              </div>
-            
+                <p class="health-intro" data-i18n="healthIntro">Shows how the game will load your Mods folder according to Resource.cfg. It only reports: nothing is changed here, except empty folders you choose to remove.</p>
+                <div class="tool-actions"><button id="tools-health-run" class="secondary-btn" type="button" data-i18n="analyzeHealth">Analyze Again</button></div>
+                <div id="tools-health-summary" class="stats tools-stats"></div>
+                <div class="tools-grid two health-grid">
+                  <section class="tools-card">
+                    <h3 data-i18n="healthFindings">Problems found</h3>
+                    <div id="tools-health-findings" class="tools-list health-scroll" data-i18n-empty="healthNoFindings"></div>
+                  </section>
+                  <section class="tools-card">
+                    <h3 data-i18n="resourceCfgViewer">Resource.cfg and load order</h3>
+                    <div id="tools-resourcecfg" class="health-cfg"></div>
+                    <details id="tools-load-order" class="health-load-order">
+                      <summary id="tools-load-order-summary">Show every package in load order</summary>
+                      <div id="tools-load-order-list" class="tools-list health-scroll"></div>
+                    </details>
+                  </section>
+                </div>
               </div>
             </details>
 
@@ -453,7 +462,7 @@
                   <h3 data-i18n="protectedFolders">Protected Folders</h3>
                   <p class="tools-card-note" data-i18n="protectedFoldersHint">Packages inside these folders are never moved by Organize.</p>
                   <label><span data-i18n="protectedFolderName">Folder name</span>
-                    <span class="tool-inline"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
+                    <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
                   </label>
                   <div id="tools-protected-list" class="tools-list" data-i18n-empty="emptyProtected"></div>
                   <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
@@ -785,6 +794,13 @@
           
     </div>
 
+    <div id="busy-modal" class="modal-backdrop busy-modal hidden" aria-hidden="true">
+      <div class="busy-dialog" role="alertdialog" aria-modal="true" aria-labelledby="busy-modal-title" aria-describedby="busy-modal-message">
+        <div id="busy-modal-title" class="busy-title">Working…</div>
+        <div id="busy-modal-message" class="busy-message"></div>
+        <div class="busy-track" role="progressbar" aria-labelledby="busy-modal-title"><div class="busy-fill"></div></div>
+      </div>
+    </div>
     <div id="plan-modal" class="modal-backdrop hidden" aria-hidden="true">
       <section class="planner-modal card" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
         <header class="planner-modal-header">

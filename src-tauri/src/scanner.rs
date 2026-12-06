@@ -132,6 +132,29 @@ pub fn cached_scan_paths(root: &Path) -> Option<Vec<PathBuf>> {
     )
 }
 
+pub fn relative_key(relative: &str) -> String {
+    relative.replace('\\', "/").trim_start_matches('/').to_lowercase()
+}
+
+/// Readability of each package from the latest scan of `root`, keyed by the
+/// relative path (lowercase, "/" separators). Lets other views skip re-reading files.
+pub fn cached_scan_readability(root: &Path) -> Option<std::collections::HashMap<String, bool>> {
+    let canonical = root.canonicalize().ok()?;
+    let slot = latest_scan_slot().lock().ok()?;
+    let cached = slot.as_ref()?;
+    if cached.root != canonical {
+        return None;
+    }
+    Some(
+        cached
+            .result
+            .items
+            .iter()
+            .map(|item| (relative_key(&item.relative_path), item.status != "invalid"))
+            .collect(),
+    )
+}
+
 fn package_extension(path: &Path) -> bool {
     path.extension()
         .and_then(|value| value.to_str())

@@ -98,8 +98,12 @@ fn snapshot_entries(root: &Path, ready: &[&PlanItem]) -> Result<Vec<RestoreEntry
             .map_err(|_| format!("Snapshot file escaped root: {}", absolute.display()))?
             .to_path_buf();
 
-        let (sha256, size) = sha256_file(&absolute)
+        // Unchanged files reuse the hash computed by the scan or the plan.
+        let sha256 = crate::cache::file_sha256(&absolute)
             .map_err(|error| format!("Could not hash snapshot file {}: {error}", absolute.display()))?;
+        let size = fs::metadata(&absolute)
+            .map_err(|error| format!("Could not stat snapshot file {}: {error}", absolute.display()))?
+            .len();
 
         let organized_relative = if let Some((item, destination)) = planned.get(&absolute) {
             let expected_hash = item

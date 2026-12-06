@@ -228,3 +228,101 @@ html[data-theme-choice] body.release-v1 .topbar #lang-menu .lang-menu-item.hidde
     padding:0;
   }
 }
+
+/* Sidebar calls to action: the Splitter's large sidebar button geometry. */
+html[data-theme-choice] body.release-v1 .left-panel :is(#choose-folder-btn,#scan-btn) {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  height:auto;
+  padding:12px 14px;
+  margin:0;
+  font:600 14px/20px var(--fluent-body-font);
+  text-align:center;
+  border-radius:var(--fluent-radius-control);
+  white-space:normal;
+  overflow-wrap:anywhere;
+  box-shadow:none;
+}
+html[data-theme-choice] body.release-v1 .left-panel :is(#choose-folder-btn,#scan-btn) > span {
+  font:inherit;
+}
+html[data-theme-choice] body.release-v1 .left-panel #folder-path {
+  width:100%;
+  margin:8px 0;
+  color:var(--winui-text-secondary);
+  font:400 13px/20px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+
+/* Processing popup: the Splitter's busy card (title, message, marquee bar)
+   shown above everything while a long operation runs. */
+html[data-theme-choice] body.release-v1 .busy-modal { z-index:2000; }
+html[data-theme-choice] body.release-v1 .busy-dialog {
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:min(92vw,520px);
+  padding:28px 28px 30px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-popup);
+  color:var(--winui-text-primary);
+  box-shadow:0 22px 56px var(--winui-shadow);
+  text-align:center;
+}
+html[data-theme-choice] body.release-v1 .busy-title {
+  color:var(--winui-text-primary);
+  font:600 20px/28px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .busy-message {
+  margin-top:8px;
+  max-width:460px;
+  color:var(--winui-text-secondary);
+  font:400 14px/20px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .busy-message:empty { display:none; }
+html[data-theme-choice] body.release-v1 .busy-track {
+  position:relative;
+  box-sizing:border-box;
+  width:min(100%,420px);
+  height:8px;
+  margin:22px auto 0;
+  overflow:hidden;
+  background:var(--winui-control-fill-pressed);
+  border:1px solid var(--winui-control-stroke);
+  border-radius:999px;
+}
+/* Runs on the compositor, so it keeps moving while the list is being built. */
+html[data-theme-choice] body.release-v1 .busy-fill {
+  width:32%;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,transparent,var(--accent) 48%,transparent);
+  animation:manager-busy-marquee 1.55s ease-in-out infinite;
+  will-change:transform;
+}
+@keyframes manager-busy-marquee {
+  from { transform:translate3d(-115%,0,0); }
+  to { transform:translate3d(435%,0,0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  html[data-theme-choice] body.release-v1 .busy-fill { animation:none; transform:translate3d(105%,0,0); }
+}
+
+/* Long plans: only items near the viewport are laid out and painted. */
+html[data-theme-choice] body.release-v1 #plan-items > .plan-item {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 118px;
+}
+html[data-theme-choice] body.release-v1 #plan-tree > .plan-tree-row {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 28px;
+}
