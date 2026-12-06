@@ -9,7 +9,7 @@ The Manager is designed around five views:
 - **Organize** — classify packages from their actual game resources and propose a folder structure. Scanning only reads files; nothing moves until a plan is reviewed and confirmed.
 - **Cleanup** — every package that needs attention (duplicates, conflicts, unreadable or encrypted Store files, packages Resource.cfg does not load), with a recommendation of what stays and what can leave, bulk selection and quarantine. Includes the Resource.cfg load order and health findings. Clicking a duplicate or conflict opens its side-by-side details.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
-- **Tools** — profiles/rules, protected folders, package metadata and keep-together groups, snapshots and folder comparison, Inbox/New CC, Sims3Pack→Package conversion, maintenance and unified history.
+- **Tools** — Organization (protected folders, custom rules, keep-together groups, read-only mode), Sims3Pack→Package conversion and the analysis cache.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.
@@ -149,7 +149,7 @@ Public releases are intentionally staged so each minor version adds a meaningful
 
 Planned progression:
 
-- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package, plus Structure + Undo, Health + Resource.cfg, Snapshots + Inbox, and Profiles/Metadata + Keep Together (originally planned for v1.1.0–v1.4.0).
+- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package, plus Structure + Undo, Health + Resource.cfg, and Organization rules + Keep Together (originally planned for v1.1.0–v1.4.0).
 - **v1.5.0** — Technical Search + Package Compare + Dependencies.
 - **v1.6.0** — Advanced Mesh Analyzer.
 - **v1.7.x–v1.9.x** — reserved for meaningful capabilities discovered through real testing and beta feedback.
@@ -187,22 +187,20 @@ Implemented in code:
 - persistent Intentional Override decisions keyed by package SHA-256 pairs;
 - Markdown + JSON audit reports including manual Structure history;
 - profiles, rules and protected folders;
-- tags, favorites and test status stored by SHA-256;
+- favorites and test status, set from the package details and stored by SHA-256;
 - Keep Together package groups;
 - global read-only protection for the selected Mods tree;
 - manual Structure undo and empty-folder detection/removal;
 - Resource.cfg coverage and load-order inspection;
-- Mods snapshots and two-folder comparison;
-- safe Inbox/New CC scanning and verified copy import;
 - SHA-256-stable manual review destinations for unresolved packages;
 - dependency-based Keep Together group suggestions requiring explicit approval;
-- reversible duplicate Quarantine with a durable manifest, no-overwrite transfer, rollback, History restore and interrupted-transaction recovery;
+- reversible duplicate Quarantine with a durable manifest, no-overwrite transfer, rollback, restore from the Restore view and interrupted-transaction recovery;
 - advanced TGI/SHA technical search and TXT/CSV/JSON selection export;
 - on-demand GEOM/MLOD/MODL vertex and triangle/polycount analysis with LOD-aware summaries;
 - Sims3Pack conversion with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
 - side-by-side normalized package comparison;
 - conservative package dependency evidence;
-- unified visual operation history.
+- quarantine and restore history in the Restore view.
 
 Still pending before release:
 

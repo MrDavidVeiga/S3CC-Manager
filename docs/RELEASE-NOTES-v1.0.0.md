@@ -31,7 +31,9 @@
 
 ### Tools enabled
 - **Structure**: create, move and rename folders, with undo.
-- **Profiles and rules**, **Snapshots** and folder comparison, **Inbox** for new CC, and **Metadata** (tags, favorites, keep-together groups).
+- **Organization** in Tools: protected folders, custom rules and keep-together groups, each explained on screen.
+- **Favorites and test status** are set directly in the package details.
+- **Quarantine history** is in the Restore view: bring packages back or finish an interrupted move.
 
 ### Speed
 - One analysis pass serves every tab: the scan also prepares the data used for duplicates and conflicts, so those finish right after it.

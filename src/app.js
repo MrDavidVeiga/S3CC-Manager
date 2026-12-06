@@ -289,7 +289,7 @@ const I18N = {
     openStructureLocation: "Open Location",
     manualOperations: "Manual structure operations",
     tools: "Tools",
-    toolsIntro: "Profiles, snapshots, Inbox, metadata, Sims3Pack conversion and maintenance.",
+    toolsIntro: "Organization rules, Sims3Pack conversion and the analysis cache.",
     profilesRules: "Profiles",
     healthResourceCfg: "Health",
     snapshotsCompare: "Snapshots & Compare",
@@ -297,15 +297,22 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
-    toolsHelp_profiles: "Profiles decide where Organize sends each category. Protected folders are never moved. Custom rules send matching packages to a folder you choose, before the automatic categories.",
-    toolsHelp_snapshots: "A snapshot saves the list of packages in your Mods folder as it is now. Compare it later, or compare with another Mods folder, to see what was added, removed or changed. Snapshots never move files.",
-    toolsHelp_inbox: "Keep newly downloaded CC in a separate folder. Analyze it, preview where each package will go, then copy it into Mods\\New CC. The original files stay where they are.",
-    toolsHelp_metadata: "Add your own tags, test status and favorites to packages. A keep-together group makes sure related packages, such as a set and its mesh, are only moved together.",
+    organizationTools: "Organization",
+    protectedFoldersHint: "Packages inside these folders are never moved by Organize.",
+    advancedOptions: "Advanced options",
+    saveSettings: "Save",
+    keepTogetherHint: "Packages in a group are only moved together, such as a set and its mesh.",
+    quarantineHistory: "Quarantine",
+    quarantineHistoryHint: "Packages sent to quarantine from Cleanup. Bring them back or finish an interrupted move.",
+    noQuarantineHistory: "Nothing has been sent to quarantine yet.",
+    quarantineStatusComplete: "In quarantine",
+    quarantineStatusRestored: "Restored",
+    quarantineStatusInterrupted: "Interrupted",
+    quarantineStatusRolledBack: "Cancelled, nothing moved",
+    testStatusNone: "Not set",
+    toolsHelp_profiles: "Choose what Organize must never move and where specific packages should go. Rules are checked before the automatic categories.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
-    toolsHelp_maintenance: "The analysis cache makes the next scans faster; clear it if results look outdated. The audit report exports everything the last analysis found.",
-    toolsHelp_history: "Quarantine moves and restore manifests made by the Manager. Open the destination, finish an interrupted operation or bring files back from quarantine.",
-    newProfile: "New profile",
-    tagsExample: "e.g. favorite, creator-x",
+    toolsHelp_maintenance: "The analysis cache makes the next scans faster. Clear it if results look outdated; it is rebuilt on the next scan.",
     destinationPrefixExample: "e.g. CC\\2026",
     protectedFolderName: "Folder name",
     protectedFolderExample: "e.g. NRaas",
@@ -314,17 +321,11 @@ const I18N = {
     ruleDestinationExample: "e.g. Hair\\Favorites",
     ruleCategoryExample: "e.g. Hair",
     ruleSubcategoryExample: "e.g. Facial Hair",
-    otherModsFolder: "Other Mods folder",
-    inboxFolder: "Inbox folder",
-    package: "Package",
     groupPickPackages: "Pick the packages that belong together:",
     emptyProtected: "No protected folders yet.",
     emptyRules: "No custom rules yet.",
-    emptySnapshots: "No snapshots yet. Create one to save the current state of your Mods folder.",
-    emptyInbox: "Choose an Inbox folder and analyze it to list its packages.",
     emptyGroupPackages: "Scan your Mods folder to pick packages.",
     emptyGroups: "No groups yet.",
-    emptyHistory: "No quarantine or restore operations yet.",
     cacheSummary: "{count} packages cached · {size}",
     workspaceSettings: "Workspace Settings",
     readOnlyMode: "Read-only mode",
@@ -838,7 +839,7 @@ const I18N = {
     openStructureLocation: "Abrir Localização",
     manualOperations: "Operações manuais de estrutura",
     tools: "Ferramentas",
-    toolsIntro: "Perfis, snapshots, Inbox, metadados, conversão de Sims3Pack e manutenção.",
+    toolsIntro: "Regras de organização, conversão de Sims3Pack e o cache de análise.",
     profilesRules: "Perfis",
     healthResourceCfg: "Saúde",
     snapshotsCompare: "Snapshots e Comparação",
@@ -846,15 +847,22 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
-    toolsHelp_profiles: "Perfis definem para onde o Organizar manda cada categoria. Pastas protegidas nunca são movidas. Regras personalizadas mandam os pacotes que combinam para uma pasta escolhida por você, antes das categorias automáticas.",
-    toolsHelp_snapshots: "Um snapshot salva a lista de pacotes da sua pasta Mods como ela está agora. Compare depois, ou compare com outra pasta Mods, para ver o que foi adicionado, removido ou alterado. Snapshots nunca movem arquivos.",
-    toolsHelp_inbox: "Guarde o CC recém-baixado em uma pasta separada. Analise, veja para onde cada pacote vai e depois copie para Mods\\New CC. Os arquivos originais continuam onde estão.",
-    toolsHelp_metadata: "Adicione suas próprias tags, status de teste e favoritos aos pacotes. Um grupo \"manter juntos\" garante que pacotes relacionados, como um conjunto e sua malha, só sejam movidos juntos.",
+    organizationTools: "Organização",
+    protectedFoldersHint: "Pacotes dentro destas pastas nunca são movidos pelo Organizar.",
+    advancedOptions: "Opções avançadas",
+    saveSettings: "Salvar",
+    keepTogetherHint: "Pacotes de um grupo só são movidos juntos, como um conjunto e sua malha.",
+    quarantineHistory: "Quarentena",
+    quarantineHistoryHint: "Pacotes mandados para a quarentena pela Limpeza. Traga de volta ou conclua uma movimentação interrompida.",
+    noQuarantineHistory: "Nada foi mandado para a quarentena ainda.",
+    quarantineStatusComplete: "Na quarentena",
+    quarantineStatusRestored: "Restaurado",
+    quarantineStatusInterrupted: "Interrompido",
+    quarantineStatusRolledBack: "Cancelado, nada foi movido",
+    testStatusNone: "Não definido",
+    toolsHelp_profiles: "Escolha o que o Organizar nunca deve mover e para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
-    toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas; limpe se os resultados parecerem desatualizados. O relatório de auditoria exporta tudo o que a última análise encontrou.",
-    toolsHelp_history: "Movimentos para a quarentena e manifestos de restauração feitos pelo Manager. Abra o destino, conclua uma operação interrompida ou traga arquivos de volta da quarentena.",
-    newProfile: "Novo perfil",
-    tagsExample: "ex.: favorito, criador-x",
+    toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas. Limpe se os resultados parecerem desatualizados; ele é refeito na próxima análise.",
     destinationPrefixExample: "ex.: CC\\2026",
     protectedFolderName: "Nome da pasta",
     protectedFolderExample: "ex.: NRaas",
@@ -863,17 +871,11 @@ const I18N = {
     ruleDestinationExample: "ex.: Cabelos\\Favoritos",
     ruleCategoryExample: "ex.: Cabelos",
     ruleSubcategoryExample: "ex.: Pelos Faciais",
-    otherModsFolder: "Outra pasta Mods",
-    inboxFolder: "Pasta Inbox",
-    package: "Pacote",
     groupPickPackages: "Escolha os pacotes que devem ficar juntos:",
     emptyProtected: "Nenhuma pasta protegida ainda.",
     emptyRules: "Nenhuma regra personalizada ainda.",
-    emptySnapshots: "Nenhum snapshot ainda. Crie um para salvar o estado atual da sua pasta Mods.",
-    emptyInbox: "Escolha uma pasta Inbox e analise para listar os pacotes.",
     emptyGroupPackages: "Analise sua pasta Mods para escolher pacotes.",
     emptyGroups: "Nenhum grupo ainda.",
-    emptyHistory: "Nenhuma operação de quarentena ou restauração ainda.",
     cacheSummary: "{count} pacotes no cache · {size}",
     workspaceSettings: "Configurações do Workspace",
     readOnlyMode: "Modo somente leitura",
@@ -1386,7 +1388,7 @@ const I18N = {
     openStructureLocation: "Abrir Ubicación",
     manualOperations: "Operaciones manuales de estructura",
     tools: "Herramientas",
-    toolsIntro: "Perfiles, snapshots, Inbox, metadatos, conversión de Sims3Pack y mantenimiento.",
+    toolsIntro: "Reglas de organización, conversión de Sims3Pack y la caché de análisis.",
     profilesRules: "Perfiles",
     healthResourceCfg: "Salud",
     snapshotsCompare: "Snapshots y Comparación",
@@ -1394,15 +1396,22 @@ const I18N = {
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
-    toolsHelp_profiles: "Los perfiles deciden adónde envía Organizar cada categoría. Las carpetas protegidas nunca se mueven. Las reglas personalizadas envían los paquetes que coinciden a una carpeta que tú eliges, antes de las categorías automáticas.",
-    toolsHelp_snapshots: "Un snapshot guarda la lista de paquetes de tu carpeta Mods tal como está ahora. Compáralo después, o compara con otra carpeta Mods, para ver qué se agregó, quitó o cambió. Los snapshots nunca mueven archivos.",
-    toolsHelp_inbox: "Guarda el CC recién descargado en una carpeta aparte. Analízala, revisa adónde irá cada paquete y luego cópialo a Mods\\New CC. Los archivos originales se quedan donde están.",
-    toolsHelp_metadata: "Agrega tus propias etiquetas, estado de prueba y favoritos a los paquetes. Un grupo \"mantener juntos\" garantiza que los paquetes relacionados, como un conjunto y su malla, solo se muevan juntos.",
+    organizationTools: "Organización",
+    protectedFoldersHint: "Los paquetes dentro de estas carpetas nunca se mueven con Organizar.",
+    advancedOptions: "Opciones avanzadas",
+    saveSettings: "Guardar",
+    keepTogetherHint: "Los paquetes de un grupo solo se mueven juntos, como un conjunto y su malla.",
+    quarantineHistory: "Cuarentena",
+    quarantineHistoryHint: "Paquetes enviados a la cuarentena desde Limpieza. Recupéralos o termina un movimiento interrumpido.",
+    noQuarantineHistory: "Aún no se envió nada a la cuarentena.",
+    quarantineStatusComplete: "En cuarentena",
+    quarantineStatusRestored: "Restaurado",
+    quarantineStatusInterrupted: "Interrumpido",
+    quarantineStatusRolledBack: "Cancelado, no se movió nada",
+    testStatusNone: "Sin definir",
+    toolsHelp_profiles: "Elige lo que Organizar nunca debe mover y adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
-    toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis; límpiala si los resultados parecen desactualizados. El informe de auditoría exporta todo lo que encontró el último análisis.",
-    toolsHelp_history: "Movimientos a la cuarentena y manifiestos de restauración hechos por el Manager. Abre el destino, termina una operación interrumpida o recupera archivos de la cuarentena.",
-    newProfile: "Nuevo perfil",
-    tagsExample: "p. ej.: favorito, creador-x",
+    toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis. Límpiala si los resultados parecen desactualizados; se vuelve a crear en el próximo análisis.",
     destinationPrefixExample: "p. ej.: CC\\2026",
     protectedFolderName: "Nombre de la carpeta",
     protectedFolderExample: "p. ej.: NRaas",
@@ -1411,17 +1420,11 @@ const I18N = {
     ruleDestinationExample: "p. ej.: Cabello\\Favoritos",
     ruleCategoryExample: "p. ej.: Cabello",
     ruleSubcategoryExample: "p. ej.: Vello Facial",
-    otherModsFolder: "Otra carpeta Mods",
-    inboxFolder: "Carpeta Inbox",
-    package: "Paquete",
     groupPickPackages: "Elige los paquetes que deben ir juntos:",
     emptyProtected: "Aún no hay carpetas protegidas.",
     emptyRules: "Aún no hay reglas personalizadas.",
-    emptySnapshots: "Aún no hay snapshots. Crea uno para guardar el estado actual de tu carpeta Mods.",
-    emptyInbox: "Elige una carpeta Inbox y analízala para ver sus paquetes.",
     emptyGroupPackages: "Analiza tu carpeta Mods para elegir paquetes.",
     emptyGroups: "Aún no hay grupos.",
-    emptyHistory: "Aún no hay operaciones de cuarentena o restauración.",
     cacheSummary: "{count} paquetes en caché · {size}",
     workspaceSettings: "Configuración del Workspace",
     readOnlyMode: "Modo de solo lectura",
@@ -1757,19 +1760,12 @@ const state = {
   structureNotice: "",
   structureModalAction: "",
   manualOperations: [],
-  toolsTab: "technical",
+  toolsTab: "profiles",
   workspaceStore: null,
   toolsBusy: false,
   toolsError: "",
   toolsNotice: "",
   healthReport: null,
-  snapshots: [],
-  snapshotDiff: null,
-  compareRoot: "",
-  inboxFolder: "",
-  inboxScan: null,
-  inboxSelected: new Set(),
-  inboxPlan: null,
   metadataGroupSelected: new Set(),
   technicalResults: [],
   technicalSelected: new Set(),
@@ -2030,10 +2026,6 @@ const el = {
   restoreManifestRoot: document.querySelector("#restore-manifest-root"),
   restoreSelectedRoot: document.querySelector("#restore-selected-root"),
   restoreRootStatus: document.querySelector("#restore-root-status"),
-  auditStatusDot: document.querySelector("#audit-status-dot"),
-  auditStatus: document.querySelector("#audit-status"),
-  exportAuditBtn: document.querySelector("#export-audit-btn"),
-  openReportFolderBtn: document.querySelector("#open-report-folder-btn"),
   structureState: document.querySelector("#structure-state"),
   structureUpBtn: document.querySelector("#structure-up-btn"),
   dashboardState: document.querySelector("#dashboard-state"),
@@ -2073,15 +2065,14 @@ const el = {
   toolsState: document.querySelector("#tools-state"),
   toolsSubtabs: [...document.querySelectorAll(".tools-subtab")],
   toolsPanelHelp: document.querySelector("#tools-panel-help"),
+  toolsGroupSearch: document.querySelector("#tools-group-search"),
+  restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
+  refreshQuarantineHistoryBtn: document.querySelector("#refresh-quarantine-history-btn"),
   toolsPanels: [...document.querySelectorAll(".tools-panel")],
   toolsReadOnly: document.querySelector("#tools-readonly"),
-  toolsProfileSelect: document.querySelector("#tools-profile-select"),
-  toolsProfileName: document.querySelector("#tools-profile-name"),
-  toolsAddProfile: document.querySelector("#tools-add-profile"),
   toolsProfilePrefix: document.querySelector("#tools-profile-prefix"),
   toolsProfileCollapse: document.querySelector("#tools-profile-collapse"),
   toolsSaveProfile: document.querySelector("#tools-save-profile"),
-  toolsDeleteProfile: document.querySelector("#tools-delete-profile"),
   toolsProtectedInput: document.querySelector("#tools-protected-input"),
   toolsAddProtected: document.querySelector("#tools-add-protected"),
   toolsProtectedList: document.querySelector("#tools-protected-list"),
@@ -2098,25 +2089,6 @@ const el = {
   toolsHealthSummary: document.querySelector("#tools-health-summary"),
   toolsResourcecfg: document.querySelector("#tools-resourcecfg"),
   toolsHealthFindings: document.querySelector("#tools-health-findings"),
-  toolsCreateSnapshot: document.querySelector("#tools-create-snapshot"),
-  toolsRefreshSnapshots: document.querySelector("#tools-refresh-snapshots"),
-  toolsSnapshotList: document.querySelector("#tools-snapshot-list"),
-  toolsCompareRoot: document.querySelector("#tools-compare-root"),
-  toolsChooseCompareRoot: document.querySelector("#tools-choose-compare-root"),
-  toolsCompareRoots: document.querySelector("#tools-compare-roots"),
-  toolsSnapshotDiff: document.querySelector("#tools-snapshot-diff"),
-  toolsChooseInbox: document.querySelector("#tools-choose-inbox"),
-  toolsInboxPath: document.querySelector("#tools-inbox-path"),
-  toolsScanInbox: document.querySelector("#tools-scan-inbox"),
-  toolsPreviewImport: document.querySelector("#tools-preview-import"),
-  toolsExecuteImport: document.querySelector("#tools-execute-import"),
-  toolsInboxResults: document.querySelector("#tools-inbox-results"),
-  toolsInboxPlan: document.querySelector("#tools-inbox-plan"),
-  toolsMetadataPackage: document.querySelector("#tools-metadata-package"),
-  toolsTags: document.querySelector("#tools-tags"),
-  toolsTestStatus: document.querySelector("#tools-test-status"),
-  toolsFavorite: document.querySelector("#tools-favorite"),
-  toolsSaveMetadata: document.querySelector("#tools-save-metadata"),
   toolsGroupName: document.querySelector("#tools-group-name"),
   toolsGroupPackageList: document.querySelector("#tools-group-package-list"),
   toolsSaveGroup: document.querySelector("#tools-save-group"),
@@ -2133,8 +2105,6 @@ const el = {
   toolsPackageCompare: document.querySelector("#tools-package-compare"),
   toolsDependencies: document.querySelector("#tools-dependencies"),
   toolsDependencyResults: document.querySelector("#tools-dependency-results"),
-  toolsRefreshHistory: document.querySelector("#tools-refresh-history"),
-  toolsOperationHistory: document.querySelector("#tools-operation-history"),
 };
 
 function persistPreferences() {
@@ -2472,15 +2442,8 @@ function buildAuditSnapshot() {
     cache: state.cacheInfo,
     workspace: state.workspaceStore,
     health: state.healthReport,
-    snapshots: state.snapshots,
-    snapshotDiff: state.snapshotDiff,
     dependencies: state.dependenciesAnalysis,
     operationHistory: state.operationHistory,
-    inbox: {
-      sourceFolder: state.inboxFolder || null,
-      scan: state.inboxScan,
-      importPlan: state.inboxPlan,
-    },
     performance: {
       scan: state.stats?.totalMs ?? null,
       duplicates: state.duplicatesAnalysis?.stats ?? null,
@@ -2676,6 +2639,7 @@ async function exportAuditReport() {
       jsonContent: JSON.stringify(snapshot, null, 2),
     });
     state.lastAuditReport = result;
+    if (result?.directory) openDirectorySafe(result.directory);
   } catch (error) {
     state.auditError = String(error);
   } finally {
@@ -2685,29 +2649,12 @@ async function exportAuditReport() {
   }
 }
 
+// The report is exported from Cleanup; its status appears in Cleanup's state line.
 function renderAuditPanel() {
-  if (!el.auditStatus) return;
-  el.auditStatusDot.className =
-    "utility-dot " + (state.auditBusy ? "busy" : state.auditError ? "error" : state.lastAuditReport ? "ready" : "");
-  if (state.auditBusy) {
-    el.auditStatus.textContent = t("exportingAuditReport");
-  } else if (state.auditError) {
-    el.auditStatus.textContent = `${t("auditReportFailed")}: ${state.auditError}`;
-  } else if (state.lastAuditReport) {
-    el.auditStatus.textContent =
-      `${t("auditReportSaved")}: ${state.lastAuditReport.markdownPath}`;
-  } else {
-    el.auditStatus.textContent = t("auditReportHint");
-  }
-  const canExportReport = !!state.folder;
-  const hasReportFolder = !!state.lastAuditReport?.directory;
-
-  el.exportAuditBtn.classList.toggle("hidden", !canExportReport);
-  el.exportAuditBtn.disabled =
-    state.auditBusy || state.reviewBusy || state.structureBusy || analysisReadsBusy();
-
-  el.openReportFolderBtn.classList.toggle("hidden", !hasReportFolder);
-  el.openReportFolderBtn.disabled = state.auditBusy;
+  if (state.auditBusy) state.dashboardNotice = t("exportingAuditReport");
+  else if (state.auditError) state.dashboardNotice = `${t("auditReportFailed")}: ${state.auditError}`;
+  else if (state.lastAuditReport) state.dashboardNotice = `${t("auditReportSaved")}: ${state.lastAuditReport.markdownPath}`;
+  if (state.tab === "dashboard") renderDashboard();
 }
 
 function t(key) {
@@ -2827,30 +2774,10 @@ function renderLanguage() {
   renderStatusFilter();
   renderDuplicateFilter();
   renderConflictFilter();
-  renderTestStatusFilter();
   renderSelectionSummary();
   window.dispatchEvent(new CustomEvent("s3cc-language-changed", { detail: state.language }));
 }
 
-function renderTestStatusFilter() {
-  if (!el.toolsTestStatus) return;
-  const current = el.toolsTestStatus.value;
-  const options = [
-    ["", "—"],
-    ["untested", t("untested")],
-    ["working", t("working")],
-    ["problem", t("problemStatus")],
-    ["removed", t("removedStatus")],
-  ];
-  el.toolsTestStatus.innerHTML = "";
-  for (const [value, label] of options) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    option.selected = value === current;
-    el.toolsTestStatus.appendChild(option);
-  }
-}
 
 function renderStatusFilter() {
   if (!el.statusFilterMenu) return;
@@ -3385,7 +3312,7 @@ function renderDuplicatesPreview() {
           if (match) state.metadataGroupSelected.add(match.path);
         }
         state.tab = "tools";
-        state.toolsTab = "metadata";
+        state.toolsTab = "profiles";
         persistPreferences();
         render();
       });
@@ -4323,6 +4250,70 @@ function renderRestoreHistory() {
   }
 }
 
+const QUARANTINE_RECOVERABLE = ["PENDING", "ROLLBACK_INCOMPLETE", "RESTORE_PENDING", "RESTORE_INCOMPLETE"];
+
+function quarantineStatusLabel(status) {
+  if (status === "COMPLETE") return t("quarantineStatusComplete");
+  if (status === "RESTORED") return t("quarantineStatusRestored");
+  if (status === "ROLLED_BACK") return t("quarantineStatusRolledBack");
+  if (QUARANTINE_RECOVERABLE.includes(status)) return t("quarantineStatusInterrupted");
+  return status || "—";
+}
+
+// Quarantine moves are listed in Restore, next to the restore manifests.
+function renderQuarantineHistory() {
+  if (!el.restoreQuarantineList) return;
+  el.restoreQuarantineList.innerHTML = "";
+  const items = (state.operationHistory || []).filter((entry) => entry.kind === "quarantine");
+  if (!items.length) {
+    const line = document.createElement("div");
+    line.className = "restore-history-empty";
+    line.textContent = t("noQuarantineHistory");
+    el.restoreQuarantineList.appendChild(line);
+    return;
+  }
+  const locked = workspaceReadOnly() || state.toolsBusy;
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.className = "restore-history-item quarantine-history-item";
+    const main = document.createElement("div");
+    const name = document.createElement("strong");
+    name.textContent = item.title || t("quarantineHistory");
+    const meta = document.createElement("span");
+    meta.textContent = [item.timestamp, quarantineStatusLabel(item.status)].filter(Boolean).join(" · ");
+    main.append(name, meta);
+    const actions = document.createElement("div");
+    actions.className = "quarantine-history-actions";
+    if (item.destination) {
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "secondary-btn compact-btn";
+      open.textContent = t("openStructureLocation");
+      open.addEventListener("click", () => revealSafe(item.destination));
+      actions.appendChild(open);
+      if (QUARANTINE_RECOVERABLE.includes(item.status)) {
+        const recover = document.createElement("button");
+        recover.type = "button";
+        recover.className = "primary-btn compact-btn";
+        recover.textContent = t("recoverQuarantine");
+        recover.disabled = locked;
+        recover.addEventListener("click", () => recoverQuarantineFromHistory(item));
+        actions.appendChild(recover);
+      } else if (item.status === "COMPLETE") {
+        const restore = document.createElement("button");
+        restore.type = "button";
+        restore.className = "secondary-btn compact-btn";
+        restore.textContent = t("restoreQuarantine");
+        restore.disabled = locked;
+        restore.addEventListener("click", () => restoreQuarantineFromHistory(item));
+        actions.appendChild(restore);
+      }
+    }
+    row.append(main, actions);
+    el.restoreQuarantineList.appendChild(row);
+  }
+}
+
 async function loadRestoreHistory() {
   if (!state.folder) {
     state.restoreHistory = [];
@@ -5027,20 +5018,11 @@ function toolListItem(title, detail = "", extraClass = "") {
 }
 
 function renderProfileTools() {
-  if (!el.toolsProfileSelect) return;
+  if (!el.toolsProtectedList) return;
   const store = state.workspaceStore;
   const disabled = !state.folder || state.toolsBusy;
   el.toolsReadOnly.disabled = !state.folder || state.toolsBusy;
   el.toolsReadOnly.checked = !!store?.readOnly;
-
-  el.toolsProfileSelect.innerHTML = "";
-  for (const profile of store?.profiles || []) {
-    const option = document.createElement("option");
-    option.value = profile.id;
-    option.textContent = profile.name;
-    option.selected = profile.id === store.activeProfileId;
-    el.toolsProfileSelect.appendChild(option);
-  }
 
   const profile = activeWorkspaceProfile();
   el.toolsProfilePrefix.value = profile?.destinationPrefix || "";
@@ -5048,8 +5030,6 @@ function renderProfileTools() {
   el.toolsProfilePrefix.disabled = disabled || !profile;
   el.toolsProfileCollapse.disabled = disabled || !profile;
   el.toolsSaveProfile.disabled = disabled || !profile;
-  el.toolsDeleteProfile.disabled = disabled || !profile || profile.id === "default";
-  el.toolsAddProfile.disabled = disabled;
 
   el.toolsProtectedList.innerHTML = "";
   for (const folder of profile?.protectedFolders || []) {
@@ -5183,113 +5163,17 @@ function renderHealthTools() {
   }
 }
 
-function renderSnapshotDiff(diff) {
-  el.toolsSnapshotDiff.innerHTML = "";
-  if (!diff) return;
-  for (const [label, values, pathKey] of [
-    [t("addedFiles"), diff.added || [], "relativePath"],
-    [t("removedFiles"), diff.removed || [], "relativePath"],
-    [t("modifiedFiles"), diff.modified || [], "relativePath"],
-    [t("movedFiles"), diff.moved || [], "newPath"],
-  ]) {
-    const section = document.createElement("div");
-    section.className = "tools-diff-section";
-    const h = document.createElement("h4"); h.textContent = `${label}: ${values.length}`;
-    section.appendChild(h);
-    for (const item of values.slice(0, 250)) {
-      section.appendChild(toolListItem(item[pathKey] || "—",
-        item.oldPath ? `${item.oldPath} → ${item.newPath}` : item.sha256 || ""));
-    }
-    el.toolsSnapshotDiff.appendChild(section);
-  }
-}
 
-function renderSnapshotsTools() {
-  el.toolsSnapshotList.innerHTML = "";
-  for (const snapshot of state.snapshots || []) {
-    const row = toolListItem(snapshot.createdAt, `${snapshot.entries?.length || 0} packages`);
-    const compare = document.createElement("button");
-    compare.type = "button";
-    compare.className = "secondary-btn compact-btn";
-    compare.textContent = t("snapshotCompare");
-    compare.addEventListener("click", async () => {
-      state.toolsBusy = true; renderTools();
-      try {
-        state.snapshotDiff = await invoke("compare_snapshot_to_current", {
-          folder: state.folder, snapshotId: snapshot.id,
-        });
-      } catch (error) { state.toolsError = String(error); }
-      finally { state.toolsBusy = false; renderTools(); }
-    });
-    row.appendChild(compare);
-    el.toolsSnapshotList.appendChild(row);
-  }
-  el.toolsCompareRoot.value = state.compareRoot;
-  renderSnapshotDiff(state.snapshotDiff);
-}
 
-function renderInboxTools() {
-  el.toolsInboxPath.textContent = state.inboxFolder || t("noInbox");
-  el.toolsInboxResults.innerHTML = "";
-  for (const item of state.inboxScan?.items || []) {
-    const row = toolListItem(item.name,
-      `${item.status} · ${item.destinationPath || t("noDestination")}`,
-      state.inboxSelected.has(item.path) ? "selected" : "");
-    row.addEventListener("click", () => {
-      if (state.inboxSelected.has(item.path)) state.inboxSelected.delete(item.path);
-      else state.inboxSelected.add(item.path);
-      state.inboxPlan = null;
-      renderInboxTools();
-    });
-    el.toolsInboxResults.appendChild(row);
-  }
-  el.toolsPreviewImport.disabled = !state.inboxFolder || !state.inboxSelected.size || state.toolsBusy;
-  el.toolsExecuteImport.disabled =
-    !state.inboxPlan?.canExecute || workspaceReadOnly() || state.toolsBusy;
 
-  el.toolsInboxPlan.classList.toggle("hidden", !state.inboxPlan);
-  el.toolsInboxPlan.innerHTML = "";
-  if (state.inboxPlan) {
-    el.toolsInboxPlan.appendChild(toolListItem(
-      t("importReady"),
-      `${state.inboxPlan.ready} ready · ${state.inboxPlan.blocked} blocked · ${state.inboxPlan.destinationRoot}`
-    ));
-    for (const item of state.inboxPlan.items || []) {
-      el.toolsInboxPlan.appendChild(toolListItem(item.relativePath, item.status));
-    }
-  }
-}
-
-async function loadMetadataSelection() {
-  const path = el.toolsMetadataPackage.value;
-  if (!path || !state.folder) return;
-  try {
-    const details = await invoke("get_package_technical_details", {
-      folder: state.folder, packagePath: path,
-    });
-    const meta = state.workspaceStore?.packageMetadata?.[details.fileSha256] || null;
-    el.toolsTags.value = (meta?.tags || []).join(", ");
-    el.toolsTestStatus.value = meta?.testStatus || "";
-    el.toolsFavorite.checked = !!meta?.favorite;
-  } catch (_) {
-    el.toolsTags.value = ""; el.toolsTestStatus.value = ""; el.toolsFavorite.checked = false;
-  }
-}
 
 function renderMetadataTools() {
-  const currentPackage = el.toolsMetadataPackage.value;
-  el.toolsMetadataPackage.innerHTML = "";
-  for (const item of state.items || []) {
-    const option = document.createElement("option");
-    option.value = item.path; option.textContent = item.relativePath || item.name;
-    el.toolsMetadataPackage.appendChild(option);
-  }
-  if ([...el.toolsMetadataPackage.options].some((o) => o.value === currentPackage)) {
-    el.toolsMetadataPackage.value = currentPackage;
-  }
-
+  if (!el.toolsGroupPackageList) return;
+  const query = (el.toolsGroupSearch?.value || "").trim().toLocaleLowerCase();
   el.toolsGroupPackageList.innerHTML = "";
   for (const item of state.items || []) {
+    if (query && !state.metadataGroupSelected.has(item.path)
+        && !`${item.name} ${item.relativePath || ""}`.toLocaleLowerCase().includes(query)) continue;
     const row = toolListItem(item.name, item.relativePath,
       state.metadataGroupSelected.has(item.path) ? "selected" : "");
     row.addEventListener("click", () => {
@@ -5395,7 +5279,7 @@ function renderTechnicalTools() {
           if (match) state.metadataGroupSelected.add(match.path);
         }
         el.toolsGroupName.value = `${t("suggestedDependencyGroup")} ${index + 1}`;
-        state.toolsTab = "metadata";
+        state.toolsTab = "profiles";
         renderTools();
       });
       row.appendChild(button);
@@ -5412,7 +5296,7 @@ function renderTechnicalTools() {
         const target = state.items.find((item) => item.relativePath === finding.targetRelativePath);
         if (source) state.metadataGroupSelected.add(source.path);
         if (target) state.metadataGroupSelected.add(target.path);
-        state.toolsTab = "metadata";
+        state.toolsTab = "profiles";
         renderTools();
       });
       el.toolsDependencyResults.appendChild(row);
@@ -5423,14 +5307,15 @@ function renderTechnicalTools() {
 async function restoreQuarantineFromHistory(item) {
   if (!state.folder || !item?.destination || workspaceReadOnly() || state.toolsBusy) return;
   state.toolsBusy = true;
-  state.toolsError = "";
-  renderTools();
+  state.restoreError = "";
+  state.restoreNotice = "";
+  render();
   try {
     const result = await invoke("restore_quarantine", {
       folder: state.folder,
       manifestPath: item.destination,
     });
-    state.toolsNotice = `${t("quarantineRestored")}: ${result.moved}`;
+    state.restoreNotice = `${t("quarantineRestored")}: ${result.moved}`;
     state.duplicatesAnalysis = null;
     state.quarantinePlan = null;
     state.quarantineSelected.clear();
@@ -5438,7 +5323,7 @@ async function restoreQuarantineFromHistory(item) {
     state.toolsBusy = false;
     await scanFolder(false, true);
   } catch (error) {
-    state.toolsError = String(error);
+    state.restoreError = String(error);
   } finally {
     state.toolsBusy = false;
     render();
@@ -5448,14 +5333,15 @@ async function restoreQuarantineFromHistory(item) {
 async function recoverQuarantineFromHistory(item) {
   if (!state.folder || !item?.destination || workspaceReadOnly() || state.toolsBusy) return;
   state.toolsBusy = true;
-  state.toolsError = "";
-  renderTools();
+  state.restoreError = "";
+  state.restoreNotice = "";
+  render();
   try {
     const result = await invoke("recover_quarantine", {
       folder: state.folder,
       manifestPath: item.destination,
     });
-    state.toolsNotice = `${t("quarantineRecovered")}: ${result.status} · ${result.moved}`;
+    state.restoreNotice = `${t("quarantineRecovered")}: ${result.status} · ${result.moved}`;
     state.duplicatesAnalysis = null;
     state.quarantinePlan = null;
     state.quarantineSelected.clear();
@@ -5463,76 +5349,27 @@ async function recoverQuarantineFromHistory(item) {
     await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
     await scanFolder(false, true);
   } catch (error) {
-    state.toolsError = String(error);
+    state.restoreError = String(error);
   } finally {
     state.toolsBusy = false;
     render();
   }
 }
 
-function renderHistoryTools() {
-  el.toolsOperationHistory.innerHTML = "";
-  for (const item of (state.operationHistory || []).filter((entry) => ["restore_manifest", "quarantine"].includes(entry.kind))) {
-    const row = toolListItem(
-      `${item.kind}: ${item.title}`,
-      `${item.timestamp} · ${item.source || ""}${item.destination ? " → " + item.destination : ""} · ${item.status}`
-    );
-    if (item.destination) {
-      const openButton = document.createElement("button");
-      openButton.type = "button";
-      openButton.className = "secondary-btn compact-btn";
-      openButton.textContent = t("openStructureLocation");
-      openButton.addEventListener("click", () => {
-        const destination = item.kind === "manual" && state.folder
-          ? `${state.folder.replace(/[\\/]+$/, "")}\\${String(item.destination).replace(/^[\\/]+/, "")}`
-          : item.destination;
-        revealSafe(destination);
-      });
-      row.appendChild(openButton);
 
-      if (item.kind === "quarantine" && ["PENDING", "ROLLBACK_INCOMPLETE", "RESTORE_PENDING", "RESTORE_INCOMPLETE"].includes(item.status)) {
-        const recover = document.createElement("button");
-        recover.type = "button";
-        recover.className = "secondary-btn compact-btn";
-        recover.textContent = t("recoverQuarantine");
-        recover.disabled = workspaceReadOnly() || state.toolsBusy;
-        recover.addEventListener("click", () => recoverQuarantineFromHistory(item));
-        row.appendChild(recover);
-      }
-
-      if (item.kind === "quarantine" && item.status === "COMPLETE") {
-        const restore = document.createElement("button");
-        restore.type = "button";
-        restore.className = "secondary-btn compact-btn";
-        restore.textContent = t("restoreQuarantine");
-        restore.disabled = workspaceReadOnly() || state.toolsBusy;
-        restore.addEventListener("click", () => restoreQuarantineFromHistory(item));
-        row.appendChild(restore);
-      }
-    }
-    el.toolsOperationHistory.appendChild(row);
-  }
-}
-
-async function refreshSnapshots() {
-  if (!state.folder) return;
-  try { state.snapshots = await invoke("list_snapshots", { folder: state.folder }); }
-  catch (error) { state.toolsError = String(error); }
-  renderTools();
-}
 
 async function refreshOperationHistory() {
   if (!state.folder) return;
   try { state.operationHistory = await invoke("get_operation_history", { folder: state.folder }); }
   catch (error) { state.toolsError = String(error); }
   renderTools();
+  renderQuarantineHistory();
 }
 
 async function refreshToolsContext() {
   if (!state.folder) return;
   await Promise.all([
     loadWorkspaceTools(),
-    refreshSnapshots(),
     refreshOperationHistory(),
   ]);
 }
@@ -5550,29 +5387,6 @@ async function toggleReadOnly() {
   finally { state.toolsBusy = false; render(); }
 }
 
-async function addWorkspaceProfile() {
-  if (!state.workspaceStore) return;
-  const name = el.toolsProfileName.value.trim();
-  if (!name) return;
-  const id = `profile-${Date.now()}`;
-  state.workspaceStore.profiles.push({
-    id, name, destinationPrefix: "", collapseToCategory: false,
-    rules: [], protectedFolders: [],
-  });
-  state.workspaceStore.activeProfileId = id;
-  el.toolsProfileName.value = "";
-  await persistWorkspaceStore();
-}
-
-async function deleteActiveProfile() {
-  const store = state.workspaceStore;
-  const profile = activeWorkspaceProfile();
-  if (!store || !profile || profile.id === "default" || state.toolsBusy) return;
-  store.profiles = store.profiles.filter((item) => item.id !== profile.id);
-  store.activeProfileId = "default";
-  state.plan = null;
-  await persistWorkspaceStore();
-}
 
 async function saveActiveProfile() {
   const profile = activeWorkspaceProfile();
@@ -5627,108 +5441,13 @@ async function analyzeHealth() {
   }
 }
 
-async function createSnapshotTool() {
-  if (!state.folder || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    await invoke("create_snapshot", { folder: state.folder });
-    state.toolsNotice = t("snapshotCreated");
-    await refreshSnapshots();
-    await refreshOperationHistory();
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
-async function chooseCompareRoot() {
-  const selected = await open({ directory: true, multiple: false, title: t("compareFolders") });
-  if (typeof selected === "string") {
-    state.compareRoot = selected;
-    renderTools();
-  }
-}
 
-async function compareRootsTool() {
-  if (!state.folder || !state.compareRoot || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    state.snapshotDiff = await invoke("compare_mods_roots", {
-      leftFolder: state.folder,
-      rightFolder: state.compareRoot,
-    });
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
-async function chooseInboxFolder() {
-  const selected = await open({ directory: true, multiple: false, title: t("chooseInbox") });
-  if (typeof selected === "string") {
-    state.inboxFolder = selected;
-    state.inboxScan = null; state.inboxSelected.clear(); state.inboxPlan = null;
-    renderTools();
-  }
-}
 
-async function scanInboxTool() {
-  if (!state.inboxFolder || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    state.inboxScan = await invoke("scan_inbox", {
-      sourceFolder: state.inboxFolder,
-      language: state.language,
-    });
-    state.inboxSelected.clear(); state.inboxPlan = null;
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
-async function previewInboxImport() {
-  if (!state.folder || !state.inboxFolder || !state.inboxSelected.size || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    state.inboxPlan = await invoke("build_inbox_import_plan", {
-      folder: state.folder,
-      sourceFolder: state.inboxFolder,
-      selectedPaths: [...state.inboxSelected],
-    });
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
-async function executeInboxImport() {
-  if (!state.inboxPlan?.canExecute || workspaceReadOnly() || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    const result = await invoke("execute_inbox_import", {
-      folder: state.folder,
-      sourceFolder: state.inboxFolder,
-      selectedPaths: [...state.inboxSelected],
-    });
-    state.toolsNotice = [
-      `${result.imported} imported → ${result.destinationRoot}`,
-      ...(result.warnings || []),
-    ].join(" · ");
-    state.inboxSelected.clear(); state.inboxPlan = null;
-    await Promise.all([scanFolder(false, true), refreshOperationHistory(), refreshCacheInfo()]);
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; render(); }
-}
 
-async function savePackageMetadataTool() {
-  const packagePath = el.toolsMetadataPackage.value;
-  if (!state.folder || !packagePath || toolsOperationLocked()) return;
-  state.toolsBusy = true; renderTools();
-  try {
-    state.workspaceStore = await invoke("set_package_metadata", {
-      folder: state.folder,
-      packagePath,
-      tags: el.toolsTags.value.split(",").map((value) => value.trim()).filter(Boolean),
-      testStatus: el.toolsTestStatus.value,
-      favorite: el.toolsFavorite.checked,
-    });
-    state.toolsNotice = t("metadataSaved");
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
 async function saveGroupTool() {
   if (!state.folder || !state.metadataGroupSelected.size || toolsOperationLocked()) return;
@@ -5866,11 +5585,8 @@ function renderTools() {
 
   renderProfileTools();
   renderHealthTools();
-  renderSnapshotsTools();
-  renderInboxTools();
   renderMetadataTools();
   renderTechnicalTools();
-  renderHistoryTools();
 }
 
 function renderTabs() {
@@ -6002,6 +5718,70 @@ async function saveManualReview(item, destination) {
   }
 }
 
+const TEST_STATUS_OPTIONS = [
+  ["", "testStatusNone"],
+  ["untested", "untested"],
+  ["working", "working"],
+  ["problem", "problemStatus"],
+  ["removed", "removedStatus"],
+];
+
+// Favorite and test status are edited right where the package is viewed.
+function buildPreviewNotes(item, localMetadata) {
+  const notes = document.createElement("div");
+  notes.className = "preview-notes";
+  const disabled = !state.folder || !state.workspaceStore || state.toolsBusy || item.status === "invalid";
+
+  const favorite = document.createElement("button");
+  favorite.type = "button";
+  favorite.className = "secondary-btn compact-btn preview-favorite" + (localMetadata?.favorite ? " active" : "");
+  favorite.setAttribute("aria-pressed", String(!!localMetadata?.favorite));
+  favorite.textContent = `${localMetadata?.favorite ? "★" : "☆"} ${t("favorite")}`;
+  favorite.disabled = disabled;
+  favorite.addEventListener("click", () =>
+    savePreviewMetadata(item, { favorite: !localMetadata?.favorite }));
+
+  const label = document.createElement("label");
+  label.className = "preview-test-status";
+  const caption = document.createElement("span");
+  caption.textContent = t("testStatus");
+  const select = document.createElement("select");
+  select.className = "text-input";
+  select.disabled = disabled;
+  for (const [value, key] of TEST_STATUS_OPTIONS) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = t(key);
+    option.selected = value === (localMetadata?.testStatus || "");
+    select.appendChild(option);
+  }
+  select.addEventListener("change", () => savePreviewMetadata(item, { testStatus: select.value }));
+  label.append(caption, select);
+
+  notes.append(favorite, label);
+  return notes;
+}
+
+async function savePreviewMetadata(item, changes) {
+  if (!state.folder || !item?.path || state.toolsBusy) return;
+  const current = metadataForItem(item);
+  state.toolsBusy = true;
+  try {
+    state.workspaceStore = await invoke("set_package_metadata", {
+      folder: state.folder,
+      packagePath: item.path,
+      tags: current?.tags || [],
+      testStatus: changes.testStatus ?? current?.testStatus ?? "",
+      favorite: changes.favorite ?? !!current?.favorite,
+    });
+  } catch (error) {
+    state.error = String(error);
+  } finally {
+    state.toolsBusy = false;
+    render();
+  }
+}
+
 function renderPreview() {
   const item = state.items.find((candidate) => candidate.id === state.selectedId);
   el.previewCard.innerHTML = "";
@@ -6043,8 +5823,7 @@ function renderPreview() {
   appendMeta(meta, t("classificationReason"), item.classificationReason);
   const localMetadata = metadataForItem(item);
   appendMeta(meta, t("tags"), localMetadata?.tags);
-  appendMeta(meta, t("testStatus"), localMetadata?.testStatus);
-  if (localMetadata?.favorite) appendMeta(meta, t("favorite"), "★");
+  const notes = buildPreviewNotes(item, localMetadata);
 
   if (!outsidePackages && !item.destinationPath && item.candidateDestinations?.length) {
     appendMeta(meta, t("possibleDestinations"), item.candidateDestinations);
@@ -6077,7 +5856,7 @@ function renderPreview() {
     thumbWrap.appendChild(empty);
   }
 
-  el.previewCard.append(thumbWrap, header, meta);
+  el.previewCard.append(thumbWrap, header, notes, meta);
 
   if (!(item.path in state.packagePreviews)
       && !state.packagePreviewLoading[item.path]
@@ -6619,6 +6398,7 @@ function render() {
   if (state.tab === "restore") {
     renderRestore();
     renderRestoreHistory();
+    renderQuarantineHistory();
   }
   if (state.tab === "dashboard") renderDashboard();
   if (state.tab === "duplicates") renderDuplicates();
@@ -7304,10 +7084,6 @@ el.refreshRestoreHistoryBtn.addEventListener("click", loadRestoreHistory);
 el.openManifestFolderBtn.addEventListener("click", () => openDirectorySafe(state.restoreManifest));
 el.openCacheBtn.addEventListener("click", () => openDirectorySafe(state.cacheInfo?.path));
 el.clearCacheBtn.addEventListener("click", () => openConfirm("clear_cache"));
-el.exportAuditBtn.addEventListener("click", exportAuditReport);
-el.openReportFolderBtn.addEventListener("click", () =>
-  openDirectorySafe(state.lastAuditReport?.directory)
-);
 el.structureUpBtn.addEventListener("click", () => {
   const parent = state.structureListing?.parentRelativePath;
   if (parent != null) loadStructure(parent);
@@ -7328,39 +7104,22 @@ for (const button of el.toolsSubtabs) {
   button.addEventListener("click", () => {
     state.toolsTab = button.dataset.toolsTab || "profiles";
     renderTools();
-    if (state.toolsTab === "metadata") void loadMetadataSelection();
   });
 }
 el.toolsReadOnly.addEventListener("change", toggleReadOnly);
-el.toolsProfileSelect.addEventListener("change", async () => {
-  if (!state.workspaceStore) return;
-  state.workspaceStore.activeProfileId = el.toolsProfileSelect.value;
-  await persistWorkspaceStore();
-});
-el.toolsAddProfile.addEventListener("click", addWorkspaceProfile);
 el.toolsSaveProfile.addEventListener("click", saveActiveProfile);
-el.toolsDeleteProfile.addEventListener("click", deleteActiveProfile);
 el.toolsAddProtected.addEventListener("click", addProtectedFolder);
 el.toolsAddRule.addEventListener("click", addCustomRule);
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
-el.toolsCreateSnapshot.addEventListener("click", createSnapshotTool);
-el.toolsRefreshSnapshots.addEventListener("click", refreshSnapshots);
-el.toolsChooseCompareRoot.addEventListener("click", chooseCompareRoot);
-el.toolsCompareRoots.addEventListener("click", compareRootsTool);
-el.toolsChooseInbox.addEventListener("click", chooseInboxFolder);
-el.toolsScanInbox.addEventListener("click", scanInboxTool);
-el.toolsPreviewImport.addEventListener("click", previewInboxImport);
-el.toolsExecuteImport.addEventListener("click", executeInboxImport);
-el.toolsMetadataPackage.addEventListener("change", loadMetadataSelection);
-el.toolsSaveMetadata.addEventListener("click", savePackageMetadataTool);
 el.toolsSaveGroup.addEventListener("click", saveGroupTool);
+el.toolsGroupSearch?.addEventListener("input", () => renderMetadataTools());
+el.refreshQuarantineHistoryBtn?.addEventListener("click", refreshOperationHistory);
 el.toolsTechSearch.addEventListener("click", runTechnicalSearch);
 el.toolsExportTxt.addEventListener("click", () => exportTechnicalSelection("txt"));
 el.toolsExportCsv.addEventListener("click", () => exportTechnicalSelection("csv"));
 el.toolsExportJson.addEventListener("click", () => exportTechnicalSelection("json"));
 el.toolsComparePackages.addEventListener("click", comparePackagesTool);
 el.toolsDependencies.addEventListener("click", analyzeDependenciesTool);
-el.toolsRefreshHistory.addEventListener("click", refreshOperationHistory);
 
 el.scanBtn.addEventListener("click", () => scanFolder(false));
 el.clearListBtn.addEventListener("click", clearLoadedLibrary);
