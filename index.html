@@ -6,6 +6,13 @@
     <title>Veiga's S3CC Manager V1.0.0</title>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/winui.css" />
+    <link rel="stylesheet" href="./src/ui/fluent/tokens.css" />
+    <link rel="stylesheet" href="./src/ui/fluent/controls.css" />
+    <link rel="stylesheet" href="./src/ui/fluent/fields.css" />
+    <link rel="stylesheet" href="./src/ui/fluent/scrollbars.css" />
+    <link rel="stylesheet" href="./src/ui/fluent/button-geometry.css" />
+    <link rel="stylesheet" href="./src/splitter-parity.css" />
+    <link rel="stylesheet" href="./src/tools-page.css" />
     <link rel="stylesheet" href="./src/small-screens.css" />
       <link rel="stylesheet" href="./src/winui3-strict.css" />
   </head>
@@ -31,35 +38,34 @@
           <button class="mode-btn hidden" data-tab="catalog" data-i18n="catalog" type="button">Catalog</button>
           <button class="mode-btn" data-tab="restore" data-i18n="restore" type="button" aria-selected="false">Restore</button>
         </div>
-        <div class="language language-switcher">
-          <span data-i18n="language">Language</span>
+        <div class="language-switcher">
+          <span id="lang-label" data-i18n="language">Language:</span>
           <div class="lang-dropdown" id="lang-dropdown">
-            <button id="language-button" class="lang-toggle-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
-              <span id="language-code">EN</span>
-              <i class="fa-solid fa-angle-down" aria-hidden="true"></i>
+            <button id="lang-toggle-btn" class="lang-toggle-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span id="lang-current-code" class="lang-current-code">EN</span>
+              <i id="lang-toggle-icon" class="fa-solid fa-angle-down" aria-hidden="true"></i>
             </button>
-            <div id="language-menu" class="lang-menu hidden" role="listbox">
-              <button class="lang-menu-item" data-lang="en" type="button">EN</button>
-              <button class="lang-menu-item" data-lang="es" type="button">ES</button>
-              <button class="lang-menu-item" data-lang="pt" type="button">PT</button>
+            <div id="lang-menu" class="lang-menu hidden" role="listbox" aria-label="Language options">
+              <button class="lang-menu-item" data-lang="en" type="button" role="option" aria-selected="false">EN</button>
+              <button class="lang-menu-item" data-lang="es" type="button" role="option" aria-selected="false">ES</button>
+              <button class="lang-menu-item" data-lang="pt" type="button" role="option" aria-selected="false">PT</button>
             </div>
           </div>
         </div>
-
-          <div class="theme-control">
+        <div class="theme-control">
             <button id="theme-button" class="theme-button" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Theme" title="Theme">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.25a6.75 6.75 0 1 0 0 13.5V1.25Zm0 1.1v11.3a5.65 5.65 0 0 1 0-11.3Z"/></svg><span id="theme-button-label">Theme</span>
             </button>
             <div id="theme-flyout" class="theme-flyout hidden" role="menu" aria-label="Theme">
               <div class="theme-flyout-title">Theme</div>
               <button class="theme-option" data-theme="system" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>System</strong></span><span class="theme-swatch system-swatch"></span></button>
-              <button class="theme-option" data-theme="veiga-light" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>Veiga Light</strong></span><span class="theme-swatch veiga-swatch"></span></button>
-              <button class="theme-option" data-theme="veiga-dark" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>Veiga Dark</strong></span><span class="theme-swatch veiga-swatch"></span></button>
+              <button class="theme-option" data-theme="veiga-light" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>Veiga Light</strong></span><span class="theme-swatch veiga-swatch veiga-light-swatch"></span></button>
+              <button class="theme-option" data-theme="veiga-dark" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>Veiga Dark</strong></span><span class="theme-swatch veiga-swatch veiga-dark-swatch"></span></button>
               <button class="theme-option" data-theme="mean-girls" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>Mean Girls</strong></span><span class="theme-swatch mean-girls-swatch"></span></button>
               <button class="theme-option" data-theme="ea-app" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>EA App</strong></span><span class="theme-swatch ea-app-swatch"></span></button>
               <div class="theme-flyout-divider"></div>
-              <button class="theme-option" data-theme="winui-light" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Light</strong></span><span class="theme-swatch system-swatch"></span></button>
-              <button class="theme-option" data-theme="winui-dark" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Dark</strong></span><span class="theme-swatch system-swatch"></span></button>
+              <button class="theme-option" data-theme="winui-light" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Light</strong></span><span class="theme-swatch system-swatch winui-light-swatch"></span></button>
+              <button class="theme-option" data-theme="winui-dark" type="button" role="menuitemradio" aria-checked="false"><span class="theme-check">✓</span><span class="theme-option-copy"><strong>WinUI Dark</strong></span><span class="theme-swatch system-swatch winui-dark-swatch"></span></button>
               <div class="theme-flyout-footnote">System theme and accent are read from the operating system when supported.</div>
             </div>
           </div>
@@ -435,14 +441,15 @@
             </div>
 
             <div class="tools-subtabs" role="tablist">
-              <button class="secondary-btn tools-subtab" data-tools-tab="profiles" data-i18n="profilesRules" type="button">Profiles</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="snapshots" data-i18n="snapshotsCompare" type="button">Snapshots</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button">Inbox</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="metadata" data-i18n="metadataGroups" type="button">Metadata</button>
-              <button class="secondary-btn tools-subtab active" data-tools-tab="technical" data-i18n="converter" type="button">Converter</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="maintenance" data-i18n="maintenance" type="button">Maintenance</button>
-              <button class="secondary-btn tools-subtab" data-tools-tab="history" data-i18n="operationHistory" type="button">History</button>
+              <button class="tools-subtab" data-tools-tab="profiles" data-i18n="profilesRules" type="button" role="tab" aria-selected="false">Profiles</button>
+              <button class="tools-subtab" data-tools-tab="snapshots" data-i18n="snapshotsCompare" type="button" role="tab" aria-selected="false">Snapshots</button>
+              <button class="tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button" role="tab" aria-selected="false">Inbox</button>
+              <button class="tools-subtab" data-tools-tab="metadata" data-i18n="metadataGroups" type="button" role="tab" aria-selected="false">Metadata</button>
+              <button class="tools-subtab active" data-tools-tab="technical" data-i18n="converter" type="button" role="tab" aria-selected="true">Converter</button>
+              <button class="tools-subtab" data-tools-tab="maintenance" data-i18n="maintenance" type="button" role="tab" aria-selected="false">Maintenance</button>
+              <button class="tools-subtab" data-tools-tab="history" data-i18n="operationHistory" type="button" role="tab" aria-selected="false">History</button>
             </div>
+            <p id="tools-panel-help" class="tools-panel-help" aria-live="polite"></p>
 
             <div id="tools-profiles" class="tools-panel">
               <div class="tools-grid two">
@@ -450,11 +457,13 @@
                   <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
                   <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
                   <label><span data-i18n="activeProfile">Active profile</span><select id="tools-profile-select" class="text-input"></select></label>
-                  <div class="tool-inline">
-                    <input id="tools-profile-name" class="text-input" type="text" data-i18n-placeholder="profileName" />
-                    <button id="tools-add-profile" class="secondary-btn" type="button" data-i18n="addProfile">Add Profile</button>
-                  </div>
-                  <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" /></label>
+                  <label><span data-i18n="newProfile">New profile</span>
+                    <span class="tool-inline">
+                      <input id="tools-profile-name" class="text-input" type="text" data-i18n-placeholder="profileName" />
+                      <button id="tools-add-profile" class="secondary-btn" type="button" data-i18n="addProfile">Add Profile</button>
+                    </span>
+                  </label>
+                  <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
                   <label class="tool-check"><input id="tools-profile-collapse" type="checkbox" /><span data-i18n="collapseCategory">Collapse to main category</span></label>
                   <div class="tool-actions">
                     <button id="tools-save-profile" class="primary-btn" type="button" data-i18n="saveProfile">Save Profile</button>
@@ -463,49 +472,62 @@
                 </section>
                 <section class="tools-card">
                   <h3 data-i18n="protectedFolders">Protected Folders</h3>
-                  <div class="tool-inline"><input id="tools-protected-input" class="text-input" type="text" placeholder="NRaas" /><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></div>
-                  <div id="tools-protected-list" class="tools-list"></div>
+                  <label><span data-i18n="protectedFolderName">Folder name</span>
+                    <span class="tool-inline"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
+                  </label>
+                  <div id="tools-protected-list" class="tools-list" data-i18n-empty="emptyProtected"></div>
                   <h3 data-i18n="customRules">Custom Rules</h3>
+                  <p class="tools-card-note" data-i18n="customRulesHint">A package must match every filled field. Empty fields are ignored.</p>
                   <div class="tools-rule-form">
-                    <input id="rule-name" class="text-input" type="text" data-i18n-placeholder="ruleName" />
-                    <input id="rule-category" class="text-input" type="text" data-i18n-placeholder="category" />
-                    <input id="rule-subcategory" class="text-input" type="text" data-i18n-placeholder="subCategory" />
-                    <input id="rule-detected" class="text-input" type="text" placeholder="CASP / OBJD / S3SA" />
-                    <input id="rule-name-contains" class="text-input" type="text" data-i18n-placeholder="nameContains" />
-                    <input id="rule-path-contains" class="text-input" type="text" data-i18n-placeholder="pathContains" />
-                    <input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="destination" />
+                    <label><span data-i18n="ruleName">Rule name</span><input id="rule-name" class="text-input" type="text" /></label>
+                    <label><span data-i18n="destination">Destination</span><input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="ruleDestinationExample" /></label>
+                    <label><span data-i18n="category">Category</span><input id="rule-category" class="text-input" type="text" data-i18n-placeholder="ruleCategoryExample" /></label>
+                    <label><span data-i18n="subCategory">Subcategory</span><input id="rule-subcategory" class="text-input" type="text" data-i18n-placeholder="ruleSubcategoryExample" /></label>
+                    <label><span data-i18n="ruleDetected">Detected resource</span><input id="rule-detected" class="text-input" type="text" placeholder="CASP / OBJD / S3SA" /></label>
+                    <label><span data-i18n="nameContains">Name contains</span><input id="rule-name-contains" class="text-input" type="text" /></label>
+                    <label><span data-i18n="pathContains">Path contains</span><input id="rule-path-contains" class="text-input" type="text" /></label>
                     <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button>
                   </div>
-                  <div id="tools-rules-list" class="tools-list"></div>
+                  <div id="tools-rules-list" class="tools-list" data-i18n-empty="emptyRules"></div>
                 </section>
               </div>
             </div>
 
             <div id="tools-snapshots" class="tools-panel hidden">
-              <div class="tool-actions">
-                <button id="tools-create-snapshot" class="primary-btn" type="button" data-i18n="createSnapshot">Create Snapshot</button>
-                <button id="tools-refresh-snapshots" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
-              </div>
               <div class="tools-grid two">
-                <section class="tools-card"><h3 data-i18n="snapshots">Snapshots</h3><div id="tools-snapshot-list" class="tools-list"></div></section>
+                <section class="tools-card">
+                  <h3 data-i18n="snapshots">Snapshots</h3>
+                  <div class="tool-actions">
+                    <button id="tools-create-snapshot" class="primary-btn" type="button" data-i18n="createSnapshot">Create Snapshot</button>
+                    <button id="tools-refresh-snapshots" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
+                  </div>
+                  <div id="tools-snapshot-list" class="tools-list" data-i18n-empty="emptySnapshots"></div>
+                </section>
                 <section class="tools-card">
                   <h3 data-i18n="compareFolders">Compare Two Mods Folders</h3>
-                  <div class="tool-inline"><input id="tools-compare-root" class="text-input" type="text" readonly /><button id="tools-choose-compare-root" class="secondary-btn" type="button" data-i18n="chooseFolder">Choose Folder</button></div>
-                  <button id="tools-compare-roots" class="secondary-btn" type="button" data-i18n="compare">Compare</button>
+                  <label><span data-i18n="otherModsFolder">Other Mods folder</span>
+                    <span class="tool-inline"><input id="tools-compare-root" class="text-input" type="text" readonly data-i18n-placeholder="noFolder" /><button id="tools-choose-compare-root" class="secondary-btn" type="button" data-i18n="chooseFolder">Choose Folder</button></span>
+                  </label>
+                  <div class="tool-actions"><button id="tools-compare-roots" class="secondary-btn" type="button" data-i18n="compare">Compare</button></div>
                   <div id="tools-snapshot-diff" class="tools-list"></div>
                 </section>
               </div>
             </div>
 
             <div id="tools-inbox" class="tools-panel hidden">
-              <div class="tool-actions">
-                <button id="tools-choose-inbox" class="secondary-btn" type="button" data-i18n="chooseInbox">Choose Inbox Folder</button>
-                <span id="tools-inbox-path" class="path-label"></span>
-                <button id="tools-scan-inbox" class="primary-btn" type="button" data-i18n="analyzeInbox">Analyze Inbox</button>
-                <button id="tools-preview-import" class="secondary-btn" type="button" data-i18n="previewImport">Preview Import</button>
-                <button id="tools-execute-import" class="primary-btn" type="button" disabled data-i18n="importNewCc">Import to New CC</button>
-              </div>
-              <div id="tools-inbox-results" class="tools-list selectable"></div>
+              <section class="tools-card">
+                <h3 data-i18n="inboxFolder">Inbox folder</h3>
+                <div class="tool-inline">
+                  <span id="tools-inbox-path" class="path-label tools-path-box"></span>
+                  <button id="tools-choose-inbox" class="secondary-btn" type="button" data-i18n="chooseInbox">Choose Inbox Folder</button>
+                </div>
+                <ol class="tools-steps">
+                  <li><button id="tools-scan-inbox" class="primary-btn" type="button" data-i18n="analyzeInbox">Analyze Inbox</button></li>
+                  <li><button id="tools-preview-import" class="secondary-btn" type="button" data-i18n="previewImport">Preview Import</button></li>
+                  <li><button id="tools-execute-import" class="primary-btn" type="button" disabled data-i18n="importNewCc">Import to New CC</button></li>
+                </ol>
+                <div id="tools-inbox-results" class="tools-list selectable" data-i18n-empty="emptyInbox"></div>
+              </section>
               <div id="tools-inbox-plan" class="tools-card hidden"></div>
             </div>
 
@@ -513,18 +535,19 @@
               <div class="tools-grid two">
                 <section class="tools-card">
                   <h3 data-i18n="packageMetadata">Package Metadata</h3>
-                  <select id="tools-metadata-package" class="text-input"></select>
-                  <label><span data-i18n="tags">Tags</span><input id="tools-tags" class="text-input" type="text" placeholder="favorite, creator-x, test" /></label>
+                  <label><span data-i18n="package">Package</span><select id="tools-metadata-package" class="text-input"></select></label>
+                  <label><span data-i18n="tags">Tags</span><input id="tools-tags" class="text-input" type="text" data-i18n-placeholder="tagsExample" /></label>
                   <label><span data-i18n="testStatus">Test status</span><select id="tools-test-status" class="text-input"><option value="">—</option><option value="untested">Untested</option><option value="working">Working</option><option value="problem">Problem</option><option value="removed">Removed</option></select></label>
                   <label class="tool-check"><input id="tools-favorite" type="checkbox" /><span data-i18n="favorite">Favorite</span></label>
                   <button id="tools-save-metadata" class="primary-btn" type="button" data-i18n="saveMetadata">Save Metadata</button>
                 </section>
                 <section class="tools-card">
                   <h3 data-i18n="keepTogetherGroups">Keep Together Groups</h3>
-                  <input id="tools-group-name" class="text-input" type="text" data-i18n-placeholder="groupName" />
-                  <div id="tools-group-package-list" class="tools-list selectable compact"></div>
-                  <button id="tools-save-group" class="secondary-btn" type="button" data-i18n="createGroup">Create Group</button>
-                  <div id="tools-groups-list" class="tools-list"></div>
+                  <label><span data-i18n="groupName">Group name</span><input id="tools-group-name" class="text-input" type="text" /></label>
+                  <span class="tools-field-caption" data-i18n="groupPickPackages">Pick the packages that belong together:</span>
+                  <div id="tools-group-package-list" class="tools-list selectable compact" data-i18n-empty="emptyGroupPackages"></div>
+                  <div class="tool-actions"><button id="tools-save-group" class="secondary-btn" type="button" data-i18n="createGroup">Create Group</button></div>
+                  <div id="tools-groups-list" class="tools-list" data-i18n-empty="emptyGroups"></div>
                 </section>
               </div>
             </div>
@@ -620,7 +643,7 @@
               <div class="tool-actions">
                 <button id="tools-refresh-history" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
               </div>
-              <div id="tools-operation-history" class="tools-list"></div>
+              <div id="tools-operation-history" class="tools-list" data-i18n-empty="emptyHistory"></div>
             </div>
           </section>
 

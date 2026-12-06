@@ -47,15 +47,4 @@ html[data-theme-choice] body.release-v1 #page-manager .results-layout { min-heig
   html[data-theme-choice] body.release-v1 .left-panel .social-footer { margin-top: auto; }
 }
 
-/* Tools sub-tabs: eight entries wrap to a second row instead of overlapping. */
-html[data-theme-choice] body.release-v1 .tools-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  overflow-x: visible;
-}
-html[data-theme-choice] body.release-v1 .tools-subtabs .tools-subtab {
-  flex: 1 1 auto;
-  width: auto;
-  min-width: max-content;
-  padding-inline: 12px;
-}
+/* Tools sub-tab layout lives in tools-page.css. */

@@ -5,7 +5,7 @@ const THEME_KEY = "s3cc-manager-theme";
 const VALID_THEMES = new Set(["system","veiga-light","veiga-dark","mean-girls","ea-app","winui-light","winui-dark"]);
 const VEIGA_ACCENT = "#7FAD2D";
 const MEAN_GIRLS_ACCENT = "#F92F60";
-const EA_APP_ACCENT = "#FF4747";
+const EA_APP_ACCENT = "#276AFC";
 const WINUI_ACCENT_FALLBACK = "#0078D4";
 const osDark = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -84,6 +84,34 @@ function applyAccent(ramp) {
   root.style.setProperty("--accent-low",alpha(ramp.base,ramp.mode==="dark"?.12:.09));
   root.style.setProperty("--accent-outline",alpha(ramp.base,ramp.mode==="dark"?.44:.34));
 }
+// Each swatch shows the theme's accent and its window surface, split
+// diagonally, exactly like the Splitter's theme flyout.
+function applyThemeSwatches() {
+  const surfaceFor=(choice,mode)=>{
+    if (choice==="mean-girls") return "#FEF9FD";
+    if (choice==="ea-app") return "#1D2030";
+    return mode==="dark" ? "#202020" : "#F3F3F3";
+  };
+  const palettes=[
+    [".system-swatch","system"],
+    [".veiga-light-swatch","veiga-light"],
+    [".veiga-dark-swatch","veiga-dark"],
+    [".mean-girls-swatch","mean-girls"],
+    [".ea-app-swatch","ea-app"],
+    [".winui-light-swatch","winui-light"],
+    [".winui-dark-swatch","winui-dark"],
+  ];
+  for (const [selector,choice] of palettes) {
+    const palette=resolvedTheme(choice);
+    const surface=surfaceFor(choice,palette.mode);
+    const background=`linear-gradient(135deg, ${palette.base} 0 50%, ${surface} 50% 100%)`;
+    document.querySelectorAll(selector).forEach(swatch=>{
+      swatch.style.background=background;
+      swatch.style.setProperty("--swatch-light",palette.base);
+      swatch.style.setProperty("--swatch-dark",surface);
+    });
+  }
+}
 function applyTheme(choice,{persist=true}={}) {
   if (!VALID_THEMES.has(choice)) choice="system";
   const resolved=resolvedTheme(choice);
@@ -91,8 +119,8 @@ function applyTheme(choice,{persist=true}={}) {
   root.dataset.themeChoice=choice;
   root.dataset.resolvedMode=resolved.mode;
   applyAccent(resolved);
+  applyThemeSwatches();
   document.querySelectorAll(".theme-option").forEach(option=>option.setAttribute("aria-checked",String(option.dataset.theme===choice)));
-  document.querySelectorAll(".system-swatch").forEach(swatch=>{ swatch.style.background=systemAccent(); });
   if (persist) try { localStorage.setItem(THEME_KEY,choice); } catch {}
 }
 function currentChoice() {
@@ -150,7 +178,7 @@ const captionLabels={
   es:{minimize:"Minimizar",maximize:"Maximizar",restore:"Restaurar tamaño",close:"Cerrar",windowControls:"Controles de ventana"}
 };
 function currentInterfaceLanguage() {
-  const code=document.getElementById("language-code")?.textContent?.trim().toLowerCase() || "en";
+  const code=document.getElementById("lang-current-code")?.textContent?.trim().toLowerCase() || "en";
   return code.startsWith("pt") ? "pt" : code.startsWith("es") ? "es" : "en";
 }
 function setControlLabel(id,label) {
@@ -185,7 +213,7 @@ function syncThemeLanguage() {
   if (footnote) footnote.textContent=themeFootnotes[lang];
 }
 syncThemeLanguage();
-const languageIndicator=document.getElementById("language-code");
+const languageIndicator=document.getElementById("lang-current-code");
 if (languageIndicator) {
   new MutationObserver(syncThemeLanguage).observe(languageIndicator,{childList:true,characterData:true,subtree:true});
 }

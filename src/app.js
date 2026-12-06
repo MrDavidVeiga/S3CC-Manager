@@ -297,6 +297,35 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
+    toolsHelp_profiles: "Profiles decide where Organize sends each category. Protected folders are never moved. Custom rules send matching packages to a folder you choose, before the automatic categories.",
+    toolsHelp_snapshots: "A snapshot saves the list of packages in your Mods folder as it is now. Compare it later, or compare with another Mods folder, to see what was added, removed or changed. Snapshots never move files.",
+    toolsHelp_inbox: "Keep newly downloaded CC in a separate folder. Analyze it, preview where each package will go, then copy it into Mods\\New CC. The original files stay where they are.",
+    toolsHelp_metadata: "Add your own tags, test status and favorites to packages. A keep-together group makes sure related packages, such as a set and its mesh, are only moved together.",
+    toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
+    toolsHelp_maintenance: "The analysis cache makes the next scans faster; clear it if results look outdated. The audit report exports everything the last analysis found.",
+    toolsHelp_history: "Quarantine moves and restore manifests made by the Manager. Open the destination, finish an interrupted operation or bring files back from quarantine.",
+    newProfile: "New profile",
+    tagsExample: "e.g. favorite, creator-x",
+    destinationPrefixExample: "e.g. CC\\2026",
+    protectedFolderName: "Folder name",
+    protectedFolderExample: "e.g. NRaas",
+    customRulesHint: "A package must match every filled field. Empty fields are ignored.",
+    ruleDetected: "Detected resource",
+    ruleDestinationExample: "e.g. Hair\\Favorites",
+    ruleCategoryExample: "e.g. Hair",
+    ruleSubcategoryExample: "e.g. Facial Hair",
+    otherModsFolder: "Other Mods folder",
+    inboxFolder: "Inbox folder",
+    package: "Package",
+    groupPickPackages: "Pick the packages that belong together:",
+    emptyProtected: "No protected folders yet.",
+    emptyRules: "No custom rules yet.",
+    emptySnapshots: "No snapshots yet. Create one to save the current state of your Mods folder.",
+    emptyInbox: "Choose an Inbox folder and analyze it to list its packages.",
+    emptyGroupPackages: "Scan your Mods folder to pick packages.",
+    emptyGroups: "No groups yet.",
+    emptyHistory: "No quarantine or restore operations yet.",
+    cacheSummary: "{count} packages cached · {size}",
     workspaceSettings: "Workspace Settings",
     readOnlyMode: "Read-only mode",
     activeProfile: "Active profile",
@@ -528,7 +557,7 @@ const I18N = {
     dashboard: "Limpeza",
     dashboardIntro: "O que precisa de atenção no seu Mods: duplicados, conflitos, arquivos que o jogo ignora. Siga as recomendações ou escolha você, e mande para a quarentena sem apagar nada.",
     dashboardEmpty: "Escaneie uma pasta Mods para ver todos os packages e o estado de cada um.",
-    dashboardColPackage: "Package",
+    dashboardColPackage: "Pacote",
     dashboardColFolder: "Pasta",
     dashboardColType: "Tipo",
     dashboardColSize: "Tamanho",
@@ -817,6 +846,35 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
+    toolsHelp_profiles: "Perfis definem para onde o Organizar manda cada categoria. Pastas protegidas nunca são movidas. Regras personalizadas mandam os pacotes que combinam para uma pasta escolhida por você, antes das categorias automáticas.",
+    toolsHelp_snapshots: "Um snapshot salva a lista de pacotes da sua pasta Mods como ela está agora. Compare depois, ou compare com outra pasta Mods, para ver o que foi adicionado, removido ou alterado. Snapshots nunca movem arquivos.",
+    toolsHelp_inbox: "Guarde o CC recém-baixado em uma pasta separada. Analise, veja para onde cada pacote vai e depois copie para Mods\\New CC. Os arquivos originais continuam onde estão.",
+    toolsHelp_metadata: "Adicione suas próprias tags, status de teste e favoritos aos pacotes. Um grupo \"manter juntos\" garante que pacotes relacionados, como um conjunto e sua malha, só sejam movidos juntos.",
+    toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
+    toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas; limpe se os resultados parecerem desatualizados. O relatório de auditoria exporta tudo o que a última análise encontrou.",
+    toolsHelp_history: "Movimentos para a quarentena e manifestos de restauração feitos pelo Manager. Abra o destino, conclua uma operação interrompida ou traga arquivos de volta da quarentena.",
+    newProfile: "Novo perfil",
+    tagsExample: "ex.: favorito, criador-x",
+    destinationPrefixExample: "ex.: CC\\2026",
+    protectedFolderName: "Nome da pasta",
+    protectedFolderExample: "ex.: NRaas",
+    customRulesHint: "O pacote precisa combinar com todos os campos preenchidos. Campos vazios são ignorados.",
+    ruleDetected: "Recurso detectado",
+    ruleDestinationExample: "ex.: Cabelos\\Favoritos",
+    ruleCategoryExample: "ex.: Cabelos",
+    ruleSubcategoryExample: "ex.: Pelos Faciais",
+    otherModsFolder: "Outra pasta Mods",
+    inboxFolder: "Pasta Inbox",
+    package: "Pacote",
+    groupPickPackages: "Escolha os pacotes que devem ficar juntos:",
+    emptyProtected: "Nenhuma pasta protegida ainda.",
+    emptyRules: "Nenhuma regra personalizada ainda.",
+    emptySnapshots: "Nenhum snapshot ainda. Crie um para salvar o estado atual da sua pasta Mods.",
+    emptyInbox: "Escolha uma pasta Inbox e analise para listar os pacotes.",
+    emptyGroupPackages: "Analise sua pasta Mods para escolher pacotes.",
+    emptyGroups: "Nenhum grupo ainda.",
+    emptyHistory: "Nenhuma operação de quarentena ou restauração ainda.",
+    cacheSummary: "{count} pacotes no cache · {size}",
     workspaceSettings: "Configurações do Workspace",
     readOnlyMode: "Modo somente leitura",
     activeProfile: "Perfil ativo",
@@ -846,7 +904,7 @@ const I18N = {
     analyzeInbox: "Analisar Inbox",
     previewImport: "Visualizar Importação",
     importNewCc: "Importar para New CC",
-    packageMetadata: "Metadados do Package",
+    packageMetadata: "Metadados do pacote",
     tags: "Tags",
     testStatus: "Status de teste",
     untested: "Não testado",
@@ -1047,7 +1105,7 @@ const I18N = {
     dashboard: "Limpieza",
     dashboardIntro: "Lo que necesita atención en tu Mods: duplicados, conflictos, archivos que el juego ignora. Sigue las recomendaciones o elige tú, y envía a cuarentena sin borrar nada.",
     dashboardEmpty: "Escanea una carpeta Mods para ver todos los packages y su estado.",
-    dashboardColPackage: "Package",
+    dashboardColPackage: "Paquete",
     dashboardColFolder: "Carpeta",
     dashboardColType: "Tipo",
     dashboardColSize: "Tamaño",
@@ -1332,10 +1390,39 @@ const I18N = {
     profilesRules: "Perfiles",
     healthResourceCfg: "Salud",
     snapshotsCompare: "Snapshots y Comparación",
-    inboxNewCc: "Inbox / New CC",
+    inboxNewCc: "Inbox",
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
+    toolsHelp_profiles: "Los perfiles deciden adónde envía Organizar cada categoría. Las carpetas protegidas nunca se mueven. Las reglas personalizadas envían los paquetes que coinciden a una carpeta que tú eliges, antes de las categorías automáticas.",
+    toolsHelp_snapshots: "Un snapshot guarda la lista de paquetes de tu carpeta Mods tal como está ahora. Compáralo después, o compara con otra carpeta Mods, para ver qué se agregó, quitó o cambió. Los snapshots nunca mueven archivos.",
+    toolsHelp_inbox: "Guarda el CC recién descargado en una carpeta aparte. Analízala, revisa adónde irá cada paquete y luego cópialo a Mods\\New CC. Los archivos originales se quedan donde están.",
+    toolsHelp_metadata: "Agrega tus propias etiquetas, estado de prueba y favoritos a los paquetes. Un grupo \"mantener juntos\" garantiza que los paquetes relacionados, como un conjunto y su malla, solo se muevan juntos.",
+    toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
+    toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis; límpiala si los resultados parecen desactualizados. El informe de auditoría exporta todo lo que encontró el último análisis.",
+    toolsHelp_history: "Movimientos a la cuarentena y manifiestos de restauración hechos por el Manager. Abre el destino, termina una operación interrumpida o recupera archivos de la cuarentena.",
+    newProfile: "Nuevo perfil",
+    tagsExample: "p. ej.: favorito, creador-x",
+    destinationPrefixExample: "p. ej.: CC\\2026",
+    protectedFolderName: "Nombre de la carpeta",
+    protectedFolderExample: "p. ej.: NRaas",
+    customRulesHint: "El paquete debe coincidir con todos los campos llenos. Los campos vacíos se ignoran.",
+    ruleDetected: "Recurso detectado",
+    ruleDestinationExample: "p. ej.: Cabello\\Favoritos",
+    ruleCategoryExample: "p. ej.: Cabello",
+    ruleSubcategoryExample: "p. ej.: Vello Facial",
+    otherModsFolder: "Otra carpeta Mods",
+    inboxFolder: "Carpeta Inbox",
+    package: "Paquete",
+    groupPickPackages: "Elige los paquetes que deben ir juntos:",
+    emptyProtected: "Aún no hay carpetas protegidas.",
+    emptyRules: "Aún no hay reglas personalizadas.",
+    emptySnapshots: "Aún no hay snapshots. Crea uno para guardar el estado actual de tu carpeta Mods.",
+    emptyInbox: "Elige una carpeta Inbox y analízala para ver sus paquetes.",
+    emptyGroupPackages: "Analiza tu carpeta Mods para elegir paquetes.",
+    emptyGroups: "Aún no hay grupos.",
+    emptyHistory: "Aún no hay operaciones de cuarentena o restauración.",
+    cacheSummary: "{count} paquetes en caché · {size}",
     workspaceSettings: "Configuración del Workspace",
     readOnlyMode: "Modo de solo lectura",
     activeProfile: "Perfil activo",
@@ -1365,8 +1452,8 @@ const I18N = {
     analyzeInbox: "Analizar Inbox",
     previewImport: "Ver Importación",
     importNewCc: "Importar a New CC",
-    packageMetadata: "Metadatos del Package",
-    tags: "Tags",
+    packageMetadata: "Metadatos del paquete",
+    tags: "Etiquetas",
     testStatus: "Estado de prueba",
     untested: "Sin probar",
     working: "Funciona",
@@ -1803,10 +1890,10 @@ function updateActiveVirtualRow(container, dataKey, id, className) {
 const el = {
   tabs: [...document.querySelectorAll(".tabs button")],
   pages: [...document.querySelectorAll(".tool-page")],
-  languageButton: document.querySelector("#language-button"),
-  languageCode: document.querySelector("#language-code"),
-  languageMenu: document.querySelector("#language-menu"),
-  languageMenuItems: [...document.querySelectorAll(".lang-menu-item")],
+  languageButton: document.querySelector("#lang-toggle-btn"),
+  languageCode: document.querySelector("#lang-current-code"),
+  languageMenu: document.querySelector("#lang-menu"),
+  languageMenuItems: [...document.querySelectorAll("#lang-menu .lang-menu-item")],
   chooseFolderBtn: document.querySelector("#choose-folder-btn"),
   scanBtn: document.querySelector("#scan-btn"),
   clearListBtn: document.querySelector("#clear-list-btn"),
@@ -1985,6 +2072,7 @@ const el = {
   structureModalActionBtn: document.querySelector("#structure-modal-action-btn"),
   toolsState: document.querySelector("#tools-state"),
   toolsSubtabs: [...document.querySelectorAll(".tools-subtab")],
+  toolsPanelHelp: document.querySelector("#tools-panel-help"),
   toolsPanels: [...document.querySelectorAll(".tools-panel")],
   toolsReadOnly: document.querySelector("#tools-readonly"),
   toolsProfileSelect: document.querySelector("#tools-profile-select"),
@@ -2150,8 +2238,11 @@ function renderCachePanel() {
   } else if (state.cacheError) {
     el.cacheSummary.textContent = state.cacheError;
   } else if (state.cacheInfo) {
-    el.cacheSummary.textContent =
-      `${state.cacheInfo.entries} · ${bytesLabel(state.cacheInfo.bytes)} · ${state.cacheInfo.path}`;
+    const entries = Number(state.cacheInfo.entries) || 0;
+    el.cacheSummary.textContent = t("cacheSummary")
+      .replace("{count}", entries.toLocaleString(state.language))
+      .replace("{size}", bytesLabel(Number(state.cacheInfo.bytes) || 0));
+    el.cacheSummary.title = String(state.cacheInfo.path || "");
   } else {
     el.cacheSummary.textContent = t("cacheNoData");
   }
@@ -2711,7 +2802,21 @@ function renderLanguage() {
   for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
     element.placeholder = t(element.dataset.i18nPlaceholder);
   }
+  // Empty lists show a localized hint through CSS (:empty::before).
+  for (const element of document.querySelectorAll("[data-i18n-empty]")) {
+    element.dataset.empty = t(element.dataset.i18nEmpty);
+  }
   if (el.languageCode) el.languageCode.textContent = state.language.toUpperCase();
+  // Like the Splitter, the active language is shown on the button only.
+  el.languageMenuItems.forEach((btn) => {
+    const isActive = btn.dataset.lang === state.language;
+    btn.classList.toggle("hidden", isActive);
+    btn.classList.toggle("active", isActive);
+    btn.hidden = isActive;
+    btn.setAttribute("aria-hidden", String(isActive));
+    btn.setAttribute("aria-selected", String(isActive));
+    btn.title = btn.dataset.lang.toUpperCase();
+  });
   el.languageButton?.setAttribute(
     "aria-expanded",
     String(!el.languageMenu?.classList.contains("hidden"))
@@ -5736,8 +5841,11 @@ async function undoManualOperation() {
 function renderTools() {
   if (!el.toolsState) return;
   for (const button of el.toolsSubtabs) {
-    button.classList.toggle("active", button.dataset.toolsTab === state.toolsTab);
+    const active = button.dataset.toolsTab === state.toolsTab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", String(active));
   }
+  if (el.toolsPanelHelp) el.toolsPanelHelp.textContent = t(`toolsHelp_${state.toolsTab}`);
   for (const panel of el.toolsPanels) {
     panel.classList.toggle("hidden", panel.id !== `tools-${state.toolsTab}`);
   }
