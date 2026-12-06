@@ -163,6 +163,9 @@ const I18N = {
     ignoredSession: "Ignored This Session",
     selectForQuarantine: "Select for quarantine preview",
     previewQuarantine: "Preview Quarantine",
+    keepThisCopy: "Keep this copy",
+    keptCopy: "Kept",
+    quarantineHint: "Choose the copy to keep. The others go to quarantine, never deleted, and can be restored from the Restore tab.",
     quarantinePreviewOnly: "Quarantine preflight — review the files and destination before moving.",
     quarantineRoot: "Quarantine destination",
     quarantineReady: "Ready for quarantine",
@@ -634,6 +637,9 @@ const I18N = {
     ignoredSession: "Ignorado Nesta Sessão",
     selectForQuarantine: "Selecionar para preview de quarentena",
     previewQuarantine: "Visualizar Quarentena",
+    keepThisCopy: "Manter esta cópia",
+    keptCopy: "Mantida",
+    quarantineHint: "Escolha a cópia que fica. As outras vão para a quarentena, nunca são apagadas, e podem ser restauradas na aba Restaurar.",
     quarantinePreviewOnly: "Preflight da quarentena — revise os arquivos e o destino antes de mover.",
     quarantineRoot: "Destino da quarentena",
     quarantineReady: "Prontos para quarentena",
@@ -1104,6 +1110,9 @@ const I18N = {
     ignoredSession: "Ignorado Esta Sesión",
     selectForQuarantine: "Seleccionar para vista previa de cuarentena",
     previewQuarantine: "Ver Cuarentena",
+    keepThisCopy: "Conservar esta copia",
+    keptCopy: "Conservada",
+    quarantineHint: "Elige la copia que se queda. Las demás van a cuarentena, nunca se borran, y se pueden restaurar en la pestaña Restaurar.",
     quarantinePreviewOnly: "Preflight de cuarentena — revisa los archivos y el destino antes de mover.",
     quarantineRoot: "Destino de cuarentena",
     quarantineReady: "Listos para cuarentena",
@@ -2895,6 +2904,59 @@ function appendDuplicateMemberDetails(card, member, label = "") {
   card.append(visual, body);
 }
 
+function buildDuplicateQuarantineActions() {
+  const wrap = document.createElement("div");
+  wrap.className = "duplicate-quarantine-block";
+  const actions = document.createElement("div");
+  actions.className = "quarantine-actions";
+  const previewButton = document.createElement("button");
+  previewButton.type = "button";
+  previewButton.className = "secondary-btn";
+  previewButton.textContent = t("previewQuarantine");
+  previewButton.disabled = !state.quarantineSelected.size || state.quarantineBusy;
+  previewButton.addEventListener("click", buildQuarantinePreview);
+
+  const clearButton = document.createElement("button");
+  clearButton.type = "button";
+  clearButton.className = "secondary-btn";
+  clearButton.textContent = t("clearSelection");
+  clearButton.disabled = !state.quarantineSelected.size;
+  clearButton.addEventListener("click", () => {
+    state.quarantineSelected.clear();
+    state.quarantinePlan = null;
+    renderDuplicatesPreview();
+  });
+  actions.append(previewButton, clearButton);
+  wrap.appendChild(actions);
+
+  if (state.quarantinePlan) {
+    const preview = document.createElement("div");
+    preview.className = "quarantine-preview";
+    const title = document.createElement("h4");
+    title.textContent = t("quarantinePreviewOnly");
+    const destination = document.createElement("code");
+    destination.textContent =
+      `${t("quarantineRoot")}: ${state.quarantinePlan.quarantineRoot}`;
+    const stats = document.createElement("p");
+    stats.textContent =
+      `${t("quarantineReady")}: ${state.quarantinePlan.stats?.ready ?? 0} · ${t("blocked")}: ${state.quarantinePlan.stats?.blocked ?? 0}`;
+    const manifest = document.createElement("pre");
+    manifest.textContent = state.quarantinePlan.manifestPreview || "";
+    preview.append(title, destination, stats, manifest);
+    if (state.quarantinePlan.canExecute) {
+      const execute = document.createElement("button");
+      execute.type = "button";
+      execute.className = "primary-btn";
+      execute.textContent = t("executeQuarantine");
+      execute.disabled = state.quarantineBusy || workspaceReadOnly();
+      execute.addEventListener("click", () => openConfirm("quarantine"));
+      preview.appendChild(execute);
+    }
+    wrap.appendChild(preview);
+  }
+  return wrap;
+}
+
 function renderDuplicatesPreview() {
   if (!el.duplicatesPreview) return;
   const item = flattenedDuplicateFindings().find(
@@ -2932,23 +2994,61 @@ function renderDuplicatesPreview() {
   el.duplicatesPreview.append(header, reason);
 
   if (item.findingType === "group") {
+    const members = item.members || [];
+    const quarantineEligible =
+      item.kind === "exact_duplicate" || item.kind === "content_duplicate";
+
+    // Actions first, so they are visible without scrolling.
+    if (quarantineEligible) {
+      const hint = document.createElement("p");
+      hint.className = "duplicate-quarantine-hint";
+      hint.textContent = t("quarantineHint");
+      el.duplicatesPreview.appendChild(hint);
+      el.duplicatesPreview.appendChild(buildDuplicateQuarantineActions());
+    }
+
     const listTitle = document.createElement("h4");
     listTitle.textContent = t("duplicateMembers");
     el.duplicatesPreview.appendChild(listTitle);
 
-    const members = document.createElement("div");
-    members.className = "duplicate-member-list";
-    const quarantineEligible =
-      item.kind === "exact_duplicate" || item.kind === "content_duplicate";
-    for (const member of item.members || []) {
+    // Side by side, like Conflicts: A, B, C...
+    const grid = document.createElement("div");
+    grid.className = "duplicate-pair duplicate-compare";
+    members.forEach((member, index) => {
       const card = document.createElement("article");
-      card.className = "duplicate-member";
+      const selected = state.quarantineSelected.has(member.path);
+      const kept = quarantineEligible && state.quarantineSelected.size > 0 && !selected;
+      card.className = (selected ? "quarantine-selected" : "") + (kept ? " kept-copy" : "");
+      appendDuplicateMemberDetails(card, member, String.fromCharCode(65 + (index % 26)));
+
+      const body = card.querySelector(".duplicate-member-body");
+      const folder = document.createElement("small");
+      folder.className = "duplicate-member-folder";
+      folder.textContent = packageFolderLabel(member);
+      body?.insertBefore(folder, body.querySelector(".duplicate-member-meta-grid"));
+
       if (quarantineEligible) {
+        const actions = card.querySelector(".duplicate-member-actions");
+        const keep = document.createElement("button");
+        keep.type = "button";
+        keep.className = kept ? "primary-btn" : "secondary-btn";
+        keep.textContent = kept ? t("keptCopy") : t("keepThisCopy");
+        keep.disabled = state.quarantineBusy;
+        keep.addEventListener("click", () => {
+          state.quarantineSelected.clear();
+          for (const other of members) {
+            if (other.path !== member.path) state.quarantineSelected.add(other.path);
+          }
+          state.quarantinePlan = null;
+          renderDuplicatesPreview();
+        });
+        actions?.prepend(keep);
+
         const selector = document.createElement("label");
         selector.className = "quarantine-member-select";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.checked = state.quarantineSelected.has(member.path);
+        checkbox.checked = selected;
         checkbox.title = t("selectForQuarantine");
         checkbox.addEventListener("change", () => {
           if (checkbox.checked) state.quarantineSelected.add(member.path);
@@ -2957,63 +3057,11 @@ function renderDuplicatesPreview() {
           renderDuplicatesPreview();
         });
         selector.appendChild(checkbox);
-        card.appendChild(selector);
+        card.prepend(selector);
       }
-
-      appendDuplicateMemberDetails(card, member);
-      members.appendChild(card);
-    }
-    el.duplicatesPreview.appendChild(members);
-
-    if (quarantineEligible) {
-      const actions = document.createElement("div");
-      actions.className = "quarantine-actions";
-      const previewButton = document.createElement("button");
-      previewButton.type = "button";
-      previewButton.className = "secondary-btn";
-      previewButton.textContent = t("previewQuarantine");
-      previewButton.disabled = !state.quarantineSelected.size || state.quarantineBusy;
-      previewButton.addEventListener("click", buildQuarantinePreview);
-
-      const clearButton = document.createElement("button");
-      clearButton.type = "button";
-      clearButton.className = "secondary-btn";
-      clearButton.textContent = t("clearSelection");
-      clearButton.disabled = !state.quarantineSelected.size;
-      clearButton.addEventListener("click", () => {
-        state.quarantineSelected.clear();
-        state.quarantinePlan = null;
-        renderDuplicatesPreview();
-      });
-      actions.append(previewButton, clearButton);
-      el.duplicatesPreview.appendChild(actions);
-
-      if (state.quarantinePlan) {
-        const preview = document.createElement("div");
-        preview.className = "quarantine-preview";
-        const title = document.createElement("h4");
-        title.textContent = t("quarantinePreviewOnly");
-        const destination = document.createElement("code");
-        destination.textContent =
-          `${t("quarantineRoot")}: ${state.quarantinePlan.quarantineRoot}`;
-        const stats = document.createElement("p");
-        stats.textContent =
-          `${t("quarantineReady")}: ${state.quarantinePlan.stats?.ready ?? 0} · ${t("blocked")}: ${state.quarantinePlan.stats?.blocked ?? 0}`;
-        const manifest = document.createElement("pre");
-        manifest.textContent = state.quarantinePlan.manifestPreview || "";
-        preview.append(title, destination, stats, manifest);
-        if (state.quarantinePlan.canExecute) {
-          const execute = document.createElement("button");
-          execute.type = "button";
-          execute.className = "primary-btn";
-          execute.textContent = t("executeQuarantine");
-          execute.disabled = state.quarantineBusy || workspaceReadOnly();
-          execute.addEventListener("click", () => openConfirm("quarantine"));
-          preview.appendChild(execute);
-        }
-        el.duplicatesPreview.appendChild(preview);
-      }
-    }
+      grid.appendChild(card);
+    });
+    el.duplicatesPreview.appendChild(grid);
   } else {
     const pair = document.createElement("div");
     pair.className = "duplicate-pair";
@@ -3096,17 +3144,25 @@ function createDuplicateFindingRow(finding) {
   kind.textContent = duplicateKindLabel(finding.kind);
   const names = document.createElement("span");
   names.textContent = finding.findingType === "group"
-    ? (finding.members || []).map((member) => member.name).join(" · ")
-    : `${finding.left?.name || "—"} ↔ ${finding.right?.name || "—"}`;
+    ? namesWithFolders(finding.members || [], " · ")
+    : namesWithFolders([finding.left, finding.right], " ↔ ");
+  names.title = names.textContent;
   main.append(kind, names);
 
+  // Same layout as Conflicts rows: count, then a severity dot.
+  const side = document.createElement("div");
+  side.className = "conflict-row-side";
   const count = document.createElement("span");
-  count.className = `duplicate-kind duplicate-kind-${finding.kind}`;
   count.textContent = finding.findingType === "group"
     ? String(finding.members?.length || 0)
     : String(finding.sharedStructuralCount ?? 0);
+  count.title = finding.findingType === "group" ? t("packages") : t("sharedResources");
+  const dot = document.createElement("span");
+  const severity = duplicateSeverity(finding.kind);
+  dot.className = `conflict-severity conflict-severity-${severity}`;
+  side.append(count, dot);
 
-  button.append(main, count);
+  button.append(main, side);
   button.addEventListener("click", () => {
     state.duplicateSelectedId = finding.id;
     state.quarantineSelected.clear();
@@ -3629,6 +3685,23 @@ function renderConflictsPreview() {
   }
 }
 
+// Folder of a package relative to the scanned root, for telling copies apart.
+function packageFolderLabel(member) {
+  const relative = String(member?.relativePath || "").replace(/\//g, "\\");
+  const index = relative.lastIndexOf("\\");
+  return index > 0 ? relative.slice(0, index) : "\\";
+}
+
+function namesWithFolders(members, separator) {
+  return members
+    .map((member) => `${member?.name || "—"} (${packageFolderLabel(member)})`)
+    .join(separator);
+}
+
+function duplicateSeverity(kind) {
+  return kind === "exact_duplicate" || kind === "content_duplicate" ? "warning" : "info";
+}
+
 function createConflictFindingRow(finding) {
   const button = document.createElement("button");
   button.type = "button";
@@ -3653,7 +3726,8 @@ function createConflictFindingRow(finding) {
         ? t("ignoredSession")
         : conflictKindLabel(finding.kind);
   const names = document.createElement("span");
-  names.textContent = `${finding.left?.name || "—"} ↔ ${finding.right?.name || "—"}`;
+  names.textContent = namesWithFolders([finding.left, finding.right], " ↔ ");
+  names.title = names.textContent;
   main.append(kind, names);
 
   const side = document.createElement("div");

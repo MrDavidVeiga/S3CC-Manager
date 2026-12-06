@@ -4590,3 +4590,44 @@ body.release-v1 .conflicts-results {
 /* Analysis actions reuse WinUI semantic button tokens. */
 .analysis-footer-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
 .analysis-footer-actions > button { min-width: 125px; }
+
+/* Duplicate details: side-by-side comparison, same language as Conflicts. */
+.duplicate-compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.duplicate-compare article {
+  position: relative;
+}
+.duplicate-compare article.quarantine-selected {
+  border-color: rgba(196, 119, 69, .55);
+}
+.duplicate-compare article.kept-copy {
+  border-color: rgba(var(--accent-rgb), .6);
+}
+.duplicate-compare .quarantine-member-select {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.duplicate-member-folder {
+  display: block;
+  color: var(--muted);
+  font-size: .68rem;
+  overflow-wrap: anywhere;
+}
+.duplicate-quarantine-hint {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.duplicate-quarantine-block {
+  margin-bottom: 12px;
+}
+@media (max-width: 760px) {
+  .duplicate-compare { grid-template-columns: 1fr; }
+}
+.duplicate-member-actions .primary-btn {
+  width: auto;
+  padding: 7px 10px;
+}
