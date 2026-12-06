@@ -1761,14 +1761,35 @@ pub fn scan_packages_core(
     let mut items = Vec::with_capacity(package_paths.len());
     let mut slider_instances = HashSet::<u64>::new();
 
+    // One pass serves every tab: the scan also fills the shared DBPF fingerprint
+    // cache, so Duplicates and Conflicts reuse it instead of reading every
+    // package again. Unchanged packages are cache hits and cost nothing.
+    // Only the interactive scan (operation_kind set) does this; internal scans
+    // of other folders (Inbox, planner fallback) must not replace the cache.
+    let fill_fingerprints = operation_kind.is_some();
+    let mut fingerprint_cache = if fill_fingerprints {
+        let mut cache = crate::cache::load_cache(&root);
+        crate::cache::retain_existing(&mut cache, &package_paths);
+        cache
+    } else {
+        crate::cache::FingerprintCache::default()
+    };
+
     for (index, path) in package_paths.iter().enumerate() {
         if let Some(kind) = operation_kind {
             if operation::is_cancelled(kind) {
+                if fill_fingerprints {
+                    let _ = crate::cache::save_cache(&root, &fingerprint_cache);
+                }
                 return Err(CANCELLED_ERROR.to_string());
             }
         }
 
         items.push(scan_one(&root, path, language, &mut slider_instances));
+        // Fingerprint errors are reported by the Duplicates/Conflicts analyses.
+        if fill_fingerprints {
+            let _ = crate::cache::get_or_build_with_metrics(path, &mut fingerprint_cache);
+        }
 
         if let Some(kind) = operation_kind {
             let processed = index + 1;
@@ -1776,6 +1797,11 @@ pub fn scan_packages_core(
                 operation::update(kind, processed, None, "scanning");
             }
         }
+    }
+
+    // A cache that cannot be written only means the other tabs read packages again.
+    if fill_fingerprints {
+        let _ = crate::cache::save_cache(&root, &fingerprint_cache);
     }
 
     apply_slider_companion_classification(&package_paths, &mut items, &slider_instances);
