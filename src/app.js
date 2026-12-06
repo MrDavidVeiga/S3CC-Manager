@@ -25,6 +25,22 @@ const I18N = {
     dashboardStateReview: "Needs review",
     dashboardStateOk: "OK",
     dashboardSelectState: "Select all",
+    recReasonKeeperWinner: "Wins the conflict: higher load priority.",
+    recReasonKeeperChosen: "Chosen by you.",
+    recReasonKeeperFirst: "First copy by folder.",
+    recReasonKeeperOrganized: "Already in its organized folder.",
+    recReasonKeeperLoaded: "Loaded by the game with priority {priority}.",
+    recReasonConflictReview: "Different mods change the same resources. Decide which one you want.",
+    recReasonUnreadable: "Unreadable or damaged file.",
+    recReasonStore: "Encrypted Store package. The game does not load it from Mods.",
+    recReasonOverridden: "Fully covered by {name}, which loads with higher priority. The game never uses this file.",
+    recReasonExtraCopy: "Extra copy. The copy in {folder} stays.",
+    applyRecommendations: "Apply Recommendations",
+    recommended: "Recommended",
+    recReview: "Review",
+    recRemove: "Remove",
+    recKeep: "Keep",
+    dashboardColAction: "Recommendation",
     dashboardSelectExtraCopies: "Select extra copies",
     confirmDashboardQuarantineTitle: "Move the selected packages to Quarantine?",
     dashboardKeepOne: "The selection includes every copy of {name}. Keep at least one copy.",
@@ -524,6 +540,22 @@ const I18N = {
     dashboardStateReview: "Precisa de revisão",
     dashboardStateOk: "OK",
     dashboardSelectState: "Selecionar todos",
+    recReasonKeeperWinner: "Vence o conflito: prioridade de carregamento maior.",
+    recReasonKeeperChosen: "Escolhida por você.",
+    recReasonKeeperFirst: "Primeira cópia pela pasta.",
+    recReasonKeeperOrganized: "Já está na pasta organizada.",
+    recReasonKeeperLoaded: "Carregada pelo jogo com prioridade {priority}.",
+    recReasonConflictReview: "Mods diferentes alteram os mesmos recursos. Decida qual você quer.",
+    recReasonUnreadable: "Arquivo ilegível ou danificado.",
+    recReasonStore: "Package criptografado da Store. O jogo não o carrega da pasta Mods.",
+    recReasonOverridden: "Totalmente coberto por {name}, que carrega com prioridade maior. O jogo nunca usa este arquivo.",
+    recReasonExtraCopy: "Cópia extra. Fica a cópia em {folder}.",
+    applyRecommendations: "Aplicar Recomendações",
+    recommended: "Recomendado",
+    recReview: "Revisar",
+    recRemove: "Sair",
+    recKeep: "Fica",
+    dashboardColAction: "Recomendação",
     dashboardSelectExtraCopies: "Selecionar cópias extras",
     confirmDashboardQuarantineTitle: "Mandar os packages selecionados para a Quarentena?",
     dashboardKeepOne: "A seleção inclui todas as cópias de {name}. Deixe pelo menos uma cópia.",
@@ -1022,6 +1054,22 @@ const I18N = {
     dashboardStateReview: "Necesita revisión",
     dashboardStateOk: "OK",
     dashboardSelectState: "Seleccionar todos",
+    recReasonKeeperWinner: "Gana el conflicto: mayor prioridad de carga.",
+    recReasonKeeperChosen: "Elegida por ti.",
+    recReasonKeeperFirst: "Primera copia por carpeta.",
+    recReasonKeeperOrganized: "Ya está en su carpeta organizada.",
+    recReasonKeeperLoaded: "Cargada por el juego con prioridad {priority}.",
+    recReasonConflictReview: "Mods diferentes cambian los mismos recursos. Decide cuál quieres.",
+    recReasonUnreadable: "Archivo ilegible o dañado.",
+    recReasonStore: "Package cifrado de la Store. El juego no lo carga desde Mods.",
+    recReasonOverridden: "Totalmente cubierto por {name}, que carga con mayor prioridad. El juego nunca usa este archivo.",
+    recReasonExtraCopy: "Copia extra. Se queda la copia en {folder}.",
+    applyRecommendations: "Aplicar Recomendaciones",
+    recommended: "Recomendado",
+    recReview: "Revisar",
+    recRemove: "Quitar",
+    recKeep: "Se queda",
+    dashboardColAction: "Recomendación",
     dashboardSelectExtraCopies: "Seleccionar copias extra",
     confirmDashboardQuarantineTitle: "¿Enviar los packages seleccionados a Cuarentena?",
     dashboardKeepOne: "La selección incluye todas las copias de {name}. Deja al menos una copia.",
@@ -1504,7 +1552,7 @@ const I18N = {
 const LANGUAGE_ORDER = ["en", "pt", "es"];
 
 const PREFS_KEY = "s3cc-manager-preferences-v1";
-const VALID_TABS = new Set(["manager", "dashboard", "duplicates", "conflicts", "structure", "tools", "restore"]);
+const VALID_TABS = new Set(["manager", "dashboard", "structure", "tools", "restore"]);
 
 function loadPreferences() {
   try {
@@ -1592,6 +1640,7 @@ const state = {
   dashboardNotice: "",
   dashboardBusy: false,
   dashboardHealthFor: null,
+  duplicateKeepChoice: {},
   quarantinePlan: null,
   quarantineBusy: false,
   auditBusy: false,
@@ -1897,6 +1946,8 @@ const el = {
   dashboardSelectVisible: document.querySelector("#dashboard-select-visible"),
   dashboardClearBtn: document.querySelector("#dashboard-clear-btn"),
   dashboardQuarantineBtn: document.querySelector("#dashboard-quarantine-btn"),
+  dashboardApplyBtn: document.querySelector("#dashboard-apply-btn"),
+  dashboardExportBtn: document.querySelector("#dashboard-export-btn"),
   structureRefreshBtn: document.querySelector("#structure-refresh-btn"),
   structureCreateBtn: document.querySelector("#structure-create-btn"),
   structureMoveBtn: document.querySelector("#structure-move-btn"),
@@ -3107,10 +3158,12 @@ function renderDuplicatesPreview() {
     // Side by side, like Conflicts: A, B, C...
     const grid = document.createElement("div");
     grid.className = "duplicate-pair duplicate-compare";
+    const keeper = quarantineEligible ? duplicateGroupKeeper(item) : { keep: null };
+    const recommendedKeeper = quarantineEligible ? recommendDuplicateKeeper(item) : { keep: null };
     members.forEach((member, index) => {
       const card = document.createElement("article");
       const selected = state.quarantineSelected.has(member.path);
-      const kept = quarantineEligible && state.quarantineSelected.size > 0 && !selected;
+      const kept = quarantineEligible && keeper.keep?.path === member.path;
       card.className = (selected ? "quarantine-selected" : "") + (kept ? " kept-copy" : "");
       appendDuplicateMemberDetails(card, member, String.fromCharCode(65 + (index % 26)));
 
@@ -3119,6 +3172,12 @@ function renderDuplicatesPreview() {
       folder.className = "duplicate-member-folder";
       folder.textContent = packageFolderLabel(member);
       body?.insertBefore(folder, body.querySelector(".duplicate-member-meta-grid"));
+      if (recommendedKeeper.keep?.path === member.path) {
+        const badge = document.createElement("small");
+        badge.className = "duplicate-recommended";
+        badge.textContent = `${t("recommended")} · ${recommendedKeeper.reason}`;
+        body?.insertBefore(badge, body.querySelector(".duplicate-member-meta-grid"));
+      }
 
       if (quarantineEligible) {
         const actions = card.querySelector(".duplicate-member-actions");
@@ -3128,6 +3187,7 @@ function renderDuplicatesPreview() {
         keep.textContent = kept ? t("keptCopy") : t("keepThisCopy");
         keep.disabled = state.quarantineBusy;
         keep.addEventListener("click", () => {
+          state.duplicateKeepChoice[item.id] = member.path;
           state.quarantineSelected.clear();
           for (const other of members) {
             if (other.path !== member.path) state.quarantineSelected.add(other.path);
@@ -7183,7 +7243,9 @@ el.planCloseBtn.addEventListener("click", closePlanModal);
 el.planCloseFooterBtn.addEventListener("click", closePlanModal);
 el.planExecuteBtn.addEventListener("click", () => openConfirm("organize"));
 el.reviewDuplicatesBtn.addEventListener("click", async () => {
-  state.tab = "duplicates";
+  // Duplicates are reviewed in the Dashboard (the old tab was merged into it).
+  state.tab = "dashboard";
+  state.dashboardFilter = "duplicate";
   persistPreferences();
   render();
   // The Manager pipeline has already populated this tab; navigation does not reanalyze.
@@ -7386,20 +7448,27 @@ function dashboardExtraCopies() {
     const members = [...(group.members || [])].sort((a, b) =>
       String(a.relativePath || "").localeCompare(String(b.relativePath || ""))
     );
-    const keep = members.find((member) => !state.dashboardSelected.has(member.path)) || members[0];
+    const keep = duplicateGroupKeeper(group).keep || members[0];
     for (const member of members) if (member !== keep) extras.push(member.path);
   }
   return extras;
 }
 
+const DASHBOARD_ORDER = [...DASHBOARD_STATES.map(([id]) => id), "ok"];
+
 function visibleDashboardEntries() {
   const search = state.dashboardSearch.trim().toLocaleLowerCase();
+  // Most urgent state first; copies with the same name end up next to each other.
   return dashboardEntries().filter(({ item, states }) => {
     if (state.dashboardFilter === "problems" && !states.length) return false;
     if (!["problems", "all"].includes(state.dashboardFilter) && !states.includes(state.dashboardFilter)) return false;
     if (!search) return true;
     return `${item.name} ${item.relativePath} ${item.category || ""}`.toLocaleLowerCase().includes(search);
-  });
+  }).sort((a, b) =>
+    DASHBOARD_ORDER.indexOf(a.primary) - DASHBOARD_ORDER.indexOf(b.primary) ||
+    String(a.item.name).localeCompare(String(b.item.name)) ||
+    String(a.item.relativePath).localeCompare(String(b.item.relativePath))
+  );
 }
 
 async function ensureDashboardHealth() {
@@ -7514,13 +7583,32 @@ function renderDashboard() {
       tag.textContent = dashboardStateLabel(id);
       stateCell.appendChild(tag);
     }
+    const recCell = document.createElement("span");
+    recCell.className = "dashboard-rec-cell";
+    const rec = dashboardRecommendations().get(dashboardPathKey(item.path));
+    if (rec) {
+      const recTag = document.createElement("em");
+      recTag.className = `dashboard-rec dashboard-rec-${rec.action}`;
+      recTag.textContent = t(rec.action === "keep" ? "recKeep" : rec.action === "remove" ? "recRemove" : "recReview");
+      const recReason = document.createElement("small");
+      recReason.textContent = rec.reason;
+      recCell.title = rec.reason;
+      recCell.append(recTag, recReason);
+    }
+    if (states.includes("duplicate") || states.includes("conflict")) {
+      row.classList.add("dashboard-row-openable");
+      row.addEventListener("click", (event) => {
+        if (event.target.closest("input, button, label")) return;
+        openDashboardDetails(item);
+      });
+    }
     const open = document.createElement("button");
     open.type = "button";
     open.className = "dashboard-open";
     open.title = t("openLocation");
     open.innerHTML = '<i class="fa-regular fa-folder-open" aria-hidden="true"></i>';
     open.addEventListener("click", () => revealSafe(item.path));
-    row.append(check, name, folder, type, size, stateCell, open);
+    row.append(check, name, folder, type, size, stateCell, recCell, open);
     fragment.appendChild(row);
   }
   el.dashboardList.replaceChildren(fragment);
@@ -7542,6 +7630,10 @@ function renderDashboardSelection(visible = visibleDashboardEntries()) {
   const count = state.dashboardSelected.size;
   el.dashboardSelection.textContent = `${count} ${t("dashboardSelected")}`;
   el.dashboardClearBtn.disabled = !count;
+  const removals = dashboardRecommendedRemovals();
+  el.dashboardApplyBtn.textContent = `${t("applyRecommendations")} (${removals.length})`;
+  el.dashboardApplyBtn.disabled = !removals.length || analysisReadsBusy();
+  el.dashboardExportBtn.disabled = !state.folder || analysisReadsBusy() || state.auditBusy;
   el.dashboardQuarantineBtn.disabled =
     !count || state.dashboardBusy || state.quarantineBusy || analysisReadsBusy() || workspaceReadOnly();
   const visiblePaths = visible.map(({ item }) => item.path);
@@ -7607,3 +7699,158 @@ el.dashboardClearBtn?.addEventListener("click", () => {
   renderDashboard();
 });
 el.dashboardQuarantineBtn?.addEventListener("click", quarantineDashboardSelection);
+el.dashboardApplyBtn?.addEventListener("click", () => {
+  state.dashboardSelected = new Set(dashboardRecommendedRemovals());
+  state.dashboardFilter = "problems";
+  renderDashboard();
+});
+el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
+
+/* ---------- Recommendations: which copy stays, what can safely leave ---------- */
+function dashboardItemsByPath() {
+  if (dashboardItemsByPath.memo?.items === state.items) return dashboardItemsByPath.memo.map;
+  const map = new Map((state.items || []).map((item) => [dashboardPathKey(item.path), item]));
+  dashboardItemsByPath.memo = { items: state.items, map };
+  return map;
+}
+
+function dashboardCoverage(path) {
+  if (dashboardCoverage.memo?.report !== state.healthReport) {
+    const map = new Map();
+    for (const entry of state.healthReport?.coverage || []) map.set(dashboardPathKey(entry.path), entry);
+    dashboardCoverage.memo = { report: state.healthReport, map };
+  }
+  return dashboardCoverage.memo.map.get(dashboardPathKey(path)) || null;
+}
+
+function dashboardIsOrganized(item) {
+  if (!item?.destinationPath) return false;
+  const folder = packageFolderLabel(item).toLocaleLowerCase();
+  return folder === String(item.destinationPath).replace(/\//g, "\\").toLocaleLowerCase();
+}
+
+// Score copies by what the game really uses, then by tidiness.
+function recommendDuplicateKeeper(group) {
+  const items = dashboardItemsByPath();
+  const scored = (group.members || []).map((member) => {
+    const coverage = dashboardCoverage(member.path);
+    const item = items.get(dashboardPathKey(member.path));
+    const loaded = coverage ? (coverage.covered ? 1 : 0) : 1;
+    const priority = coverage?.priority ?? 0;
+    const organized = dashboardIsOrganized(item) ? 1 : 0;
+    return { member, loaded, priority, organized };
+  });
+  scored.sort((a, b) =>
+    b.loaded - a.loaded || b.priority - a.priority || b.organized - a.organized ||
+    String(a.member.relativePath || "").localeCompare(String(b.member.relativePath || ""))
+  );
+  const best = scored[0];
+  if (!best) return { keep: null, reason: "" };
+  const runnerUp = scored[1];
+  let reason = t("recReasonKeeperFirst");
+  if (runnerUp && (best.loaded !== runnerUp.loaded || best.priority !== runnerUp.priority) && best.priority) {
+    reason = t("recReasonKeeperLoaded").replace("{priority}", String(best.priority));
+  } else if (runnerUp && best.organized !== runnerUp.organized) {
+    reason = t("recReasonKeeperOrganized");
+  }
+  return { keep: best.member, reason };
+}
+
+function duplicateGroupKeeper(group) {
+  const chosen = state.duplicateKeepChoice[group.id];
+  const member = (group.members || []).find((entry) => entry.path === chosen);
+  if (member) return { keep: member, reason: t("recReasonKeeperChosen"), chosen: true };
+  return { ...recommendDuplicateKeeper(group), chosen: false };
+}
+
+// path key -> { action: "keep" | "remove" | "review", reason }
+function dashboardRecommendations() {
+  const key = [state.items, state.duplicatesAnalysis, state.conflictsAnalysis, state.healthReport,
+    JSON.stringify(state.duplicateKeepChoice), state.language];
+  if (dashboardRecommendations.memo && key.every((v, i) => v === dashboardRecommendations.memo.key[i])) {
+    return dashboardRecommendations.memo.map;
+  }
+  const map = new Map();
+  const set = (path, value) => {
+    const k = dashboardPathKey(path);
+    const current = map.get(k);
+    // "remove" outranks "review", which outranks "keep".
+    const rank = { keep: 0, review: 1, remove: 2 };
+    if (!current || rank[value.action] > rank[current.action]) map.set(k, value);
+  };
+  for (const group of dashboardDuplicateGroups()) {
+    const { keep, reason } = duplicateGroupKeeper(group);
+    if (!keep) continue;
+    for (const member of group.members || []) {
+      if (member.path === keep.path) set(member.path, { action: "keep", reason });
+      else set(member.path, {
+        action: "remove",
+        reason: t("recReasonExtraCopy").replace("{folder}", packageFolderLabel(keep)),
+        groupId: group.id,
+      });
+    }
+  }
+  const items = dashboardItemsByPath();
+  for (const finding of state.conflictsAnalysis?.findings || []) {
+    if (finding.kind === "shared_identical") continue;
+    if (typeof isInactiveConflictFinding === "function" && isInactiveConflictFinding(finding)) continue;
+    const sessionMark = typeof effectiveConflictMark === "function" ? effectiveConflictMark(finding) : "";
+    if (sessionMark === "intentional" || sessionMark === "ignored") continue;
+    const winnerPath = finding.loadOrderStatus === "resolved_by_priority" ? finding.higherPriorityPath : null;
+    const winner = winnerPath && [finding.left, finding.right].find((side) => side?.path === winnerPath);
+    const loser = winner && [finding.left, finding.right].find((side) => side && side !== winner);
+    const loserItem = loser && items.get(dashboardPathKey(loser.path));
+    if (winner && loserItem && (finding.sharedResourceCount ?? 0) >= (loserItem.resourceCount ?? Infinity)) {
+      set(loser.path, { action: "remove", reason: t("recReasonOverridden").replace("{name}", winner.name || "") });
+      set(winner.path, { action: "keep", reason: t("recReasonKeeperWinner") });
+    } else {
+      set(finding.left?.path, { action: "review", reason: t("recReasonConflictReview") });
+      set(finding.right?.path, { action: "review", reason: t("recReasonConflictReview") });
+    }
+  }
+  for (const item of state.items || []) {
+    if (item.status !== "invalid") continue;
+    set(item.path, {
+      action: "remove",
+      reason: item.contentSource === "the_sims_3_store" ? t("recReasonStore") : t("recReasonUnreadable"),
+    });
+  }
+  dashboardRecommendations.memo = { key, map };
+  return map;
+}
+
+function dashboardRecommendedRemovals() {
+  const removals = [];
+  const items = state.items || [];
+  const recs = dashboardRecommendations();
+  for (const item of items) {
+    if (recs.get(dashboardPathKey(item.path))?.action === "remove") removals.push(item.path);
+  }
+  return removals;
+}
+
+// Open the details of the duplicate group or conflict a package belongs to.
+function openDashboardDetails(item) {
+  const key = dashboardPathKey(item.path);
+  const group = dashboardDuplicateGroups().find((entry) =>
+    (entry.members || []).some((member) => dashboardPathKey(member.path) === key)
+  );
+  if (group) {
+    state.duplicateSelectedId = group.id;
+    const { keep } = duplicateGroupKeeper(group);
+    state.quarantineSelected.clear();
+    for (const member of group.members || []) if (keep && member.path !== keep.path) state.quarantineSelected.add(member.path);
+    state.quarantinePlan = null;
+    openDuplicateDetails();
+    return;
+  }
+  const severityRank = { high: 3, warning: 2, review: 1, info: 0 };
+  const finding = (state.conflictsAnalysis?.findings || [])
+    .filter((entry) => entry.kind !== "shared_identical" &&
+      [entry.left?.path, entry.right?.path].some((path) => dashboardPathKey(path) === key))
+    .sort((a, b) => (severityRank[b.severity] ?? 0) - (severityRank[a.severity] ?? 0))[0];
+  if (finding) {
+    state.conflictSelectedId = finding.id;
+    openConflictDetails();
+  }
+}
