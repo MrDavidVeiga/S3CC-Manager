@@ -32,6 +32,7 @@
   },
   "bundle": {
     "active": true,
+    "copyright": "Copyright (c) 2026 Veiga Sims. MIT License.",
     "targets": "all",
     "icon": [
       "icons/icon.png",
