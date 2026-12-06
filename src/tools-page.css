@@ -396,3 +396,11 @@ html[data-theme-choice] body.release-v1 #page-structure .structure-preview {
   html[data-theme-choice] body.release-v1 #page-structure .structure-preview { max-height:240px; }
 }
 html[data-theme-choice] body.release-v1 .tool-inline.tool-inline-3 { grid-template-columns:minmax(0,1fr) auto auto; }
+
+/* Plan: packages going to Manager Review */
+html[data-theme-choice] body.release-v1 .plan-item.plan-ready_review { border-left:3px solid var(--manager-caution); }
+html[data-theme-choice] body.release-v1 .plan-status-ready_review {
+  color:var(--manager-caution);
+  border-color:color-mix(in srgb, var(--manager-caution) 45%, transparent);
+  background:color-mix(in srgb, var(--manager-caution) 12%, transparent);
+}

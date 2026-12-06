@@ -297,6 +297,8 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
+    planToReview: "To Manager Review",
+    goesToReview: "Goes to Manager Review",
     busyPlanTitle: "Preparing the plan…",
     busyPlanMessage: "Checking where each selected package will go.",
     busyOrganizingTitle: "Organizing packages…",
@@ -876,6 +878,8 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
+    planToReview: "Para Manager Review",
+    goesToReview: "Vai para Manager Review",
     busyPlanTitle: "Preparando o plano…",
     busyPlanMessage: "Verificando para onde vai cada pacote selecionado.",
     busyOrganizingTitle: "Organizando pacotes…",
@@ -1454,6 +1458,8 @@ const I18N = {
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
+    planToReview: "A Manager Review",
+    goesToReview: "Va a Manager Review",
     busyPlanTitle: "Preparando el plan…",
     busyPlanMessage: "Revisando adónde irá cada paquete seleccionado.",
     busyOrganizingTitle: "Organizando paquetes…",
@@ -2017,6 +2023,7 @@ const el = {
   planStatSkipped: document.querySelector("#plan-stat-skipped"),
   planStatCollisions: document.querySelector("#plan-stat-collisions"),
   planStatBlocked: document.querySelector("#plan-stat-blocked"),
+  planStatReview: document.querySelector("#plan-stat-review"),
   planStatFolders: document.querySelector("#plan-stat-folders"),
   organizationReviewPanel: document.querySelector("#organization-review-panel"),
   organizationReviewSummary: document.querySelector("#organization-review-summary"),
@@ -2825,7 +2832,7 @@ function statusLabel(status) {
 
 function planCanExecute(plan) {
   const stats = plan?.stats || {};
-  return (stats.ready ?? 0) > 0 && (stats.blocked ?? 0) === 0 && !workspaceReadOnly();
+  return (stats.ready ?? 0) + (stats.review ?? 0) > 0 && (stats.blocked ?? 0) === 0 && !workspaceReadOnly();
 }
 
 function planStatusLabel(status) {
@@ -2841,6 +2848,7 @@ function planStatusLabel(status) {
     collision_different_content: t("collisionDifferent"),
     blocked: t("blocked"),
     protected: t("protectedStatus"),
+    ready_review: t("goesToReview"),
   }[status] || status;
 }
 
@@ -6335,6 +6343,7 @@ function renderPlan() {
   el.planStatSkipped.textContent = stats.duplicateSkipped ?? 0;
   el.planStatCollisions.textContent = collisions;
   el.planStatBlocked.textContent = stats.blocked ?? 0;
+  if (el.planStatReview) el.planStatReview.textContent = stats.review ?? 0;
   el.planStatFolders.textContent = stats.directoriesToCreate ?? 0;
   el.planExecuteBtn.disabled = !planCanExecute(plan) || state.executing;
 

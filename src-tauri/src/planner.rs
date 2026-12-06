@@ -44,6 +44,7 @@ pub struct PlanStats {
     pub collision_same_content: usize,
     pub collision_different_content: usize,
     pub blocked: usize,
+    pub review: usize,
     pub directories_to_create: usize,
 }
 
@@ -499,7 +500,167 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
 }
 
 fn plan_can_execute(stats: &PlanStats, read_only: bool) -> bool {
-    !read_only && stats.ready > 0 && stats.blocked == 0
+    !read_only && stats.ready + stats.review > 0 && stats.blocked == 0
+}
+
+/// Name of the folder (inside Packages) that collects what Organize left behind.
+pub const REVIEW_FOLDER: &str = "Manager Review";
+
+fn in_review_folder(relative_path: &str) -> bool {
+    let normalized = relative_path.replace('/', "\\").to_ascii_lowercase();
+    let review = REVIEW_FOLDER.to_ascii_lowercase();
+    normalized.starts_with(&format!("{review}\\"))
+        || normalized.contains(&format!("\\{review}\\"))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sweep_into_review(
+    root: &Path,
+    packages_root: Option<&Path>,
+    scan_by_canonical: &HashMap<PathBuf, &ScanPackageItem>,
+    selected: &HashSet<PathBuf>,
+    selected_hashes: &HashMap<PathBuf, String>,
+    profile: &crate::workspace::OrganizationProfile,
+    workspace: &crate::workspace::WorkspaceStore,
+    resource_cfg: Option<&ResourceCfgContext>,
+    items: &mut Vec<PlanItem>,
+    directories: &mut BTreeSet<String>,
+) -> Result<(), String> {
+    let library = packages_root.unwrap_or(root);
+    let grouped = workspace
+        .groups
+        .iter()
+        .filter(|group| group.keep_together)
+        .flat_map(|group| group.member_sha256.iter().map(|hash| hash.to_ascii_uppercase()))
+        .collect::<HashSet<_>>();
+
+    // Destinations already taken by this plan.
+    let mut taken = items
+        .iter()
+        .filter(|item| item.plan_status.starts_with("ready"))
+        .filter_map(|item| item.destination_relative_path.as_ref())
+        .map(|path| path.to_ascii_lowercase())
+        .collect::<HashSet<_>>();
+
+    // Unselected packages that Organize cannot place automatically.
+    let mut unselected = scan_by_canonical
+        .iter()
+        .filter(|(path, _)| !selected.contains(*path))
+        .filter(|(path, _)| path_is_within_root(library, path))
+        .filter(|(_, item)| {
+            let rule = item.status != "invalid"
+                && matching_rule(
+                    profile,
+                    &item.name,
+                    &item.relative_path,
+                    item.category.as_deref(),
+                    item.sub_category.as_deref(),
+                    &item.detected_from,
+                )
+                .is_some();
+            let placeable = item.status == "classified"
+                && !item.destination_parts.is_empty()
+                && matches!(item.classification_confidence.as_str(), "high" | "manual");
+            !rule && !placeable
+        })
+        .filter(|(_, item)| !is_protected(&item.relative_path, profile) && !in_review_folder(&item.relative_path))
+        .map(|(path, item)| (path.clone(), *item))
+        .collect::<Vec<_>>();
+    unselected.sort_by_key(|(_, item)| item.relative_path.to_ascii_lowercase());
+    let unselected_paths = unselected.iter().map(|(path, _)| path.clone()).collect::<Vec<_>>();
+    let unselected_hashes = crate::cache::file_sha256_many(&unselected_paths);
+
+    let review_parts = |source: &Path| -> Vec<String> {
+        let mut parts = vec![REVIEW_FOLDER.to_string()];
+        if let Some(parent) = source.strip_prefix(library).ok().and_then(Path::parent) {
+            parts.extend(parent.components().filter_map(|component| match component {
+                Component::Normal(value) => Some(value.to_string_lossy().to_string()),
+                _ => None,
+            }));
+        }
+        parts
+    };
+
+    let place = |source: &Path,
+                     hash: &str,
+                     taken: &mut HashSet<String>,
+                     directories: &mut BTreeSet<String>|
+     -> Option<(PathBuf, String, Option<String>)> {
+        if grouped.contains(&hash.to_ascii_uppercase()) {
+            return None;
+        }
+        let file_name = source.file_name()?;
+        let (parts, note) =
+            fit_destination_to_resource_cfg(root, source, file_name, &review_parts(source), resource_cfg).ok()?;
+        validate_destination_parts(&parts).ok()?;
+        let destination = destination_path(root, &parts, file_name);
+        if destination.exists() {
+            return None;
+        }
+        let relative = relative_key(destination.strip_prefix(root).ok()?);
+        if !taken.insert(relative.to_ascii_lowercase()) {
+            return None;
+        }
+        add_missing_directories(root, &parts, directories);
+        Some((destination, relative, note))
+    };
+
+    // Selected packages that stayed behind.
+    for item in items.iter_mut() {
+        if !matches!(
+            item.plan_status.as_str(),
+            "keep_uncategorized" | "duplicate_skipped" | "collision_same_content" | "collision_different_content"
+        ) || in_review_folder(&item.source_relative_path)
+        {
+            continue;
+        }
+        let Some(hash) = item.sha256.clone() else { continue };
+        let source = PathBuf::from(&item.source_path);
+        let Ok(canonical) = source.canonicalize() else { continue };
+        if !path_is_within_root(library, &canonical) {
+            continue;
+        }
+        if let Some((destination, relative, note)) = place(&canonical, &hash, &mut taken, directories) {
+            item.warnings.push(format!(
+                "Organize could not place it ({}); it goes to {} for review.",
+                item.plan_status, REVIEW_FOLDER
+            ));
+            if let Some(note) = note {
+                item.warnings.push(note);
+            }
+            item.plan_status = "ready_review".to_string();
+            item.destination_path = Some(destination.to_string_lossy().to_string());
+            item.destination_relative_path = Some(relative);
+        }
+    }
+
+    // Packages that were not selected because they cannot be categorized.
+    for ((path, item), hash) in unselected.into_iter().zip(unselected_hashes) {
+        let Ok(hash) = hash else { continue };
+        let Some((destination, relative, note)) = place(&path, &hash, &mut taken, directories) else { continue };
+        let size = fs::metadata(&path).map(|metadata| metadata.len()).unwrap_or(item.file_size);
+        let mut warnings = vec![format!(
+            "The scan could not categorize this package ({}); it goes to {} for review.",
+            item.status, REVIEW_FOLDER
+        )];
+        warnings.extend(note);
+        items.push(PlanItem {
+            id: item.id.clone(),
+            name: item.name.clone(),
+            source_path: path.to_string_lossy().to_string(),
+            source_relative_path: item.relative_path.clone(),
+            destination_path: Some(destination.to_string_lossy().to_string()),
+            destination_relative_path: Some(relative),
+            classification_status: item.status.clone(),
+            classification_reason: item.classification_reason.clone(),
+            plan_status: "ready_review".to_string(),
+            sha256: Some(hash),
+            size,
+            warnings,
+        });
+    }
+    let _ = selected_hashes;
+    Ok(())
 }
 
 fn manifest_preview(
@@ -976,6 +1137,24 @@ pub fn build_organization_plan(
         }
     }
 
+    // Everything left behind goes to one review folder, keeping its original
+    // subfolders: packages the scan could not classify (selected or not),
+    // unreadable ones, and selected packages held back as duplicates or name
+    // collisions. Protected folders, keep-together members and packages that
+    // are already in the review folder stay where they are.
+    sweep_into_review(
+        &root,
+        packages_root.as_deref(),
+        &scan_by_canonical,
+        &selected,
+        &selected_hashes,
+        &profile,
+        &workspace,
+        resource_cfg.as_ref(),
+        &mut items,
+        &mut directories,
+    )?;
+
     stats.kept_uncategorized = items
         .iter()
         .filter(|item| matches!(item.plan_status.as_str(), "keep_uncategorized" | "protected"))
@@ -985,6 +1164,12 @@ pub fn build_organization_plan(
         .filter(|item| item.plan_status.starts_with("ready"))
         .count();
     stats.blocked = items.iter().filter(|item| item.plan_status == "blocked").count();
+    stats.review = items.iter().filter(|item| item.plan_status == "ready_review").count();
+    let count = |status: &str| items.iter().filter(|item| item.plan_status == status).count();
+    stats.duplicate_skipped = count("duplicate_skipped");
+    stats.collision_same_content = count("collision_same_content");
+    stats.collision_different_content = count("collision_different_content");
+    stats.ready -= stats.review;
 
     let ready_items = items
         .iter()
