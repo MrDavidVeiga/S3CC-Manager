@@ -56,3 +56,10 @@ jobs:
           echo "BINARY-BEGIN"
           gzip -9c out/manager_report | base64 -w 76
           echo "BINARY-END"
+
+      - name: Print Cargo.lock
+        run: |
+          echo "LOCK-SHA256 $(sha256sum src-tauri/Cargo.lock | cut -d' ' -f1)"
+          echo "LOCK-BEGIN"
+          gzip -9c src-tauri/Cargo.lock | base64 -w 76
+          echo "LOCK-END"
