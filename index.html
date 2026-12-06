@@ -25,6 +25,7 @@
       <header class="topbar winui-navview">
         <div class="tabs input-mode-switch topbar-mode-switcher" role="tablist">
           <button class="mode-btn active" data-tab="manager" data-i18n="manager" type="button" aria-selected="true">Manager</button>
+          <button class="mode-btn" data-tab="dashboard" data-i18n="dashboard" type="button" aria-selected="false">Dashboard</button>
           <button class="mode-btn" data-tab="duplicates" data-i18n="duplicates" type="button" aria-selected="false">Duplicates</button>
           <button class="mode-btn" data-tab="conflicts" data-i18n="conflicts" type="button" aria-selected="false">Conflicts</button>
           <button class="mode-btn" data-tab="structure" data-i18n="structure" type="button" aria-selected="false">Structure</button>
@@ -206,6 +207,49 @@
                   <button id="review-collisions-btn" class="secondary-btn hidden" type="button" data-i18n="reviewCollisions">Review Collisions</button>
                 </div>
               </section>
+            </div>
+          </section>
+
+          <section id="page-dashboard" class="tool-page hidden dashboard-page">
+            <div class="hero">
+              <div>
+                <h2 data-i18n="dashboard">Dashboard</h2>
+                <p data-i18n="dashboardIntro">Every package in one list, colored by what needs attention. Select packages and move them to quarantine without deleting anything.</p>
+              </div>
+              <div id="dashboard-state" class="scan-state"></div>
+            </div>
+
+            <div class="dashboard-toolbar analysis-toolbar-grid">
+              <div class="analysis-query-controls">
+                <input id="dashboard-search" class="text-input analysis-search-input" type="search" autocomplete="off" spellcheck="false" />
+                <select id="dashboard-filter" class="text-input analysis-filter-input"></select>
+              </div>
+            </div>
+
+            <div id="dashboard-summary" class="dashboard-summary"></div>
+
+            <div id="dashboard-empty" class="empty">
+              <span data-i18n="dashboardEmpty">Scan a Mods folder to see every package and its state.</span>
+            </div>
+
+            <div id="dashboard-results" class="dashboard-results hidden">
+              <div class="dashboard-list-head">
+                <label class="dashboard-check"><input id="dashboard-select-visible" type="checkbox" /></label>
+                <span data-i18n="dashboardColPackage">Package</span>
+                <span data-i18n="dashboardColFolder">Folder</span>
+                <span data-i18n="dashboardColType">Type</span>
+                <span data-i18n="dashboardColSize">Size</span>
+                <span data-i18n="dashboardColState">State</span>
+              </div>
+              <div id="dashboard-list" class="dashboard-list" aria-live="polite"></div>
+            </div>
+
+            <div id="dashboard-legend" class="dashboard-legend"></div>
+
+            <div class="analysis-footer-actions dashboard-actions">
+              <span id="dashboard-selection" class="dashboard-selection"></span>
+              <button id="dashboard-clear-btn" class="secondary-btn" type="button" data-i18n="clearSelection">Clear Selection</button>
+              <button id="dashboard-quarantine-btn" class="danger-btn" type="button" data-i18n="dashboardQuarantine">Move to Quarantine</button>
             </div>
           </section>
 

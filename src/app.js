@@ -5,6 +5,31 @@ import { open } from "@tauri-apps/plugin-dialog";
 const I18N = {
   en: {
     manager: "Manager",
+    dashboard: "Dashboard",
+    dashboardIntro: "Every package in one list, colored by what needs attention. Select packages and move them to quarantine without deleting anything.",
+    dashboardEmpty: "Scan a Mods folder to see every package and its state.",
+    dashboardColPackage: "Package",
+    dashboardColFolder: "Folder",
+    dashboardColType: "Type",
+    dashboardColSize: "Size",
+    dashboardColState: "State",
+    dashboardQuarantine: "Move to Quarantine",
+    dashboardSelected: "selected",
+    dashboardFilterProblems: "Needs attention",
+    dashboardFilterAll: "All packages",
+    dashboardStateDuplicate: "Duplicate",
+    dashboardStateConflict: "Conflict",
+    dashboardStateUnreadable: "Unreadable",
+    dashboardStateStore: "Encrypted Store",
+    dashboardStateNotLoaded: "Not loaded (Resource.cfg)",
+    dashboardStateReview: "Needs review",
+    dashboardStateOk: "OK",
+    dashboardSelectState: "Select all",
+    dashboardSelectExtraCopies: "Select extra copies",
+    confirmDashboardQuarantineTitle: "Move the selected packages to Quarantine?",
+    dashboardKeepOne: "The selection includes every copy of {name}. Keep at least one copy.",
+    dashboardPending: "Duplicates and conflicts are still being analyzed.",
+    dashboardQuarantineBlocked: "Some selected packages cannot be quarantined",
     duplicates: "Duplicates",
     conflicts: "Conflicts",
     catalog: "Catalog",
@@ -479,6 +504,31 @@ const I18N = {
   },
   pt: {
     manager: "Gerenciador",
+    dashboard: "Painel",
+    dashboardIntro: "Todos os packages numa lista só, coloridos pelo que precisa de atenção. Selecione e mande para a quarentena sem apagar nada.",
+    dashboardEmpty: "Escaneie uma pasta Mods para ver todos os packages e o estado de cada um.",
+    dashboardColPackage: "Package",
+    dashboardColFolder: "Pasta",
+    dashboardColType: "Tipo",
+    dashboardColSize: "Tamanho",
+    dashboardColState: "Estado",
+    dashboardQuarantine: "Mandar para a Quarentena",
+    dashboardSelected: "selecionados",
+    dashboardFilterProblems: "Precisam de atenção",
+    dashboardFilterAll: "Todos os packages",
+    dashboardStateDuplicate: "Duplicado",
+    dashboardStateConflict: "Conflito",
+    dashboardStateUnreadable: "Ilegível",
+    dashboardStateStore: "Store criptografado",
+    dashboardStateNotLoaded: "Não carrega (Resource.cfg)",
+    dashboardStateReview: "Precisa de revisão",
+    dashboardStateOk: "OK",
+    dashboardSelectState: "Selecionar todos",
+    dashboardSelectExtraCopies: "Selecionar cópias extras",
+    confirmDashboardQuarantineTitle: "Mandar os packages selecionados para a Quarentena?",
+    dashboardKeepOne: "A seleção inclui todas as cópias de {name}. Deixe pelo menos uma cópia.",
+    dashboardPending: "Duplicados e conflitos ainda estão sendo analisados.",
+    dashboardQuarantineBlocked: "Alguns packages selecionados não podem ir para a quarentena",
     duplicates: "Duplicados",
     conflicts: "Conflitos",
     catalog: "Catálogo",
@@ -952,6 +1002,31 @@ const I18N = {
   },
   es: {
     manager: "Gestor",
+    dashboard: "Panel",
+    dashboardIntro: "Todos los packages en una sola lista, coloreados por lo que necesita atención. Selecciona y envía a cuarentena sin borrar nada.",
+    dashboardEmpty: "Escanea una carpeta Mods para ver todos los packages y su estado.",
+    dashboardColPackage: "Package",
+    dashboardColFolder: "Carpeta",
+    dashboardColType: "Tipo",
+    dashboardColSize: "Tamaño",
+    dashboardColState: "Estado",
+    dashboardQuarantine: "Enviar a Cuarentena",
+    dashboardSelected: "seleccionados",
+    dashboardFilterProblems: "Necesitan atención",
+    dashboardFilterAll: "Todos los packages",
+    dashboardStateDuplicate: "Duplicado",
+    dashboardStateConflict: "Conflicto",
+    dashboardStateUnreadable: "Ilegible",
+    dashboardStateStore: "Store cifrado",
+    dashboardStateNotLoaded: "No se carga (Resource.cfg)",
+    dashboardStateReview: "Necesita revisión",
+    dashboardStateOk: "OK",
+    dashboardSelectState: "Seleccionar todos",
+    dashboardSelectExtraCopies: "Seleccionar copias extra",
+    confirmDashboardQuarantineTitle: "¿Enviar los packages seleccionados a Cuarentena?",
+    dashboardKeepOne: "La selección incluye todas las copias de {name}. Deja al menos una copia.",
+    dashboardPending: "Los duplicados y conflictos todavía se están analizando.",
+    dashboardQuarantineBlocked: "Algunos packages seleccionados no pueden ir a cuarentena",
     duplicates: "Duplicados",
     conflicts: "Conflictos",
     catalog: "Catálogo",
@@ -1429,7 +1504,7 @@ const I18N = {
 const LANGUAGE_ORDER = ["en", "pt", "es"];
 
 const PREFS_KEY = "s3cc-manager-preferences-v1";
-const VALID_TABS = new Set(["manager", "duplicates", "conflicts", "structure", "tools", "restore"]);
+const VALID_TABS = new Set(["manager", "dashboard", "duplicates", "conflicts", "structure", "tools", "restore"]);
 
 function loadPreferences() {
   try {
@@ -1511,6 +1586,12 @@ const state = {
   persistentConflictRecords: [],
   reviewBusy: false,
   quarantineSelected: new Set(),
+  dashboardFilter: "problems",
+  dashboardSearch: "",
+  dashboardSelected: new Set(),
+  dashboardNotice: "",
+  dashboardBusy: false,
+  dashboardHealthFor: null,
   quarantinePlan: null,
   quarantineBusy: false,
   auditBusy: false,
@@ -1804,6 +1885,18 @@ const el = {
   openReportFolderBtn: document.querySelector("#open-report-folder-btn"),
   structureState: document.querySelector("#structure-state"),
   structureUpBtn: document.querySelector("#structure-up-btn"),
+  dashboardState: document.querySelector("#dashboard-state"),
+  dashboardSearch: document.querySelector("#dashboard-search"),
+  dashboardFilter: document.querySelector("#dashboard-filter"),
+  dashboardSummary: document.querySelector("#dashboard-summary"),
+  dashboardEmpty: document.querySelector("#dashboard-empty"),
+  dashboardResults: document.querySelector("#dashboard-results"),
+  dashboardList: document.querySelector("#dashboard-list"),
+  dashboardLegend: document.querySelector("#dashboard-legend"),
+  dashboardSelection: document.querySelector("#dashboard-selection"),
+  dashboardSelectVisible: document.querySelector("#dashboard-select-visible"),
+  dashboardClearBtn: document.querySelector("#dashboard-clear-btn"),
+  dashboardQuarantineBtn: document.querySelector("#dashboard-quarantine-btn"),
   structureRefreshBtn: document.querySelector("#structure-refresh-btn"),
   structureCreateBtn: document.querySelector("#structure-create-btn"),
   structureMoveBtn: document.querySelector("#structure-move-btn"),
@@ -6336,6 +6429,7 @@ function render() {
     renderRestore();
     renderRestoreHistory();
   }
+  if (state.tab === "dashboard") renderDashboard();
   if (state.tab === "duplicates") renderDuplicates();
   if (state.tab === "conflicts") renderConflicts();
   if (state.tab === "tools") renderTools();
@@ -7221,3 +7315,295 @@ if (state.folder) {
   if (state.tab === "structure") void loadStructure("");
   void refreshToolsContext();
 }
+
+/* ---------- Dashboard: every package in one list, colored by state ---------- */
+const DASHBOARD_STATES = [
+  ["conflict", "dashboardStateConflict"],
+  ["duplicate", "dashboardStateDuplicate"],
+  ["unreadable", "dashboardStateUnreadable"],
+  ["store", "dashboardStateStore"],
+  ["not_loaded", "dashboardStateNotLoaded"],
+  ["review", "dashboardStateReview"],
+];
+let dashboardMemo = { key: null, entries: [] };
+
+function dashboardPathKey(path) {
+  return String(path || "").replace(/\\/g, "/").toLocaleLowerCase();
+}
+
+function dashboardEntries() {
+  // Conflict marks are edited in place, so their content is part of the key.
+  const marksKey = JSON.stringify([state.conflictMarks || {}, state.persistentConflictMarks || {}]);
+  const key = [state.items, state.duplicatesAnalysis, state.conflictsAnalysis, state.healthReport, marksKey];
+  if (dashboardMemo.key && key.every((value, index) => value === dashboardMemo.key[index])) {
+    return dashboardMemo.entries;
+  }
+  const marks = new Map();
+  const add = (path, mark) => {
+    const k = dashboardPathKey(path);
+    if (!k) return;
+    if (!marks.has(k)) marks.set(k, new Set());
+    marks.get(k).add(mark);
+  };
+  for (const group of state.duplicatesAnalysis?.groups || []) {
+    if (group.kind !== "exact_duplicate" && group.kind !== "content_duplicate") continue;
+    for (const member of group.members || []) add(member.path, "duplicate");
+  }
+  for (const finding of state.conflictsAnalysis?.findings || []) {
+    if (finding.kind === "shared_identical") continue;
+    if (typeof isInactiveConflictFinding === "function" && isInactiveConflictFinding(finding)) continue;
+    const sessionMark = typeof effectiveConflictMark === "function" ? effectiveConflictMark(finding) : "";
+    if (sessionMark === "intentional" || sessionMark === "ignored") continue;
+    add(finding.left?.path, "conflict");
+    add(finding.right?.path, "conflict");
+  }
+  for (const entry of state.healthReport?.coverage || []) {
+    if (!entry.covered) add(entry.path, "not_loaded");
+  }
+  const entries = (state.items || []).map((item) => {
+    const states = new Set(marks.get(dashboardPathKey(item.path)) || []);
+    if (item.status === "invalid") {
+      states.add(item.contentSource === "the_sims_3_store" ? "store" : "unreadable");
+    }
+    if (item.status === "needs_review") states.add("review");
+    const ordered = DASHBOARD_STATES.map(([id]) => id).filter((id) => states.has(id));
+    return { item, states: ordered, primary: ordered[0] || "ok" };
+  });
+  dashboardMemo = { key, entries };
+  return entries;
+}
+
+function dashboardDuplicateGroups() {
+  return (state.duplicatesAnalysis?.groups || []).filter(
+    (group) => group.kind === "exact_duplicate" || group.kind === "content_duplicate"
+  );
+}
+
+// One copy of every duplicate group stays: the first by folder path.
+function dashboardExtraCopies() {
+  const extras = [];
+  for (const group of dashboardDuplicateGroups()) {
+    const members = [...(group.members || [])].sort((a, b) =>
+      String(a.relativePath || "").localeCompare(String(b.relativePath || ""))
+    );
+    const keep = members.find((member) => !state.dashboardSelected.has(member.path)) || members[0];
+    for (const member of members) if (member !== keep) extras.push(member.path);
+  }
+  return extras;
+}
+
+function visibleDashboardEntries() {
+  const search = state.dashboardSearch.trim().toLocaleLowerCase();
+  return dashboardEntries().filter(({ item, states }) => {
+    if (state.dashboardFilter === "problems" && !states.length) return false;
+    if (!["problems", "all"].includes(state.dashboardFilter) && !states.includes(state.dashboardFilter)) return false;
+    if (!search) return true;
+    return `${item.name} ${item.relativePath} ${item.category || ""}`.toLocaleLowerCase().includes(search);
+  });
+}
+
+async function ensureDashboardHealth() {
+  // Resource.cfg coverage is cheap; load it once per scan for the dashboard.
+  if (!state.folder || !state.items?.length || state.dashboardHealthFor === state.items) return;
+  state.dashboardHealthFor = state.items;
+  try {
+    state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+  } catch (error) {
+    state.dashboardNotice = String(error);
+  }
+  if (state.tab === "dashboard") renderDashboard();
+}
+
+function dashboardStateLabel(id) {
+  if (id === "ok") return t("dashboardStateOk");
+  return t(DASHBOARD_STATES.find(([key]) => key === id)?.[1] || id);
+}
+
+function renderDashboard() {
+  if (!el.dashboardList) return;
+  void ensureDashboardHealth();
+  const entries = dashboardEntries();
+  const hasItems = entries.length > 0;
+  el.dashboardEmpty.classList.toggle("hidden", hasItems);
+  el.dashboardResults.classList.toggle("hidden", !hasItems);
+  el.dashboardSearch.placeholder = t("search");
+  el.dashboardState.textContent = state.dashboardNotice ||
+    (analysisReadsBusy() ? t("dashboardPending") : "");
+
+  // Filter options with counts.
+  const counts = Object.fromEntries(DASHBOARD_STATES.map(([id]) => [id, 0]));
+  let problems = 0;
+  for (const entry of entries) {
+    if (entry.states.length) problems += 1;
+    for (const id of entry.states) counts[id] += 1;
+  }
+  const options = [
+    ["problems", `${t("dashboardFilterProblems")} (${problems})`],
+    ["all", `${t("dashboardFilterAll")} (${entries.length})`],
+    ...DASHBOARD_STATES.map(([id, key]) => [id, `${t(key)} (${counts[id]})`]),
+  ];
+  el.dashboardFilter.replaceChildren(...options.map(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    option.selected = value === state.dashboardFilter;
+    return option;
+  }));
+
+  // Summary chips double as quick filters and "select all of this state".
+  el.dashboardSummary.replaceChildren(...DASHBOARD_STATES.map(([id, key]) => {
+    const chip = document.createElement("article");
+    chip.className = `dashboard-chip dashboard-state-${id}` + (state.dashboardFilter === id ? " active" : "");
+    const value = document.createElement("b");
+    value.textContent = String(counts[id]);
+    const label = document.createElement("span");
+    label.textContent = t(key);
+    const select = document.createElement("button");
+    select.type = "button";
+    select.className = "dashboard-chip-select";
+    select.textContent = id === "duplicate" ? t("dashboardSelectExtraCopies") : t("dashboardSelectState");
+    select.disabled = !counts[id];
+    select.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (id === "duplicate") {
+        for (const path of dashboardExtraCopies()) state.dashboardSelected.add(path);
+      } else {
+        for (const entry of entries) if (entry.states.includes(id)) state.dashboardSelected.add(entry.item.path);
+      }
+      renderDashboard();
+    });
+    chip.append(value, label, select);
+    chip.addEventListener("click", () => {
+      state.dashboardFilter = state.dashboardFilter === id ? "problems" : id;
+      renderDashboard();
+    });
+    return chip;
+  }));
+
+  const visible = visibleDashboardEntries();
+  const fragment = document.createDocumentFragment();
+  for (const { item, states, primary } of visible) {
+    const row = document.createElement("div");
+    row.className = `dashboard-row dashboard-state-${primary}`;
+    const check = document.createElement("label");
+    check.className = "dashboard-check";
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = state.dashboardSelected.has(item.path);
+    box.addEventListener("change", () => {
+      if (box.checked) state.dashboardSelected.add(item.path);
+      else state.dashboardSelected.delete(item.path);
+      renderDashboardSelection();
+    });
+    check.appendChild(box);
+    const name = document.createElement("strong");
+    name.textContent = item.name;
+    name.title = item.relativePath;
+    const folder = document.createElement("span");
+    folder.textContent = packageFolderLabel(item);
+    folder.title = folder.textContent;
+    const type = document.createElement("span");
+    type.textContent = [item.category, item.subCategory].filter(Boolean).join(" · ") || "—";
+    const size = document.createElement("span");
+    size.textContent = bytesLabel(item.fileSize || 0);
+    const stateCell = document.createElement("span");
+    stateCell.className = "dashboard-state-cell";
+    for (const id of states.length ? states : ["ok"]) {
+      const tag = document.createElement("em");
+      tag.className = `dashboard-tag dashboard-state-${id}`;
+      tag.textContent = dashboardStateLabel(id);
+      stateCell.appendChild(tag);
+    }
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "dashboard-open";
+    open.title = t("openLocation");
+    open.innerHTML = '<i class="fa-regular fa-folder-open" aria-hidden="true"></i>';
+    open.addEventListener("click", () => revealSafe(item.path));
+    row.append(check, name, folder, type, size, stateCell, open);
+    fragment.appendChild(row);
+  }
+  el.dashboardList.replaceChildren(fragment);
+
+  el.dashboardLegend.replaceChildren(...[...DASHBOARD_STATES.map(([id]) => id), "ok"].map((id) => {
+    const item = document.createElement("span");
+    const swatch = document.createElement("i");
+    swatch.className = `dashboard-swatch dashboard-state-${id}`;
+    item.append(swatch, document.createTextNode(dashboardStateLabel(id)));
+    return item;
+  }));
+  renderDashboardSelection(visible);
+}
+
+function renderDashboardSelection(visible = visibleDashboardEntries()) {
+  // Drop selections that no longer exist (after a rescan or quarantine).
+  const existing = new Set((state.items || []).map((item) => item.path));
+  for (const path of [...state.dashboardSelected]) if (!existing.has(path)) state.dashboardSelected.delete(path);
+  const count = state.dashboardSelected.size;
+  el.dashboardSelection.textContent = `${count} ${t("dashboardSelected")}`;
+  el.dashboardClearBtn.disabled = !count;
+  el.dashboardQuarantineBtn.disabled =
+    !count || state.dashboardBusy || state.quarantineBusy || analysisReadsBusy() || workspaceReadOnly();
+  const visiblePaths = visible.map(({ item }) => item.path);
+  const selectedVisible = visiblePaths.filter((path) => state.dashboardSelected.has(path)).length;
+  el.dashboardSelectVisible.checked = visiblePaths.length > 0 && selectedVisible === visiblePaths.length;
+  el.dashboardSelectVisible.indeterminate = selectedVisible > 0 && selectedVisible < visiblePaths.length;
+}
+
+async function quarantineDashboardSelection() {
+  if (!state.folder || !state.dashboardSelected.size || state.dashboardBusy) return;
+  // Never quarantine every copy of a duplicate group.
+  const selectedKeys = new Set([...state.dashboardSelected].map(dashboardPathKey));
+  for (const group of dashboardDuplicateGroups()) {
+    const members = group.members || [];
+    if (members.length > 1 && members.every((member) => selectedKeys.has(dashboardPathKey(member.path)))) {
+      state.dashboardNotice = t("dashboardKeepOne").replace("{name}", members[0]?.name || "");
+      renderDashboard();
+      return;
+    }
+  }
+  state.dashboardBusy = true;
+  state.dashboardNotice = "";
+  renderDashboardSelection();
+  try {
+    state.quarantineSelected = new Set(state.dashboardSelected);
+    state.quarantinePlan = await invoke("build_quarantine_plan", {
+      folder: state.folder,
+      selectedPaths: [...state.quarantineSelected],
+    });
+    if (state.quarantinePlan?.canExecute) {
+      openConfirm("quarantine");
+      el.confirmTitle.textContent = t("confirmDashboardQuarantineTitle");
+      const ready = state.quarantinePlan.stats?.ready ?? state.quarantineSelected.size;
+      el.confirmMessage.textContent = `${t("confirmQuarantineMessage")}\n${ready} ${t("packages")}`;
+    } else {
+      state.dashboardNotice = `${t("dashboardQuarantineBlocked")} (${state.quarantinePlan?.stats?.blocked ?? 0}).`;
+    }
+  } catch (error) {
+    state.dashboardNotice = String(error);
+  } finally {
+    state.dashboardBusy = false;
+    renderDashboard();
+  }
+}
+
+el.dashboardSearch?.addEventListener("input", () => {
+  state.dashboardSearch = el.dashboardSearch.value;
+  renderDashboard();
+});
+el.dashboardFilter?.addEventListener("change", () => {
+  state.dashboardFilter = el.dashboardFilter.value;
+  renderDashboard();
+});
+el.dashboardSelectVisible?.addEventListener("change", () => {
+  for (const { item } of visibleDashboardEntries()) {
+    if (el.dashboardSelectVisible.checked) state.dashboardSelected.add(item.path);
+    else state.dashboardSelected.delete(item.path);
+  }
+  renderDashboard();
+});
+el.dashboardClearBtn?.addEventListener("click", () => {
+  state.dashboardSelected.clear();
+  renderDashboard();
+});
+el.dashboardQuarantineBtn?.addEventListener("click", quarantineDashboardSelection);
