@@ -18,6 +18,7 @@ pub const TYPE_FBLN: u32 = 0xB52F_5055;
 pub const TYPE_PTRN: u32 = 0xD4D9_FBE5;
 
 // Build-mode catalog resources that are not OBJD (fences, roofs, stairs...).
+// Type ids follow the s3pi CatalogResource handler map.
 pub const TYPE_CFEN: u32 = 0x0418_FE2A; // fence
 pub const TYPE_CSTR: u32 = 0x049C_A4CD; // stairs
 pub const TYPE_CRAL: u32 = 0x04C5_8103; // railing
@@ -27,6 +28,10 @@ pub const TYPE_CCFP: u32 = 0x0A36_F07A; // fountain / pool
 pub const TYPE_CFND: u32 = 0x316C_78F2; // foundation
 pub const TYPE_CRST: u32 = 0x91ED_BD3E; // roof style
 pub const TYPE_CRMT: u32 = 0xF1ED_BD86; // roof pattern
+pub const TYPE_CWST: u32 = 0x9151_E6BC; // wall style
+pub const TYPE_CWAL: u32 = 0x515C_A4CD; // wall / floor pattern
+pub const TYPE_CTTL: u32 = 0x04B3_0669; // terrain geometry brush
+pub const TYPE_CWAT: u32 = 0x060B_390C; // water brush
 
 #[derive(Debug, Clone)]
 pub struct PackageFamilyClassification {
@@ -88,7 +93,7 @@ fn build_catalog_candidates(
     types: &BTreeSet<u32>,
     language: AppLanguage,
 ) -> Vec<PackageFamilyClassification> {
-    let families: [(&[u32], &[&str], (&str, &str, &str)); 8] = [
+    let families: [(&[u32], &[&str], (&str, &str, &str)); 11] = [
         (&[TYPE_CFEN], &["CFEN"], ("Fences", "Cercas", "Vallas")),
         (&[TYPE_CRAL], &["CRAL"], ("Railings", "Corrimãos", "Barandillas")),
         (&[TYPE_CSTR], &["CSTR"], ("Stairs", "Escadas", "Escaleras")),
@@ -97,6 +102,9 @@ fn build_catalog_candidates(
         (&[TYPE_CFIR], &["CFIR"], ("Fireplaces", "Lareiras", "Chimeneas")),
         (&[TYPE_CFND], &["CFND"], ("Foundations", "Fundações", "Cimientos")),
         (&[TYPE_CCFP], &["CCFP"], ("Fountains & Pools", "Fontes e Piscinas", "Fuentes y Piscinas")),
+        (&[TYPE_CWST], &["CWST"], ("Walls", "Paredes", "Paredes")),
+        (&[TYPE_CWAL], &["CWAL"], ("Wall & Floor Patterns", "Padrões de Parede e Piso", "Patrones de Pared y Suelo")),
+        (&[TYPE_CTTL, TYPE_CWAT], &["CTTL", "CWAT"], ("Terrain Tools", "Ferramentas de Terreno", "Herramientas de Terreno")),
     ];
     let root = localized(language, "Build", "Construção", "Construcción");
     let mut out = Vec::new();
@@ -323,6 +331,22 @@ mod tests {
         };
         assert_eq!(classification.folder_parts, vec!["Build", "Roofs"]);
         assert_eq!(classification.detected_from, vec!["CRST", "CRMT"]);
+    }
+
+    #[test]
+    fn s3pi_wall_and_terrain_catalogs_are_classified() {
+        let walls = classify_package_family(&set(&[TYPE_CWST, TYPE_IMG]), AppLanguage::Pt);
+        let PackageFamilyResult::Classified(walls) = walls else { panic!("walls") };
+        assert_eq!(walls.folder_parts, vec!["Construção", "Paredes"]);
+
+        let pattern = classify_package_family(&set(&[TYPE_CWAL]), AppLanguage::En);
+        let PackageFamilyResult::Classified(pattern) = pattern else { panic!("pattern") };
+        assert_eq!(pattern.folder_parts, vec!["Build", "Wall & Floor Patterns"]);
+
+        let terrain = classify_package_family(&set(&[TYPE_CTTL, TYPE_CWAT]), AppLanguage::Es);
+        let PackageFamilyResult::Classified(terrain) = terrain else { panic!("terrain") };
+        assert_eq!(terrain.folder_parts, vec!["Construcción", "Herramientas de Terreno"]);
+        assert_eq!(terrain.detected_from, vec!["CTTL", "CWAT"]);
     }
 
     #[test]
