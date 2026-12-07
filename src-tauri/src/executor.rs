@@ -244,8 +244,9 @@ pub fn execute_organization(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
+    selected_only: Option<bool>,
 ) -> Result<ExecutionResult, String> {
-    let plan = build_organization_plan(folder, language, selected_paths)?;
+    let plan = build_organization_plan(folder, language, selected_paths, selected_only)?;
 
     if plan.stats.blocked > 0 {
         return Err(format!(

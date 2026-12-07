@@ -299,6 +299,13 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
+    reviewDetailsTitle: "Needs review",
+    reviewDetailsIntro: "The Manager could not decide a category for this package. Send it to Manager Review and decide there, or categorize it yourself in Organize.",
+    reviewReasonGeneric: "The package does not match a single clear category.",
+    reviewDetailsOutside: "This package is in Overrides (outside Packages) and is likely fine where it is. Review it yourself if you are unsure; the Manager will not move it.",
+    sendToReview: "Send to Manager Review",
+    reviewSentNotice: "Sent to Manager Review: {name}",
+    reviewNotMovedNotice: "{name} stays where it is; it is outside the folders the Manager organizes.",
     reorganizeTitle: "Organize again?",
     reorganizeMessage: "The quarantine freed {packages} package(s) in Manager Review and emptied {folders} folder(s). Scan again and organize what can now be placed? You will see the plan before anything moves.",
     reorganizeAction: "Organize Again",
@@ -888,6 +895,13 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
+    reviewDetailsTitle: "Precisa de revisão",
+    reviewDetailsIntro: "O Manager não conseguiu decidir uma categoria para este pacote. Mande para a Manager Review e decida lá, ou classifique você mesmo na aba Organizar.",
+    reviewReasonGeneric: "O pacote não corresponde a uma única categoria clara.",
+    reviewDetailsOutside: "Este pacote está em Overrides (fora de Packages) e provavelmente está certo onde está. Reveja você mesmo se tiver dúvida; o Manager não vai movê-lo.",
+    sendToReview: "Enviar para Manager Review",
+    reviewSentNotice: "Enviado para Manager Review: {name}",
+    reviewNotMovedNotice: "{name} fica onde está; está fora das pastas que o Manager organiza.",
     reorganizeTitle: "Organizar de novo?",
     reorganizeMessage: "A quarentena liberou {packages} pacote(s) na Manager Review e esvaziou {folders} pasta(s). Analisar de novo e organizar o que agora pode ser colocado no lugar? Você vai ver o plano antes de qualquer mudança.",
     reorganizeAction: "Organizar de Novo",
@@ -1476,6 +1490,13 @@ const I18N = {
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
+    reviewDetailsTitle: "Necesita revisión",
+    reviewDetailsIntro: "El Manager no pudo decidir una categoría para este paquete. Envíalo a Manager Review y decide allí, o clasifícalo tú mismo en la pestaña Organizar.",
+    reviewReasonGeneric: "El paquete no corresponde a una sola categoría clara.",
+    reviewDetailsOutside: "Este paquete está en Overrides (fuera de Packages) y probablemente está bien donde está. Revísalo tú mismo si tienes dudas; el Manager no lo moverá.",
+    sendToReview: "Enviar a Manager Review",
+    reviewSentNotice: "Enviado a Manager Review: {name}",
+    reviewNotMovedNotice: "{name} se queda donde está; está fuera de las carpetas que el Manager organiza.",
     reorganizeTitle: "¿Organizar de nuevo?",
     reorganizeMessage: "La cuarentena liberó {packages} paquete(s) en Manager Review y vació {folders} carpeta(s). ¿Analizar de nuevo y organizar lo que ahora se puede colocar? Verás el plan antes de que se mueva nada.",
     reorganizeAction: "Organizar de Nuevo",
@@ -2188,6 +2209,12 @@ const el = {
   busyModal: document.querySelector("#busy-modal"),
   busyModalTitle: document.querySelector("#busy-modal-title"),
   busyModalMessage: document.querySelector("#busy-modal-message"),
+  reviewDetailsModal: document.querySelector("#review-details-modal"),
+  reviewDetailsName: document.querySelector("#review-details-name"),
+  reviewDetailsIntro: document.querySelector("#review-details-intro"),
+  reviewDetailsReasons: document.querySelector("#review-details-reasons"),
+  reviewDetailsCancel: document.querySelector("#review-details-cancel"),
+  reviewDetailsOrganize: document.querySelector("#review-details-organize"),
   toolsGroupSearch: document.querySelector("#tools-group-search"),
   toolsChooseProtected: document.querySelector("#tools-choose-protected"),
   restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
@@ -7864,7 +7891,7 @@ function renderDashboard() {
       recCell.title = rec.reason;
       recCell.append(recTag, recReason);
     }
-    if (states.includes("duplicate") || states.includes("conflict")) {
+    if (states.includes("duplicate") || states.includes("conflict") || states.includes("review")) {
       row.classList.add("dashboard-row-openable");
       row.addEventListener("click", (event) => {
         if (event.target.closest("input, button, label")) return;
@@ -7988,6 +8015,8 @@ el.dashboardApplyBtn?.addEventListener("click", () => {
   quarantineDashboardSelection();
 });
 el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
+el.reviewDetailsCancel?.addEventListener("click", closeReviewDetails);
+el.reviewDetailsOrganize?.addEventListener("click", organizeReviewItem);
 
 /* ---------- Recommendations: which copy stays, what can safely leave ---------- */
 function dashboardItemsByPath() {
@@ -8156,6 +8185,73 @@ function openDashboardDetails(item) {
   if (finding) {
     state.conflictSelectedId = finding.id;
     openConflictDetails();
+    return;
+  }
+  if (item.status === "needs_review") openReviewDetails(item);
+}
+
+// "Needs review": explain why, and offer to send the package to Manager Review.
+function openReviewDetails(item) {
+  if (!el.reviewDetailsModal) return;
+  state.reviewDetailsItem = item;
+  el.reviewDetailsName.textContent = item.relativePath || item.name;
+  // A package in Overrides (or outside Packages) is usually fine where it is;
+  // sending it to Manager Review would be wrong, so only explain it.
+  const outside = isOutsidePackages(item);
+  el.reviewDetailsIntro.textContent = outside ? t("reviewDetailsOutside") : t("reviewDetailsIntro");
+  el.reviewDetailsReasons.innerHTML = "";
+  const reasons = (item.warnings && item.warnings.length)
+    ? item.warnings
+    : [item.classificationReason].filter(Boolean);
+  for (const reason of reasons.length ? reasons : [t("reviewReasonGeneric")]) {
+    const li = document.createElement("li");
+    li.textContent = reason;
+    el.reviewDetailsReasons.appendChild(li);
+  }
+  el.reviewDetailsOrganize.classList.toggle("hidden", outside);
+  el.reviewDetailsOrganize.disabled = outside || workspaceReadOnly() || state.toolsBusy;
+  el.reviewDetailsModal.classList.remove("hidden");
+  el.reviewDetailsModal.setAttribute("aria-hidden", "false");
+}
+
+function closeReviewDetails() {
+  if (!el.reviewDetailsModal) return;
+  state.reviewDetailsItem = null;
+  el.reviewDetailsModal.classList.add("hidden");
+  el.reviewDetailsModal.setAttribute("aria-hidden", "true");
+}
+
+// Organizes just this package, which sends it to Packages\Manager Review.
+async function organizeReviewItem() {
+  const item = state.reviewDetailsItem;
+  if (!item || !state.folder || workspaceReadOnly() || state.toolsBusy) return;
+  closeReviewDetails();
+  state.dashboardBusy = true;
+  state.quarantinePlanning = true; // reuse the processing popup
+  state.dashboardNotice = "";
+  renderBusyModal();
+  await nextPaint();
+  try {
+    const result = await invoke("execute_organization", {
+      folder: state.folder,
+      language: state.language,
+      selectedPaths: [item.path],
+      selectedOnly: true,
+    });
+    state.dashboardNotice = (result?.moved ?? 0) > 0
+      ? t("reviewSentNotice").replace("{name}", item.name)
+      : t("reviewNotMovedNotice").replace("{name}", item.name);
+    await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
+    state.dashboardBusy = false;
+    state.quarantinePlanning = false;
+    await scanFolder(false, true);
+  } catch (error) {
+    state.dashboardNotice = String(error);
+  } finally {
+    state.dashboardBusy = false;
+    state.quarantinePlanning = false;
+    renderBusyModal();
+    render();
   }
 }
 
