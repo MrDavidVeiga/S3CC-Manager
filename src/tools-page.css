@@ -426,3 +426,72 @@ html[data-theme-choice] body.release-v1 .review-details-reasons {
   font:400 13px/19px var(--fluent-body-font);
 }
 html[data-theme-choice] body.release-v1 .review-details-reasons li { margin:2px 0; overflow-wrap:anywhere; }
+
+/* Organization › protected folders as a checklist */
+html[data-theme-choice] body.release-v1 .protected-checklist {
+  max-height:220px;
+  overflow:auto;
+  gap:2px;
+  padding-right:2px;
+}
+html[data-theme-choice] body.release-v1 .protected-item {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+html[data-theme-choice] body.release-v1 .protected-item .protected-item-text {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  min-width:0;
+  flex:1 1 auto;
+}
+html[data-theme-choice] body.release-v1 .protected-item .protected-item-text strong { font-weight:400; overflow-wrap:anywhere; }
+html[data-theme-choice] body.release-v1 .protected-item .protected-item-text small { color:var(--winui-text-tertiary); font-size:12px; }
+html[data-theme-choice] body.release-v1 .protected-recommended {
+  flex:0 0 auto;
+  padding:1px 8px;
+  border-radius:999px;
+  background:var(--accent-low, color-mix(in srgb, var(--accent) 15%, transparent));
+  color:var(--accent);
+  font:600 11px/16px var(--fluent-body-font);
+  font-style:normal;
+}
+html[data-theme-choice] body.release-v1 .tools-protected-manual { margin-top:4px; }
+html[data-theme-choice] body.release-v1 .preview-make-rule { align-self:flex-end; }
+
+/* Create-rule-from-package modal */
+html[data-theme-choice] body.release-v1 .rule-from-package-modal {
+  max-width:520px;
+  text-align:left;
+  align-items:stretch;
+  gap:10px;
+}
+html[data-theme-choice] body.release-v1 .rule-from-package-modal h2 { text-align:left; }
+html[data-theme-choice] body.release-v1 .rule-from-package-modal label {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  color:var(--winui-text-primary);
+  font:400 12px/16px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .rule-from-package-filters {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+html[data-theme-choice] body.release-v1 .rule-from-package-modal .rule-filter-row {
+  flex-direction:row;
+  align-items:center;
+  gap:8px;
+  font:400 13px/18px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .rule-from-package-modal .rule-filter-row > span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:1 1 auto;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .rule-from-package-modal .rule-filter-row .text-input { min-width:0; flex:1 1 auto; }

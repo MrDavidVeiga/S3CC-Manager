@@ -299,6 +299,15 @@ const I18N = {
     metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
+    createRule: "Create Rule",
+    createRuleFromPackage: "Create a rule from this package",
+    ruleFromPackageTitle: "Create a rule from this package",
+    ruleSendMatchingTo: "Send packages like this to",
+    ruleWhenMatches: "Apply to packages that have:",
+    protectedChecklistEmpty: "Scan your Mods folder to see folders you can protect.",
+    protectedManualHint: "Type a folder name to protect it anywhere inside Mods, even if it is not in the list.",
+    addByName: "Add by name",
+    recommended: "recommended",
     reviewDetailsTitle: "Needs review",
     reviewDetailsIntro: "The Manager could not decide a category for this package. Send it to Manager Review and decide there, or categorize it yourself in Organize.",
     reviewReasonGeneric: "The package does not match a single clear category.",
@@ -895,6 +904,15 @@ const I18N = {
     metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
+    createRule: "Criar Regra",
+    createRuleFromPackage: "Criar uma regra a partir deste pacote",
+    ruleFromPackageTitle: "Criar uma regra a partir deste pacote",
+    ruleSendMatchingTo: "Enviar pacotes como este para",
+    ruleWhenMatches: "Aplicar a pacotes que tenham:",
+    protectedChecklistEmpty: "Analise sua pasta Mods para ver as pastas que você pode proteger.",
+    protectedManualHint: "Digite o nome de uma pasta para protegê-la em qualquer lugar dentro de Mods, mesmo que não esteja na lista.",
+    addByName: "Adicionar por nome",
+    recommended: "recomendado",
     reviewDetailsTitle: "Precisa de revisão",
     reviewDetailsIntro: "O Manager não conseguiu decidir uma categoria para este pacote. Mande para a Manager Review e decida lá, ou classifique você mesmo na aba Organizar.",
     reviewReasonGeneric: "O pacote não corresponde a uma única categoria clara.",
@@ -1490,6 +1508,15 @@ const I18N = {
     metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
+    createRule: "Crear Regla",
+    createRuleFromPackage: "Crear una regla a partir de este paquete",
+    ruleFromPackageTitle: "Crear una regla a partir de este paquete",
+    ruleSendMatchingTo: "Enviar paquetes como este a",
+    ruleWhenMatches: "Aplicar a paquetes que tengan:",
+    protectedChecklistEmpty: "Analiza tu carpeta Mods para ver las carpetas que puedes proteger.",
+    protectedManualHint: "Escribe el nombre de una carpeta para protegerla en cualquier lugar dentro de Mods, aunque no esté en la lista.",
+    addByName: "Añadir por nombre",
+    recommended: "recomendado",
     reviewDetailsTitle: "Necesita revisión",
     reviewDetailsIntro: "El Manager no pudo decidir una categoría para este paquete. Envíalo a Manager Review y decide allí, o clasifícalo tú mismo en la pestaña Organizar.",
     reviewReasonGeneric: "El paquete no corresponde a una sola categoría clara.",
@@ -2215,6 +2242,14 @@ const el = {
   reviewDetailsReasons: document.querySelector("#review-details-reasons"),
   reviewDetailsCancel: document.querySelector("#review-details-cancel"),
   reviewDetailsOrganize: document.querySelector("#review-details-organize"),
+  toolsProtectedSearch: document.querySelector("#tools-protected-search"),
+  ruleFromPackageModal: document.querySelector("#rule-from-package-modal"),
+  ruleFromPackageName: document.querySelector("#rule-from-package-name"),
+  ruleFromPackageDestination: document.querySelector("#rule-from-package-destination"),
+  ruleFromPackageFilters: document.querySelector("#rule-from-package-filters"),
+  ruleFromPackageRuleName: document.querySelector("#rule-from-package-rulename"),
+  ruleFromPackageCancel: document.querySelector("#rule-from-package-cancel"),
+  ruleFromPackageCreate: document.querySelector("#rule-from-package-create"),
   toolsGroupSearch: document.querySelector("#tools-group-search"),
   toolsChooseProtected: document.querySelector("#tools-choose-protected"),
   restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
@@ -5306,27 +5341,7 @@ function renderProfileTools() {
   el.toolsProfileCollapse.disabled = disabled || !profile;
   el.toolsSaveProfile.disabled = disabled || !profile;
 
-  el.toolsProtectedList.innerHTML = "";
-  for (const folder of profile?.protectedFolders || []) {
-    const name = normalizeRelativeText(folder);
-    const count = (state.items || []).filter((item) => {
-      const relative = normalizeRelativeText(item.relativePath);
-      return relative === name || relative.startsWith(`${name}\\`) || relative.includes(`\\${name}\\`);
-    }).length;
-    const row = toolListItem(folder, state.items?.length
-      ? t("protectedCount").replace("{count}", String(count))
-      : t("protectedFolders"));
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "secondary-btn compact-btn";
-    button.textContent = "×";
-    button.addEventListener("click", async () => {
-      profile.protectedFolders = profile.protectedFolders.filter((value) => value !== folder);
-      await persistWorkspaceStore();
-    });
-    row.appendChild(button);
-    el.toolsProtectedList.appendChild(row);
-  }
+  renderProtectedChecklist(profile, disabled);
 
   el.toolsRulesList.innerHTML = "";
   for (const rule of profile?.rules || []) {
@@ -5359,6 +5374,112 @@ function renderProfileTools() {
     });
     row.appendChild(remove);
     el.toolsRulesList.appendChild(row);
+  }
+}
+
+// Keeps case, unlike normalizeRelativeText (which lowercases).
+function relativeFolderPath(relativePath) {
+  return String(relativePath || "").replace(/\//g, "\\").replace(/^\\+|\\+$/g, "");
+}
+
+const KNOWN_FRAMEWORK_FOLDERS = ["nraas"];
+
+function protectedCountFor(folder) {
+  const name = normalizeRelativeText(folder);
+  if (!name) return 0;
+  return (state.items || []).filter((item) => {
+    const relative = normalizeRelativeText(item.relativePath);
+    return relative === name || relative.startsWith(`${name}\\`) || relative.includes(`\\${name}\\`);
+  }).length;
+}
+
+// Folders present in the scan that are worth offering to protect: the mod
+// subfolders under Packages, and any non-standard top-level folder.
+function protectedCandidates() {
+  const counts = new Map();
+  for (const item of state.items || []) {
+    const segments = relativeFolderPath(item.relativePath).split("\\");
+    segments.pop(); // drop the file name
+    if (!segments.length) continue;
+    const top = segments[0];
+    const isStandardTop = /^(packages|overrides)$/i.test(top);
+    const candidate = isStandardTop && segments.length >= 2
+      ? `${segments[0]}\\${segments[1]}`
+      : (!isStandardTop ? segments[0] : null);
+    if (!candidate) continue;
+    counts.set(candidate, (counts.get(candidate) || 0) + 1);
+  }
+  return counts;
+}
+
+function isProtectedFolder(profile, folder) {
+  const target = folder.toLowerCase();
+  return (profile?.protectedFolders || []).some((value) => value.toLowerCase() === target);
+}
+
+async function toggleProtectedFolder(profile, folder, on) {
+  if (!profile) return;
+  if (on) {
+    if (!isProtectedFolder(profile, folder)) profile.protectedFolders.push(folder);
+  } else {
+    profile.protectedFolders = profile.protectedFolders.filter(
+      (value) => value.toLowerCase() !== folder.toLowerCase()
+    );
+  }
+  await persistWorkspaceStore();
+}
+
+// Protected folders as a checklist: known frameworks first, then protected
+// entries, then the rest of the folders found in the scan.
+function renderProtectedChecklist(profile, disabled) {
+  el.toolsProtectedList.innerHTML = "";
+  const counts = protectedCandidates();
+  const entries = new Map(); // folder -> {count, protected, recommended}
+  const add = (folder, count) => {
+    const key = folder;
+    const existing = entries.get(key) || { count: 0, protected: false, recommended: false };
+    existing.count = count ?? existing.count;
+    existing.protected = isProtectedFolder(profile, folder);
+    existing.recommended = KNOWN_FRAMEWORK_FOLDERS.includes(folder.split("\\").pop().toLowerCase());
+    entries.set(key, existing);
+  };
+  for (const [folder, count] of counts) add(folder, count);
+  for (const folder of profile?.protectedFolders || []) {
+    if (!entries.has(folder)) add(folder, protectedCountFor(folder));
+  }
+  const query = (el.toolsProtectedSearch?.value || "").trim().toLowerCase();
+  const rows = [...entries.entries()]
+    .filter(([folder, info]) => info.protected || !query || folder.toLowerCase().includes(query))
+    .sort((a, b) =>
+      Number(b[1].recommended) - Number(a[1].recommended) ||
+      Number(b[1].protected) - Number(a[1].protected) ||
+      b[1].count - a[1].count ||
+      a[0].localeCompare(b[0])
+    );
+
+  for (const [folder, info] of rows) {
+    const label = document.createElement("label");
+    label.className = "tools-list-item protected-item tool-check";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = info.protected;
+    checkbox.disabled = disabled || !profile;
+    checkbox.addEventListener("change", () => toggleProtectedFolder(profile, folder, checkbox.checked));
+    const text = document.createElement("span");
+    text.className = "protected-item-text";
+    const name = document.createElement("strong");
+    name.textContent = folder;
+    const detail = document.createElement("small");
+    detail.textContent = state.items?.length ? t("protectedCount").replace("{count}", String(info.count)) : "";
+    text.append(name, detail);
+    label.append(checkbox, text);
+    if (info.recommended) {
+      const tag = document.createElement("em");
+      tag.className = "protected-recommended";
+      tag.textContent = t("recommended");
+      label.appendChild(tag);
+    }
+    el.toolsProtectedList.appendChild(label);
   }
 }
 
@@ -6100,8 +6221,99 @@ function buildPreviewNotes(item, localMetadata) {
   select.addEventListener("change", () => savePreviewMetadata(item, { testStatus: select.value }));
   label.append(caption, select);
 
-  notes.append(favorite, label);
+  const makeRule = document.createElement("button");
+  makeRule.type = "button";
+  makeRule.className = "secondary-btn compact-btn preview-make-rule";
+  makeRule.textContent = t("createRuleFromPackage");
+  makeRule.disabled = !state.workspaceStore || state.toolsBusy;
+  makeRule.addEventListener("click", () => openRuleFromPackage(item));
+
+  notes.append(favorite, label, makeRule);
   return notes;
+}
+
+// Pre-fills a rule from a package: destination = where it goes now, filters
+// taken from what the scan detected, each one optional.
+function openRuleFromPackage(item) {
+  if (!el.ruleFromPackageModal || !item) return;
+  state.ruleFromPackageItem = item;
+  el.ruleFromPackageName.textContent = item.relativePath || item.name;
+  el.ruleFromPackageDestination.value = item.destinationPath || "Packages";
+  el.ruleFromPackageRuleName.value = item.subCategory || item.category || item.name.replace(/\.package$/i, "");
+
+  el.ruleFromPackageFilters.innerHTML = "";
+  const filters = [
+    { key: "category", label: t("category"), value: item.category },
+    { key: "subCategory", label: t("subCategory"), value: item.subCategory },
+    { key: "detectedFrom", label: t("ruleDetected"), value: (item.detectedFrom || [])[0] },
+  ];
+  for (const filter of filters) {
+    if (!filter.value) continue;
+    const row = document.createElement("label");
+    row.className = "tool-check rule-filter-row";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = filter.key !== "detectedFrom"; // category/subcategory on by default
+    checkbox.dataset.filterKey = filter.key;
+    checkbox.dataset.filterValue = filter.value;
+    const span = document.createElement("span");
+    span.textContent = `${filter.label}: ${filter.value}`;
+    row.append(checkbox, span);
+    el.ruleFromPackageFilters.appendChild(row);
+  }
+  // Optional "name contains" with the creator-like prefix as a hint.
+  const nameRow = document.createElement("label");
+  nameRow.className = "tool-check rule-filter-row";
+  const nameCheck = document.createElement("input");
+  nameCheck.type = "checkbox";
+  nameCheck.id = "rule-from-package-namecontains-check";
+  const nameSpan = document.createElement("span");
+  nameSpan.textContent = `${t("nameContains")}: `;
+  const nameInput = document.createElement("input");
+  nameInput.type = "text";
+  nameInput.className = "text-input";
+  nameInput.id = "rule-from-package-namecontains";
+  nameInput.value = (item.name.match(/^[A-Za-z0-9]+/) || [""])[0];
+  nameInput.addEventListener("input", () => { nameCheck.checked = !!nameInput.value.trim(); });
+  nameSpan.appendChild(nameInput);
+  nameRow.append(nameCheck, nameSpan);
+  el.ruleFromPackageFilters.appendChild(nameRow);
+
+  el.ruleFromPackageModal.classList.remove("hidden");
+  el.ruleFromPackageModal.setAttribute("aria-hidden", "false");
+}
+
+function closeRuleFromPackage() {
+  if (!el.ruleFromPackageModal) return;
+  state.ruleFromPackageItem = null;
+  el.ruleFromPackageModal.classList.add("hidden");
+  el.ruleFromPackageModal.setAttribute("aria-hidden", "true");
+}
+
+async function createRuleFromPackage() {
+  const profile = activeWorkspaceProfile();
+  const destination = el.ruleFromPackageDestination.value.trim();
+  if (!profile || !destination) return;
+  const rule = {
+    id: `rule-${Date.now()}`,
+    name: el.ruleFromPackageRuleName.value.trim() || `Rule ${profile.rules.length + 1}`,
+    enabled: true,
+    category: null,
+    subCategory: null,
+    detectedFrom: null,
+    nameContains: null,
+    pathContains: null,
+    destination,
+  };
+  for (const checkbox of el.ruleFromPackageFilters.querySelectorAll("input[type=checkbox][data-filter-key]")) {
+    if (checkbox.checked) rule[checkbox.dataset.filterKey] = checkbox.dataset.filterValue;
+  }
+  const nameInput = document.querySelector("#rule-from-package-namecontains");
+  const nameCheck = document.querySelector("#rule-from-package-namecontains-check");
+  if (nameCheck?.checked && nameInput?.value.trim()) rule.nameContains = nameInput.value.trim();
+  profile.rules.push(rule);
+  closeRuleFromPackage();
+  await persistWorkspaceStore();
 }
 
 async function savePreviewMetadata(item, changes) {
@@ -8017,6 +8229,9 @@ el.dashboardApplyBtn?.addEventListener("click", () => {
 el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
 el.reviewDetailsCancel?.addEventListener("click", closeReviewDetails);
 el.reviewDetailsOrganize?.addEventListener("click", organizeReviewItem);
+el.toolsProtectedSearch?.addEventListener("input", () => renderProfileTools());
+el.ruleFromPackageCancel?.addEventListener("click", closeRuleFromPackage);
+el.ruleFromPackageCreate?.addEventListener("click", createRuleFromPackage);
 
 /* ---------- Recommendations: which copy stays, what can safely leave ---------- */
 function dashboardItemsByPath() {

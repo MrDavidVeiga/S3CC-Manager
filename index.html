@@ -462,10 +462,15 @@
                 <section class="tools-card">
                   <h3 data-i18n="protectedFolders">Protected Folders</h3>
                   <p class="tools-card-note" data-i18n="protectedFoldersHint">Packages inside these folders are never moved by Organize.</p>
-                  <label><span data-i18n="protectedFolderName">Folder name</span>
-                    <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
-                  </label>
-                  <div id="tools-protected-list" class="tools-list" data-i18n-empty="emptyProtected"></div>
+                  <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
+                  <div id="tools-protected-list" class="tools-list protected-checklist" data-i18n-empty="protectedChecklistEmpty"></div>
+                  <details class="tools-advanced tools-protected-manual">
+                    <summary data-i18n="addByName">Add by name</summary>
+                    <p class="tools-card-note" data-i18n="protectedManualHint">Type a folder name to protect it anywhere inside Mods, even if it is not in the list.</p>
+                    <label><span data-i18n="protectedFolderName">Folder name</span>
+                      <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
+                    </label>
+                  </details>
                   <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
                   <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
                   <details class="tools-advanced">
@@ -929,6 +934,25 @@
         <div class="confirm-actions">
           <button id="structure-modal-cancel-btn" class="secondary-btn" type="button" data-i18n="cancel">Cancel</button>
           <button id="structure-modal-action-btn" class="primary-btn" type="button"></button>
+        </div>
+      </section>
+    </div>
+
+    <div id="rule-from-package-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="confirm-modal rule-from-package-modal card" role="dialog" aria-modal="true" aria-labelledby="rule-from-package-title">
+        <h2 id="rule-from-package-title" data-i18n="ruleFromPackageTitle">Create a rule from this package</h2>
+        <p id="rule-from-package-name" class="review-details-name"></p>
+        <label><span data-i18n="ruleSendMatchingTo">Send packages like this to</span>
+          <input id="rule-from-package-destination" class="text-input" type="text" />
+        </label>
+        <p class="tools-field-caption" data-i18n="ruleWhenMatches">Apply to packages that have:</p>
+        <div id="rule-from-package-filters" class="rule-from-package-filters"></div>
+        <label><span data-i18n="ruleName">Rule name</span>
+          <input id="rule-from-package-rulename" class="text-input" type="text" />
+        </label>
+        <div class="confirm-actions">
+          <button id="rule-from-package-cancel" class="secondary-btn" type="button" data-i18n="cancel">Cancel</button>
+          <button id="rule-from-package-create" class="primary-btn" type="button" data-i18n="createRule">Create Rule</button>
         </div>
       </section>
     </div>
