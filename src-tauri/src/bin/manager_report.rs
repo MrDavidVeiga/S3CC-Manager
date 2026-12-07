@@ -50,14 +50,46 @@ fn main() {
         Some("es") => AppLanguage::Es,
         _ => AppLanguage::En,
     };
-    let organize = args.next().as_deref() == Some("organize");
+    let mode = args.next().unwrap_or_default();
+    let organize = mode == "organize";
+    let review_one = mode == "reviewone";
     fs::create_dir_all(&output).expect("create output folder");
 
     let mut timings = Vec::new();
     let scan = step(&output, &mut timings, "scan", || {
         tauri::async_runtime::block_on(scan_packages(folder.clone(), language))
     });
-    if organize {
+    if review_one {
+        // Organize a single needs_review package with selected_only, to confirm
+        // only that one moves to Manager Review.
+        let before = scan
+            .as_ref()
+            .map(|s| s.items.iter().filter(|i| i.status == "needs_review").count())
+            .unwrap_or(0);
+        let target = scan.as_ref().and_then(|s| {
+            s.items
+                .iter()
+                .find(|i| i.status == "needs_review"
+                    && i.relative_path.to_ascii_lowercase().starts_with("packages"))
+                .map(|i| i.path.clone())
+        });
+        eprintln!("needs_review before: {before}, target: {target:?}");
+        if let Some(path) = target {
+            step(&output, &mut timings, "execute", || {
+                execute_organization(folder.clone(), language, vec![path.clone()], Some(true))
+            });
+            let after = tauri::async_runtime::block_on(scan_packages(folder.clone(), language));
+            if let Ok(after) = &after {
+                let still = after.items.iter().filter(|i| i.status == "needs_review").count();
+                let in_review = after
+                    .items
+                    .iter()
+                    .filter(|i| i.relative_path.to_ascii_lowercase().contains("manager review"))
+                    .count();
+                eprintln!("needs_review after: {still}, packages in Manager Review: {in_review}");
+            }
+        }
+    } else if organize {
         let selected = scan
             .as_ref()
             .map(|scan| {
@@ -75,10 +107,10 @@ fn main() {
             .unwrap_or_default();
         eprintln!("selected {} packages", selected.len());
         step(&output, &mut timings, "plan", || {
-            build_organization_plan(folder.clone(), language, selected.clone())
+            build_organization_plan(folder.clone(), language, selected.clone(), None)
         });
         step(&output, &mut timings, "execute", || {
-            execute_organization(folder.clone(), language, selected.clone())
+            execute_organization(folder.clone(), language, selected.clone(), None)
         });
         step(&output, &mut timings, "scan_after", || {
             tauri::async_runtime::block_on(scan_packages(folder.clone(), language))
