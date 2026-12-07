@@ -1866,6 +1866,7 @@ const state = {
   duplicateKeepChoice: {},
   quarantinePlan: null,
   quarantineBusy: false,
+  quarantinePlanning: false,
   auditBusy: false,
   auditError: "",
   lastAuditReport: null,
@@ -6721,7 +6722,7 @@ function closeConfirm() {
 function currentBusyTask() {
   if (state.executing) return ["busyOrganizingTitle", "busyOrganizingMessage"];
   if (state.planning || state.planRendering) return ["busyPlanTitle", "busyPlanMessage"];
-  if (state.quarantineBusy) return ["busyQuarantineTitle", "busyQuarantineMessage"];
+  if (state.quarantineBusy || state.quarantinePlanning) return ["busyQuarantineTitle", "busyQuarantineMessage"];
   if (state.restoreBusy) return ["busyRestoreTitle", "busyRestoreMessage"];
   if (state.healthBusy) return ["busyHealthTitle", "busyHealthMessage"];
   return null;
@@ -7926,7 +7927,12 @@ async function quarantineDashboardSelection() {
   }
   state.dashboardBusy = true;
   state.dashboardNotice = "";
+  // Show the processing popup while the quarantine plan is built (it hashes the
+  // selected packages), so there is no silent wait before the confirmation.
+  state.quarantinePlanning = true;
   renderDashboardSelection();
+  renderBusyModal();
+  await nextPaint();
   try {
     state.quarantineSelected = new Set(state.dashboardSelected);
     state.quarantinePlan = await invoke("build_quarantine_plan", {
@@ -7945,6 +7951,8 @@ async function quarantineDashboardSelection() {
     state.dashboardNotice = String(error);
   } finally {
     state.dashboardBusy = false;
+    state.quarantinePlanning = false;
+    renderBusyModal();
     renderDashboard();
   }
 }
