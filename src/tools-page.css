@@ -404,3 +404,25 @@ html[data-theme-choice] body.release-v1 .plan-status-ready_review {
   border-color:color-mix(in srgb, var(--manager-caution) 45%, transparent);
   background:color-mix(in srgb, var(--manager-caution) 12%, transparent);
 }
+
+/* Cleanup › Needs review details popup */
+html[data-theme-choice] body.release-v1 .review-details-modal { max-width:520px; text-align:left; align-items:stretch; }
+html[data-theme-choice] body.release-v1 .review-details-modal h2 { text-align:left; }
+html[data-theme-choice] body.release-v1 .review-details-name {
+  margin:0 0 6px;
+  color:var(--winui-text-primary);
+  font:600 14px/20px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .review-details-intro {
+  margin:0 0 10px;
+  color:var(--winui-text-secondary);
+  font:400 13px/19px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .review-details-reasons {
+  margin:0 0 4px;
+  padding-left:18px;
+  color:var(--winui-text-secondary);
+  font:400 13px/19px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .review-details-reasons li { margin:2px 0; overflow-wrap:anywhere; }

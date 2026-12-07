@@ -523,6 +523,7 @@ fn sweep_into_review(
     profile: &crate::workspace::OrganizationProfile,
     workspace: &crate::workspace::WorkspaceStore,
     resource_cfg: Option<&ResourceCfgContext>,
+    selected_only: bool,
     items: &mut Vec<PlanItem>,
     directories: &mut BTreeSet<String>,
 ) -> Result<(), String> {
@@ -545,6 +546,7 @@ fn sweep_into_review(
     // Unselected packages that Organize cannot place automatically.
     let mut unselected = scan_by_canonical
         .iter()
+        .filter(|_| !selected_only)
         .filter(|(path, _)| !selected.contains(*path))
         .filter(|(path, _)| path_is_within_root(library, path))
         .filter(|(_, item)| {
@@ -718,10 +720,14 @@ pub fn build_organization_plan(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
+    selected_only: Option<bool>,
 ) -> Result<OrganizationPlan, String> {
     if selected_paths.is_empty() {
         return Err("No packages were selected.".to_string());
     }
+    // When true, only the selected packages are swept to Manager Review; other
+    // uncategorizable packages are left alone (used by the per-item review action).
+    let selected_only = selected_only.unwrap_or(false);
 
     let root_input = PathBuf::from(folder.trim());
     let root = root_input
@@ -1151,6 +1157,7 @@ pub fn build_organization_plan(
         &profile,
         &workspace,
         resource_cfg.as_ref(),
+        selected_only,
         &mut items,
         &mut directories,
     )?;
