@@ -56,8 +56,7 @@ fn empty_dirs(root:&Path)->Vec<String>{
     let mut out=Vec::new();
     for e in walkdir::WalkDir::new(root).follow_links(false).min_depth(1).into_iter().filter_map(Result::ok){
         if !e.file_type().is_dir(){continue;}
-        let is_empty=fs::read_dir(e.path()).map(|mut it|it.next().is_none()).unwrap_or(false);
-        if is_empty{out.push(rel(root,e.path()));}
+        if crate::executor::dir_is_effectively_empty(e.path()){out.push(rel(root,e.path()));}
     }
     out.sort_by_key(|v|v.to_ascii_lowercase());out
 }
@@ -85,8 +84,8 @@ pub fn remove_empty_folder(folder:String,relative_path:String)->Result<bool,Stri
     if meta.file_type().is_symlink() || !meta.is_dir(){return Err("Target is not a regular directory.".into());}
     let canonical=candidate.canonicalize().map_err(|e|e.to_string())?;
     if !canonical.starts_with(&root)||canonical==root{return Err("Target is outside the selected root.".into());}
-    if fs::read_dir(&canonical).map_err(|e|e.to_string())?.next().is_some(){return Err("Folder is not empty.".into());}
-    fs::remove_dir(&canonical).map_err(|e|format!("Could not remove empty folder: {e}"))?;
+    if !crate::executor::dir_is_effectively_empty(&canonical){return Err("Folder is not empty.".into());}
+    if !crate::executor::remove_if_effectively_empty(&canonical){return Err("Could not remove empty folder.".into());}
     let _ = append_log(
         &root,
         &ManualOperationRecord {

@@ -172,6 +172,44 @@ fn verify_identity(path: &Path, expected_hash: &str, expected_size: u64) -> Resu
     Ok(())
 }
 
+/// OS housekeeping files that do not count as real folder contents.
+pub const IGNORED_FOLDER_FILES: &[&str] = &["desktop.ini", "thumbs.db", ".ds_store"];
+
+/// A folder counts as empty when it holds no subfolders and nothing but the
+/// OS junk files above (Windows leaves a Desktop.ini behind in many folders).
+pub fn dir_is_effectively_empty(path: &Path) -> bool {
+    let Ok(entries) = fs::read_dir(path) else {
+        return false;
+    };
+    for entry in entries.filter_map(Result::ok) {
+        let Ok(file_type) = entry.file_type() else {
+            return false;
+        };
+        if !file_type.is_file() {
+            return false;
+        }
+        let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+        if !IGNORED_FOLDER_FILES.contains(&name.as_str()) {
+            return false;
+        }
+    }
+    true
+}
+
+/// Removes a folder that is effectively empty, deleting the junk files first.
+/// Returns true when the folder was removed.
+pub fn remove_if_effectively_empty(path: &Path) -> bool {
+    if !path.is_dir() || !dir_is_effectively_empty(path) {
+        return false;
+    }
+    if let Ok(entries) = fs::read_dir(path) {
+        for entry in entries.filter_map(Result::ok) {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+    fs::remove_dir(path).is_ok()
+}
+
 fn remove_empty_created_directories(root: &Path, directories: &[String]) {
     let mut ordered = directories
         .iter()
@@ -180,9 +218,7 @@ fn remove_empty_created_directories(root: &Path, directories: &[String]) {
     ordered.sort_by_key(|path| std::cmp::Reverse(path.components().count()));
 
     for path in ordered {
-        if path.is_dir() {
-            let _ = fs::remove_dir(&path);
-        }
+        remove_if_effectively_empty(&path);
     }
 }
 
@@ -199,7 +235,7 @@ fn remove_empty_directories_below_root(root: &Path) {
 
     directories.sort_by_key(|path| std::cmp::Reverse(path.components().count()));
     for directory in directories {
-        let _ = fs::remove_dir(&directory);
+        remove_if_effectively_empty(&directory);
     }
 }
 
@@ -392,6 +428,31 @@ pub fn execute_organization(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn folder_with_only_desktop_ini_counts_as_empty_and_is_removed() {
+        let dir = std::env::temp_dir().join(format!("s3cc-empty-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("desktop.ini"), b"[.ShellClassInfo]").unwrap();
+        fs::write(dir.join("Thumbs.db"), b"x").unwrap();
+        assert!(dir_is_effectively_empty(&dir));
+        assert!(remove_if_effectively_empty(&dir));
+        assert!(!dir.exists());
+    }
+
+    #[test]
+    fn folder_with_a_real_file_is_not_empty() {
+        let dir = std::env::temp_dir().join(format!("s3cc-notempty-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("desktop.ini"), b"x").unwrap();
+        fs::write(dir.join("mod.package"), b"DBPF").unwrap();
+        assert!(!dir_is_effectively_empty(&dir));
+        assert!(!remove_if_effectively_empty(&dir));
+        assert!(dir.exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn only_ready_items_are_written_to_manifest() {
