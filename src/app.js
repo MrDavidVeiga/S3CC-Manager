@@ -40,6 +40,7 @@ const I18N = {
     recReasonStore: "Encrypted Store package. The game does not load it from Mods.",
     recReasonOverridden: "Fully covered by {name}, which loads with higher priority. The game never uses this file.",
     recReasonExtraCopy: "Extra copy. The copy in {folder} stays.",
+    recReasonKeepOne: "Kept so at least one copy of this package stays.",
     applyRecommendations: "Apply Recommendations",
     recommended: "Recommended",
     recReview: "Review",
@@ -465,6 +466,10 @@ const I18N = {
     restoreComplete: "Restore completed",
     confirmRestoreTitle: "Restore previous structure?",
     confirmRestoreMessage: "Tracked files will return to their original paths. Files added later will be moved to Not Categorized. Nothing is overwritten.",
+    confirmRestoreQuarantineTitle: "Restore from quarantine?",
+    confirmRestoreQuarantineMessage: "The packages in this quarantine move back to where they were. Nothing is overwritten.",
+    confirmRecoverTitle: "Finish this move?",
+    confirmRecoverMessage: "This completes an interrupted quarantine move. You can still restore it afterwards.",
     alreadyRestored: "Already restored",
     readyNew: "New → Not Categorized",
     alreadyUncategorized: "Already Not Categorized",
@@ -624,6 +629,7 @@ const I18N = {
     recReasonStore: "Package criptografado da Store. O jogo não o carrega da pasta Mods.",
     recReasonOverridden: "Totalmente coberto por {name}, que carrega com prioridade maior. O jogo nunca usa este arquivo.",
     recReasonExtraCopy: "Cópia extra. Fica a cópia em {folder}.",
+    recReasonKeepOne: "Mantido para que ao menos uma cópia deste pacote fique.",
     applyRecommendations: "Aplicar Recomendações",
     recommended: "Recomendado",
     recReview: "Revisar",
@@ -1049,6 +1055,10 @@ const I18N = {
     restoreComplete: "Restauração concluída",
     confirmRestoreTitle: "Restaurar a estrutura anterior?",
     confirmRestoreMessage: "Os arquivos rastreados voltarão aos caminhos originais. Arquivos adicionados depois irão para Não Categorizado. Nada será sobrescrito.",
+    confirmRestoreQuarantineTitle: "Restaurar da quarentena?",
+    confirmRestoreQuarantineMessage: "Os pacotes desta quarentena voltam para onde estavam. Nada será sobrescrito.",
+    confirmRecoverTitle: "Concluir esta movimentação?",
+    confirmRecoverMessage: "Isto conclui uma movimentação para a quarentena que foi interrompida. Depois você ainda pode restaurar.",
     alreadyRestored: "Já restaurado",
     readyNew: "Novo → Não Categorizado",
     alreadyUncategorized: "Já em Não Categorizado",
@@ -1207,6 +1217,7 @@ const I18N = {
     recReasonStore: "Package cifrado de la Store. El juego no lo carga desde Mods.",
     recReasonOverridden: "Totalmente cubierto por {name}, que carga con mayor prioridad. El juego nunca usa este archivo.",
     recReasonExtraCopy: "Copia extra. Se queda la copia en {folder}.",
+    recReasonKeepOne: "Se mantiene para que al menos una copia de este paquete quede.",
     applyRecommendations: "Aplicar Recomendaciones",
     recommended: "Recomendado",
     recReview: "Revisar",
@@ -1632,6 +1643,10 @@ const I18N = {
     restoreComplete: "Restauración completada",
     confirmRestoreTitle: "¿Restaurar la estructura anterior?",
     confirmRestoreMessage: "Los archivos rastreados volverán a sus rutas originales. Los archivos añadidos después irán a Sin categorizar. Nada será sobrescrito.",
+    confirmRestoreQuarantineTitle: "¿Restaurar desde la cuarentena?",
+    confirmRestoreQuarantineMessage: "Los paquetes de esta cuarentena vuelven a donde estaban. Nada será sobrescrito.",
+    confirmRecoverTitle: "¿Terminar este movimiento?",
+    confirmRecoverMessage: "Esto termina un movimiento a la cuarentena que se interrumpió. Después aún puedes restaurar.",
     alreadyRestored: "Ya restaurado",
     readyNew: "Nuevo → Sin categorizar",
     alreadyUncategorized: "Ya en Sin categorizar",
@@ -4524,7 +4539,7 @@ function renderQuarantineHistory() {
         recover.className = "primary-btn compact-btn";
         recover.textContent = t("recoverQuarantine");
         recover.disabled = locked;
-        recover.addEventListener("click", () => recoverQuarantineFromHistory(item));
+        recover.addEventListener("click", () => confirmQuarantineHistory("recover", item));
         actions.appendChild(recover);
       } else if (item.status === "COMPLETE") {
         const restore = document.createElement("button");
@@ -4532,7 +4547,7 @@ function renderQuarantineHistory() {
         restore.className = "secondary-btn compact-btn";
         restore.textContent = t("restoreQuarantine");
         restore.disabled = locked;
-        restore.addEventListener("click", () => restoreQuarantineFromHistory(item));
+        restore.addEventListener("click", () => confirmQuarantineHistory("restore", item));
         actions.appendChild(restore);
       }
     }
@@ -5572,6 +5587,18 @@ function renderTechnicalTools() {
       el.toolsDependencyResults.appendChild(row);
     }
   }
+}
+
+// Asks before putting quarantined packages back or finishing an interrupted move.
+function confirmQuarantineHistory(kind, item) {
+  if (!item?.destination || workspaceReadOnly() || state.toolsBusy) return;
+  state.pendingQuarantineItem = item;
+  state.pendingAction = kind === "recover" ? "recover_quarantine" : "restore_quarantine";
+  el.confirmTitle.textContent = kind === "recover" ? t("confirmRecoverTitle") : t("confirmRestoreQuarantineTitle");
+  el.confirmMessage.textContent = kind === "recover" ? t("confirmRecoverMessage") : t("confirmRestoreQuarantineMessage");
+  el.confirmActionBtn.textContent = kind === "recover" ? t("recoverQuarantine") : t("restoreQuarantine");
+  el.confirmModal.classList.remove("hidden");
+  el.confirmModal.setAttribute("aria-hidden", "false");
 }
 
 async function restoreQuarantineFromHistory(item) {
@@ -6684,6 +6711,7 @@ function openConfirm(action) {
 function closeConfirm() {
   if (state.executing || state.restoreBusy || state.quarantineBusy) return;
   state.pendingAction = "";
+  state.pendingQuarantineItem = null;
   el.confirmModal.classList.add("hidden");
   el.confirmModal.setAttribute("aria-hidden", "true");
 }
@@ -7541,6 +7569,17 @@ el.confirmActionBtn.addEventListener("click", async () => {
   else if (state.pendingAction === "restore") await executeRestore();
   else if (state.pendingAction === "quarantine") await executeQuarantine();
   else if (state.pendingAction === "reorganize") await reorganizeAfterCleanup();
+  else if (state.pendingAction === "restore_quarantine") {
+    const item = state.pendingQuarantineItem;
+    state.pendingAction = ""; state.pendingQuarantineItem = null;
+    el.confirmModal.classList.add("hidden");
+    if (item) await restoreQuarantineFromHistory(item);
+  } else if (state.pendingAction === "recover_quarantine") {
+    const item = state.pendingQuarantineItem;
+    state.pendingAction = ""; state.pendingQuarantineItem = null;
+    el.confirmModal.classList.add("hidden");
+    if (item) await recoverQuarantineFromHistory(item);
+  }
   else if (state.pendingAction === "clear_cache") {
     await clearAnalysisCache();
     state.pendingAction = "";
@@ -7930,9 +7969,14 @@ el.dashboardClearBtn?.addEventListener("click", () => {
 });
 el.dashboardQuarantineBtn?.addEventListener("click", quarantineDashboardSelection);
 el.dashboardApplyBtn?.addEventListener("click", () => {
-  state.dashboardSelected = new Set(dashboardRecommendedRemovals());
+  const removals = dashboardRecommendedRemovals();
+  if (!removals.length) return;
+  // Applying the recommendations = selecting them and moving them to
+  // quarantine (reversible), confirmed first. No separate second step.
+  state.dashboardSelected = new Set(removals);
   state.dashboardFilter = "problems";
   renderDashboard();
+  quarantineDashboardSelection();
 });
 el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
 
@@ -8054,6 +8098,17 @@ function dashboardRecommendations() {
       action: "remove",
       reason: item.contentSource === "the_sims_3_store" ? t("recReasonStore") : t("recReasonUnreadable"),
     });
+  }
+  // Safety net: a package can be a duplicate keeper and a conflict loser at the
+  // same time, which would mark every copy of a group for removal. Keep one.
+  for (const group of dashboardDuplicateGroups()) {
+    const members = group.members || [];
+    if (members.length < 2) continue;
+    const allRemoved = members.every((member) => map.get(dashboardPathKey(member.path))?.action === "remove");
+    if (!allRemoved) continue;
+    const { keep } = duplicateGroupKeeper(group);
+    const survivor = keep && members.some((m) => m.path === keep.path) ? keep : members[0];
+    map.set(dashboardPathKey(survivor.path), { action: "keep", reason: t("recReasonKeepOne") });
   }
   dashboardRecommendations.memo = { key, map };
   return map;
