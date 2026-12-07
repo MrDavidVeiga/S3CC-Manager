@@ -104,6 +104,10 @@ jobs:
       - name: Generate application icons
         run: npm run tauri icon src-tauri/icons/manager-icon.png
 
+      - name: Clear build id
+        shell: bash
+        run: echo 'export const BUILD_ID = "";' > src/build-info.js
+
       - name: Build frontend
         run: npm run build
 

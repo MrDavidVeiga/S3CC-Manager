@@ -1,6 +1,7 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
+import { BUILD_ID } from "./build-info.js";
 
 const I18N = {
   en: {
@@ -8149,3 +8150,20 @@ function openDashboardDetails(item) {
     openConflictDetails();
   }
 }
+
+
+// Show the version and the build it came from, so a test build is identifiable.
+(function stampBuild() {
+  const version = "V1.0.0";
+  // "" (release) → just the version; "dev" (local) → dev; else a test build id.
+  const label = !BUILD_ID ? version
+    : BUILD_ID === "dev" ? `${version} · dev`
+    : `${version} · build ${BUILD_ID}`;
+  const title = document.querySelector(".winui-window-title");
+  if (title) title.textContent = `Veiga's S3CC Manager ${label}`;
+  const badge = document.querySelector("#build-id");
+  if (badge) {
+    badge.textContent = label;
+    badge.title = BUILD_ID && BUILD_ID !== "dev" ? `Build ${BUILD_ID}` : "Local development build";
+  }
+})();

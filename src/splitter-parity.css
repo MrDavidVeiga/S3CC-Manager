@@ -333,3 +333,17 @@ html[data-theme-choice] body.release-v1 .topbar #lang-toggle-btn {
   justify-content:space-between;
   padding:0 12px 0 10px;
 }
+
+/* Small build marker on its own line below the social icons, so a test build
+   is identifiable. The footer is a flex row, so force a full-width wrap. */
+html[data-theme-choice] body.release-v1 .social-footer { flex-wrap:wrap; }
+html[data-theme-choice] body.release-v1 .build-id {
+  flex:0 0 100%;
+  width:100%;
+  margin-top:6px;
+  text-align:center;
+  color:var(--winui-text-tertiary);
+  font:400 11px/14px var(--fluent-body-font);
+  letter-spacing:.01em;
+  user-select:text;
+}
