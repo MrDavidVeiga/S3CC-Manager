@@ -392,7 +392,7 @@ html[data-theme-choice] body.release-v1 .health-grid > .tools-card {
   box-sizing:border-box;
 }
 html[data-theme-choice] body.release-v1 .health-card > h3 { flex:0 0 auto; }
-/* Both sides scroll vertically and sideways; long paths stay on one line. */
+/* Both sides scroll vertically like Organizer; paths ellipsize with title. */
 html[data-theme-choice] body.release-v1 .health-scroll {
   display:flex;
   flex-direction:column;
@@ -400,21 +400,27 @@ html[data-theme-choice] body.release-v1 .health-scroll {
   min-height:0;
   min-width:0;
   max-height:none;
-  overflow:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
   overscroll-behavior:contain;
   padding-right:2px;
   border-radius:var(--fluent-radius-control);
-  scrollbar-gutter:stable;
 }
 /* Scrollbar track/corner/arrows: shared standard in scrollbars.css. */
 html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item {
   flex:0 0 auto;
-  width:max-content;
-  min-width:100%;
+  width:100%;
+  min-width:0;
   box-sizing:border-box;
-  white-space:nowrap;
+  white-space:normal;
   content-visibility:auto;
   contain-intrinsic-size:auto 52px;
+}
+html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item > :is(strong,small) {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
 html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item > button {
   align-self:flex-start;
@@ -424,37 +430,34 @@ html[data-theme-choice] body.release-v1 .health-cfg {
   display:flex;
   flex-direction:column;
   gap:6px;
-  flex:0 1 auto;
+  flex:1 1 auto;
   min-height:0;
   min-width:0;
-  overflow:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
   overscroll-behavior:contain;
   border-radius:var(--fluent-radius-control);
-  scrollbar-gutter:stable;
 }
 html[data-theme-choice] body.release-v1 .health-cfg > .tools-list-item {
   flex:0 0 auto;
-  white-space:nowrap;
-  width:max-content;
-  min-width:100%;
+  white-space:normal;
+  width:100%;
+  min-width:0;
   box-sizing:border-box;
   content-visibility:auto;
   contain-intrinsic-size:auto 52px;
 }
-html[data-theme-choice] body.release-v1 .health-load-order {
-  display:flex;
-  flex-direction:column;
-  flex:1 1 auto;
-  min-height:0;
+html[data-theme-choice] body.release-v1 .health-cfg > .tools-list-item > :is(strong,small) {
   min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
 }
-html[data-theme-choice] body.release-v1 .health-load-order:not([open]) { flex:0 0 auto; }
-html[data-theme-choice] body.release-v1 .health-load-order > summary {
+html[data-theme-choice] body.release-v1 .health-load-order-btn {
   flex:0 0 auto;
-  cursor:pointer;
-  margin:4px 0 8px;
-  color:var(--winui-text-primary);
-  font:600 13px/20px var(--fluent-body-font);
+  align-self:flex-start;
+  width:auto;
+  max-width:100%;
 }
 @media (max-width:1050px) {
   html[data-theme-choice] body.release-v1 .health-grid {
@@ -755,4 +758,114 @@ html[data-theme-choice] body.release-v1 .health-uncovered-actions > small {
   color:var(--winui-text-secondary);
   font:400 11px/15px var(--fluent-body-font);
   overflow-wrap:anywhere;
+}
+
+
+/* Grouped health findings: examples stay inside the card width. */
+html[data-theme-choice] body.release-v1 .health-group-row details { min-width:0; }
+html[data-theme-choice] body.release-v1 .health-group-row summary {
+  cursor:pointer;
+  color:var(--winui-text-secondary);
+  font:600 12px/17px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .health-group-row ul {
+  margin:5px 0 0;
+  padding-left:18px;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .health-group-row li {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+/* Empty-folder row: text left, compact remove action at the end. */
+html[data-theme-choice] body.release-v1 .health-empty-folder-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title action" "detail action";
+  align-items:center;
+  column-gap:12px;
+}
+html[data-theme-choice] body.release-v1 .health-empty-folder-row > strong { grid-area:title; }
+html[data-theme-choice] body.release-v1 .health-empty-folder-row > small { grid-area:detail; }
+html[data-theme-choice] body.release-v1 .health-empty-folder-remove {
+  grid-area:action;
+  justify-self:end;
+  align-self:center;
+  width:auto;
+  min-width:0;
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+/* Load-order modal: fixed viewport box, virtualized list inside. */
+html[data-theme-choice] body.release-v1 .load-order-modal {
+  width:min(920px,94vw);
+  height:min(760px,92vh);
+  max-height:92vh;
+  box-sizing:border-box;
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-height:0;
+  overflow:hidden;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-popup);
+  color:var(--winui-text-primary);
+  box-shadow:0 22px 56px var(--winui-shadow);
+}
+html[data-theme-choice] body.release-v1 .load-order-controls {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:8px;
+  flex:0 0 auto;
+}
+html[data-theme-choice] body.release-v1 .load-order-controls .text-input { min-width:0; }
+html[data-theme-choice] body.release-v1 .load-order-list {
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-card-fill);
+  padding:6px;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .load-order-row {
+  height:54px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:2px;
+  padding:7px 10px;
+  margin:0 0 0;
+  border:0;
+  border-bottom:1px solid var(--winui-divider);
+  border-radius:0;
+  background:transparent;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .load-order-row > :is(strong,small) {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .load-order-footer { flex:0 0 auto; }
+@media (max-width:700px) {
+  html[data-theme-choice] body.release-v1 .load-order-controls {
+    grid-template-columns:minmax(0,1fr);
+  }
+  html[data-theme-choice] body.release-v1 .health-empty-folder-row {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"title" "detail" "action";
+  }
+  html[data-theme-choice] body.release-v1 .health-empty-folder-remove {
+    justify-self:start;
+    margin-top:6px;
+  }
 }

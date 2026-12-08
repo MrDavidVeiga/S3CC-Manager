@@ -1,192 +1,55 @@
 /*
- * Fluent overlay-style native ScrollBars.
- * Keep Windows/WebView2 native scrolling, wheel, touch and virtualization.
- * Reserve a FIXED 12px control channel; alter thumb's visible width through
- * transparent borders, avoiding list-width jitter on hover.
+ * One scrollbar standard for the whole Manager, matching the Organizer
+ * package list: fixed 12px channel, transparent track/corner, stable
+ * gutter, and visible single arrow buttons. The universal selector is
+ * deliberate: every current and future scroll container (pages, sidebar,
+ * lists, previews, modals, menus, textarea/pre/code) gets the same bar.
+ * scrollbar-width/color stay `auto` everywhere else; setting them to
+ * anything else can make Chromium/WebView2 ignore the webkit parts.
  */
 body.release-v1 {
   --fluent-scrollbar-track: transparent;
   --fluent-scrollbar-thumb: rgba(140, 147, 155, .72);
   --fluent-scrollbar-thumb-hover: rgba(165, 172, 181, .88);
   --fluent-scrollbar-thumb-pressed: rgba(188, 196, 204, .95);
-}
-html[data-resolved-mode="light"] body.release-v1 {
-  --fluent-scrollbar-thumb: rgba(73, 81, 91, .48);
-  --fluent-scrollbar-thumb-hover: rgba(73, 81, 91, .70);
-  --fluent-scrollbar-thumb-pressed: rgba(73, 81, 91, .86);
-}
-
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-) {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-  overscroll-behavior: contain;
-}
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-)::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-)::-webkit-scrollbar-track {
-  background: var(--fluent-scrollbar-track);
-}
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-)::-webkit-scrollbar-thumb {
-  min-height: 28px;
-  min-width: 28px;
-  border-radius: 99px;
-  border: 4px solid transparent;
-  background: var(--fluent-scrollbar-thumb);
-  background-clip: padding-box;
-}
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-):hover::-webkit-scrollbar-thumb,
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-)::-webkit-scrollbar-thumb:hover {
-  border-width: 2px;
-  background: var(--fluent-scrollbar-thumb-hover);
-  background-clip: padding-box;
-}
-body.release-v1 :is(
-  .package-list, .duplicates-list, .conflicts-list,
-  .preview-card, .planner-scroll-list, .plan-items, .planner-side,
-  .technical-resource-list, .restore-history-list,
-  .structure-list, .structure-preview, .tools-panel, .tools-list,
-  .catalog-path-list, .catalog-table-shell, .catalog-preview,
-  .catalog-queue-list, .sims3pack-converter-results,
-  .collision-review-list, .duplicate-details-content,
-  .conflict-details-content, .content-filter-menu,
-  .resource-list, .merger-source-list, .cc-links-list, .library-grid, .content-filter-menu
-)::-webkit-scrollbar-thumb:active {
-  border-width: 1px;
-  background: var(--fluent-scrollbar-thumb-pressed);
-  background-clip: padding-box;
-}
-
-/* The old Manager-specific scrollbar rules are more specific: override
- * only the painted thumb, never the layout, list sizes or row strides. */
-body.release-v1 #page-organizer .manager-list-card .package-list {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-}
-body.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar {
-  width: 12px;
-}
-body.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar-thumb {
-  border: 4px solid transparent;
-  background: var(--fluent-scrollbar-thumb);
-  background-clip: padding-box;
-}
-body.release-v1 #page-organizer .manager-list-card .package-list:hover::-webkit-scrollbar-thumb {
-  border-width: 2px;
-  background: var(--fluent-scrollbar-thumb-hover);
-  background-clip: padding-box;
-}
-body.release-v1 #page-organizer .manager-list-card .package-list::-webkit-scrollbar-thumb:active {
-  border-width: 1px;
-  background: var(--fluent-scrollbar-thumb-pressed);
-  background-clip: padding-box;
-}
-@media (forced-colors: active) {
-  body.release-v1 { --fluent-scrollbar-thumb: ButtonText; --fluent-scrollbar-thumb-hover: Highlight; }
-}
-@media (pointer: coarse) {
-  body.release-v1 :is(.package-list,.duplicates-list,.conflicts-list,.preview-card) {
-    scrollbar-width: thin;
-  }
-}
-
-/*
- * Shared scrollable-list standard (Restore history, Cleanup health and
- * dashboard, Tools, Organizer, Structure, Duplicates/Conflicts, plan items).
- * Specificity (html[data-theme-choice] body.release-v1) is deliberate: this
- * file loads before tools-page.css and winui3-strict.css, so the standard
- * must still win over their narrower scrollbar rules in light and dark.
- * scrollbar-color/width stay `auto`: setting the standard properties to
- * anything else makes Chromium ignore the ::-webkit-scrollbar parts,
- * including the arrow buttons and corner below.
- */
-html[data-theme-choice] body.release-v1 {
   --scrollbar-arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 7.5 6 4l3.5 3.5' fill='none' stroke='%23aeb6bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23aeb6bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.5 2.5 4 6l3.5 3.5' fill='none' stroke='%23aeb6bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6 4.5 9.5' fill='none' stroke='%23aeb6bf' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-html[data-theme-choice][data-resolved-mode="light"] body.release-v1 {
+html[data-resolved-mode="light"] body.release-v1 {
+  --fluent-scrollbar-thumb: rgba(73, 81, 91, .48);
+  --fluent-scrollbar-thumb-hover: rgba(73, 81, 91, .70);
+  --fluent-scrollbar-thumb-pressed: rgba(73, 81, 91, .86);
   --scrollbar-arrow-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 7.5 6 4l3.5 3.5' fill='none' stroke='%235b6570' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%235b6570' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M7.5 2.5 4 6l3.5 3.5' fill='none' stroke='%235b6570' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --scrollbar-arrow-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6 4.5 9.5' fill='none' stroke='%235b6570' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-) {
+html[data-theme-choice] body.release-v1,
+html[data-theme-choice] body.release-v1 * {
   scrollbar-width: auto;
   scrollbar-color: auto;
+}
+/* Stable gutter only on known scroll containers, so non-scrolling
+   elements do not reserve space. */
+html[data-theme-choice] body.release-v1 :is(
+  .tool-page, .left-panel, .right-panel, .sidebar, .scrollable-list,
+  .package-list, .preview-card, .dashboard-list, .health-scroll, .health-cfg,
+  .duplicates-list, .conflicts-list, .conflicts-preview, .structure-list,
+  .structure-preview, .tools-panel, .tools-list, .protected-checklist,
+  .restore-history-list, .plan-items, .planner-scroll-list, .planner-side,
+  .technical-resource-list, .catalog-path-list, .catalog-table-shell,
+  .catalog-preview, .catalog-queue-list, .sims3pack-converter-results,
+  .collision-review-list, .duplicate-details-content, .conflict-details-content,
+  .content-filter-menu, .lang-menu, .theme-flyout, .load-order-list,
+  .manifest-preview pre, textarea, pre, code
+) {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
 /* Standalone list boxes share the Tools card surface; lists nested inside
-   a card (package/dashboard/health/tools/restore history) keep the card's
-   own border and background instead of doubling them. */
+   a card keep the card's own border/background instead of doubling them. */
 html[data-theme-choice] body.release-v1 :is(
   .duplicates-list, .conflicts-list, .structure-list, .plan-items
 ) {
@@ -194,40 +57,22 @@ html[data-theme-choice] body.release-v1 :is(
   border-radius: var(--winui-overlay-radius, 8px);
   background: var(--winui-card-fill);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-track {
-  background: transparent;
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-track,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-track {
+  background: var(--fluent-scrollbar-track);
 }
-/* No default white square where the two bars meet: the corner shows the
-   list/card surface behind it and follows the container radius. */
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-corner {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-corner,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-corner {
   background: transparent;
   border-bottom-right-radius: var(--winui-overlay-radius, 8px);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-thumb {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb {
   min-height: 28px;
   min-width: 28px;
   border-radius: 99px;
@@ -235,120 +80,70 @@ html[data-theme-choice] body.release-v1 :is(
   background: var(--fluent-scrollbar-thumb);
   background-clip: padding-box;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-):hover::-webkit-scrollbar-thumb,
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-thumb:hover {
+html[data-theme-choice] body.release-v1:hover::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1 *:hover::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb:hover,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb:hover {
   border-width: 2px;
   background: var(--fluent-scrollbar-thumb-hover);
   background-clip: padding-box;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-thumb:active {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb:active,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb:active {
   border-width: 1px;
   background: var(--fluent-scrollbar-thumb-pressed);
   background-clip: padding-box;
 }
-/* Visible single arrow buttons at each end, like a native Windows list. */
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button {
   display: block;
   background-color: transparent;
   background-repeat: no-repeat;
   background-position: center;
   background-size: 8px 8px;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:vertical {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:vertical,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:vertical {
   width: 12px;
   height: 14px;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:horizontal {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:horizontal,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:horizontal {
   width: 14px;
   height: 12px;
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:vertical:decrement {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:vertical:decrement,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:vertical:decrement {
   background-image: var(--scrollbar-arrow-up);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:vertical:increment {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:vertical:increment,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:vertical:increment {
   background-image: var(--scrollbar-arrow-down);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:horizontal:decrement {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:horizontal:decrement,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:horizontal:decrement {
   background-image: var(--scrollbar-arrow-left);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:horizontal:increment {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:horizontal:increment,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:horizontal:increment {
   background-image: var(--scrollbar-arrow-right);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:hover {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:hover,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:hover {
   background-color: var(--winui-control-fill-hover, transparent);
 }
-html[data-theme-choice] body.release-v1 :is(
-  .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-  .tools-list, .package-list, .dashboard-list, .structure-list,
-  .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-  .preview-card, .structure-preview, .technical-resource-list
-)::-webkit-scrollbar-button:single-button:active {
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button:active,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button:active {
   background-color: var(--winui-control-fill-pressed, transparent);
 }
 @media (forced-colors: active) {
-  /* Mid-gray chevrons stay visible on the system button face in both
-     forced-color themes; only the surface follows the system. */
-  html[data-theme-choice] body.release-v1 :is(
-    .scrollable-list, .restore-history-list, .health-scroll, .health-cfg,
-    .tools-list, .package-list, .dashboard-list, .structure-list,
-    .duplicates-list, .conflicts-list, .plan-items, .planner-scroll-list,
-    .preview-card, .structure-preview, .technical-resource-list
-  )::-webkit-scrollbar-button:single-button {
+  body.release-v1 {
+    --fluent-scrollbar-thumb: ButtonText;
+    --fluent-scrollbar-thumb-hover: Highlight;
+    --fluent-scrollbar-thumb-pressed: Highlight;
+  }
+  html[data-theme-choice] body.release-v1::-webkit-scrollbar-button:single-button,
+  html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-button:single-button {
     background-color: ButtonFace;
   }
   html[data-theme-choice] body.release-v1 :is(

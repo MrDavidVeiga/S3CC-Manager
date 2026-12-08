@@ -265,10 +265,7 @@
                   <section class="tools-card health-card health-card-resource">
                     <h3 data-i18n="resourceCfgViewer">Resource.cfg and load order</h3>
                     <div id="tools-resourcecfg" class="health-cfg"></div>
-                    <details id="tools-load-order" class="health-load-order">
-                      <summary id="tools-load-order-summary">Show every package in load order</summary>
-                      <div id="tools-load-order-list" class="tools-list health-scroll"></div>
-                    </details>
+                    <button id="tools-load-order-btn" class="secondary-btn health-load-order-btn" type="button">Show every package in load order</button>
                   </section>
                 </div>
                 <section class="tools-card health-card health-empty-folders-card">
@@ -857,6 +854,30 @@
       </section>
     </div>
 
+    <div id="load-order-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="load-order-modal card" role="dialog" aria-modal="true" aria-labelledby="load-order-title">
+        <header class="planner-modal-header">
+          <div>
+            <h2 id="load-order-title" data-i18n="loadOrderTitle">Load order</h2>
+            <p id="load-order-summary"></p>
+          </div>
+          <button id="load-order-close-btn" class="icon-btn" type="button" aria-label="Close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+        <div class="load-order-controls">
+          <input id="load-order-search" class="text-input" type="search" autocomplete="off" spellcheck="false" />
+          <select id="load-order-status-filter" class="text-input"></select>
+          <select id="load-order-priority-filter" class="text-input"></select>
+        </div>
+        <div id="load-order-list" class="load-order-list scrollable-list" aria-live="polite"></div>
+        <footer class="planner-footer load-order-footer">
+          <span id="load-order-count"></span>
+          <button id="load-order-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
+        </footer>
+      </section>
+    </div>
+
     <div id="duplicate-details-modal" class="modal-backdrop hidden" aria-hidden="true">
       <section class="duplicate-details-modal card" role="dialog" aria-modal="true" aria-labelledby="duplicate-details-title">
         <header class="planner-modal-header">
@@ -974,9 +995,6 @@
             <h2 id="protected-folders-modal-title" data-i18n="protectedFoldersTitle">Don't move these folders</h2>
             <p id="protected-folders-modal-hint" data-i18n="protectedFoldersHint">Packages inside these folders are never moved by Organize.</p>
           </div>
-          <button id="protected-folders-close-btn" class="icon-btn" type="button" aria-label="Close">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
         </header>
         <div class="protected-folders-modal-body">
           <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />

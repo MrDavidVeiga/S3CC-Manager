@@ -443,19 +443,7 @@ button:disabled {
   flex-direction: column;
   gap: 10px;
   padding: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
-
-.package-list::-webkit-scrollbar,
-.preview-card::-webkit-scrollbar { width: 8px; }
-
-.package-list::-webkit-scrollbar-thumb,
-.preview-card::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,.28);
-  border-radius: 999px;
-}
-
 .package-row {
   width: 100%;
   height: 56px;
@@ -775,8 +763,6 @@ button:disabled {
 .planner-side {
   min-height: 0;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .plan-items {
@@ -1249,8 +1235,6 @@ button:disabled {
   border-radius: 18px;
   background: var(--surface);
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
   display: flex;
   flex-direction: column;
   gap: 9px;
@@ -1603,8 +1587,6 @@ button:disabled {
   border-radius: 18px;
   background: var(--surface);
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .conflicts-list {
@@ -2061,8 +2043,6 @@ button:disabled {
   max-height: 360px;
   overflow-y: auto;
   padding-right: 3px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .technical-resource {
@@ -2136,8 +2116,6 @@ button:disabled {
   display: grid;
   gap: 6px;
   padding: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .restore-history-item {
@@ -2505,8 +2483,6 @@ button:disabled {
   border: 1px solid rgba(255,255,255,.08);
   border-radius: 14px;
   background: rgba(0,0,0,.12);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .structure-list {
@@ -2686,8 +2662,6 @@ button:disabled {
   max-height: 360px;
   overflow-y: auto;
   margin-top: 8px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 .tools-list.compact { max-height: 220px; }
 .tools-list-item {
@@ -3026,8 +3000,6 @@ button:disabled {
   margin: 12px 0;
   width: 100%;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.25) transparent;
 }
 
 .tools-subtab {
@@ -3384,8 +3356,6 @@ button:disabled {
 
 .catalog-table-shell {
   overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.30) transparent;
 }
 
 .catalog-preview {
@@ -4114,33 +4084,7 @@ button:disabled {
   gap: 10px;
   padding: 8px;
   box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
-
-.release-v1 .package-list::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-.release-v1 .package-list::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 999px;
-}
-
-.release-v1 .package-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,.28);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.release-v1 .package-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,.45);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
 @media (max-width: 1100px) and (min-width: 701px) {
   .release-v1.app-shell,
   .release-v1 .app-shell {
@@ -4256,8 +4200,6 @@ button:disabled {
   max-height: min(58vh, 520px);
   overflow-y: auto;
   z-index: 30;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
 
 .release-v1 #page-manager .content-filter-menu-item {
@@ -4319,32 +4261,7 @@ button:disabled {
   border-radius: 0;
   background: transparent;
   box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
-
-.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar {
-  width: 10px;
-}
-
-.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 999px;
-}
-
-.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,.28);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-.release-v1 #page-manager .manager-list-card .package-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,.45);
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
 @media (max-width: 1100px) {
   .release-v1 #page-manager .content-filter-dropdown,
   .release-v1 #page-manager .content-filter-toggle-btn {
@@ -4442,26 +4359,7 @@ button:disabled {
   gap: 9px;
   margin: 14px 0;
   padding-right: 3px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
-
-.collision-review-list::-webkit-scrollbar {
-  width: 10px;
-}
-
-.collision-review-list::-webkit-scrollbar-track {
-  background: transparent;
-  border-radius: 999px;
-}
-
-.collision-review-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,.28);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
 .collision-review-item {
   border: 1px solid rgba(255,255,255,.08);
   border-left: 3px solid #b58a43;
@@ -4545,25 +4443,7 @@ button:disabled {
   overflow-y: auto;
   margin: 14px 0;
   padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.35) transparent;
 }
-
-.duplicate-details-content::-webkit-scrollbar {
-  width: 10px;
-}
-
-.duplicate-details-content::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.duplicate-details-content::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,.28);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
 .duplicate-details-footer {
   flex: 0 0 auto;
 }
@@ -4709,8 +4589,6 @@ body.release-v1 .conflicts-results {
   overflow-y: auto;
   margin: 14px 0;
   padding-right: 4px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--winui-control-stroke-strong, rgba(255,255,255,.35)) transparent;
 }
 #conflicts-preview.conflicts-preview {
   display: block;

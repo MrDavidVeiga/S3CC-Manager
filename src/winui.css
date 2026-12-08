@@ -245,7 +245,6 @@ body.release-v1 {
 .winui-social-footer .social-icons-list svg { width:17px; height:17px; fill:currentColor; }
 
 html[data-resolved-mode="light"] .release-v1 .modal-backdrop { background:rgba(0,0,0,.28); }
-html[data-resolved-mode="light"] .release-v1 * { scrollbar-color:rgba(0,0,0,.28) transparent; }
 
 @media (max-width:700px) {
   .release-v1 .app-shell { --sidebar-width:max(180px,30vw); }

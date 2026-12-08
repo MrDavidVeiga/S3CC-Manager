@@ -133,64 +133,7 @@ body :is(
   #preview-card, .content-filter-menu, #content-filter-menu,
   .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
 ) {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-track {
-  background: var(--fluent-scrollbar-track, transparent);
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb {
-  border: 4px solid transparent;
-  border-radius: var(--veiga-winui-control-radius) !important;
-  background: var(--fluent-scrollbar-thumb, var(--winui-text-tertiary, rgba(128,128,128,.5)));
-  background-clip: padding-box;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-):hover::-webkit-scrollbar-thumb,
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb:hover {
-  border-width: 2px;
-  background: var(--fluent-scrollbar-thumb-hover, var(--winui-text-secondary, rgba(128,128,128,.7)));
-  background-clip: padding-box;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb:active {
-  border-width: 1px;
-  background: var(--fluent-scrollbar-thumb-pressed, var(--winui-text-primary, rgba(128,128,128,.9)));
-  background-clip: padding-box;
-}
-/* Respect system preferences. Avoid forced colors and hover-only focus. */
+}/* Respect system preferences. Avoid forced colors and hover-only focus. */
 @media (forced-colors: active) {
   body :is(.list-card, .preview-card, .manager-list-card,
     .modal-panel, .confirm-modal, #app-modal-panel) {

@@ -38,6 +38,13 @@ pub struct EmptyFolderEntry {
 
 #[derive(Debug, Clone, Serialize, Default)]
 #[serde(rename_all="camelCase")]
+pub struct PackagePathGroup {
+    pub folder:String,
+    pub package_count:usize,
+    pub examples:Vec<String>,
+}
+#[derive(Debug, Clone, Serialize, Default)]
+#[serde(rename_all="camelCase")]
 pub struct EmptyFolderRemovalResult {
     pub removed:usize,
     pub skipped_protected:usize,
@@ -50,8 +57,8 @@ pub struct ModsHealthReport {
     pub root:String,
     pub stats:HealthStats,
     pub empty_folders:Vec<EmptyFolderEntry>,
-    pub unreadable_packages:Vec<String>,
-    pub outside_packages:Vec<String>,
+    pub unreadable_groups:Vec<PackagePathGroup>,
+    pub outside_groups:Vec<PackagePathGroup>,
     pub coverage:Vec<CoverageEntry>,
     pub uncovered_groups:Vec<UncoveredGroup>,
     pub resource_cfg:Option<ResourceCfgInfo>,
@@ -92,15 +99,45 @@ fn empty_dirs(root:&Path,profile:&OrganizationProfile)->Vec<EmptyFolderEntry>{
     out.sort_by_key(|v|v.relative_path.to_ascii_lowercase());
     out
 }
-fn outside_packages(root:&Path)->Vec<String>{
+fn display_path(path:&Path)->String{
+    let text=path.to_string_lossy().replace('/',"\\");
+    text.strip_prefix("\\\\?\\").unwrap_or(&text).to_string()
+}
+fn group_package_paths<'a>(paths:impl IntoIterator<Item=&'a str>)->Vec<PackagePathGroup>{
+    let mut grouped=std::collections::BTreeMap::<String,PackagePathGroup>::new();
+    for path in paths{
+        let normalized=path.replace('/',"\\");
+        let folder=normalized.split('\\').next().unwrap_or("").to_string();
+        let group=grouped.entry(folder.clone()).or_insert_with(||PackagePathGroup{folder,..Default::default()});
+        group.package_count+=1;
+        if group.examples.len()<5{group.examples.push(normalized);}
+    }
+    let mut out=grouped.into_values().collect::<Vec<_>>();
+    for group in &mut out{group.examples.sort_by_key(|v|v.to_ascii_lowercase());}
+    out.sort_by(|a,b|b.package_count.cmp(&a.package_count).then_with(||a.folder.to_ascii_lowercase().cmp(&b.folder.to_ascii_lowercase())));
+    out
+}
+fn outside_package_groups(root:&Path)->Vec<PackagePathGroup>{
     let Some(parent)=root.parent() else{return Vec::new();};
-    let mut out=Vec::new();
+    let mut grouped=std::collections::BTreeMap::<String,PackagePathGroup>::new();
     for e in walkdir::WalkDir::new(parent).follow_links(false).max_depth(6).into_iter().filter_map(Result::ok){
         if !e.file_type().is_file() || !is_package(e.path()) || e.path().starts_with(root){continue;}
         if crate::app_data::is_data_path(e.path()){continue;}
-        out.push(e.path().to_string_lossy().to_string());
+        let Ok(relative)=e.path().strip_prefix(parent) else{continue;};
+        let Some(first)=relative.components().next() else{continue;};
+        // Files directly beside the selected root group under the parent;
+        // everything else groups under its sibling top-level folder. Only
+        // counts and five examples leave the backend, never thousands of paths.
+        let folder_path=if relative.components().count()==1{parent.to_path_buf()}else{parent.join(first.as_os_str())};
+        let folder=display_path(&folder_path);
+        let group=grouped.entry(folder.clone()).or_insert_with(||PackagePathGroup{folder,..Default::default()});
+        group.package_count+=1;
+        if group.examples.len()<5{group.examples.push(display_path(e.path()));}
     }
-    out.sort_by_key(|v|v.to_ascii_lowercase());out
+    let mut out=grouped.into_values().collect::<Vec<_>>();
+    for group in &mut out{group.examples.sort_by_key(|v|v.to_ascii_lowercase());}
+    out.sort_by(|a,b|b.package_count.cmp(&a.package_count).then_with(||a.folder.to_ascii_lowercase().cmp(&b.folder.to_ascii_lowercase())));
+    out
 }
 enum EmptyRemoval { Removed, Protected, NotEmpty }
 fn remove_empty_folder_at(root:&Path,relative_path:&str,profile:&OrganizationProfile)->Result<EmptyRemoval,String>{
@@ -492,10 +529,12 @@ pub fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
     let profile=active_profile(&load_workspace_for_root(&root));
     let empty=empty_dirs(&root,&profile);stats.empty_folders=empty.len();
     let groups=uncovered_groups(&root,cfg_dir.as_deref(),resource_cfg.as_ref(),&coverage,&profile);
-    let outside=outside_packages(&root);stats.packages_outside_root=outside.len();
+    let outside_groups=outside_package_groups(&root);
+    stats.packages_outside_root=outside_groups.iter().map(|g|g.package_count).sum();
+    let unreadable_groups=group_package_paths(unreadable.iter().map(String::as_str));
     Ok(ModsHealthReport{
-        root:root.to_string_lossy().to_string(),stats,empty_folders:empty,
-        unreadable_packages:unreadable,outside_packages:outside,coverage,uncovered_groups:groups,resource_cfg
+        root:display_path(&root),stats,empty_folders:empty,
+        unreadable_groups,outside_groups,coverage,uncovered_groups:groups,resource_cfg
     })
 }
 
@@ -533,6 +572,17 @@ mod tests {
         assert!(matches!(remove_empty_folder_at(&root,"Real",&profile).unwrap(),EmptyRemoval::NotEmpty));
         assert!(remove_empty_folder_at(&root,"..\\outside",&profile).is_err());
         let _=fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn package_path_groups_cap_examples_and_strip_verbatim_prefix(){
+        let paths=(0..4694).map(|i|format!("Backup\\Folder\\p{i}.package")).collect::<Vec<_>>();
+        let groups=group_package_paths(paths.iter().map(String::as_str));
+        assert_eq!(groups.len(),1);
+        assert_eq!(groups[0].folder,"Backup");
+        assert_eq!(groups[0].package_count,4694);
+        assert_eq!(groups[0].examples.len(),5);
+        assert_eq!(display_path(Path::new(r"\\?\C:\Users\David\Mods")),r"C:\Users\David\Mods");
     }
 
     #[test]

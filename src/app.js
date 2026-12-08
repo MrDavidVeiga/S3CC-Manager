@@ -355,6 +355,16 @@ const I18N = {
     healthIntro: "Shows how the game will load your Mods folder according to Resource.cfg. Problems found lists only load/read issues; empty folders are separate housekeeping below.",
     healthNoFindings: "No problems found. The game loads every package.",
     showFullLoadOrder: "Show every package in load order ({count})",
+    loadOrderTitle: "Load order",
+    loadOrderSummary: "Every package in the selected root, highest Resource.cfg priority first.",
+    loadOrderSearch: "Search by path",
+    loadOrderAll: "All packages",
+    loadOrderCovered: "Loaded by the game",
+    loadOrderNotCovered: "Not covered",
+    loadOrderAllPriorities: "All priorities",
+    loadOrderCount: "{count} of {total} packages",
+    healthOutsideGroup: "{count} package(s) outside the selected root in {folder}. The Manager will not move them.",
+    healthUnreadableGroup: "{count} unreadable package(s) in {folder}.",
     healthLoading: "Checking…",
     healthGameLoads: "Loaded by the game",
     healthPriority: "Priority",
@@ -541,6 +551,13 @@ const I18N = {
     noFoldersNeeded: "No new folders are needed.",
     selectedEligible: "eligible selected",
     notEligible: "Not eligible for automatic organization",
+    notEligibleInvalid: "Not eligible: invalid or unreadable package.",
+    notEligibleOutside: "Not eligible: outside Mods\\Packages.",
+    notEligibleMixed: "Not eligible: mixed content needs manual review.",
+    notEligibleNeedsReview: "Not eligible: needs review before automatic organization.",
+    notEligibleUnknown: "Not eligible: could not be classified.",
+    notEligibleConfidence: "Not eligible: classification confidence is not high.",
+    notEligibleNoDestination: "Not eligible: no destination was determined.",
     executing: "Organizing selected packages…",
     executionComplete: "Organization completed",
     executionNoChanges: "Nothing needed to be moved",
@@ -1039,6 +1056,16 @@ const I18N = {
     healthIntro: "Mostra como o jogo vai carregar sua pasta Mods de acordo com o Resource.cfg. Problemas encontrados lista só problemas de carregamento/leitura; pastas vazias ficam separadas abaixo, como limpeza.",
     healthNoFindings: "Nenhum problema encontrado. O jogo carrega todos os pacotes.",
     showFullLoadOrder: "Ver todos os pacotes na ordem de carregamento ({count})",
+    loadOrderTitle: "Ordem de carregamento",
+    loadOrderSummary: "Todos os pacotes da raiz selecionada, maior prioridade do Resource.cfg primeiro.",
+    loadOrderSearch: "Buscar pelo caminho",
+    loadOrderAll: "Todos os pacotes",
+    loadOrderCovered: "Carregados pelo jogo",
+    loadOrderNotCovered: "Não cobertos",
+    loadOrderAllPriorities: "Todas as prioridades",
+    loadOrderCount: "{count} de {total} pacotes",
+    healthOutsideGroup: "{count} package(s) fora da raiz selecionada em {folder}. O Manager não vai movê-los.",
+    healthUnreadableGroup: "{count} package(s) ilegível(is) em {folder}.",
     healthLoading: "Verificando…",
     healthGameLoads: "Carregados pelo jogo",
     healthPriority: "Prioridade",
@@ -1225,6 +1252,13 @@ const I18N = {
     noFoldersNeeded: "Nenhuma nova pasta precisa ser criada.",
     selectedEligible: "aptos selecionados",
     notEligible: "Não elegível para organização automática",
+    notEligibleInvalid: "Não elegível: pacote inválido ou ilegível.",
+    notEligibleOutside: "Não elegível: fora de Mods\\Packages.",
+    notEligibleMixed: "Não elegível: conteúdo misto precisa de revisão manual.",
+    notEligibleNeedsReview: "Não elegível: precisa de revisão antes da organização automática.",
+    notEligibleUnknown: "Não elegível: não foi possível classificar.",
+    notEligibleConfidence: "Não elegível: a confiança da classificação não é alta.",
+    notEligibleNoDestination: "Não elegível: nenhum destino foi determinado.",
     executing: "Organizando packages selecionados…",
     executionComplete: "Organização concluída",
     executionNoChanges: "Nenhum arquivo precisava ser movido",
@@ -1723,6 +1757,16 @@ const I18N = {
     healthIntro: "Muestra cómo cargará el juego tu carpeta Mods según el Resource.cfg. Problemas encontrados solo lista problemas de carga/lectura; las carpetas vacías están separadas abajo, como limpieza.",
     healthNoFindings: "No se encontraron problemas. El juego carga todos los paquetes.",
     showFullLoadOrder: "Ver todos los paquetes en orden de carga ({count})",
+    loadOrderTitle: "Orden de carga",
+    loadOrderSummary: "Todos los paquetes de la raíz seleccionada, mayor prioridad de Resource.cfg primero.",
+    loadOrderSearch: "Buscar por ruta",
+    loadOrderAll: "Todos los paquetes",
+    loadOrderCovered: "Cargados por el juego",
+    loadOrderNotCovered: "No cubiertos",
+    loadOrderAllPriorities: "Todas las prioridades",
+    loadOrderCount: "{count} de {total} paquetes",
+    healthOutsideGroup: "{count} package(s) fuera de la raíz seleccionada en {folder}. El Manager no los moverá.",
+    healthUnreadableGroup: "{count} package(s) ilegible(s) en {folder}.",
     healthLoading: "Revisando…",
     healthGameLoads: "Cargados por el juego",
     healthPriority: "Prioridad",
@@ -1909,6 +1953,13 @@ const I18N = {
     noFoldersNeeded: "No es necesario crear carpetas nuevas.",
     selectedEligible: "aptos seleccionados",
     notEligible: "No apto para organización automática",
+    notEligibleInvalid: "No apto: paquete no válido o ilegible.",
+    notEligibleOutside: "No apto: fuera de Mods\\Packages.",
+    notEligibleMixed: "No apto: el contenido mixto necesita revisión manual.",
+    notEligibleNeedsReview: "No apto: necesita revisión antes de la organización automática.",
+    notEligibleUnknown: "No apto: no se pudo clasificar.",
+    notEligibleConfidence: "No apto: la confianza de clasificación no es alta.",
+    notEligibleNoDestination: "No apto: no se determinó ningún destino.",
     executing: "Organizando packages seleccionados…",
     executionComplete: "Organización completada",
     executionNoChanges: "No era necesario mover archivos",
@@ -2213,6 +2264,7 @@ const virtualViews = {
   manager: { items: null, start: -1, end: -1, raf: 0 },
   duplicates: { items: null, start: -1, end: -1, raf: 0 },
   conflicts: { items: null, start: -1, end: -1, raf: 0 },
+  loadOrder: { items: null, start: -1, end: -1, raf: 0 },
 };
 let conflictMarksVersion = 0;
 
@@ -2520,7 +2572,6 @@ const el = {
   protectedFoldersManageBtn: document.querySelector("#protected-folders-manage-btn"),
   protectedFoldersModal: document.querySelector("#protected-folders-modal"),
   protectedFoldersModalSummary: document.querySelector("#protected-folders-modal-summary"),
-  protectedFoldersCloseBtn: document.querySelector("#protected-folders-close-btn"),
   protectedFoldersCloseFooterBtn: document.querySelector("#protected-folders-close-footer-btn"),
   ruleName: document.querySelector("#rule-name"),
   ruleCategory: document.querySelector("#rule-category"),
@@ -2536,9 +2587,16 @@ const el = {
   toolsRulesList: document.querySelector("#tools-rules-list"),
   toolsHealthRun: document.querySelector("#tools-health-run"),
   dashboardLoading: document.querySelector("#dashboard-loading"),
-  toolsLoadOrder: document.querySelector("#tools-load-order"),
-  toolsLoadOrderSummary: document.querySelector("#tools-load-order-summary"),
-  toolsLoadOrderList: document.querySelector("#tools-load-order-list"),
+  toolsLoadOrderBtn: document.querySelector("#tools-load-order-btn"),
+  loadOrderModal: document.querySelector("#load-order-modal"),
+  loadOrderSummary: document.querySelector("#load-order-summary"),
+  loadOrderSearch: document.querySelector("#load-order-search"),
+  loadOrderStatusFilter: document.querySelector("#load-order-status-filter"),
+  loadOrderPriorityFilter: document.querySelector("#load-order-priority-filter"),
+  loadOrderList: document.querySelector("#load-order-list"),
+  loadOrderCount: document.querySelector("#load-order-count"),
+  loadOrderCloseBtn: document.querySelector("#load-order-close-btn"),
+  loadOrderCloseFooterBtn: document.querySelector("#load-order-close-footer-btn"),
   toolsHealthSummary: document.querySelector("#tools-health-summary"),
   toolsResourcecfg: document.querySelector("#tools-resourcecfg"),
   toolsHealthFindings: document.querySelector("#tools-health-findings"),
@@ -3184,6 +3242,26 @@ function eligibleForPlan(item) {
   if (customRuleFor(item)) return true;
   if (item.status !== "classified" || !item.destinationPath) return false;
   return item.classificationConfidence === "high" || item.classificationConfidence === "manual";
+}
+
+// Specific explanation for the same gates as eligibleForPlan(), in the
+// same order. A custom rule only bypasses the classification gates below
+// it, never already-organized/invalid/outside/protected.
+function ineligibleReason(item) {
+  if (!item?.path || item.status === "invalid") return t("notEligibleInvalid");
+  if (item.alreadyOrganized) return t("alreadyOrganized");
+  if (isOutsidePackages(item)) return t("notEligibleOutside");
+  const protectedFolder = protectedFolderFor(item);
+  if (protectedFolder) return t("protectedPackage").replace("{folder}", protectedFolder);
+  if (customRuleFor(item)) return null;
+  if (item.status === "mixed") return t("notEligibleMixed");
+  if (item.status === "needs_review") return t("notEligibleNeedsReview");
+  if (item.status !== "classified") return t("notEligibleUnknown");
+  if (!item.destinationPath) return t("notEligibleNoDestination");
+  if (item.classificationConfidence !== "high" && item.classificationConfidence !== "manual") {
+    return t("notEligibleConfidence");
+  }
+  return null;
 }
 
 // Windows Explorer-style selection for checkbox lists: a plain checkbox
@@ -5741,10 +5819,12 @@ function toolListItem(title, detail = "", extraClass = "") {
   row.className = `tools-list-item ${extraClass}`.trim();
   const strong = document.createElement("strong");
   strong.textContent = title;
+  strong.title = title;
   row.appendChild(strong);
   if (detail) {
     const small = document.createElement("small");
     small.textContent = detail;
+    small.title = detail;
     row.appendChild(small);
   }
   return row;
@@ -6179,6 +6259,33 @@ function healthCoverageSorted(report) {
   );
 }
 
+
+function displayWindowsPath(path) {
+  return String(path || "").replace(/^\\\\\?\\/, "");
+}
+
+function healthGroupRow(group, detailKey) {
+  const folder = displayWindowsPath(group.folder || "");
+  const row = toolListItem(folder,
+    t(detailKey).replace("{count}", String(group.packageCount || 0)).replace("{folder}", folder),
+    "tools-health-bad health-group-row");
+  if (group.examples?.length) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = t("healthUncoveredExamples");
+    const list = document.createElement("ul");
+    for (const example of group.examples) {
+      const li = document.createElement("li");
+      li.textContent = displayWindowsPath(example);
+      li.title = li.textContent;
+      list.appendChild(li);
+    }
+    details.append(summary, list);
+    row.appendChild(details);
+  }
+  return row;
+}
+
 // The panel is only built while it is open, and only again when the report changes.
 function renderHealthTools() {
   const report = state.healthReport;
@@ -6193,9 +6300,11 @@ function renderHealthTools() {
   el.toolsResourcecfg.innerHTML = "";
   el.toolsHealthFindings.innerHTML = "";
   if (el.toolsEmptyFolders) el.toolsEmptyFolders.innerHTML = "";
-  el.toolsLoadOrderList.innerHTML = "";
-  el.toolsLoadOrder.open = false;
-  el.toolsLoadOrder.classList.toggle("hidden", !report?.coverage?.length || !report?.resourceCfg);
+  if (el.toolsLoadOrderBtn) {
+    el.toolsLoadOrderBtn.classList.toggle("hidden", !report?.coverage?.length || !report?.resourceCfg);
+    el.toolsLoadOrderBtn.textContent = t("showFullLoadOrder")
+      .replace("{count}", String(report?.coverage?.length || 0));
+  }
   if (!report) {
     el.toolsHealthSummary.textContent = t("healthLoading");
     return;
@@ -6221,7 +6330,7 @@ function renderHealthTools() {
   // Resource.cfg: its rules and how many packages each priority loads.
   if (report.resourceCfg) {
     const cfg = report.resourceCfg;
-    el.toolsResourcecfg.appendChild(toolListItem("Resource.cfg", cfg.path));
+    el.toolsResourcecfg.appendChild(toolListItem("Resource.cfg", displayWindowsPath(cfg.path)));
     const counts = new Map();
     for (const item of report.coverage || []) {
       if (!item.covered) continue;
@@ -6238,8 +6347,6 @@ function renderHealthTools() {
     if (!cfg.precedenceReliable) {
       el.toolsResourcecfg.appendChild(toolListItem(t("healthAdvancedCfg"), "", "tools-health-bad"));
     }
-    el.toolsLoadOrderSummary.textContent =
-      t("showFullLoadOrder").replace("{count}", String(report.coverage?.length || 0));
   } else {
     el.toolsResourcecfg.appendChild(toolListItem("Resource.cfg", t("missingResourceCfg"), "tools-health-bad"));
   }
@@ -6307,11 +6414,11 @@ function renderHealthTools() {
       findings.appendChild(toolListItem(item.relativePath, t("healthNotLoadedDetail"), "tools-health-bad"));
     }
   }
-  for (const path of report.unreadablePackages || []) {
-    findings.appendChild(toolListItem(path, t("healthUnreadableDetail"), "tools-health-bad"));
+  for (const group of report.unreadableGroups || []) {
+    findings.appendChild(healthGroupRow(group, "healthUnreadableGroup"));
   }
-  for (const path of report.outsidePackages || []) {
-    findings.appendChild(toolListItem(path, t("healthOutsideDetail"), "tools-health-bad"));
+  for (const group of report.outsideGroups || []) {
+    findings.appendChild(healthGroupRow(group, "healthOutsideGroup"));
   }
   el.toolsHealthFindings.appendChild(findings);
 
@@ -6339,10 +6446,11 @@ function renderHealthTools() {
     for (const entry of emptyFolders) {
       const protectedEntry = isProtectedEntry(entry);
       const row = toolListItem(entry.relativePath,
-        protectedEntry ? t("healthEmptyFolderProtected") : t("healthEmptyFolderDetail"));
+        protectedEntry ? t("healthEmptyFolderProtected") : t("healthEmptyFolderDetail"),
+        "health-empty-folder-row");
       const remove = document.createElement("button");
       remove.type = "button";
-      remove.className = "secondary-btn compact-btn";
+      remove.className = "secondary-btn compact-btn health-empty-folder-remove";
       remove.textContent = t("removeEmptyFolder");
       remove.disabled = protectedEntry || workspaceReadOnly() || state.toolsBusy;
       remove.addEventListener("click", () => {
@@ -6355,20 +6463,122 @@ function renderHealthTools() {
   }
 }
 
-// The complete load order can hold thousands of rows; build it on demand.
-function renderLoadOrderList() {
-  if (!el.toolsLoadOrder?.open || el.toolsLoadOrderList.childElementCount) return;
+// Load order lives in a modal: the equal-height Resource.cfg card only
+// shows rules, and the modal virtualizes thousands of coverage rows.
+const LOAD_ORDER_ROW_STRIDE = 54;
+let loadOrderItems = [];
+let loadOrderReturnFocus = null;
+
+function loadOrderFilteredItems() {
+  const query = (el.loadOrderSearch?.value || "").trim().toLocaleLowerCase();
+  const status = el.loadOrderStatusFilter?.value || "all";
+  const priority = el.loadOrderPriorityFilter?.value || "all";
+  return loadOrderItems.filter((item) => {
+    if (status === "covered" && !item.covered) return false;
+    if (status === "not-covered" && item.covered) return false;
+    if (priority !== "all" && String(item.priority ?? "") !== priority) return false;
+    if (query && !String(item.relativePath || "").toLocaleLowerCase().includes(query)) return false;
+    return true;
+  });
+}
+
+function renderLoadOrderRows(items, force = false) {
+  const view = virtualViews.loadOrder;
+  const changed = view.items !== items;
+  if (changed) {
+    view.items = items;
+    view.start = -1;
+    view.end = -1;
+    el.loadOrderList.scrollTop = 0;
+  }
+  if (el.loadOrderCount) {
+    el.loadOrderCount.textContent = t("loadOrderCount")
+      .replace("{count}", String(items.length))
+      .replace("{total}", String(loadOrderItems.length));
+  }
+  if (!items.length) {
+    view.start = 0;
+    view.end = 0;
+    const empty = document.createElement("div");
+    empty.className = "list-empty";
+    empty.textContent = t("noResults");
+    el.loadOrderList.replaceChildren(empty);
+    return;
+  }
+  const { start, end } = virtualRange(el.loadOrderList, items.length, LOAD_ORDER_ROW_STRIDE);
+  if (!force && !changed && start === view.start && end === view.end) return;
+  view.start = start;
+  view.end = end;
   const fragment = document.createDocumentFragment();
-  for (const item of healthCoverageSorted(state.healthReport)) {
-    fragment.appendChild(toolListItem(
-      item.relativePath,
+  if (start > 0) fragment.appendChild(virtualSpacer(start * LOAD_ORDER_ROW_STRIDE));
+  for (let index = start; index < end; index += 1) {
+    const item = items[index];
+    const row = toolListItem(item.relativePath,
       item.covered
         ? `${t("healthPriority")} ${item.priority ?? "—"} · ${item.rule || "—"}`
         : t("healthNotLoadedDetail"),
-      item.covered ? "" : "tools-health-bad"
-    ));
+      `load-order-row${item.covered ? "" : " tools-health-bad"}`);
+    fragment.appendChild(row);
   }
-  el.toolsLoadOrderList.appendChild(fragment);
+  if (end < items.length) {
+    fragment.appendChild(virtualSpacer((items.length - end) * LOAD_ORDER_ROW_STRIDE));
+  }
+  el.loadOrderList.replaceChildren(fragment);
+}
+
+function refreshLoadOrderList() {
+  renderLoadOrderRows(loadOrderFilteredItems(), true);
+}
+
+function scheduleLoadOrderRows() {
+  const view = virtualViews.loadOrder;
+  if (view.raf) return;
+  view.raf = window.requestAnimationFrame(() => {
+    view.raf = 0;
+    if (!el.loadOrderModal.classList.contains("hidden")) {
+      renderLoadOrderRows(loadOrderFilteredItems());
+    }
+  });
+}
+
+function openLoadOrderModal() {
+  if (!state.healthReport?.coverage?.length) return;
+  loadOrderReturnFocus = document.activeElement;
+  loadOrderItems = healthCoverageSorted(state.healthReport);
+  virtualViews.loadOrder.items = null;
+  if (el.loadOrderSummary) el.loadOrderSummary.textContent = t("loadOrderSummary");
+  if (el.loadOrderSearch) {
+    el.loadOrderSearch.value = "";
+    el.loadOrderSearch.placeholder = t("loadOrderSearch");
+  }
+  if (el.loadOrderStatusFilter) {
+    el.loadOrderStatusFilter.replaceChildren(
+      new Option(t("loadOrderAll"), "all"),
+      new Option(t("loadOrderCovered"), "covered"),
+      new Option(t("loadOrderNotCovered"), "not-covered"),
+    );
+  }
+  if (el.loadOrderPriorityFilter) {
+    const priorities = [...new Set(loadOrderItems
+      .map((item) => item.priority).filter((value) => value != null))]
+      .sort((a, b) => b - a);
+    el.loadOrderPriorityFilter.replaceChildren(
+      new Option(t("loadOrderAllPriorities"), "all"),
+      ...priorities.map((priority) => new Option(`${t("healthPriority")} ${priority}`, String(priority))),
+    );
+  }
+  el.loadOrderModal.classList.remove("hidden");
+  el.loadOrderModal.setAttribute("aria-hidden", "false");
+  refreshLoadOrderList();
+  el.loadOrderSearch?.focus();
+}
+
+function closeLoadOrderModal() {
+  if (!el.loadOrderModal || el.loadOrderModal.classList.contains("hidden")) return;
+  el.loadOrderModal.classList.add("hidden");
+  el.loadOrderModal.setAttribute("aria-hidden", "true");
+  loadOrderReturnFocus?.focus?.();
+  loadOrderReturnFocus = null;
 }
 
 
@@ -7419,16 +7629,12 @@ function renderPreview() {
   appendMeta(meta, t("tags"), localMetadata?.tags);
   const notes = buildPreviewNotes(item, localMetadata);
 
-  const protectedFolder = protectedFolderFor(item);
   const rule = customRuleFor(item);
-  if (protectedFolder) {
-    appendMeta(meta, t("organizationPlan"), t("protectedPackage").replace("{folder}", protectedFolder));
-  } else if (item.alreadyOrganized) {
-    appendMeta(meta, t("organizationPlan"), t("alreadyOrganized"));
-  } else if (rule && !outsidePackages) {
+  const reason = ineligibleReason(item);
+  if (rule && eligibleForPlan(item)) {
     appendMeta(meta, t("organizationPlan"), t("ruleSendsTo").replace("{rule}", rule.name || "—").replace("{destination}", rule.destination));
-  } else if (!outsidePackages && !eligibleForPlan(item)) {
-    appendMeta(meta, t("organizationPlan"), t("notEligible"));
+  } else if (reason) {
+    appendMeta(meta, t("organizationPlan"), reason);
   }
 
   const thumbWrap = document.createElement("button");
@@ -7549,14 +7755,14 @@ function createPackageRow(item) {
 
   const selection = document.createElement("label");
   selection.className = "package-check";
-  selection.title = item.alreadyOrganized
-    ? t("alreadyOrganized")
-    : eligibleForPlan(item) ? t("selected") : t("notEligible");
+  const eligible = eligibleForPlan(item);
+  selection.title = eligible ? t("selected") : (ineligibleReason(item) || t("notEligible"));
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.checked = state.selectedForPlan.has(item.id);
-  checkbox.disabled = !eligibleForPlan(item);
+  checkbox.disabled = !eligible;
+  checkbox.title = selection.title;
   checkbox.addEventListener("click", (event) => {
     event.stopPropagation();
     setPlanSelection(item, checkbox.checked, event.shiftKey);
@@ -8781,6 +8987,10 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (!el.loadOrderModal.classList.contains("hidden")) {
+    closeLoadOrderModal();
+    return;
+  }
   if (!el.duplicateDetailsModal.classList.contains("hidden")) {
     closeDuplicateDetails();
     return;
@@ -8837,7 +9047,6 @@ for (const button of el.toolsSubtabs) {
 el.toolsReadOnly.addEventListener("change", toggleReadOnly);
 el.toolsSaveProfile.addEventListener("click", saveActiveProfile);
 el.protectedFoldersManageBtn?.addEventListener("click", openProtectedFoldersModal);
-el.protectedFoldersCloseBtn?.addEventListener("click", closeProtectedFoldersModal);
 el.protectedFoldersCloseFooterBtn?.addEventListener("click", closeProtectedFoldersModal);
 el.protectedFoldersModal?.addEventListener("click", (event) => {
   if (event.target === el.protectedFoldersModal) closeProtectedFoldersModal();
@@ -8858,7 +9067,16 @@ for (const input of [el.ruleSubcategory, el.ruleDetected, el.ruleNameContains,
 }
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
 el.dashboardLoading?.addEventListener("toggle", () => renderHealthTools());
-el.toolsLoadOrder?.addEventListener("toggle", () => renderLoadOrderList());
+el.toolsLoadOrderBtn?.addEventListener("click", openLoadOrderModal);
+el.loadOrderCloseBtn?.addEventListener("click", closeLoadOrderModal);
+el.loadOrderCloseFooterBtn?.addEventListener("click", closeLoadOrderModal);
+el.loadOrderModal?.addEventListener("click", (event) => {
+  if (event.target === el.loadOrderModal) closeLoadOrderModal();
+});
+el.loadOrderSearch?.addEventListener("input", debounce(refreshLoadOrderList));
+el.loadOrderStatusFilter?.addEventListener("change", refreshLoadOrderList);
+el.loadOrderPriorityFilter?.addEventListener("change", refreshLoadOrderList);
+el.loadOrderList?.addEventListener("scroll", scheduleLoadOrderRows, { passive: true });
 el.toolsTechSearch.addEventListener("click", runTechnicalSearch);
 el.toolsExportTxt.addEventListener("click", () => exportTechnicalSelection("txt"));
 el.toolsExportCsv.addEventListener("click", () => exportTechnicalSelection("csv"));
