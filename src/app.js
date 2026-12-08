@@ -2,6 +2,10 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { BUILD_ID } from "./build-info.js";
+import {
+  buildProtectedFolderTree,
+  protectedFolderTreeStates,
+} from "./protected-tree.js";
 
 const I18N = {
   en: {
@@ -479,6 +483,22 @@ const I18N = {
     protectedFoldersManage: "Manage",
     protectedFoldersNone: "No folders protected yet",
     protectedFoldersMore: "+{count} more",
+    expandAll: "Expand all",
+    collapseAll: "Collapse all",
+    expandFolder: "Expand {folder}",
+    collapseFolder: "Collapse {folder}",
+    protectedTreeCount: "{count} packages",
+    protectedTreeCountOne: "1 package",
+    protectedTreeDirectCount: "{count} here",
+    protectedTreeInherited: "inherited",
+    protectedTreeByName: "by name",
+    protectedTreeNotInScan: "not in scan",
+    protectedTreeNoMatches: "No folders match your search.",
+    protectFolder: "Protect {folder} and everything inside it",
+    unprotectFolder: "Stop protecting {folder}",
+    protectedByAncestor: "Protected by {folder}. Uncheck that folder to remove this protection.",
+    protectedByName: "Protected by the name {name}, wherever it appears inside Mods.",
+    partiallyProtectedFolder: "Some folders inside are protected. Check to protect {folder} entirely.",
     protectedPackagesCount: "{count} packages protected",
     protectedPackagesCountOne: "1 package protected",
     emptyRules: "No custom rules yet.",
@@ -1208,6 +1228,22 @@ const I18N = {
     protectedFoldersManage: "Gerenciar",
     protectedFoldersNone: "Nenhuma pasta protegida ainda",
     protectedFoldersMore: "+{count} outras",
+    expandAll: "Expandir tudo",
+    collapseAll: "Recolher tudo",
+    expandFolder: "Expandir {folder}",
+    collapseFolder: "Recolher {folder}",
+    protectedTreeCount: "{count} pacotes",
+    protectedTreeCountOne: "1 pacote",
+    protectedTreeDirectCount: "{count} aqui",
+    protectedTreeInherited: "herdado",
+    protectedTreeByName: "por nome",
+    protectedTreeNotInScan: "fora da análise",
+    protectedTreeNoMatches: "Nenhuma pasta combina com a busca.",
+    protectFolder: "Proteger {folder} e tudo dentro dela",
+    unprotectFolder: "Parar de proteger {folder}",
+    protectedByAncestor: "Protegido por {folder}. Desmarque essa pasta para remover esta proteção.",
+    protectedByName: "Protegido pelo nome {name}, onde quer que apareça dentro de Mods.",
+    partiallyProtectedFolder: "Algumas pastas internas estão protegidas. Marque para proteger {folder} inteira.",
     protectedPackagesCount: "{count} pacotes protegidos",
     protectedPackagesCountOne: "1 pacote protegido",
     emptyRules: "Nenhuma regra personalizada ainda.",
@@ -1937,6 +1973,22 @@ const I18N = {
     protectedFoldersManage: "Gestionar",
     protectedFoldersNone: "Aún no hay carpetas protegidas",
     protectedFoldersMore: "+{count} más",
+    expandAll: "Expandir todo",
+    collapseAll: "Contraer todo",
+    expandFolder: "Expandir {folder}",
+    collapseFolder: "Contraer {folder}",
+    protectedTreeCount: "{count} paquetes",
+    protectedTreeCountOne: "1 paquete",
+    protectedTreeDirectCount: "{count} aquí",
+    protectedTreeInherited: "heredado",
+    protectedTreeByName: "por nombre",
+    protectedTreeNotInScan: "fuera del análisis",
+    protectedTreeNoMatches: "Ninguna carpeta coincide con la búsqueda.",
+    protectFolder: "Proteger {folder} y todo su contenido",
+    unprotectFolder: "Dejar de proteger {folder}",
+    protectedByAncestor: "Protegido por {folder}. Desmarca esa carpeta para quitar esta protección.",
+    protectedByName: "Protegido por el nombre {name}, dondequiera que aparezca dentro de Mods.",
+    partiallyProtectedFolder: "Algunas carpetas internas están protegidas. Marca para proteger {folder} por completo.",
     protectedPackagesCount: "{count} paquetes protegidos",
     protectedPackagesCountOne: "1 paquete protegido",
     emptyRules: "Aún no hay reglas personalizadas.",
@@ -2316,6 +2368,8 @@ const state = {
   healthReport: null,
   protectedDirectories: [],
   protectedSelectionAnchorPath: "",
+  protectedTreeExpanded: new Set(),
+  protectedTreeDefaultsFor: "",
   editingRuleId: "",
   pendingRuleItem: null,
   technicalResults: [],
@@ -2675,6 +2729,8 @@ const el = {
   toolsProtectedInput: document.querySelector("#tools-protected-input"),
   toolsAddProtected: document.querySelector("#tools-add-protected"),
   toolsProtectedList: document.querySelector("#tools-protected-list"),
+  toolsProtectedExpandAll: document.querySelector("#tools-protected-expand-all"),
+  toolsProtectedCollapseAll: document.querySelector("#tools-protected-collapse-all"),
   protectedFoldersSummary: document.querySelector("#protected-folders-summary"),
   protectedFoldersManageBtn: document.querySelector("#protected-folders-manage-btn"),
   protectedFoldersModal: document.querySelector("#protected-folders-modal"),
@@ -6217,6 +6273,11 @@ function openProtectedFoldersModal() {
   el.protectedFoldersModal.classList.remove("hidden");
   el.protectedFoldersModal.setAttribute("aria-hidden", "false");
   el.toolsProtectedSearch?.focus();
+  if (!state.protectedDirectories?.length) {
+    void loadProtectedDirectories().then(() => {
+      if (!el.protectedFoldersModal.classList.contains("hidden")) renderProfileTools();
+    });
+  }
 }
 
 function closeProtectedFoldersModal() {
@@ -6246,7 +6307,8 @@ function renderProfileTools() {
   renderProtectedChecklist(profile, disabled);
   renderProtectedFoldersSummary();
   for (const element of [el.toolsProtectedSearch, el.toolsProtectedInput,
-    el.toolsChooseProtected, el.toolsAddProtected]) {
+    el.toolsChooseProtected, el.toolsAddProtected,
+    el.toolsProtectedExpandAll, el.toolsProtectedCollapseAll]) {
     if (element) element.disabled = disabled || !profile;
   }
 
@@ -6351,122 +6413,216 @@ function protectedCountFor(folder) {
   }).length;
 }
 
-// Folders present in the scan that are worth offering to protect: the mod
-// subfolders under Packages, and any non-standard top-level folder.
-function protectedCandidates() {
-  const counts = new Map();
-  for (const item of state.items || []) {
-    const segments = relativeFolderPath(item.relativePath).split("\\");
-    segments.pop(); // drop the file name
-    if (!segments.length) continue;
-    const top = segments[0];
-    const isStandardTop = /^(packages|overrides)$/i.test(top);
-    const candidate = isStandardTop && segments.length >= 2
-      ? `${segments[0]}\\${segments[1]}`
-      : (!isStandardTop ? segments[0] : null);
-    if (!candidate) continue;
-    counts.set(candidate, (counts.get(candidate) || 0) + 1);
-  }
-  return counts;
-}
-
 function isProtectedFolder(profile, folder) {
   const target = folder.toLowerCase();
   return (profile?.protectedFolders || []).some((value) => value.toLowerCase() === target);
 }
 
-async function toggleProtectedFolder(profile, folder, on) {
-  if (!profile) return;
-  if (on) {
-    if (!isProtectedFolder(profile, folder)) profile.protectedFolders.push(folder);
-  } else {
-    profile.protectedFolders = profile.protectedFolders.filter(
-      (value) => value.toLowerCase() !== folder.toLowerCase()
-    );
+// Protected folders as a Revo-style checkbox tree: every folder in the
+// scan (plus the real directory inventory, so empty/sub folders show too),
+// existing protected entries, and recommended framework folders.
+function buildProtectedTree(profile) {
+  return buildProtectedFolderTree({
+    items: state.items,
+    directories: state.protectedDirectories,
+    entries: profile?.protectedFolders || [],
+    knownFrameworkFolders: KNOWN_FRAMEWORK_FOLDERS,
+  });
+}
+
+async function setProtectedTreeFolders(profile, changes) {
+  // changes: [{folder, on}] applied in one workspace save.
+  if (!profile || !changes.length) return;
+  for (const { folder, on } of changes) {
+    if (on) {
+      if (!isProtectedFolder(profile, folder)) profile.protectedFolders.push(folder);
+    } else {
+      profile.protectedFolders = profile.protectedFolders.filter(
+        (value) => value.toLowerCase() !== folder.toLowerCase()
+      );
+    }
   }
   await persistWorkspaceStore();
 }
 
-// Protected folders as a checklist: known frameworks first, then protected
-// entries, then the rest of the folders found in the scan.
 function renderProtectedChecklist(profile, disabled) {
-  const protectedScrollTop = el.toolsProtectedList.scrollTop;
-  el.toolsProtectedList.innerHTML = "";
-  const counts = protectedCandidates();
-  const entries = new Map(); // folder -> {count, protected, recommended}
-  const add = (folder, count) => {
-    const key = folder;
-    const existing = entries.get(key) || { count: 0, protected: false, recommended: false };
-    existing.count = count ?? existing.count;
-    existing.protected = isProtectedFolder(profile, folder);
-    existing.recommended = KNOWN_FRAMEWORK_FOLDERS.includes(folder.split("\\").pop().toLowerCase());
-    entries.set(key, existing);
-  };
-  for (const [folder, count] of counts) add(folder, count);
-  for (const folder of profile?.protectedFolders || []) {
-    if (!entries.has(folder)) add(folder, protectedCountFor(folder));
-  }
-  const query = (el.toolsProtectedSearch?.value || "").trim().toLowerCase();
-  const rows = [...entries.entries()]
-    .filter(([folder, info]) => info.protected || !query || folder.toLowerCase().includes(query))
-    .sort((a, b) =>
-      Number(b[1].recommended) - Number(a[1].recommended) ||
-      Number(b[1].protected) - Number(a[1].protected) ||
-      b[1].count - a[1].count ||
-      a[0].localeCompare(b[0])
-    );
+  const container = el.toolsProtectedList;
+  const scrollTop = container.scrollTop;
+  const active = document.activeElement;
+  const focusKey = active && container.contains(active)
+    ? active.dataset.protectedTreeFocus || ""
+    : "";
+  const { roots } = buildProtectedTree(profile);
+  const states = protectedFolderTreeStates(profile?.protectedFolders || [], roots);
 
-  for (const [folder, info] of rows) {
-    const label = document.createElement("label");
-    label.className = "tools-list-item protected-item tool-check";
+  // Default: top-level folders expanded so subfolders are visible at once.
+  if (state.protectedTreeDefaultsFor !== state.folder) {
+    state.protectedTreeDefaultsFor = state.folder;
+    state.protectedTreeExpanded = new Set(roots.map((node) => node.key));
+  }
+
+  const query = (el.toolsProtectedSearch?.value || "").trim().toLowerCase();
+  let visibleKeys = null;
+  if (query) {
+    visibleKeys = new Set();
+    const visit = (node, ancestorMatched) => {
+      const matched = ancestorMatched
+        || node.path.toLowerCase().includes(query)
+        || node.name.toLowerCase().includes(query);
+      let descendantMatched = false;
+      for (const child of node.children) {
+        if (visit(child, matched)) descendantMatched = true;
+      }
+      if (matched || descendantMatched) visibleKeys.add(node.key);
+      return matched || descendantMatched;
+    };
+    for (const root of roots) visit(root, false);
+  }
+  const isExpanded = (node) => query
+    ? visibleKeys.has(node.key)
+    : state.protectedTreeExpanded.has(node.key);
+
+  const visible = [];
+  const collect = (node) => {
+    if (visibleKeys && !visibleKeys.has(node.key)) return;
+    visible.push(node);
+    if (isExpanded(node)) {
+      for (const child of node.children) collect(child);
+    }
+  };
+  for (const root of roots) collect(root);
+
+  container.innerHTML = "";
+  container.setAttribute("aria-label", t("protectedFoldersTitle"));
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "protected-tree-empty";
+    empty.textContent = query ? t("protectedTreeNoMatches") : t("protectedChecklistEmpty");
+    container.appendChild(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const node of visible) {
+    const nodeState = states.get(node.key);
+    const hasChildren = node.children.length > 0;
+    const expanded = hasChildren && isExpanded(node);
+    const row = document.createElement("div");
+    row.className = "protected-tree-row";
+    row.setAttribute("role", "treeitem");
+    row.setAttribute("aria-level", String(node.depth + 1));
+    if (hasChildren) row.setAttribute("aria-expanded", String(expanded));
+    row.setAttribute("aria-checked",
+      nodeState.indeterminate ? "mixed" : String(nodeState.checked));
+    row.style.setProperty("--protected-tree-depth", String(node.depth));
+    row.title = node.path;
+
+    const indent = document.createElement("span");
+    indent.className = "protected-tree-indent";
+    indent.setAttribute("aria-hidden", "true");
+
+    const chevron = document.createElement("button");
+    chevron.type = "button";
+    chevron.className = "protected-tree-chevron";
+    chevron.disabled = !hasChildren;
+    chevron.dataset.protectedTreeFocus = `chevron:${node.key}`;
+    chevron.setAttribute("aria-expanded", String(expanded));
+    chevron.setAttribute("aria-label", t(expanded ? "collapseFolder" : "expandFolder")
+      .replace("{folder}", node.path));
+    chevron.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+    chevron.addEventListener("click", () => {
+      if (state.protectedTreeExpanded.has(node.key)) {
+        state.protectedTreeExpanded.delete(node.key);
+      } else {
+        state.protectedTreeExpanded.add(node.key);
+      }
+      renderProtectedChecklist(profile, disabled);
+    });
+
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = info.protected;
-    checkbox.disabled = disabled || !profile;
+    checkbox.checked = nodeState.checked;
+    checkbox.indeterminate = nodeState.indeterminate;
+    if (nodeState.indeterminate) checkbox.setAttribute("aria-checked", "mixed");
+    checkbox.disabled = disabled || !profile || !nodeState.editable;
+    checkbox.dataset.protectedTreeFocus = `check:${node.key}`;
+    const title = nodeState.ancestorEntry
+      ? t("protectedByAncestor").replace("{folder}", nodeState.ancestorEntry.raw)
+      : nodeState.nameEntry
+        ? t("protectedByName").replace("{name}", nodeState.nameEntry.raw)
+        : nodeState.indeterminate
+          ? t("partiallyProtectedFolder").replace("{folder}", node.path)
+          : t(nodeState.checked ? "unprotectFolder" : "protectFolder")
+            .replace("{folder}", node.path);
+    checkbox.title = title;
+    checkbox.setAttribute("aria-label", title);
     checkbox.addEventListener("click", async (event) => {
-      // Same selection model as the other lists: a plain or Ctrl+click
-      // toggles one folder, Shift+click applies the same protected state
-      // to the visible range between the anchor and this folder.
+      const on = checkbox.checked;
       const anchorIndex = event.shiftKey
-        ? rows.findIndex(([candidate]) => candidate === state.protectedSelectionAnchorPath)
+        ? visible.findIndex((candidate) => candidate.key === state.protectedSelectionAnchorPath)
         : -1;
       if (anchorIndex < 0) {
-        state.protectedSelectionAnchorPath = folder;
-        await toggleProtectedFolder(profile, folder, checkbox.checked);
+        state.protectedSelectionAnchorPath = node.key;
+        await setProtectedTreeFolders(profile, [{ folder: node.path, on }]);
         return;
       }
-      const targetIndex = rows.findIndex(([candidate]) => candidate === folder);
+      const targetIndex = visible.findIndex((candidate) => candidate.key === node.key);
       const start = Math.min(anchorIndex, targetIndex);
       const end = Math.max(anchorIndex, targetIndex);
-      for (let index = start; index <= end; index += 1) {
-        const candidate = rows[index][0];
-        if (checkbox.checked) {
-          if (!isProtectedFolder(profile, candidate)) profile.protectedFolders.push(candidate);
-        } else {
-          profile.protectedFolders = profile.protectedFolders.filter(
-            (value) => value.toLowerCase() !== candidate.toLowerCase()
-          );
-        }
-      }
-      await persistWorkspaceStore();
+      const changes = visible.slice(start, end + 1)
+        .filter((candidate) => states.get(candidate.key)?.editable)
+        .map((candidate) => ({ folder: candidate.path, on }));
+      await setProtectedTreeFolders(profile, changes);
     });
-    const text = document.createElement("span");
-    text.className = "protected-item-text";
-    const name = document.createElement("strong");
-    name.textContent = folder;
-    const detail = document.createElement("small");
-    detail.textContent = state.items?.length ? t("protectedCount").replace("{count}", String(info.count)) : "";
-    text.append(name, detail);
-    label.append(checkbox, text);
-    if (info.recommended) {
+
+    const icon = document.createElement("i");
+    icon.className = `fa-${expanded ? "solid" : "regular"} fa-folder${expanded ? "-open" : ""} protected-tree-folder-icon`;
+    icon.setAttribute("aria-hidden", "true");
+
+    const name = document.createElement("span");
+    name.className = "protected-tree-name";
+    name.textContent = node.name;
+
+    row.append(indent, chevron, checkbox, icon, name);
+    if (node.recommended) {
       const tag = document.createElement("em");
-      tag.className = "protected-recommended";
+      tag.className = "protected-tree-tag recommended";
       tag.textContent = t("recommended");
-      label.appendChild(tag);
+      row.appendChild(tag);
     }
-    el.toolsProtectedList.appendChild(label);
+    if (node.nameOnly) {
+      const tag = document.createElement("em");
+      tag.className = "protected-tree-tag";
+      tag.textContent = t("protectedTreeByName");
+      row.appendChild(tag);
+    } else if (nodeState.inherited) {
+      const tag = document.createElement("em");
+      tag.className = "protected-tree-tag";
+      tag.textContent = t("protectedTreeInherited");
+      row.appendChild(tag);
+    }
+    if (node.synthetic && !node.inScan && !node.nameOnly) {
+      const tag = document.createElement("em");
+      tag.className = "protected-tree-tag";
+      tag.textContent = t("protectedTreeNotInScan");
+      row.appendChild(tag);
+    }
+    const count = document.createElement("span");
+    count.className = "protected-tree-count";
+    const total = node.subtreeCount === 1
+      ? t("protectedTreeCountOne")
+      : t("protectedTreeCount").replace("{count}", String(node.subtreeCount));
+    count.textContent = node.directCount && node.directCount !== node.subtreeCount
+      ? `${total} · ${t("protectedTreeDirectCount").replace("{count}", String(node.directCount))}`
+      : total;
+    row.appendChild(count);
+    fragment.appendChild(row);
   }
-  el.toolsProtectedList.scrollTop = protectedScrollTop;
+  container.appendChild(fragment);
+  container.scrollTop = scrollTop;
+  if (focusKey) {
+    container.querySelector(`[data-protected-tree-focus="${CSS.escape(focusKey)}"]`)?.focus();
+  }
 }
 
 function healthCoverageSorted(report) {
@@ -9103,6 +9259,8 @@ async function chooseFolder() {
   state.managerSelectionAnchorId = "";
   state.protectedDirectories = [];
   state.protectedSelectionAnchorPath = "";
+  state.protectedTreeExpanded = new Set();
+  state.protectedTreeDefaultsFor = "";
   state.error = "";
   state.planError = "";
   state.notice = "";
@@ -10432,6 +10590,17 @@ el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
 el.reviewDetailsCancel?.addEventListener("click", closeReviewDetails);
 el.reviewDetailsOrganize?.addEventListener("click", organizeReviewItem);
 el.toolsProtectedSearch?.addEventListener("input", () => renderProfileTools());
+el.toolsProtectedExpandAll?.addEventListener("click", () => {
+  const { nodes } = buildProtectedTree(activeWorkspaceProfile());
+  state.protectedTreeExpanded = new Set(
+    [...nodes.values()].filter((node) => node.children.length).map((node) => node.key)
+  );
+  renderProtectedChecklist(activeWorkspaceProfile(), !state.folder || state.toolsBusy);
+});
+el.toolsProtectedCollapseAll?.addEventListener("click", () => {
+  state.protectedTreeExpanded = new Set();
+  renderProtectedChecklist(activeWorkspaceProfile(), !state.folder || state.toolsBusy);
+});
 el.ruleFromPackageCancel?.addEventListener("click", closeRuleFromPackage);
 el.ruleFromPackageCreate?.addEventListener("click", createRuleFromPackage);
 
@@ -10679,13 +10848,13 @@ async function organizeReviewItem() {
   // "" (final) → just the version; "Beta N" → pre-release channel; any
   // other value is a test-build commit id injected by a workflow.
   const label = !BUILD_ID ? version
-    : /^Beta\s+\d+$/i.test(BUILD_ID) ? `${version} ${BUILD_ID}`
+    : /^Beta\s+\d+$/i.test(BUILD_ID) ? `${version} | ${BUILD_ID.toUpperCase()}`
     : `${version} · build ${BUILD_ID}`;
   const title = document.querySelector(".winui-window-title");
   if (title) title.textContent = `Veiga's S3CC Manager ${label}`;
   const badge = document.querySelector("#build-id");
   if (badge) {
     badge.textContent = label;
-    badge.title = /^Beta\s+\d+$/i.test(BUILD_ID) ? `${BUILD_ID} pre-release build` : BUILD_ID ? `Build ${BUILD_ID}` : "Final release build";
+    badge.title = /^Beta\s+\d+$/i.test(BUILD_ID) ? `${BUILD_ID.toUpperCase()} pre-release build` : BUILD_ID ? `Build ${BUILD_ID}` : "Final release build";
   }
 })();

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Veiga's S3CC Manager V1.0.0 Beta 3</title>
+    <title>Veiga's S3CC Manager V1.0.0 | BETA 3</title>
     <link rel="stylesheet" href="./src/style.css" />
     <link rel="stylesheet" href="./src/winui.css" />
     <link rel="stylesheet" href="./src/ui/fluent/tokens.css" />
@@ -21,7 +21,7 @@
       <header class="winui-titlebar" data-tauri-drag-region>
         <div class="winui-titlebar-identity" data-tauri-drag-region>
           <img class="winui-app-icon" src="/manager-icon.png" alt="" aria-hidden="true" />
-          <span class="winui-window-title" data-tauri-drag-region>Veiga's S3CC Manager V1.0.0 Beta 3</span>
+          <span class="winui-window-title" data-tauri-drag-region>Veiga's S3CC Manager V1.0.0 | BETA 3</span>
         </div>
         <div class="winui-caption-buttons" aria-label="Window controls">
           <button id="titlebar-minimize" type="button" aria-label="Minimize" title="Minimize"><svg class="winui-caption-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 9.5H9.5"/></svg></button>
@@ -119,7 +119,7 @@
                 </a>
               </li>
             </ul>
-            <span id="build-id" class="build-id">V1.0.0 Beta 3</span>
+            <span id="build-id" class="build-id">V1.0.0 | BETA 3</span>
           </footer>
         </aside>
         <section class="content right-panel card">
@@ -453,18 +453,21 @@
             </div>
             <p id="tools-panel-help" class="tools-panel-help" aria-live="polite"></p>
 
-            <div id="tools-profiles" class="tools-panel">
-              <div class="tools-grid two">
-                <section class="tools-card">
-                  <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
-                  <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
-                  <details class="tools-advanced">
+            <div id="tools-profiles" class="tools-panel tools-organization-panel">
+                <section class="tools-card workspace-settings-strip">
+                  <div class="workspace-settings-main">
+                    <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
+                    <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
+                  </div>
+                  <details class="tools-advanced workspace-settings-advanced">
                     <summary data-i18n="advancedOptions">Advanced options</summary>
-                    <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
-                    <div class="tool-actions"><button id="tools-save-profile" class="primary-btn" type="button" data-i18n="saveSettings">Save</button></div>
+                    <div class="workspace-advanced-fields">
+                      <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
+                      <div class="tool-actions"><button id="tools-save-profile" class="primary-btn" type="button" data-i18n="saveSettings">Save</button></div>
+                    </div>
                   </details>
                 </section>
-                <section class="tools-card">
+                <section class="tools-card custom-rules-card">
                   <h3 data-i18n="customRules">Custom Rules</h3>
                   <p class="tools-card-note" data-i18n="customRulesHint">Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination.</p>
                   <div class="tools-rule-form">
@@ -479,7 +482,6 @@
                   </div>
                   <div id="tools-rules-list" class="tools-list" data-i18n-empty="emptyRules"></div>
                 </section>
-              </div>
               <section id="cache-panel" class="tools-card analysis-cache-card">
                 <div class="sidebar-utility-header">
                   <strong data-i18n="cacheTitle">Analysis Cache</strong>
@@ -1049,8 +1051,12 @@
           </div>
         </header>
         <div class="protected-folders-modal-body">
-          <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
-          <div id="tools-protected-list" class="tools-list protected-checklist" data-i18n-empty="protectedChecklistEmpty"></div>
+          <div class="protected-tree-toolbar">
+            <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
+            <button id="tools-protected-expand-all" class="secondary-btn compact-btn" type="button" data-i18n="expandAll">Expand all</button>
+            <button id="tools-protected-collapse-all" class="secondary-btn compact-btn" type="button" data-i18n="collapseAll">Collapse all</button>
+          </div>
+          <div id="tools-protected-list" class="tools-list protected-checklist protected-tree" role="tree" data-i18n-empty="protectedChecklistEmpty"></div>
           <details class="tools-advanced tools-protected-manual">
             <summary data-i18n="addByName">Add by name</summary>
             <p class="tools-card-note" data-i18n="protectedManualHint">Type a folder name to protect it anywhere inside Mods, even if it is not in the list.</p>

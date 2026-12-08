@@ -621,36 +621,6 @@ html[data-theme-choice] body.release-v1 .protected-folders-modal .tools-card-not
   color:var(--winui-text-secondary);
   font:400 12px/16px var(--fluent-body-font);
 }
-html[data-theme-choice] body.release-v1 .protected-checklist {
-  max-height:220px;
-  overflow:auto;
-  gap:2px;
-  padding-right:2px;
-}
-html[data-theme-choice] body.release-v1 .protected-item {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  cursor:pointer;
-}
-html[data-theme-choice] body.release-v1 .protected-item .protected-item-text {
-  display:flex;
-  flex-direction:column;
-  gap:1px;
-  min-width:0;
-  flex:1 1 auto;
-}
-html[data-theme-choice] body.release-v1 .protected-item .protected-item-text strong { font-weight:400; overflow-wrap:anywhere; }
-html[data-theme-choice] body.release-v1 .protected-item .protected-item-text small { color:var(--winui-text-tertiary); font-size:12px; }
-html[data-theme-choice] body.release-v1 .protected-recommended {
-  flex:0 0 auto;
-  padding:1px 8px;
-  border-radius:999px;
-  background:var(--accent-low, color-mix(in srgb, var(--accent) 15%, transparent));
-  color:var(--accent);
-  font:600 11px/16px var(--fluent-body-font);
-  font-style:normal;
-}
 html[data-theme-choice] body.release-v1 .tools-protected-manual { margin-top:4px; }
 html[data-theme-choice] body.release-v1 .preview-make-rule { align-self:flex-end; }
 
@@ -922,5 +892,213 @@ html[data-theme-choice] body.release-v1 .load-order-footer { flex:0 0 auto; }
   html[data-theme-choice] body.release-v1 .health-empty-folder-remove {
     justify-self:start;
     margin-top:6px;
+  }
+}
+
+/* Tools > Organization: compact workspace strip, then full-width cards. */
+html[data-theme-choice] body.release-v1 .tools-organization-panel:not(.hidden) {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+html[data-theme-choice] body.release-v1 .workspace-settings-strip {
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 18px;
+  padding:12px 16px;
+}
+html[data-theme-choice] body.release-v1 .workspace-settings-main {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 18px;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .workspace-settings-advanced {
+  flex:1 1 340px;
+  min-width:min(340px,100%);
+  margin-left:auto;
+  border-top:0;
+  padding-top:0;
+}
+html[data-theme-choice] body.release-v1 .workspace-settings-advanced > summary {
+  width:max-content;
+  max-width:100%;
+}
+html[data-theme-choice] body.release-v1 .workspace-settings-advanced[open] {
+  display:block;
+}
+html[data-theme-choice] body.release-v1 .workspace-advanced-fields {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:8px;
+  margin-top:8px;
+}
+html[data-theme-choice] body.release-v1 .workspace-advanced-fields > label {
+  flex:1 1 220px;
+  min-width:min(220px,100%);
+}
+html[data-theme-choice] body.release-v1 .workspace-advanced-fields .tool-actions {
+  flex:0 0 auto;
+}
+html[data-theme-choice] body.release-v1 .custom-rules-card,
+html[data-theme-choice] body.release-v1 .tools-organization-panel .analysis-cache-card {
+  width:100%;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .tools-organization-panel .analysis-cache-card {
+  margin-top:0;
+}
+@media (max-width:700px) {
+  html[data-theme-choice] body.release-v1 .workspace-settings-strip,
+  html[data-theme-choice] body.release-v1 .workspace-settings-main {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  html[data-theme-choice] body.release-v1 .workspace-settings-advanced {
+    flex-basis:auto;
+    width:100%;
+    margin-left:0;
+  }
+}
+
+/* Protected folders: Revo-style checkbox tree. */
+html[data-theme-choice] body.release-v1 .protected-folders-modal {
+  width:min(700px,94vw);
+}
+html[data-theme-choice] body.release-v1 .protected-tree-toolbar {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-toolbar .text-input {
+  flex:1 1 auto;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-toolbar button {
+  flex:0 0 auto;
+  width:auto;
+}
+html[data-theme-choice] body.release-v1 .protected-tree {
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  max-height:min(48vh,440px);
+  overflow:auto;
+  padding:4px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-control-fill);
+  scrollbar-gutter:stable;
+  overscroll-behavior:contain;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-row {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:32px;
+  padding:2px 8px 2px 2px;
+  border-radius:var(--fluent-radius-control);
+  color:var(--winui-text-primary);
+  font:400 13px/18px var(--fluent-body-font);
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-row:hover {
+  background:var(--winui-control-fill-hover);
+}
+html[data-theme-choice] body.release-v1 .protected-tree-indent {
+  flex:0 0 calc(var(--protected-tree-depth,0) * 18px);
+  align-self:stretch;
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent 8px,
+    var(--winui-divider) 8px,
+    var(--winui-divider) 9px,
+    transparent 9px,
+    transparent 18px
+  );
+}
+html[data-theme-choice] body.release-v1 .protected-tree-chevron {
+  flex:0 0 24px;
+  width:24px;
+  height:24px;
+  min-height:24px;
+  display:inline-grid;
+  place-items:center;
+  padding:0;
+  border:0;
+  border-radius:4px;
+  background:transparent;
+  color:var(--winui-text-secondary);
+  cursor:pointer;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-chevron:hover:not(:disabled) {
+  background:var(--winui-control-fill-hover);
+  color:var(--winui-text-primary);
+}
+html[data-theme-choice] body.release-v1 .protected-tree-chevron:disabled {
+  cursor:default;
+  opacity:.35;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-chevron i {
+  font-size:10px;
+  transition:transform 100ms ease;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-row[aria-expanded="true"] .protected-tree-chevron i {
+  transform:rotate(90deg);
+}
+html[data-theme-choice] body.release-v1 .protected-tree-row > input[type="checkbox"] {
+  flex:0 0 auto;
+  margin:0;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-folder-icon {
+  flex:0 0 auto;
+  color:var(--winui-text-secondary);
+  font-size:13px;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-name {
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-count {
+  flex:0 0 auto;
+  margin-left:auto;
+  color:var(--winui-text-tertiary);
+  font-size:12px;
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-tag {
+  flex:0 0 auto;
+  padding:1px 8px;
+  border-radius:999px;
+  background:var(--winui-control-fill-hover);
+  color:var(--winui-text-secondary);
+  font:600 11px/16px var(--fluent-body-font);
+  font-style:normal;
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .protected-tree-tag.recommended {
+  background:var(--accent-low, color-mix(in srgb, var(--accent) 15%, transparent));
+  color:var(--accent);
+}
+html[data-theme-choice] body.release-v1 .protected-tree-empty {
+  padding:10px 12px;
+  color:var(--winui-text-tertiary);
+  font:400 13px/19px var(--fluent-body-font);
+}
+@media (max-width:620px) {
+  html[data-theme-choice] body.release-v1 .protected-tree-toolbar {
+    flex-wrap:wrap;
+  }
+  html[data-theme-choice] body.release-v1 .protected-tree-toolbar .text-input {
+    flex-basis:100%;
+  }
+  html[data-theme-choice] body.release-v1 .protected-tree-count {
+    display:none;
   }
 }
