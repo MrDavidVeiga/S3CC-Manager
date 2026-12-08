@@ -1195,7 +1195,17 @@ fn apply_named_mod_companions(items: &mut [ScanPackageItem]) {
 
 fn apply_manual_classifications(root: &Path, items: &mut [ScanPackageItem]) {
     let workspace = load_workspace_for_root(root);
-    if workspace.manual_classifications.is_empty() {
+    apply_manual_classification_map(items, &workspace.manual_classifications);
+}
+
+fn apply_manual_classification_map(
+    items: &mut [ScanPackageItem],
+    manual_classifications: &std::collections::BTreeMap<
+        String,
+        crate::workspace::ManualClassification,
+    >,
+) {
+    if manual_classifications.is_empty() {
         return;
     }
 
@@ -1212,10 +1222,13 @@ fn apply_manual_classifications(root: &Path, items: &mut [ScanPackageItem]) {
         let Ok((hash, _)) = sha256_file(&path) else {
             continue;
         };
-        let Some(manual) = workspace.manual_classifications.get(&hash) else {
+        let Some(manual) = manual_classifications.get(&hash) else {
             continue;
         };
         let mut parts = split_destination(&manual.destination);
+        if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("Packages")) {
+            parts.remove(0);
+        }
         if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("CAS")) {
             parts.remove(0);
         }
@@ -2132,6 +2145,85 @@ mod tests {
         item.classification_confidence = "low".into();
         item.status = "unknown".into();
         assert!(may_reclassify_as_companion(&item));
+    }
+
+    #[test]
+    fn manual_classification_applies_except_invalid_and_high_confidence() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("s3cc-manual-scan-{nonce}"));
+        fs::create_dir_all(&root).unwrap();
+        let make_item = |name: &str, status: &str, confidence: &str| {
+            let path = root.join(name);
+            fs::write(&path, name.as_bytes()).unwrap();
+            ScanPackageItem {
+                id: path.to_string_lossy().to_string(),
+                name: name.into(),
+                path: path.to_string_lossy().to_string(),
+                relative_path: name.into(),
+                file_size: name.len() as u64,
+                modified_ms: None,
+                resource_count: 0,
+                catalog_resource_count: 0,
+                resource_types: Vec::new(),
+                instances: Vec::new(),
+                scripted: false,
+                content_source: String::new(),
+                source_confidence: None,
+                status: status.into(),
+                classification_confidence: confidence.into(),
+                creator: None,
+                mod_name: None,
+                gameplay_category: None,
+                detected_from: Vec::new(),
+                category: Some("Unknown".into()),
+                sub_category: None,
+                gender: None,
+                age: None,
+                species: None,
+                usage_categories: Vec::new(),
+                destination_parts: Vec::new(),
+                destination_path: None,
+                already_organized: false,
+                candidate_destinations: Vec::new(),
+                classifications: Vec::new(),
+                classification_reason: None,
+                warnings: Vec::new(),
+            }
+        };
+        let mut items = vec![
+            make_item("mixed.package", "mixed", "medium"),
+            make_item("review.package", "needs_review", "medium"),
+            make_item("unknown.package", "unknown", "low"),
+            make_item("medium.package", "classified", "medium"),
+            make_item("invalid.package", "invalid", "low"),
+            make_item("high.package", "classified", "high"),
+        ];
+        let mut manual = std::collections::BTreeMap::new();
+        for item in &items {
+            let (hash, _) = sha256_file(Path::new(&item.path)).unwrap();
+            manual.insert(
+                hash.clone(),
+                crate::workspace::ManualClassification {
+                    sha256: hash,
+                    last_path: item.relative_path.clone(),
+                    destination: r"Packages\CAS\Hair\Female".into(),
+                    updated_at: String::new(),
+                },
+            );
+        }
+        apply_manual_classification_map(&mut items, &manual);
+        for item in &items[..4] {
+            assert_eq!(item.status, "classified", "{}", item.name);
+            assert_eq!(item.classification_confidence, "manual", "{}", item.name);
+            assert_eq!(item.destination_path.as_deref(), Some(r"Hair\Female"));
+        }
+        assert_eq!(items[4].status, "invalid");
+        assert_eq!(items[5].classification_confidence, "high");
+        assert!(items[5].destination_path.is_none());
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

@@ -103,6 +103,7 @@ pub fn run() {
             workspace::set_read_only,
             workspace::set_package_metadata,
             workspace::set_manual_classification,
+            workspace::set_manual_classifications,
             snapshots::create_snapshot,
             snapshots::list_snapshots,
             snapshots::compare_snapshot_to_current,
@@ -126,7 +127,9 @@ pub fn run() {
             quarantine::recover_quarantine,
             quarantine::delete_quarantine_history_record,
             planner::build_organization_plan,
+            planner::build_manual_organization_plan,
             executor::execute_organization,
+            executor::execute_manual_organization,
             restore::preview_restore,
             restore::execute_restore
         ])

@@ -202,7 +202,7 @@ const I18N = {
     whySummaryUnknown: "The scan checked {checked}, but found no reliable category evidence.",
     whySummaryInvalid: "This package could not be read reliably enough to classify it. The scan checked {checked}.",
     whyCandidates: "Possible destinations: {destinations}",
-    whyNextReview: "Choose a destination in Manual Review or create a rule if this pattern repeats.",
+    whyNextReview: "Categorize it manually in the Organizer or create a rule if this pattern repeats.",
     whyNextInvalid: "Check the file outside the Manager or leave it out of automatic organization.",
     whyCheckedResources: "{count} resources",
     whyCheckedNothing: "the package contents",
@@ -258,6 +258,35 @@ const I18N = {
     clearManualReview: "Clear Review",
     manualReviewHint: "Use a folder such as Sliders\\Face or Gameplay\\Other. The decision is stored by SHA-256 and never changes the package.",
     manualReviewSaved: "Manual review saved",
+    needsCategorization: "Needs categorization",
+    needsCategorizationSummary: "{count} package(s) can be categorized manually here.",
+    categorizationBlockedSummary: "{count} excluded from this queue (already organized, invalid, outside Packages, protected, or covered by a rule).",
+    categorizeSelected: "Organize selected manually ({count})",
+    categorizePackage: "Organize manually",
+    selectForCategorization: "Select for manual categorization",
+    manualCategorization: "Manual organization",
+    manualCategorizationHint: "Choose an existing destination or type a new relative folder to create it under Packages. Selected packages will be moved there after confirmation.",
+    destinationSearch: "Search or type a destination, e.g. Hair\\Female",
+    destinationSuggestions: "Suggestions from this package",
+    destinationChoices: "Existing destinations",
+    finalDestination: "Final destination: {destination}",
+    finalDestinationHint: "The organization plan may compact folder depth if Resource.cfg requires it.",
+    applyCategorization: "Review manual move",
+    clearManualCategorization: "Clear manual categorization",
+    categorizationReadOnly: "Read-only mode: manual categorization cannot be saved.",
+    categorizationRulePrecedence: "A custom rule covers at least one selected package and takes precedence over manual categorization.",
+    categorizationInvalidDestination: "Use a relative folder inside Packages without drive, leading slash, .. or invalid Windows characters.",
+    categorizationSaved: "Moved {count} package(s) manually.",
+    categorizationCleared: "Manual categorization cleared for {count} package(s).",
+    categorizationFailures: "{count} package(s) could not be updated: {details}",
+    manualBadge: "Manual",
+    createNewFolderHint: "Type a new relative path to create a new folder under Packages.",
+    newFolderWillBeCreated: "New folder will be created: {destination}",
+    manualMoveConfirmSummary: "{ready} ready to move · {already} already there · {collisions} collision(s) · {blocked} blocked. Destination: {destination}.",
+    manualMoveProtected: "After a successful move, the exact destination folder will be added to protected folders.",
+    manualMoveProtectedDone: "Destination folder protected: {folders}.",
+    confirmManualMove: "Move selected packages",
+    manualMoveNoReady: "No selected package can be moved to this destination.",
     clearSelection: "Clear Selection",
     navigationFailed: "Could not open location",
     savedIntentionalOverride: "Saved Intentional Override",
@@ -903,7 +932,7 @@ const I18N = {
     whySummaryUnknown: "A análise verificou {checked}, mas não encontrou evidência confiável de categoria.",
     whySummaryInvalid: "Não foi possível ler este pacote com confiabilidade suficiente para classificá-lo. A análise verificou {checked}.",
     whyCandidates: "Destinos possíveis: {destinations}",
-    whyNextReview: "Escolha um destino na Revisão Manual ou crie uma regra se esse padrão se repetir.",
+    whyNextReview: "Categorize manualmente no Organizer ou crie uma regra se esse padrão se repetir.",
     whyNextInvalid: "Verifique o arquivo fora do Manager ou deixe-o fora da organização automática.",
     whyCheckedResources: "{count} resources",
     whyCheckedNothing: "o conteúdo do pacote",
@@ -959,6 +988,35 @@ const I18N = {
     clearManualReview: "Limpar Revisão",
     manualReviewHint: "Use uma pasta como Sliders\\Rosto ou Jogabilidade\\Outros. A decisão é salva pelo SHA-256 e nunca altera o package.",
     manualReviewSaved: "Revisão manual salva",
+    needsCategorization: "Precisa de categorização",
+    needsCategorizationSummary: "{count} package(s) podem ser categorizados manualmente aqui.",
+    categorizationBlockedSummary: "{count} fora desta fila (já organizados, inválidos, fora de Packages, protegidos ou cobertos por regra).",
+    categorizeSelected: "Organizar selecionados manualmente ({count})",
+    categorizePackage: "Organizar manualmente",
+    selectForCategorization: "Selecionar para categorização manual",
+    manualCategorization: "Organização manual",
+    manualCategorizationHint: "Escolha um destino existente ou digite uma nova pasta relativa para criá-la dentro de Packages. Os packages selecionados serão movidos para lá após a confirmação.",
+    destinationSearch: "Busque ou digite um destino, ex.: Cabelos\\Feminino",
+    destinationSuggestions: "Sugestões deste package",
+    destinationChoices: "Destinos existentes",
+    finalDestination: "Destino final: {destination}",
+    finalDestinationHint: "O plano de organização pode compactar a profundidade se o Resource.cfg exigir.",
+    applyCategorization: "Revisar movimentação manual",
+    clearManualCategorization: "Limpar categorização manual",
+    categorizationReadOnly: "Modo somente leitura: a categorização manual não pode ser salva.",
+    categorizationRulePrecedence: "Uma regra personalizada cobre pelo menos um package selecionado e tem precedência sobre a categorização manual.",
+    categorizationInvalidDestination: "Use uma pasta relativa dentro de Packages, sem unidade, barra inicial, .. ou caracteres inválidos do Windows.",
+    categorizationSaved: "{count} package(s) movidos manualmente.",
+    categorizationCleared: "Categorização manual limpa de {count} package(s).",
+    categorizationFailures: "{count} package(s) não puderam ser atualizados: {details}",
+    manualBadge: "Manual",
+    createNewFolderHint: "Digite um novo caminho relativo para criar uma nova pasta dentro de Packages.",
+    newFolderWillBeCreated: "Nova pasta será criada: {destination}",
+    manualMoveConfirmSummary: "{ready} prontos para mover · {already} já estão lá · {collisions} colisão(ões) · {blocked} bloqueados. Destino: {destination}.",
+    manualMoveProtected: "Após mover com sucesso, a pasta exata de destino será adicionada às pastas protegidas.",
+    manualMoveProtectedDone: "Pasta de destino protegida: {folders}.",
+    confirmManualMove: "Mover packages selecionados",
+    manualMoveNoReady: "Nenhum package selecionado pode ser movido para este destino.",
     clearSelection: "Limpar Seleção",
     navigationFailed: "Não foi possível abrir a localização",
     savedIntentionalOverride: "Override Intencional Salvo",
@@ -1604,7 +1662,7 @@ const I18N = {
     whySummaryUnknown: "El análisis comprobó {checked}, pero no encontró evidencia fiable de categoría.",
     whySummaryInvalid: "Este paquete no se pudo leer con suficiente fiabilidad para clasificarlo. El análisis comprobó {checked}.",
     whyCandidates: "Destinos posibles: {destinations}",
-    whyNextReview: "Elige un destino en Revisión Manual o crea una regla si este patrón se repite.",
+    whyNextReview: "Categorízalo manualmente en el Organizador o crea una regla si este patrón se repite.",
     whyNextInvalid: "Comprueba el archivo fuera de Manager o déjalo fuera de la organización automática.",
     whyCheckedResources: "{count} resources",
     whyCheckedNothing: "el contenido del paquete",
@@ -1660,6 +1718,35 @@ const I18N = {
     clearManualReview: "Quitar Revisión",
     manualReviewHint: "Usa una carpeta como Sliders\\Rostro o Jugabilidad\\Otros. La decisión se guarda por SHA-256 y nunca modifica el package.",
     manualReviewSaved: "Revisión manual guardada",
+    needsCategorization: "Necesita categorización",
+    needsCategorizationSummary: "{count} package(s) se pueden categorizar manualmente aquí.",
+    categorizationBlockedSummary: "{count} fuera de esta cola (ya organizados, inválidos, fuera de Packages, protegidos o cubiertos por una regla).",
+    categorizeSelected: "Organizar seleccionados manualmente ({count})",
+    categorizePackage: "Organizar manualmente",
+    selectForCategorization: "Seleccionar para categorización manual",
+    manualCategorization: "Organización manual",
+    manualCategorizationHint: "Elige un destino existente o escribe una nueva carpeta relativa para crearla dentro de Packages. Los packages seleccionados se moverán allí tras la confirmación.",
+    destinationSearch: "Busca o escribe un destino, p. ej.: Cabello\\Femenino",
+    destinationSuggestions: "Sugerencias de este package",
+    destinationChoices: "Destinos existentes",
+    finalDestination: "Destino final: {destination}",
+    finalDestinationHint: "El plan de organización puede compactar la profundidad si Resource.cfg lo requiere.",
+    applyCategorization: "Revisar movimiento manual",
+    clearManualCategorization: "Quitar categorización manual",
+    categorizationReadOnly: "Modo de solo lectura: la categorización manual no se puede guardar.",
+    categorizationRulePrecedence: "Una regla personalizada cubre al menos un package seleccionado y tiene precedencia sobre la categorización manual.",
+    categorizationInvalidDestination: "Usa una carpeta relativa dentro de Packages, sin unidad, barra inicial, .. ni caracteres inválidos de Windows.",
+    categorizationSaved: "{count} package(s) movidos manualmente.",
+    categorizationCleared: "Categorización manual eliminada de {count} package(s).",
+    categorizationFailures: "{count} package(s) no se pudieron actualizar: {details}",
+    manualBadge: "Manual",
+    createNewFolderHint: "Escribe una nueva ruta relativa para crear una nueva carpeta dentro de Packages.",
+    newFolderWillBeCreated: "Se creará una nueva carpeta: {destination}",
+    manualMoveConfirmSummary: "{ready} listos para mover · {already} ya están allí · {collisions} colisión(es) · {blocked} bloqueados. Destino: {destination}.",
+    manualMoveProtected: "Tras mover con éxito, la carpeta exacta de destino se añadirá a las carpetas protegidas.",
+    manualMoveProtectedDone: "Carpeta de destino protegida: {folders}.",
+    confirmManualMove: "Mover packages seleccionados",
+    manualMoveNoReady: "Ningún package seleccionado se puede mover a este destino.",
     clearSelection: "Limpiar Selección",
     navigationFailed: "No se pudo abrir la ubicación",
     savedIntentionalOverride: "Override Intencional Guardado",
@@ -2136,6 +2223,9 @@ const state = {
   stats: null,
   selectedId: "",
   selectedForPlan: new Set(),
+  selectedForCategorization: new Set(),
+  categorizationSelectionAnchorId: "",
+  categorizationItems: [],
   managerSelectionAnchorId: "",
   search: typeof preferences.search === "string" ? preferences.search : "",
   status: typeof preferences.status === "string" ? preferences.status : "pending",
@@ -2387,6 +2477,25 @@ const el = {
   testStatusFilter: document.querySelector("#test-status-filter"),
   selectAllBtn: document.querySelector("#select-all-btn"),
   selectNoneBtn: document.querySelector("#select-none-btn"),
+  categorizationBarTitle: document.querySelector("#categorization-bar-title"),
+  categorizationSummary: document.querySelector("#categorization-summary"),
+  categorizationQueueBtn: document.querySelector("#categorization-queue-btn"),
+  categorizeSelectedBtn: document.querySelector("#categorize-selected-btn"),
+  clearManualCategorizationBtn: document.querySelector("#clear-manual-categorization-btn"),
+  categorizationModal: document.querySelector("#categorization-modal"),
+  categorizationSelectedSummary: document.querySelector("#categorization-selected-summary"),
+  categorizationSuggestionsWrap: document.querySelector("#categorization-suggestions-wrap"),
+  categorizationSuggestions: document.querySelector("#categorization-suggestions"),
+  categorizationDestination: document.querySelector("#categorization-destination"),
+  categorizationDestinationList: document.querySelector("#categorization-destination-list"),
+  categorizationFinalDestination: document.querySelector("#categorization-final-destination"),
+  categorizationError: document.querySelector("#categorization-error"),
+  categorizationCloseBtn: document.querySelector("#categorization-close-btn"),
+  categorizationCancelBtn: document.querySelector("#categorization-cancel-btn"),
+  categorizationApplyBtn: document.querySelector("#categorization-apply-btn"),
+  categorizationConfirmBtn: document.querySelector("#categorization-confirm-btn"),
+  categorizationConfirmSummary: document.querySelector("#categorization-confirm-summary"),
+  categorizationClearBtn: document.querySelector("#categorization-clear-btn"),
   statPackages: document.querySelector("#stat-packages"),
   statClassified: document.querySelector("#stat-classified"),
   statMixed: document.querySelector("#stat-mixed"),
@@ -3264,6 +3373,110 @@ function ineligibleReason(item) {
   return null;
 }
 
+function needsCategorization(item) {
+  if (!item?.path || item.alreadyOrganized || item.status === "invalid") return false;
+  if (isOutsidePackages(item) || protectedFolderFor(item) || customRuleFor(item)) return false;
+  if (eligibleForPlan(item)) return false;
+  return ["mixed", "needs_review", "unknown"].includes(item.status)
+    || item.status !== "classified"
+    || !item.destinationPath
+    || !["high", "manual"].includes(item.classificationConfidence);
+}
+
+function manualOrganizationView() {
+  return ["pending", "needs_categorization", "mixed", "needs_review", "unknown", "classified"]
+    .includes(state.status);
+}
+
+function categorizationQueueItems() {
+  return (state.items || []).filter(needsCategorization);
+}
+
+function normalizeManualDestination(value) {
+  const raw = String(value || "").trim();
+  if (!raw || raw.startsWith("\\") || raw.startsWith("/")
+      || /^[A-Za-z]:/.test(raw)) return null;
+  const parts = raw.replaceAll("/", "\\").split("\\").map((part) => part.trim());
+  const invalid = parts.some((part) =>
+    !part || part === "." || part === ".." || part.endsWith(" ") || part.endsWith(".")
+    || /[<>:\"/|?*\u0000-\u001f]/.test(part)
+    || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i.test(part));
+  if (invalid) return null;
+  if (parts[0]?.toLowerCase() === "packages") parts.shift();
+  if (parts[0]?.toLowerCase() === "cas") parts.shift();
+  return parts.length ? parts.join("\\") : null;
+}
+
+function destinationWithoutPackages(value) {
+  return normalizeManualDestination(value) || "";
+}
+
+function stripDestinationPrefix(destination) {
+  const prefix = String(activeWorkspaceProfile()?.destinationPrefix || "")
+    .replaceAll("/", "\\").split("\\").map((part) => part.trim()).filter(Boolean);
+  if (prefix[0]?.toLowerCase() === "packages") prefix.shift();
+  if (prefix[0]?.toLowerCase() === "cas") prefix.shift();
+  const parts = String(destination || "").split("\\").filter(Boolean);
+  if (prefix.length && parts.length > prefix.length
+      && prefix.every((part, index) => part.toLowerCase() === parts[index].toLowerCase())) {
+    return parts.slice(prefix.length).join("\\");
+  }
+  return destination;
+}
+
+function manualDestinationPreview(value) {
+  const destination = normalizeManualDestination(value);
+  if (!destination) return "";
+  const prefix = String(activeWorkspaceProfile()?.destinationPrefix || "")
+    .replaceAll("/", "\\").split("\\").map((part) => part.trim()).filter(Boolean);
+  if (prefix[0]?.toLowerCase() === "packages") prefix.shift();
+  if (prefix[0]?.toLowerCase() === "cas") prefix.shift();
+  return ["Packages", ...prefix, destination].join("\\");
+}
+
+function existingManualItems(items = state.items || []) {
+  return items.filter((item) =>
+    item.classificationConfidence === "manual"
+    || (item.detectedFrom || []).includes("ManualReview")
+    || manualClassificationForItem(item));
+}
+
+function renderCategorizationBar() {
+  if (!el.categorizationBarTitle) return;
+  const queue = categorizationQueueItems();
+  const selected = queue.filter((item) => state.selectedForCategorization.has(item.id));
+  const blocked = Math.max(0, (state.items || []).length - queue.length
+    - (state.items || []).filter((item) => eligibleForPlan(item)).length);
+  el.categorizationBarTitle.textContent =
+    `${t("needsCategorization")} (${queue.length})`;
+  el.categorizationSummary.textContent = [
+    t("needsCategorizationSummary").replace("{count}", String(queue.length)),
+    blocked ? t("categorizationBlockedSummary").replace("{count}", String(blocked)) : "",
+    workspaceReadOnly() ? t("categorizationReadOnly") : "",
+  ].filter(Boolean).join(" ");
+  el.categorizationQueueBtn.textContent =
+    `${t("needsCategorization")} (${queue.length})`;
+  el.categorizationQueueBtn.disabled = !queue.length;
+  el.categorizationQueueBtn.classList.toggle("active", state.status === "needs_categorization");
+  el.categorizeSelectedBtn.textContent =
+    t("categorizeSelected").replace("{count}", String(selected.length));
+  el.categorizeSelectedBtn.classList.toggle("hidden", !manualOrganizationView());
+  el.categorizeSelectedBtn.disabled =
+    !selected.length || workspaceReadOnly() || state.reviewBusy || analysisReadsBusy();
+  el.categorizeSelectedBtn.title = workspaceReadOnly() ? t("categorizationReadOnly") : "";
+  const manualSelected = existingManualItems(
+    (state.items || []).filter((item) =>
+      state.selectedForPlan.has(item.id) || state.selectedForCategorization.has(item.id))
+  );
+  el.clearManualCategorizationBtn.textContent =
+    `${t("clearManualCategorization")} (${manualSelected.length})`;
+  el.clearManualCategorizationBtn.classList.toggle("hidden", !manualSelected.length);
+  el.clearManualCategorizationBtn.disabled =
+    !manualSelected.length || workspaceReadOnly() || state.reviewBusy || analysisReadsBusy();
+  el.clearManualCategorizationBtn.title =
+    workspaceReadOnly() ? t("categorizationReadOnly") : "";
+}
+
 // Windows Explorer-style selection for checkbox lists: a plain checkbox
 // click toggles one item and becomes the anchor, Shift+click applies the
 // same checked state to the visible range between anchor and target, and
@@ -3396,6 +3609,7 @@ function renderLanguage() {
     state.isStatusFilterOpen, state.testStatusFilter, state.workspaceStore,
     state.technicalDetails, state.technicalDetailsVersion,
     state.duplicatesFilter, state.conflictsFilter, state.selectedForPlan.size,
+    state.selectedForCategorization.size,
     analysisReadsBusy(), state.planning, state.executing, state.structureBusy];
   if (sameRenderKey(renderedDynamicLanguageKey, dynamicKey)) return;
   renderedDynamicLanguageKey = dynamicKey;
@@ -3415,6 +3629,7 @@ function renderStatusFilter() {
 
   const options = [
     ["pending", t("pendingOrganization")],
+    ["needs_categorization", t("needsCategorization")],
     ["already_organized", t("alreadyOrganized")],
     ["all", t("allStatuses")],
     ["classified", t("classified")],
@@ -3424,9 +3639,10 @@ function renderStatusFilter() {
     ["invalid", t("invalid")],
   ];
 
-  const counts = { all: state.items.length, pending: 0, already_organized: 0 };
+  const counts = { all: state.items.length, pending: 0, already_organized: 0, needs_categorization: 0 };
   for (const item of state.items) {
     counts[item.alreadyOrganized ? "already_organized" : "pending"] += 1;
+    if (needsCategorization(item)) counts.needs_categorization += 1;
     if (item.status in counts || options.some(([value]) => value === item.status)) {
       counts[item.status] = (counts[item.status] || 0) + 1;
     }
@@ -5803,6 +6019,9 @@ async function persistWorkspaceStore() {
     // Packages that became protected leave the current selection.
     for (const item of state.items || []) {
       if (state.selectedForPlan.has(item.id) && !eligibleForPlan(item)) state.selectedForPlan.delete(item.id);
+      if (state.selectedForCategorization.has(item.id) && !needsCategorization(item)) {
+        state.selectedForCategorization.delete(item.id);
+      }
     }
     state.toolsNotice = t("profileSaved");
   } catch (error) {
@@ -7219,8 +7438,9 @@ function visibleItems() {
 
   const result = state.items.filter((item) => {
     if (state.status === "pending" && item.alreadyOrganized) return false;
+    if (state.status === "needs_categorization" && !needsCategorization(item)) return false;
     if (state.status === "already_organized" && !item.alreadyOrganized) return false;
-    if (!["all", "pending", "already_organized"].includes(state.status)
+    if (!["all", "pending", "needs_categorization", "already_organized"].includes(state.status)
       && item.status !== state.status) return false;
     if (!metadataMatchesTestFilter(metadataForItem(item))) return false;
     return itemMatchesManagerSearch(item, search);
@@ -7278,34 +7498,421 @@ async function loadPackagePreview(item) {
   }
 }
 
+let manualClassificationIndexCache = { store: null, byPath: new Map() };
 function manualClassificationForItem(item) {
-  const values = Object.values(state.workspaceStore?.manualClassifications || {});
+  if (manualClassificationIndexCache.store !== state.workspaceStore) {
+    const byPath = new Map();
+    for (const entry of Object.values(state.workspaceStore?.manualClassifications || {})) {
+      const key = String(entry.lastPath || "").replaceAll("/", "\\").toLowerCase();
+      if (key && !byPath.has(key)) byPath.set(key, entry);
+    }
+    manualClassificationIndexCache = { store: state.workspaceStore, byPath };
+  }
   const target = String(item?.relativePath || "").replaceAll("/", "\\").toLowerCase();
-  return values.find(
-    (entry) => String(entry.lastPath || "").replaceAll("/", "\\").toLowerCase() === target
-  ) || null;
+  return manualClassificationIndexCache.byPath.get(target) || null;
 }
 
-async function saveManualReview(item, destination) {
-  if (!state.folder || !item || state.reviewBusy) return;
+let categorizationReturnFocus = null;
+let categorizationDestinationChoices = [];
+let categorizationActiveChoice = -1;
+let categorizationPlan = null;
+let categorizationPlanDestination = "";
+
+function categorizationSuggestions(items) {
+  const suggestions = [];
+  const seen = new Set();
+  const add = (value, stripPrefix = false) => {
+    let destination = destinationWithoutPackages(value);
+    if (stripPrefix) destination = stripDestinationPrefix(destination);
+    const key = destination.toLowerCase();
+    if (destination && !seen.has(key)) {
+      seen.add(key);
+      suggestions.push(destination);
+    }
+  };
+  for (const item of items) {
+    for (const candidate of item.candidateDestinations || []) add(candidate);
+    for (const classification of item.classifications || []) {
+      add((classification.folderParts || []).join("\\"));
+      for (const candidate of classification.candidateFolderParts || []) {
+        add(candidate.join("\\"));
+      }
+    }
+    add(item.destinationPath, true);
+    add([item.category, item.subCategory].filter(Boolean).join("\\"));
+    add(manualClassificationForItem(item)?.destination);
+  }
+  return suggestions.slice(0, 12);
+}
+
+function collectCategorizationDestinations(items) {
+  const choices = new Map();
+  const add = (value, stripPrefix = false) => {
+    let destination = destinationWithoutPackages(value);
+    if (stripPrefix) destination = stripDestinationPrefix(destination);
+    if (destination) choices.set(destination.toLowerCase(), destination);
+  };
+  for (const suggestion of categorizationSuggestions(items)) add(suggestion);
+  for (const item of state.items || []) {
+    if (item.status === "classified" && item.destinationPath) add(item.destinationPath, true);
+    for (const candidate of item.candidateDestinations || []) add(candidate);
+    add([item.category, item.subCategory].filter(Boolean).join("\\"));
+    const relative = String(item.relativePath || "").replaceAll("/", "\\");
+    const parts = relative.split("\\").filter(Boolean);
+    if (parts[0]?.toLowerCase() === "packages") parts.shift();
+    parts.pop();
+    for (let depth = 1; depth <= parts.length; depth += 1) {
+      add(parts.slice(0, depth).join("\\"), true);
+    }
+  }
+  for (const directory of state.protectedDirectories || []) {
+    add(directory.relativePath, true);
+  }
+  for (const rule of activeWorkspaceProfile()?.rules || []) add(rule.destination);
+  return [...choices.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function renderCategorizationDestinationChoices() {
+  if (!el.categorizationDestinationList) return;
+  const query = el.categorizationDestination.value.trim().toLowerCase();
+  const filtered = categorizationDestinationChoices
+    .filter((choice) => !query || choice.toLowerCase().includes(query))
+    .slice(0, 80);
+  categorizationActiveChoice = Math.min(categorizationActiveChoice, filtered.length - 1);
+  el.categorizationDestinationList.replaceChildren(...filtered.map((choice, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "categorization-destination-choice"
+      + (index === categorizationActiveChoice ? " active" : "");
+    button.textContent = choice;
+    button.title = manualDestinationPreview(choice);
+    button.setAttribute("role", "option");
+    button.setAttribute("aria-selected", String(
+      normalizeManualDestination(el.categorizationDestination.value)?.toLowerCase()
+        === choice.toLowerCase()));
+    button.addEventListener("click", () => {
+      el.categorizationDestination.value = choice;
+      categorizationActiveChoice = index;
+      updateCategorizationPicker();
+      el.categorizationDestination.focus();
+    });
+    return button;
+  }));
+  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  const ruleCovered = state.categorizationItems.some((item) => customRuleFor(item));
+  const isNewFolder = destination && !categorizationDestinationChoices
+    .some((choice) => choice.toLowerCase() === destination.toLowerCase());
+  el.categorizationFinalDestination.textContent = destination
+    ? [
+        t("finalDestination").replace("{destination}", manualDestinationPreview(destination)),
+        isNewFolder
+          ? t("newFolderWillBeCreated")
+            .replace("{destination}", manualDestinationPreview(destination))
+          : "",
+        t("manualMoveProtected"),
+      ].filter(Boolean).join(" ")
+    : "";
+  if (categorizationPlanDestination !== (destination || "")) {
+    categorizationPlan = null;
+    categorizationPlanDestination = "";
+    el.categorizationConfirmSummary?.classList.add("hidden");
+    el.categorizationConfirmBtn?.classList.add("hidden");
+    el.categorizationApplyBtn?.classList.remove("hidden");
+  }
+  el.categorizationError.textContent = workspaceReadOnly()
+    ? t("categorizationReadOnly")
+    : ruleCovered
+      ? t("categorizationRulePrecedence")
+      : el.categorizationDestination.value.trim() && !destination
+        ? t("categorizationInvalidDestination")
+        : "";
+  el.categorizationApplyBtn.disabled =
+    !destination || ruleCovered || workspaceReadOnly() || state.reviewBusy;
+  if (el.categorizationConfirmBtn) {
+    el.categorizationConfirmBtn.disabled =
+      !categorizationPlan || workspaceReadOnly() || state.reviewBusy;
+  }
+  const hasManual = existingManualItems(state.categorizationItems).length > 0;
+  el.categorizationClearBtn.classList.toggle("hidden", !hasManual);
+  el.categorizationClearBtn.disabled = workspaceReadOnly() || state.reviewBusy;
+}
+
+function updateCategorizationPicker() {
+  renderCategorizationDestinationChoices();
+}
+
+function openCategorizationModal(items) {
+  const selected = [...new Map((items || []).filter(Boolean)
+    .map((item) => [item.id, item])).values()];
+  if (!selected.length || !el.categorizationModal) return;
+  state.categorizationItems = selected;
+  categorizationPlan = null;
+  categorizationPlanDestination = "";
+  el.categorizationConfirmSummary?.classList.add("hidden");
+  el.categorizationConfirmBtn?.classList.add("hidden");
+  el.categorizationApplyBtn?.classList.remove("hidden");
+  categorizationReturnFocus = document.activeElement;
+  categorizationDestinationChoices = collectCategorizationDestinations(selected);
+  const suggestions = categorizationSuggestions(selected);
+  el.categorizationSelectedSummary.textContent =
+    `${selected.length} · ${selected.slice(0, 5).map((item) => item.name).join(", ")}`
+    + (selected.length > 5 ? "…" : "");
+  el.categorizationSuggestionsWrap.classList.toggle("hidden", !suggestions.length);
+  el.categorizationSuggestions.replaceChildren(...suggestions.map((suggestion) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "categorization-suggestion-chip";
+    chip.textContent = suggestion;
+    chip.title = manualDestinationPreview(suggestion);
+    chip.addEventListener("click", () => {
+      el.categorizationDestination.value = suggestion;
+      categorizationActiveChoice = -1;
+      updateCategorizationPicker();
+      el.categorizationDestination.focus();
+    });
+    return chip;
+  }));
+  const existing = selected.length === 1
+    ? destinationWithoutPackages(manualClassificationForItem(selected[0])?.destination)
+    : "";
+  el.categorizationDestination.value = existing || suggestions[0] || "";
+  el.categorizationDestination.placeholder = t("destinationSearch");
+  categorizationActiveChoice = -1;
+  el.categorizationModal.classList.remove("hidden");
+  el.categorizationModal.setAttribute("aria-hidden", "false");
+  updateCategorizationPicker();
+  el.categorizationDestination.focus();
+  el.categorizationDestination.select();
+  if (!state.protectedDirectories?.length) {
+    void loadProtectedDirectories().then(() => {
+      if (!el.categorizationModal.classList.contains("hidden")) {
+        categorizationDestinationChoices =
+          collectCategorizationDestinations(state.categorizationItems);
+        updateCategorizationPicker();
+      }
+    });
+  }
+}
+
+function closeCategorizationModal() {
+  if (!el.categorizationModal || el.categorizationModal.classList.contains("hidden")) return;
+  el.categorizationModal.classList.add("hidden");
+  el.categorizationModal.setAttribute("aria-hidden", "true");
+  state.categorizationItems = [];
+  categorizationPlan = null;
+  categorizationPlanDestination = "";
+  categorizationReturnFocus?.focus?.();
+  categorizationReturnFocus = null;
+}
+
+function categorizationNextPath(items) {
+  const pathSet = new Set(items.map((item) => item.path));
+  const visibleQueue = visibleItems().filter(needsCategorization);
+  const lastIndex = Math.max(-1, ...visibleQueue
+    .map((item, index) => pathSet.has(item.path) ? index : -1));
+  return visibleQueue.slice(lastIndex + 1)
+    .find((item) => !pathSet.has(item.path))?.path
+    || categorizationQueueItems().find((item) => !pathSet.has(item.path))?.path
+    || "";
+}
+
+async function rescanAfterCategorization({ nextPath, scrollTop, focusPath }) {
+  await scanFolder(true, true);
+  const byPath = new Map((state.items || []).map((item) => [item.path, item]));
+  const next = byPath.get(nextPath);
+  const focus = byPath.get(focusPath);
+  const focusItem = next && visibleItems().some((item) => item.id === next.id)
+    ? next
+    : focus;
+  if (focusItem) state.selectedId = focusItem.id;
+  render();
+  if (el.packageList) el.packageList.scrollTop = scrollTop;
+  renderManagerVirtualRows(visibleItems(), true);
+  return byPath;
+}
+
+async function applyManualCategorization(items, destination) {
+  // Clearing a saved manual categorization does not move files. Applying a
+  // destination goes through reviewManualMove/confirmManualMove below.
+  if (destination) return;
+  if (!state.folder || !items?.length || state.reviewBusy || workspaceReadOnly()) return;
+  const paths = items.map((item) => item.path);
+  const nextPath = categorizationNextPath(items);
+  const scrollTop = el.packageList?.scrollTop || 0;
   state.reviewBusy = true;
   state.error = "";
+  renderCategorizationBar();
   renderPreview();
   try {
-    state.workspaceStore = await invoke("set_manual_classification", {
+    const result = await invoke("set_manual_classifications", {
       folder: state.folder,
-      packagePath: item.path,
-      destination,
+      packagePaths: paths,
+      destination: "",
     });
-    state.notice = t("manualReviewSaved");
+    state.workspaceStore = result.store;
     state.plan = null;
-    const selectedPath = item.path;
+    const succeeded = new Set(result.clearedPaths || []);
+    const failures = result.failures || [];
+    state.notice = t("categorizationCleared")
+      .replace("{count}", String(succeeded.size));
+    if (failures.length) {
+      state.error = t("categorizationFailures")
+        .replace("{count}", String(failures.length))
+        .replace("{details}", failures.slice(0, 3)
+          .map((failure) => `${failure.packagePath}: ${failure.error}`).join(" · "));
+    }
+    closeCategorizationModal();
     state.reviewBusy = false;
-    await scanFolder(true, true);
-    const refreshed = state.items.find((candidate) => candidate.path === selectedPath);
-    if (refreshed) state.selectedId = refreshed.id;
+    const byPath = await rescanAfterCategorization({
+      nextPath,
+      scrollTop,
+      focusPath: [...succeeded][0] || "",
+    });
+    for (const path of succeeded) {
+      const refreshed = byPath.get(path);
+      if (refreshed && needsCategorization(refreshed)) {
+        state.selectedForCategorization.add(refreshed.id);
+      }
+    }
+    render();
   } catch (error) {
     state.error = String(error);
+    if (el.categorizationError && !el.categorizationModal.classList.contains("hidden")) {
+      el.categorizationError.textContent = state.error;
+    }
+  } finally {
+    state.reviewBusy = false;
+    render();
+  }
+}
+
+async function reviewManualMove() {
+  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  if (!destination || !state.categorizationItems.length || state.reviewBusy
+      || workspaceReadOnly()) return;
+  state.reviewBusy = true;
+  el.categorizationError.textContent = "";
+  updateCategorizationPicker();
+  try {
+    const plan = await invoke("build_manual_organization_plan", {
+      folder: state.folder,
+      language: state.language,
+      selectedPaths: state.categorizationItems.map((item) => item.path),
+      destination,
+    });
+    categorizationPlan = plan;
+    categorizationPlanDestination = destination;
+    const stats = plan.stats || {};
+    const collisions = (stats.duplicateSkipped || 0)
+      + (stats.collisionSameContent || 0)
+      + (stats.collisionDifferentContent || 0);
+    const details = (plan.items || [])
+      .filter((item) => !item.planStatus.startsWith("ready")
+        && item.planStatus !== "already_organized")
+      .slice(0, 5)
+      .map((item) => `${item.name}: ${(item.warnings || []).join(" ")}`);
+    el.categorizationConfirmSummary.textContent = [
+      t("manualMoveConfirmSummary")
+        .replace("{ready}", String(stats.ready || 0))
+        .replace("{already}", String(stats.alreadyOrganized || 0))
+        .replace("{collisions}", String(collisions))
+        .replace("{blocked}", String(stats.blocked || 0))
+        .replace("{destination}", manualDestinationPreview(destination)),
+      plan.directoriesToCreate?.length
+        ? t("newFolderWillBeCreated")
+          .replace("{destination}", plan.directoriesToCreate.join(", "))
+        : "",
+      t("manualMoveProtected"),
+      ...details,
+    ].filter(Boolean).join(" ");
+    el.categorizationConfirmSummary.classList.remove("hidden");
+    const canMove = (stats.ready || 0) + (stats.alreadyOrganized || 0) > 0;
+    el.categorizationApplyBtn.classList.add("hidden");
+    el.categorizationConfirmBtn.classList.toggle("hidden", !canMove);
+    if (!canMove) el.categorizationError.textContent = t("manualMoveNoReady");
+  } catch (error) {
+    categorizationPlan = null;
+    categorizationPlanDestination = "";
+    el.categorizationError.textContent = String(error);
+  } finally {
+    state.reviewBusy = false;
+    updateCategorizationPicker();
+    if (categorizationPlan) {
+      el.categorizationApplyBtn.classList.add("hidden");
+      const stats = categorizationPlan.stats || {};
+      el.categorizationConfirmBtn.classList.toggle(
+        "hidden", !((stats.ready || 0) + (stats.alreadyOrganized || 0) > 0));
+    }
+  }
+}
+
+async function confirmManualMove() {
+  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  const items = [...state.categorizationItems];
+  if (!destination || !items.length || !categorizationPlan || state.reviewBusy
+      || workspaceReadOnly()) return;
+  const plan = categorizationPlan;
+  const nextPath = categorizationNextPath(items);
+  const scrollTop = el.packageList?.scrollTop || 0;
+  state.reviewBusy = true;
+  state.error = "";
+  updateCategorizationPicker();
+  try {
+    const result = await invoke("execute_manual_organization", {
+      folder: state.folder,
+      language: state.language,
+      selectedPaths: items.map((item) => item.path),
+      destination,
+    });
+    state.plan = null;
+    state.notice = [
+      t("categorizationSaved").replace("{count}", String(result.moved || 0)),
+      result.protectedFoldersAdded?.length
+        ? t("manualMoveProtectedDone")
+          .replace("{folders}", result.protectedFoldersAdded.join(", "))
+        : "",
+    ].filter(Boolean).join(" ");
+    if (result.errors?.length) state.error = result.errors.join(" · ");
+    if (result.blocked || result.collisions) {
+      state.error = [
+        state.error,
+        t("manualMoveConfirmSummary")
+          .replace("{ready}", String(result.moved || 0))
+          .replace("{already}", String(result.alreadyOrganized || 0))
+          .replace("{collisions}", String(result.collisions || 0))
+          .replace("{blocked}", String(result.blocked || 0))
+          .replace("{destination}", manualDestinationPreview(destination)),
+      ].filter(Boolean).join(" ");
+    }
+    closeCategorizationModal();
+    state.reviewBusy = false;
+    try {
+      state.workspaceStore = await invoke("load_workspace", { folder: state.folder });
+    } catch (_) {}
+    const movedDestinationPaths = (plan.items || [])
+      .filter((item) => item.planStatus.startsWith("ready")
+        || item.planStatus === "already_organized")
+      .map((item) => item.destinationPath)
+      .filter(Boolean);
+    const byPath = await rescanAfterCategorization({
+      nextPath,
+      scrollTop,
+      focusPath: movedDestinationPaths[0] || "",
+    });
+    for (const item of items) {
+      state.selectedForCategorization.delete(item.id);
+      const refreshed = byPath.get(item.path);
+      if (refreshed && needsCategorization(refreshed)) {
+        state.selectedForCategorization.add(refreshed.id);
+      }
+    }
+    void loadProtectedDirectories().then(() => render());
+    render();
+  } catch (error) {
+    state.error = String(error);
+    if (el.categorizationError && !el.categorizationModal.classList.contains("hidden")) {
+      el.categorizationError.textContent = state.error;
+    }
   } finally {
     state.reviewBusy = false;
     render();
@@ -7670,40 +8277,43 @@ function renderPreview() {
   }
 
   const existingManual = manualClassificationForItem(item);
-  if (item.status !== "invalid" && !outsidePackages && (!eligibleForPlan(item) || existingManual || (item.detectedFrom || []).includes("ManualReview"))) {
+  const hasManual = !!existingManual
+    || item.classificationConfidence === "manual"
+    || (item.detectedFrom || []).includes("ManualReview");
+  if (needsCategorization(item) || hasManual) {
     const review = document.createElement("div");
     review.className = "manual-review-box";
     const title = document.createElement("strong");
-    title.textContent = t("manualReview");
+    title.textContent = t("manualCategorization");
     const hint = document.createElement("small");
-    hint.textContent = t("manualReviewHint");
-    const input = document.createElement("input");
-    input.type = "text";
-    input.className = "text-input";
-    input.placeholder = t("manualDestination");
-    input.value = existingManual?.destination || (item.destinationPath || "");
+    hint.textContent = workspaceReadOnly()
+      ? t("categorizationReadOnly")
+      : hasManual && item.destinationPath
+        ? `${t("finalDestination").replace("{destination}", item.destinationPath)} · ${t("manualCategorizationHint")}`
+        : t("manualCategorizationHint");
     const actions = document.createElement("div");
     actions.className = "preview-actions";
-    const save = document.createElement("button");
-    save.type = "button";
-    save.className = "primary-btn";
-    save.textContent = t("saveManualReview");
-    save.disabled = state.reviewBusy;
-    save.addEventListener("click", () => saveManualReview(item, input.value.trim()));
-    actions.appendChild(save);
-    if (existingManual || (item.detectedFrom || []).includes("ManualReview")) {
+    const categorize = document.createElement("button");
+    categorize.type = "button";
+    categorize.className = "primary-btn";
+    categorize.textContent = t("categorizePackage");
+    categorize.disabled = state.reviewBusy || workspaceReadOnly();
+    categorize.title = workspaceReadOnly() ? t("categorizationReadOnly") : "";
+    categorize.addEventListener("click", () => openCategorizationModal([item]));
+    actions.appendChild(categorize);
+    if (hasManual) {
       const clear = document.createElement("button");
       clear.type = "button";
       clear.className = "secondary-btn";
-      clear.textContent = t("clearManualReview");
-      clear.disabled = state.reviewBusy;
-      clear.addEventListener("click", () => saveManualReview(item, ""));
+      clear.textContent = t("clearManualCategorization");
+      clear.disabled = state.reviewBusy || workspaceReadOnly();
+      clear.title = workspaceReadOnly() ? t("categorizationReadOnly") : "";
+      clear.addEventListener("click", () => applyManualCategorization([item], ""));
       actions.appendChild(clear);
     }
-    review.append(title, hint, input, actions);
+    review.append(title, hint, actions);
     el.previewCard.appendChild(review);
   }
-
   if (item.warnings?.length) {
     const warnings = document.createElement("div");
     warnings.className = "warning-box";
@@ -7742,12 +8352,27 @@ function setPlanSelection(item, checked, shiftKey = false) {
   renderResults(true);
 }
 
+function setCategorizationSelection(item, checked, shiftKey = false) {
+  state.categorizationSelectionAnchorId = applySelectionClick({
+    items: visibleItems(),
+    selected: state.selectedForCategorization,
+    anchorKey: state.categorizationSelectionAnchorId,
+    targetKey: item.id,
+    keyOf: (candidate) => candidate.id,
+    canSelect: needsCategorization,
+    checked,
+    shiftKey,
+  });
+  renderResults(true);
+}
+
 function createPackageRow(item) {
   const row = document.createElement("div");
   row.className =
     "package-row" +
     (item.id === state.selectedId ? " active" : "") +
-    (state.selectedForPlan.has(item.id) ? " plan-selected" : "");
+    (state.selectedForPlan.has(item.id) ? " plan-selected" : "") +
+    (state.selectedForCategorization.has(item.id) ? " categorization-selected" : "");
   row.title = item.path;
   row.dataset.packageId = item.id;
   row.tabIndex = 0;
@@ -7756,16 +8381,25 @@ function createPackageRow(item) {
   const selection = document.createElement("label");
   selection.className = "package-check";
   const eligible = eligibleForPlan(item);
-  selection.title = eligible ? t("selected") : (ineligibleReason(item) || t("notEligible"));
+  const queueItem = needsCategorization(item);
+  selection.title = eligible
+    ? t("selected")
+    : queueItem
+      ? `${t("selectForCategorization")} · ${ineligibleReason(item) || t("needsCategorization")}`
+      : (ineligibleReason(item) || t("notEligible"));
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
-  checkbox.checked = state.selectedForPlan.has(item.id);
-  checkbox.disabled = !eligible;
+  checkbox.checked = eligible
+    ? state.selectedForPlan.has(item.id)
+    : state.selectedForCategorization.has(item.id);
+  checkbox.disabled = !eligible && !(queueItem && manualOrganizationView());
   checkbox.title = selection.title;
+  checkbox.setAttribute("aria-label", selection.title);
   checkbox.addEventListener("click", (event) => {
     event.stopPropagation();
-    setPlanSelection(item, checkbox.checked, event.shiftKey);
+    if (queueItem) setCategorizationSelection(item, checkbox.checked, event.shiftKey);
+    else setPlanSelection(item, checkbox.checked, event.shiftKey);
   });
   selection.appendChild(checkbox);
 
@@ -7775,10 +8409,16 @@ function createPackageRow(item) {
   const localMetadata = metadataForItem(item);
   name.textContent = `${localMetadata?.favorite ? "★ " : ""}${item.name}`;
   const details = document.createElement("span");
-  details.textContent =
-    [item.category, item.subCategory, item.gender, item.age]
-      .filter(Boolean)
-      .join(" › ") || statusLabel(item.status);
+  const manual = item.classificationConfidence === "manual"
+    || (item.detectedFrom || []).includes("ManualReview");
+  details.textContent = manual && item.destinationPath
+    ? `${t("manualBadge")} · ${item.destinationPath}`
+    : queueItem
+      ? `${statusLabel(item.status)} · ${ineligibleReason(item) || t("needsCategorization")}`
+      : [item.category, item.subCategory, item.gender, item.age]
+        .filter(Boolean)
+        .join(" › ") || statusLabel(item.status);
+  details.title = details.textContent;
   main.append(name, details);
 
   const side = document.createElement("div");
@@ -7801,6 +8441,17 @@ function createPackageRow(item) {
     organized.textContent = t("alreadyOrganized");
     side.appendChild(organized);
   }
+  if (manual) {
+    const manualBadge = document.createElement("span");
+    manualBadge.className = "manual-badge";
+    manualBadge.textContent = t("manualBadge");
+    side.appendChild(manualBadge);
+  } else if (queueItem) {
+    const queueBadge = document.createElement("span");
+    queueBadge.className = "categorization-badge";
+    queueBadge.textContent = t("needsCategorization");
+    side.appendChild(queueBadge);
+  }
 
   row.append(selection, main, side);
 
@@ -7811,11 +8462,20 @@ function createPackageRow(item) {
     renderPreview();
   };
   row.addEventListener("click", (event) => {
-    if ((event.ctrlKey || event.metaKey || event.shiftKey) && eligibleForPlan(item)) {
+    if ((event.ctrlKey || event.metaKey || event.shiftKey)
+        && (eligibleForPlan(item)
+          || (needsCategorization(item) && manualOrganizationView()))) {
       event.preventDefault();
       state.selectedId = item.id;
-      const checked = event.shiftKey ? true : !state.selectedForPlan.has(item.id);
-      setPlanSelection(item, checked, event.shiftKey);
+      if (needsCategorization(item)) {
+        const checked = event.shiftKey
+          ? true
+          : !state.selectedForCategorization.has(item.id);
+        setCategorizationSelection(item, checked, event.shiftKey);
+      } else {
+        const checked = event.shiftKey ? true : !state.selectedForPlan.has(item.id);
+        setPlanSelection(item, checked, event.shiftKey);
+      }
       return;
     }
     choose();
@@ -7879,6 +8539,7 @@ function scheduleManagerVirtualRows() {
 
 function renderResults(forceRows = false) {
   renderProtectedFoldersSummary();
+  renderCategorizationBar();
   const hasScan = !!state.stats;
   el.emptyState.classList.toggle("hidden", hasScan);
   el.resultsState.classList.toggle("hidden", !hasScan);
@@ -8452,6 +9113,8 @@ async function chooseFolder() {
   state.stats = null;
   state.selectedId = "";
   state.selectedForPlan.clear();
+  state.selectedForCategorization.clear();
+  state.categorizationSelectionAnchorId = "";
   state.managerSelectionAnchorId = "";
   state.protectedDirectories = [];
   state.protectedSelectionAnchorPath = "";
@@ -8553,6 +9216,10 @@ async function scanFolder(preserveSelection = false, preserveNotice = false) {
       for (const id of eligibleIds) state.selectedForPlan.add(id);
     }
 
+    state.selectedForCategorization = new Set(
+      state.items.filter((item) =>
+        state.selectedForCategorization.has(item.id) && needsCategorization(item))
+        .map((item) => item.id));
     state.selectedId = visibleItems()[0]?.id || "";
     if (preserveNotice) state.notice = previousNotice;
     state.analysisStatus.manager = "completed";
@@ -8902,6 +9569,11 @@ async function analyzeConflicts({ automated = false, folder = state.folder, runI
 function selectAllVisible() {
   for (const item of visibleItems()) {
     if (eligibleForPlan(item)) state.selectedForPlan.add(item.id);
+    // Manual mass organization is contextual: Select All in All files keeps
+    // its Preview Plan-only semantics and does not select the queue.
+    if (manualOrganizationView() && needsCategorization(item)) {
+      state.selectedForCategorization.add(item.id);
+    }
   }
   state.plan = null;
   state.planError = "";
@@ -8911,6 +9583,7 @@ function selectAllVisible() {
 function selectNoneVisible() {
   for (const item of visibleItems()) {
     state.selectedForPlan.delete(item.id);
+    if (manualOrganizationView()) state.selectedForCategorization.delete(item.id);
   }
   state.plan = null;
   state.planError = "";
@@ -8987,6 +9660,10 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (!el.categorizationModal.classList.contains("hidden")) {
+    closeCategorizationModal();
+    return;
+  }
   if (!el.loadOrderModal.classList.contains("hidden")) {
     closeLoadOrderModal();
     return;
@@ -9089,6 +9766,62 @@ el.clearListBtn.addEventListener("click", clearLoadedLibrary);
 el.planBtn.addEventListener("click", buildPlan);
 el.selectAllBtn.addEventListener("click", selectAllVisible);
 el.selectNoneBtn.addEventListener("click", selectNoneVisible);
+el.categorizationQueueBtn?.addEventListener("click", () => {
+  state.status = "needs_categorization";
+  persistPreferences();
+  renderStatusFilter();
+  renderResults(true);
+});
+el.categorizeSelectedBtn?.addEventListener("click", () => {
+  openCategorizationModal(categorizationQueueItems()
+    .filter((item) => state.selectedForCategorization.has(item.id)));
+});
+el.clearManualCategorizationBtn?.addEventListener("click", () => {
+  const items = existingManualItems((state.items || []).filter((item) =>
+    state.selectedForPlan.has(item.id)
+    || state.selectedForCategorization.has(item.id)));
+  void applyManualCategorization(items, "");
+});
+el.categorizationCloseBtn?.addEventListener("click", closeCategorizationModal);
+el.categorizationCancelBtn?.addEventListener("click", closeCategorizationModal);
+el.categorizationApplyBtn?.addEventListener("click", () => void reviewManualMove());
+el.categorizationConfirmBtn?.addEventListener("click", () => void confirmManualMove());
+el.categorizationClearBtn?.addEventListener("click", () => {
+  void applyManualCategorization(existingManualItems(state.categorizationItems), "");
+});
+el.categorizationModal?.addEventListener("click", (event) => {
+  if (event.target === el.categorizationModal) closeCategorizationModal();
+});
+el.categorizationDestination?.addEventListener("input", () => {
+  categorizationActiveChoice = -1;
+  updateCategorizationPicker();
+});
+el.categorizationDestination?.addEventListener("keydown", (event) => {
+  const choices = [...el.categorizationDestinationList
+    .querySelectorAll(".categorization-destination-choice")];
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (!choices.length) return;
+    categorizationActiveChoice = event.key === "ArrowDown"
+      ? Math.min(choices.length - 1, categorizationActiveChoice + 1)
+      : Math.max(0, categorizationActiveChoice - 1);
+    updateCategorizationPicker();
+    el.categorizationDestinationList
+      .querySelectorAll(".categorization-destination-choice")
+      [categorizationActiveChoice]?.scrollIntoView({ block: "nearest" });
+  } else if (event.key === "Enter") {
+    event.preventDefault();
+    const active = choices[categorizationActiveChoice];
+    if (active) {
+      el.categorizationDestination.value = active.textContent;
+      updateCategorizationPicker();
+    } else if (!el.categorizationConfirmBtn.classList.contains("hidden")) {
+      void confirmManualMove();
+    } else {
+      void reviewManualMove();
+    }
+  }
+});
 el.packageList.addEventListener("scroll", scheduleManagerVirtualRows, { passive: true });
 el.structureList?.addEventListener("scroll", () => {
   structureListCache.scrollTop = el.structureList.scrollTop;

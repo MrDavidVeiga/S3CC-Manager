@@ -1,10 +1,15 @@
 use crate::{
-    workspace::{active_profile, ensure_writable, is_protected, load_workspace_for_root, update_package_metadata_paths, OrganizationProfile},
+    workspace::{
+        active_profile, add_protected_folders, ensure_writable, is_protected,
+        load_workspace_for_root,
+        set_manual_classifications_at_root, update_package_metadata_paths,
+        validate_manual_destination, OrganizationProfile,
+    },
     i18n::AppLanguage,
     manifest::{
         replace_manifest_atomic, sha256_file, write_manifest_atomic, RestoreEntry, RestoreManifest,
     },
-    planner::{build_organization_plan, PlanItem},
+    planner::{build_manual_organization_plan, build_organization_plan, OrganizationPlan, PlanItem},
 };
 use chrono::{Local, SecondsFormat};
 use serde::Serialize;
@@ -24,6 +29,10 @@ pub struct ExecutionResult {
     pub already_organized: usize,
     pub rolled_back: usize,
     pub errors: Vec<String>,
+    pub manual_classification_saved: usize,
+    pub blocked: usize,
+    pub collisions: usize,
+    pub protected_folders_added: Vec<String>,
 }
 
 fn make_manifest_path(root: &Path) -> Result<PathBuf, String> {
@@ -322,8 +331,84 @@ pub fn execute_organization(
     selected_only: Option<bool>,
 ) -> Result<ExecutionResult, String> {
     let plan = build_organization_plan(folder, language, selected_paths, selected_only)?;
+    execute_plan(plan, language, None)
+}
 
-    if plan.stats.blocked > 0 {
+#[tauri::command]
+pub fn execute_manual_organization(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    destination: String,
+) -> Result<ExecutionResult, String> {
+    let destination = validate_manual_destination(&destination)?;
+    if destination.is_empty() {
+        return Err("Manual organization destination is empty.".to_string());
+    }
+    let plan = build_manual_organization_plan(
+        folder,
+        language,
+        selected_paths,
+        destination.clone(),
+    )?;
+    execute_plan(plan, language, Some(destination))
+}
+
+fn save_manual_classifications_for_plan(
+    root: &Path,
+    paths: Vec<String>,
+    destination: &str,
+) -> (usize, Vec<String>) {
+    if paths.is_empty() {
+        return (0, Vec::new());
+    }
+    match set_manual_classifications_at_root(root, &paths, destination) {
+        Ok(result) => {
+            let errors = result
+                .failures
+                .into_iter()
+                .map(|failure| {
+                    format!(
+                        "Manual classification was not saved for {}: {}",
+                        failure.package_path, failure.error
+                    )
+                })
+                .collect();
+            (result.updated_paths.len(), errors)
+        }
+        Err(error) => (0, vec![format!("Manual classification was not saved: {error}")]),
+    }
+}
+
+fn manual_destination_folders(plan: &OrganizationPlan, moved_only: bool) -> Vec<String> {
+    let mut folders = Vec::new();
+    for item in &plan.items {
+        if item.plan_status != "already_organized"
+            && !(moved_only && item.plan_status.starts_with("ready"))
+        {
+            continue;
+        }
+        if let Some(destination) = &item.destination_relative_path {
+            let normalized = destination.replace('/', "\\");
+            if let Some((folder, _)) = normalized.rsplit_once('\\') {
+                if !folders.iter().any(|existing: &String| existing.eq_ignore_ascii_case(folder)) {
+                    folders.push(folder.to_string());
+                }
+            }
+        }
+    }
+    folders
+}
+
+fn execute_plan(
+    plan: OrganizationPlan,
+    language: AppLanguage,
+    manual_destination: Option<String>,
+) -> Result<ExecutionResult, String> {
+    let collisions = plan.stats.duplicate_skipped
+        + plan.stats.collision_same_content
+        + plan.stats.collision_different_content;
+    if manual_destination.is_none() && plan.stats.blocked > 0 {
         return Err(format!(
             "Execution blocked by preflight: {} blocked item(s).",
             plan.stats.blocked
@@ -335,13 +420,46 @@ pub fn execute_organization(
     let ready = ready_items(&plan.items);
 
     if ready.is_empty() {
+        let (manual_classification_saved, errors) =
+            if let Some(destination) = manual_destination.as_deref() {
+                let already_paths = plan
+                    .items
+                    .iter()
+                    .filter(|item| item.plan_status == "already_organized")
+                    .map(|item| item.source_path.clone())
+                    .collect();
+                save_manual_classifications_for_plan(&root, already_paths, destination)
+            } else {
+                (0, Vec::new())
+            };
+        let (protected_folders_added, errors) =
+            if manual_destination.is_some() && plan.stats.already_organized > 0 {
+                match add_protected_folders(&root, &manual_destination_folders(&plan, false)) {
+                    Ok(added) => (added, errors),
+                    Err(error) => {
+                        let mut errors = errors;
+                        errors.push(format!("Destination folder was not protected: {error}"));
+                        (Vec::new(), errors)
+                    }
+                }
+            } else {
+                (Vec::new(), errors)
+            };
         return Ok(ExecutionResult {
-            status: "NO_CHANGES".to_string(),
+            status: if plan.stats.blocked > 0 || collisions > 0 {
+                "NO_CHANGES".to_string()
+            } else {
+                "NO_CHANGES".to_string()
+            },
             manifest_path: None,
             moved: 0,
             already_organized: plan.stats.already_organized,
             rolled_back: 0,
-            errors: Vec::new(),
+            errors,
+            manual_classification_saved,
+            blocked: plan.stats.blocked,
+            collisions,
+            protected_folders_added,
         });
     }
 
@@ -481,6 +599,10 @@ pub fn execute_organization(
             already_organized: plan.stats.already_organized,
             rolled_back,
             errors,
+            manual_classification_saved: 0,
+            blocked: plan.stats.blocked,
+            collisions,
+            protected_folders_added: Vec::new(),
         });
     }
 
@@ -492,6 +614,35 @@ pub fn execute_organization(
     manifest.status = "COMPLETE".to_string();
     replace_manifest_atomic(&manifest_path, &manifest)?;
 
+    let (manual_classification_saved, mut manual_errors) =
+        if let Some(destination) = manual_destination.as_deref() {
+            let mut paths = moved_pairs
+                .iter()
+                .map(|(_, destination, _, _)| destination.to_string_lossy().to_string())
+                .collect::<Vec<_>>();
+            paths.extend(
+                plan.items
+                    .iter()
+                    .filter(|item| item.plan_status == "already_organized")
+                    .map(|item| item.source_path.clone()),
+            );
+            save_manual_classifications_for_plan(&root, paths, destination)
+        } else {
+            (0, Vec::new())
+        };
+
+    let (protected_folders_added, manual_errors) = if manual_destination.is_some() {
+        match add_protected_folders(&root, &manual_destination_folders(&plan, true)) {
+            Ok(added) => (added, manual_errors),
+            Err(error) => {
+                manual_errors.push(format!("Destination folder was not protected: {error}"));
+                (Vec::new(), manual_errors)
+            }
+        }
+    } else {
+        (Vec::new(), manual_errors)
+    };
+
     // Annotation only: a metadata write failure must not fail a verified move.
     let metadata_moves = moved_pairs
         .iter()
@@ -500,12 +651,20 @@ pub fn execute_organization(
     let _ = update_package_metadata_paths(&root, &metadata_moves);
 
     Ok(ExecutionResult {
-        status: "COMPLETE".to_string(),
+        status: if manual_errors.is_empty() {
+            "COMPLETE".to_string()
+        } else {
+            "COMPLETE_WITH_WARNINGS".to_string()
+        },
         manifest_path: Some(manifest_path.to_string_lossy().to_string()),
         moved: moved_pairs.len(),
         already_organized: plan.stats.already_organized,
         rolled_back: 0,
-        errors: Vec::new(),
+        errors: manual_errors,
+        manual_classification_saved,
+        blocked: plan.stats.blocked,
+        collisions,
+        protected_folders_added,
     })
 }
 
@@ -591,6 +750,117 @@ mod tests {
         assert!(protected.exists(), "protected folder must remain");
         assert!(companion.join("readme.txt").exists());
         let _ = fs::remove_dir_all(&root);
+    }
+
+    fn write_valid_package(path: &Path, marker: u8) {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap();
+        }
+        let mut bytes = vec![0u8; 96];
+        bytes[0..4].copy_from_slice(b"DBPF");
+        bytes[4..8].copy_from_slice(&2u32.to_le_bytes());
+        bytes[60..64].copy_from_slice(&3u32.to_le_bytes());
+        bytes[95] = marker;
+        fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn manual_organization_moves_with_manifest_collision_and_protection() {
+        let base = test_root("manual-organize");
+        let root = base.join("Mods");
+        fs::create_dir_all(root.join("Packages")).unwrap();
+        fs::write(
+            root.join("Resource.cfg"),
+            "Priority 500\nPackedFile Packages/*.package\nPackedFile Packages/*/*.package\nPackedFile Packages/*/*/*.package\n",
+        )
+        .unwrap();
+        let source = root.join("Packages").join("Inbox").join("a.package");
+        let colliding = root.join("Packages").join("Inbox").join("c.package");
+        let existing = root
+            .join("Packages")
+            .join("NewFolder")
+            .join("Chosen")
+            .join("c.package");
+        write_valid_package(&source, 1);
+        write_valid_package(&colliding, 2);
+        write_valid_package(&existing, 3);
+        let root_text = root.to_string_lossy().to_string();
+
+        let result = execute_manual_organization(
+            root_text.clone(),
+            AppLanguage::En,
+            vec![
+                source.to_string_lossy().to_string(),
+                colliding.to_string_lossy().to_string(),
+            ],
+            r"NewFolder\Chosen".to_string(),
+        )
+        .unwrap();
+        assert_eq!(result.status, "COMPLETE");
+        assert_eq!(result.moved, 1);
+        assert_eq!(result.collisions, 1);
+        assert_eq!(result.manual_classification_saved, 1);
+        assert_eq!(result.protected_folders_added, vec![r"Packages\NewFolder\Chosen"]);
+        let manifest = result.manifest_path.as_deref().unwrap();
+        assert!(Path::new(manifest).is_file());
+        assert!(fs::read_to_string(manifest).unwrap().contains("status=COMPLETE"));
+        let moved = root
+            .join("Packages")
+            .join("NewFolder")
+            .join("Chosen")
+            .join("a.package");
+        assert!(moved.is_file());
+        assert!(!source.exists());
+        assert!(colliding.is_file(), "collision source stays in place");
+
+        let store = load_workspace_for_root(&root);
+        assert_eq!(store.manual_classifications.len(), 1);
+        assert_eq!(
+            store.manual_classifications.values().next().unwrap().destination,
+            r"NewFolder\Chosen"
+        );
+        let profile = active_profile(&store);
+        assert_eq!(
+            profile
+                .protected_folders
+                .iter()
+                .filter(|folder| folder.eq_ignore_ascii_case(r"Packages\NewFolder\Chosen"))
+                .count(),
+            1
+        );
+
+        // The destination is now protected, so re-running manual organization
+        // on the moved package is blocked and does not duplicate protection.
+        let again = execute_manual_organization(
+            root_text.clone(),
+            AppLanguage::En,
+            vec![moved.to_string_lossy().to_string()],
+            r"NewFolder\Chosen".to_string(),
+        )
+        .unwrap();
+        assert_eq!(again.moved, 0);
+        assert_eq!(again.blocked, 1);
+        assert!(again.protected_folders_added.is_empty());
+
+        // A blocked/invalid-only attempt must not protect its destination.
+        let invalid = root.join("Packages").join("Inbox").join("bad.package");
+        fs::write(&invalid, b"not dbpf").unwrap();
+        let blocked = execute_manual_organization(
+            root_text,
+            AppLanguage::En,
+            vec![invalid.to_string_lossy().to_string()],
+            r"BlockedFolder".to_string(),
+        )
+        .unwrap();
+        assert_eq!(blocked.moved, 0);
+        assert_eq!(blocked.blocked, 1);
+        assert!(blocked.protected_folders_added.is_empty());
+        let profile = active_profile(&load_workspace_for_root(&root));
+        assert!(!profile
+            .protected_folders
+            .iter()
+            .any(|folder| folder.eq_ignore_ascii_case(r"Packages\BlockedFolder")));
+        let _ = fs::remove_dir_all(&base);
     }
 
     #[test]

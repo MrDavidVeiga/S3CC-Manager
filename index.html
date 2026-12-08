@@ -153,6 +153,18 @@
                 <button id="protected-folders-manage-btn" class="secondary-btn" type="button" data-i18n="protectedFoldersManage">Manage</button>
               </section>
 
+              <section class="categorization-bar" aria-labelledby="categorization-bar-title">
+                <div class="categorization-bar-copy">
+                  <strong id="categorization-bar-title"></strong>
+                  <span id="categorization-summary" aria-live="polite"></span>
+                </div>
+                <div class="categorization-bar-actions">
+                  <button id="categorization-queue-btn" class="secondary-btn" type="button"></button>
+                  <button id="categorize-selected-btn" class="primary-btn" type="button" disabled></button>
+                  <button id="clear-manual-categorization-btn" class="secondary-btn hidden" type="button"></button>
+                </div>
+              </section>
+
               <div class="results-actions">
                 <div class="results-query-controls">
                   <div id="status-filter" class="content-filter">
@@ -874,6 +886,43 @@
         <footer class="planner-footer load-order-footer">
           <span id="load-order-count"></span>
           <button id="load-order-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
+        </footer>
+      </section>
+    </div>
+
+    <div id="categorization-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="categorization-modal card" role="dialog" aria-modal="true" aria-labelledby="categorization-title" aria-describedby="categorization-hint">
+        <header class="planner-modal-header">
+          <div>
+            <h2 id="categorization-title" data-i18n="manualCategorization">Manual categorization</h2>
+            <p id="categorization-hint" data-i18n="manualCategorizationHint"></p>
+          </div>
+          <button id="categorization-close-btn" class="icon-btn" type="button" aria-label="Close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+        <div class="categorization-modal-body">
+          <p id="categorization-selected-summary" class="categorization-selected-summary"></p>
+          <div id="categorization-suggestions-wrap" class="categorization-suggestions-wrap hidden">
+            <strong data-i18n="destinationSuggestions">Suggestions from this package</strong>
+            <div id="categorization-suggestions" class="categorization-suggestions"></div>
+          </div>
+          <label class="categorization-destination-label" for="categorization-destination" data-i18n="manualDestination">Approved destination</label>
+          <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="categorization-destination-list" />
+          <strong class="categorization-choices-title" data-i18n="destinationChoices">Existing destinations</strong>
+          <div id="categorization-destination-list" class="categorization-destination-list scrollable-list" role="listbox" aria-label="Existing destinations"></div>
+          <p class="categorization-create-hint" data-i18n="createNewFolderHint"></p>
+          <p id="categorization-final-destination" class="categorization-final-destination" aria-live="polite"></p>
+          <div id="categorization-confirm-summary" class="categorization-confirm-summary hidden" aria-live="polite"></div>
+          <p class="categorization-final-hint" data-i18n="finalDestinationHint"></p>
+          <p id="categorization-error" class="categorization-error" role="alert"></p>
+        </div>
+        <footer class="planner-footer categorization-footer">
+          <button id="categorization-clear-btn" class="secondary-btn hidden" type="button" data-i18n="clearManualCategorization">Clear manual categorization</button>
+          <span class="categorization-footer-spacer"></span>
+          <button id="categorization-cancel-btn" class="secondary-btn" type="button" data-i18n="cancel">Cancel</button>
+          <button id="categorization-apply-btn" class="primary-btn" type="button" data-i18n="applyCategorization">Review manual move</button>
+          <button id="categorization-confirm-btn" class="primary-btn hidden" type="button" data-i18n="confirmManualMove">Move selected packages</button>
         </footer>
       </section>
     </div>
