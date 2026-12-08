@@ -25,6 +25,13 @@ follows **Peter L Jones**'s [s3pi](https://sourceforge.net/projects/sims3tools/)
 s3pi is licensed under the GNU GPL v3. It is used only as a technical reference;
 no s3pi source code is included in this project.
 
+## Font Awesome Free — subset
+
+The UI icons in `src/ui/fonts/` are a subset of Font Awesome Free 6.7.2
+(icons CC BY 4.0, fonts SIL OFL 1.1, code MIT). The full license text is in
+`src/ui/fonts/LICENSE-FontAwesome.txt`; regenerate the subset with
+`scripts/subset-icons.py`.
+
 ## Thanks
 
 Thanks to Kitlith and Peter L Jones for the work that made The Sims 3 package

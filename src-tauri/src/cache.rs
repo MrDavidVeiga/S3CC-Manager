@@ -1,15 +1,20 @@
 use crate::{dbpf::Package, manifest::sha256_file};
+use base64::{engine::general_purpose::STANDARD as BASE64, Engine as _};
+use flate2::{read::GzDecoder, write::GzEncoder, Compression};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, HashSet},
     fs,
+    io::{Read, Write},
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
     time::{Instant, UNIX_EPOCH},
 };
 
-const CACHE_VERSION: u32 = 1;
+const CACHE_VERSION: u32 = 2;
+const LEGACY_CACHE_VERSION: u32 = 1;
+const CACHE_MAGIC: &[u8; 8] = b"S3CCFC2\0";
 
 /// Whole-file SHA-256 values already computed in this session, keyed by the
 /// canonical path and valid only while size and modified time are unchanged.
@@ -129,6 +134,168 @@ impl Default for FingerprintCache {
     }
 }
 
+// Compact on-disk v2 format: tuple rows instead of repeated field names,
+// the entry path only as the map key, SHA-256 values base64 instead of hex,
+// payload_size omitted when it equals mem_size, and the whole JSON payload
+// gzipped behind a small header (magic + entry count) so cache info does
+// not need to decode every entry.
+type CompactResource = (u32, u32, u64, String, Option<usize>, u32, u32, u16);
+type CompactPackage = (
+    u64,
+    u128,
+    String,
+    Option<u32>,
+    Option<u32>,
+    Vec<CompactResource>,
+    Option<String>,
+);
+
+#[derive(Serialize, Deserialize)]
+struct CompactCache {
+    v: u32,
+    e: HashMap<String, CompactPackage>,
+}
+
+fn encode_hash(hash: &str) -> String {
+    let bytes: Option<Vec<u8>> = (hash.len() == 64)
+        .then(|| {
+            (0..32)
+                .map(|index| u8::from_str_radix(&hash[index * 2..index * 2 + 2], 16).ok())
+                .collect()
+        })
+        .flatten();
+    match bytes {
+        Some(bytes) => BASE64.encode(bytes),
+        None => format!("!{hash}"),
+    }
+}
+
+fn decode_hash(value: &str) -> String {
+    if let Some(raw) = value.strip_prefix('!') {
+        return raw.to_string();
+    }
+    match BASE64.decode(value) {
+        Ok(bytes) if bytes.len() == 32 => {
+            bytes.iter().map(|byte| format!("{byte:02X}")).collect()
+        }
+        _ => value.to_string(),
+    }
+}
+
+fn serialize_cache(cache: &FingerprintCache) -> Result<Vec<u8>, String> {
+    let compact = CompactCache {
+        v: CACHE_VERSION,
+        e: cache
+            .entries
+            .iter()
+            .map(|(path, entry)| {
+                (
+                    path.clone(),
+                    (
+                        entry.size,
+                        entry.modified_ns,
+                        encode_hash(&entry.file_sha256),
+                        entry.dbpf_major,
+                        entry.dbpf_minor,
+                        entry
+                            .resources
+                            .iter()
+                            .map(|resource| {
+                                (
+                                    resource.type_id,
+                                    resource.group,
+                                    resource.instance,
+                                    encode_hash(&resource.payload_sha256),
+                                    (resource.payload_size != resource.mem_size as usize)
+                                        .then_some(resource.payload_size),
+                                    resource.file_size,
+                                    resource.mem_size,
+                                    resource.compressed,
+                                )
+                            })
+                            .collect(),
+                        entry.parse_error.clone(),
+                    ),
+                )
+            })
+            .collect(),
+    };
+    let json = serde_json::to_vec(&compact)
+        .map_err(|error| format!("Could not serialize fingerprint cache: {error}"))?;
+    let mut encoder = GzEncoder::new(Vec::new(), Compression::fast());
+    encoder
+        .write_all(&json)
+        .map_err(|error| format!("Could not compress fingerprint cache: {error}"))?;
+    let compressed = encoder
+        .finish()
+        .map_err(|error| format!("Could not compress fingerprint cache: {error}"))?;
+    let mut out = Vec::with_capacity(CACHE_MAGIC.len() + 4 + compressed.len());
+    out.extend_from_slice(CACHE_MAGIC);
+    out.extend_from_slice(&(cache.entries.len() as u32).to_le_bytes());
+    out.extend_from_slice(&compressed);
+    Ok(out)
+}
+
+fn deserialize_cache(bytes: &[u8]) -> Option<FingerprintCache> {
+    if let Some(payload) = bytes.strip_prefix(CACHE_MAGIC.as_slice()) {
+        let compressed = payload.get(4..)?;
+        let mut json = Vec::new();
+        GzDecoder::new(compressed).read_to_end(&mut json).ok()?;
+        let compact = serde_json::from_slice::<CompactCache>(&json).ok()?;
+        if compact.v != CACHE_VERSION {
+            return None;
+        }
+        return Some(FingerprintCache {
+            version: CACHE_VERSION,
+            entries: compact
+                .e
+                .into_iter()
+                .map(|(path, entry)| {
+                    let (size, modified_ns, file_sha256, dbpf_major, dbpf_minor, resources, parse_error) =
+                        entry;
+                    (
+                        path.clone(),
+                        CachedPackage {
+                            path,
+                            size,
+                            modified_ns,
+                            file_sha256: decode_hash(&file_sha256),
+                            dbpf_major,
+                            dbpf_minor,
+                            resources: resources
+                                .into_iter()
+                                .map(|resource| CachedResource {
+                                    type_id: resource.0,
+                                    group: resource.1,
+                                    instance: resource.2,
+                                    payload_sha256: decode_hash(&resource.3),
+                                    payload_size: resource.4.unwrap_or(resource.6 as usize),
+                                    file_size: resource.5,
+                                    mem_size: resource.6,
+                                    compressed: resource.7,
+                                })
+                                .collect(),
+                            parse_error,
+                        },
+                    )
+                })
+                .collect(),
+        });
+    }
+    // Legacy v1 plain JSON.
+    let cache = serde_json::from_slice::<FingerprintCache>(bytes).ok()?;
+    (cache.version == LEGACY_CACHE_VERSION).then_some(FingerprintCache {
+        version: CACHE_VERSION,
+        entries: cache.entries,
+    })
+}
+
+fn cached_entry_count(bytes: &[u8]) -> Option<usize> {
+    let payload = bytes.strip_prefix(CACHE_MAGIC.as_slice())?;
+    let count = payload.get(..4)?;
+    Some(u32::from_le_bytes(count.try_into().ok()?) as usize)
+}
+
 fn metadata_signature(path: &Path) -> Result<(u64, u128), String> {
     let metadata = fs::metadata(path)
         .map_err(|error| format!("Could not stat {}: {error}", path.display()))?;
@@ -156,40 +323,42 @@ fn legacy_cache_path(root: &Path) -> PathBuf {
         .join("fingerprints-v1.json")
 }
 
-pub fn cache_path(root: &Path) -> PathBuf {
+fn cache_dir(root: &Path) -> PathBuf {
     let base = dirs::cache_dir()
         .or_else(dirs::data_local_dir)
         .or_else(dirs::home_dir)
         .unwrap_or_else(|| root.parent().unwrap_or(root).to_path_buf());
+    base.join("Veiga's S3CC Manager").join("Cache")
+}
 
-    base.join("Veiga's S3CC Manager")
-        .join("Cache")
-        .join("fingerprints-v1.json")
+pub fn cache_path(root: &Path) -> PathBuf {
+    cache_dir(root).join("fingerprints-v2.json.gz")
+}
+
+fn previous_cache_path(root: &Path) -> PathBuf {
+    cache_dir(root).join("fingerprints-v1.json")
 }
 
 fn read_cache_file(path: &Path) -> Option<FingerprintCache> {
-    let text = fs::read_to_string(path).ok()?;
-    let cache = serde_json::from_str::<FingerprintCache>(&text).ok()?;
-    (cache.version == CACHE_VERSION).then_some(cache)
+    deserialize_cache(&fs::read(path).ok()?)
 }
 
 pub fn load_cache(root: &Path) -> FingerprintCache {
-    let path = cache_path(root);
-    if let Some(cache) = read_cache_file(&path) {
+    if let Some(cache) = read_cache_file(&cache_path(root)) {
         return cache;
     }
 
-    let legacy = legacy_cache_path(root);
-    let Some(cache) = read_cache_file(&legacy) else {
-        return FingerprintCache::default();
-    };
-
-    // Migrate a valid legacy cache outside the game/Mods tree when possible.
-    if save_cache(root, &cache).is_ok() {
-        let _ = fs::remove_file(&legacy);
+    // Migrate a valid v1 cache (current or legacy location) to compact v2.
+    for old in [previous_cache_path(root), legacy_cache_path(root)] {
+        if let Some(cache) = read_cache_file(&old) {
+            if save_cache(root, &cache).is_ok() {
+                let _ = fs::remove_file(&old);
+            }
+            return cache;
+        }
     }
 
-    cache
+    FingerprintCache::default()
 }
 
 pub fn save_cache(root: &Path, cache: &FingerprintCache) -> Result<(), String> {
@@ -200,9 +369,8 @@ pub fn save_cache(root: &Path, cache: &FingerprintCache) -> Result<(), String> {
     fs::create_dir_all(parent)
         .map_err(|error| format!("Could not create cache directory {}: {error}", parent.display()))?;
 
-    let temp = parent.join(".fingerprints-v1.json.tmp");
-    let data = serde_json::to_vec(cache)
-        .map_err(|error| format!("Could not serialize fingerprint cache: {error}"))?;
+    let temp = parent.join(".fingerprints-v2.json.gz.tmp");
+    let data = serialize_cache(cache)?;
     fs::write(&temp, data)
         .map_err(|error| format!("Could not write cache temp {}: {error}", temp.display()))?;
 
@@ -215,7 +383,9 @@ pub fn save_cache(root: &Path, cache: &FingerprintCache) -> Result<(), String> {
     }
 
     fs::rename(&temp, &path)
-        .map_err(|error| format!("Could not commit cache {}: {error}", path.display()))
+        .map_err(|error| format!("Could not commit cache {}: {error}", path.display()))?;
+    let _ = fs::remove_file(previous_cache_path(root));
+    Ok(())
 }
 
 pub fn get_or_build_with_metrics(
@@ -362,7 +532,12 @@ pub fn get_cache_info(folder: String) -> Result<CacheInfo, String> {
         .map_err(|error| format!("Could not resolve cache root: {error}"))?;
     let path = cache_path(&root);
     let bytes = fs::metadata(&path).map(|metadata| metadata.len()).unwrap_or(0);
-    let entries = load_cache(&root).entries.len();
+    let mut header = [0u8; 12];
+    let entries = fs::File::open(&path)
+        .and_then(|mut file| file.read_exact(&mut header))
+        .ok()
+        .and_then(|_| cached_entry_count(&header))
+        .unwrap_or_else(|| load_cache(&root).entries.len());
     Ok(CacheInfo {
         path: path.to_string_lossy().to_string(),
         entries,
@@ -377,7 +552,7 @@ pub fn clear_cache(folder: String) -> Result<bool, String> {
         .map_err(|error| format!("Could not resolve cache root: {error}"))?;
 
     let mut removed = false;
-    for path in [cache_path(&root), legacy_cache_path(&root)] {
+    for path in [cache_path(&root), previous_cache_path(&root), legacy_cache_path(&root)] {
         if path.exists() {
             fs::remove_file(&path)
                 .map_err(|error| format!("Could not remove cache {}: {error}", path.display()))?;
@@ -397,6 +572,70 @@ mod tests {
         let root = Path::new(r"C:\Mods\Packages");
         let path = cache_path(root).to_string_lossy().to_string();
         assert!(path.contains("Veiga's S3CC Manager"));
-        assert!(path.ends_with("fingerprints-v1.json"));
+        assert!(path.ends_with("fingerprints-v2.json.gz"));
+    }
+    fn sample_cache(entries: usize, resources: usize) -> FingerprintCache {
+        let mut cache = FingerprintCache::default();
+        for index in 0..entries {
+            let path = format!(r"C:\Mods\Packages\Creator{index}\package-{index}.package");
+            cache.entries.insert(
+                path.clone(),
+                CachedPackage {
+                    path,
+                    size: 1_000_000 + index as u64,
+                    modified_ns: 1_700_000_000_000_000_000 + index as u128,
+                    file_sha256: format!("{:064X}", index + 1),
+                    dbpf_major: Some(2),
+                    dbpf_minor: Some(0),
+                    resources: (0..resources)
+                        .map(|resource| CachedResource {
+                            type_id: 0x034AEECB,
+                            group: 0,
+                            instance: (index * 1000 + resource) as u64,
+                            payload_sha256: format!("{:064X}", index * 1000 + resource + 7),
+                            payload_size: 4096,
+                            file_size: 2048,
+                            mem_size: 4096,
+                            compressed: 0xFFFF,
+                        })
+                        .collect(),
+                    parse_error: None,
+                },
+            );
+        }
+        cache
+    }
+
+    #[test]
+    fn compact_cache_round_trips_and_shrinks() {
+        let cache = sample_cache(50, 40);
+        let legacy = serde_json::to_vec(&FingerprintCache {
+            version: LEGACY_CACHE_VERSION,
+            entries: cache.entries.clone(),
+        })
+        .unwrap();
+        let compact = serialize_cache(&cache).unwrap();
+        assert!(compact.len() * 3 < legacy.len(), "{} vs {}", compact.len(), legacy.len());
+        assert_eq!(cached_entry_count(&compact), Some(50));
+        let restored = deserialize_cache(&compact).unwrap();
+        assert_eq!(restored.version, CACHE_VERSION);
+        assert_eq!(restored.entries.len(), 50);
+        let entry = restored.entries.values().next().unwrap();
+        assert_eq!(entry.resources.len(), 40);
+        assert_eq!(entry.resources[0].payload_size, 4096);
+        assert_eq!(entry.file_sha256.len(), 64);
+    }
+
+    #[test]
+    fn legacy_v1_cache_still_loads() {
+        let cache = sample_cache(2, 3);
+        let legacy = serde_json::to_vec(&FingerprintCache {
+            version: LEGACY_CACHE_VERSION,
+            entries: cache.entries,
+        })
+        .unwrap();
+        let restored = deserialize_cache(&legacy).unwrap();
+        assert_eq!(restored.version, CACHE_VERSION);
+        assert_eq!(restored.entries.len(), 2);
     }
 }

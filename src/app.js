@@ -1,4 +1,4 @@
-import "@fortawesome/fontawesome-free/css/all.min.css";
+import "./ui/icons.css";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { BUILD_ID } from "./build-info.js";
@@ -10574,6 +10574,10 @@ for (const button of el.tabs) {
     }
     if (state.tab === "tools" && state.folder) {
       void refreshToolsContext();
+    }
+    if (state.tab === "catalog") {
+      // Hidden/heavy module: load only when the Catalog is first opened.
+      void import("./cc-catalog.js");
     }
   });
 }
