@@ -75,7 +75,6 @@ pub struct PackageMetadata {
     pub sha256: String,
     pub last_path: String,
     pub tags: Vec<String>,
-    pub test_status: String,
     pub updated_at: String,
 }
 
@@ -311,7 +310,7 @@ fn apply_package_metadata_paths(
     changed
 }
 
-/// Keep test-status annotations findable after the Manager itself
+/// Keep package metadata (tags) findable after the Manager itself
 /// moves a package: the UI matches metadata by last_path (it does not hash
 /// the whole scan), while the record stays keyed by SHA-256.
 pub fn update_package_metadata_paths(
@@ -468,7 +467,6 @@ pub fn set_package_metadata(
     folder: String,
     package_path: String,
     tags: Vec<String>,
-    test_status: String,
 ) -> Result<WorkspaceStore, String> {
     let root = canonical_root(&folder)?;
     let path = PathBuf::from(package_path.trim())
@@ -497,7 +495,6 @@ pub fn set_package_metadata(
                 .to_string_lossy()
                 .replace('/', "\\"),
             tags: normalized_tags,
-            test_status: test_status.trim().to_string(),
             updated_at: Local::now().to_rfc3339(),
         },
     );
@@ -774,7 +771,7 @@ mod tests {
     }
 
     #[test]
-    fn legacy_favorite_metadata_is_ignored_and_not_resaved() {
+    fn legacy_favorite_and_test_status_metadata_are_ignored_and_not_resaved() {
         let store: WorkspaceStore = serde_json::from_str(
             r#"{
                 "version": 1,
@@ -804,9 +801,9 @@ mod tests {
         let meta = &store.package_metadata["ABC123"];
         assert_eq!(meta.last_path, r"Packages\Hair\hair.package");
         assert_eq!(meta.tags, ["keep"]);
-        assert_eq!(meta.test_status, "working");
         let saved = serde_json::to_string(&store).unwrap();
         assert!(!saved.contains("favorite"));
+        assert!(!saved.contains("testStatus"));
     }
 
     #[test]
@@ -818,7 +815,7 @@ mod tests {
             PackageMetadata {
                 sha256: "ABC123".to_string(),
                 last_path: r"Packages\Old\hair.package".to_string(),
-                test_status: "working".to_string(),
+                tags: vec!["keep".to_string()],
                 ..PackageMetadata::default()
             },
         );
@@ -833,7 +830,7 @@ mod tests {
             store.package_metadata["ABC123"].last_path,
             r"Packages\CAS\Hair\hair.package"
         );
-        assert_eq!(store.package_metadata["ABC123"].test_status, "working");
+        assert_eq!(store.package_metadata["ABC123"].tags, ["keep"]);
 
         // Quarantine destination beside the root, then back inside on restore.
         let quarantined = root

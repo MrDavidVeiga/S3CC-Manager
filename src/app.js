@@ -511,8 +511,6 @@ const I18N = {
     restoreStatusRolledBack: "Rolled back",
     restoreStatusPending: "Pending",
     restoreStatusInterrupted: "Interrupted",
-    testStatusNone: "Not set",
-    allTestStatuses: "All test statuses",
     toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories. The analysis cache is also here.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
     compressTools: "Compress",
@@ -604,11 +602,6 @@ const I18N = {
     importNewCc: "Import to New CC",
     packageMetadata: "Package Metadata",
     tags: "Tags",
-    testStatus: "Test status",
-    untested: "Untested",
-    working: "Working",
-    problemStatus: "Problem",
-    removedStatus: "Removed",
     saveMetadata: "Save Metadata",
     advancedSearch: "Advanced Technical Search",
     searchAction: "Search",
@@ -1302,8 +1295,6 @@ const I18N = {
     restoreStatusRolledBack: "Revertida",
     restoreStatusPending: "Pendente",
     restoreStatusInterrupted: "Interrompida",
-    testStatusNone: "Não definido",
-    allTestStatuses: "Todos os status de teste",
     toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas. O cache de análise também fica aqui.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
     compressTools: "Comprimir",
@@ -1395,11 +1386,6 @@ const I18N = {
     importNewCc: "Importar para New CC",
     packageMetadata: "Metadados do pacote",
     tags: "Tags",
-    testStatus: "Status de teste",
-    untested: "Não testado",
-    working: "Funcionando",
-    problemStatus: "Com problema",
-    removedStatus: "Removido",
     saveMetadata: "Salvar Metadados",
     advancedSearch: "Busca Técnica Avançada",
     searchAction: "Pesquisar",
@@ -2093,8 +2079,6 @@ const I18N = {
     restoreStatusRolledBack: "Revertida",
     restoreStatusPending: "Pendiente",
     restoreStatusInterrupted: "Interrumpida",
-    testStatusNone: "Sin definir",
-    allTestStatuses: "Todos los estados de prueba",
     toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas. La caché de análisis también está aquí.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
     compressTools: "Comprimir",
@@ -2186,11 +2170,6 @@ const I18N = {
     importNewCc: "Importar a New CC",
     packageMetadata: "Metadatos del paquete",
     tags: "Etiquetas",
-    testStatus: "Estado de prueba",
-    untested: "Sin probar",
-    working: "Funciona",
-    problemStatus: "Con problema",
-    removedStatus: "Eliminado",
     saveMetadata: "Guardar Metadatos",
     advancedSearch: "Búsqueda Técnica Avanzada",
     searchAction: "Buscar",
@@ -2422,9 +2401,6 @@ const state = {
   managerSelectionAnchorId: "",
   search: typeof preferences.search === "string" ? preferences.search : "",
   status: typeof preferences.status === "string" ? preferences.status : "pending",
-  testStatusFilter: ["all", "not_set", "untested", "working", "problem", "removed"].includes(preferences.testStatusFilter)
-    ? preferences.testStatusFilter
-    : "all",
   isStatusFilterOpen: false,
   scanning: false,
   planning: false,
@@ -2541,7 +2517,7 @@ const SEARCH_DEBOUNCE_MS = 100;
 
 const managerSearchIndex = new WeakMap();
 const managerVisibleMemo = {
-  items: null, status: "", testStatusFilter: "", search: "",
+  items: null, status: "", search: "",
   workspaceStore: null, language: "", technicalDetails: null,
   technicalDetailsVersion: -1, result: [],
 };
@@ -2670,7 +2646,6 @@ const el = {
   statusFilterCurrent: document.querySelector("#status-filter-current"),
   statusFilterToggleIcon: document.querySelector("#status-filter-toggle-icon"),
   statusFilterMenu: document.querySelector("#status-filter-menu"),
-  testStatusFilter: document.querySelector("#test-status-filter"),
   selectAllBtn: document.querySelector("#select-all-btn"),
   selectNoneBtn: document.querySelector("#select-none-btn"),
   categorizationBarTitle: document.querySelector("#categorization-bar-title"),
@@ -2933,7 +2908,6 @@ function persistPreferences() {
     folder: state.folder,
     search: state.search,
     status: state.status,
-    testStatusFilter: state.testStatusFilter,
     duplicatesSearch: state.duplicatesSearch,
     duplicatesFilter: state.duplicatesFilter,
     conflictsSearch: state.conflictsSearch,
@@ -3829,7 +3803,7 @@ function renderLanguage() {
   // main tab is active. Rebuilding them on every tab switch scanned the
   // item list and recreated menu DOM even when nothing had changed.
   const dynamicKey = [state.language, state.items, state.status,
-    state.isStatusFilterOpen, state.testStatusFilter, state.workspaceStore,
+    state.isStatusFilterOpen, state.workspaceStore,
     state.technicalDetails, state.technicalDetailsVersion,
     state.duplicatesFilter, state.conflictsFilter, state.selectedForPlan.size,
     state.selectedForCategorization.size,
@@ -3840,7 +3814,6 @@ function renderLanguage() {
   if (el.duplicatesSearch) el.duplicatesSearch.placeholder = t("search");
   if (el.conflictsSearch) el.conflictsSearch.placeholder = t("search");
   renderStatusFilter();
-  renderTestStatusFilter();
   renderDuplicateFilter();
   renderConflictFilter();
   renderSelectionSummary();
@@ -8429,67 +8402,9 @@ function metadataForItem(item) {
   return metadataByPath().get(target) || null;
 }
 
-function testStatusLabel(value) {
-  const option = TEST_STATUS_OPTIONS.find(([status]) => status === (value || ""));
-  return option ? t(option[1]) : String(value || "");
-}
-
-function metadataMatchesTestFilter(meta) {
-  switch (state.testStatusFilter) {
-    case "not_set": return !meta?.testStatus;
-    case "untested":
-    case "working":
-    case "problem":
-    case "removed": return meta?.testStatus === state.testStatusFilter;
-    default: return true;
-  }
-}
-
 function metadataSearchText(meta) {
   if (!meta) return "";
-  return [
-    meta.testStatus ? `${testStatusLabel(meta.testStatus)} ${meta.testStatus}` : t("testStatusNone"),
-    ...(meta.tags || []),
-  ].filter(Boolean).join("\n").toLocaleLowerCase();
-}
-
-let testStatusCountsCache = { key: null, counts: null };
-
-function renderTestStatusFilter() {
-  if (!el.testStatusFilter) return;
-  const key = [
-    state.items, state.workspaceStore, state.language,
-    state.technicalDetails, state.technicalDetailsVersion,
-  ];
-  if (!testStatusCountsCache.key ||
-      key.some((value, index) => value !== testStatusCountsCache.key[index])) {
-    const counts = { all: state.items.length, not_set: 0,
-      untested: 0, working: 0, problem: 0, removed: 0 };
-    for (const item of state.items) {
-      const meta = metadataForItem(item);
-      if (meta?.testStatus && meta.testStatus in counts) counts[meta.testStatus] += 1;
-      else if (!meta?.testStatus) counts.not_set += 1;
-    }
-    testStatusCountsCache = { key, counts };
-  }
-  const counts = testStatusCountsCache.counts;
-  const options = [
-    ["all", t("allTestStatuses")],
-    ["not_set", t("testStatusNone")],
-    ["untested", t("untested")],
-    ["working", t("working")],
-    ["problem", t("problemStatus")],
-    ["removed", t("removedStatus")],
-  ];
-  el.testStatusFilter.title = t("testStatus");
-  el.testStatusFilter.setAttribute("aria-label", t("testStatus"));
-  el.testStatusFilter.replaceChildren(...options.map(([value, label]) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = `${label} (${counts[value] ?? 0})`;
-    option.selected = value === state.testStatusFilter;
-    return option;
-  }));
+  return [...(meta.tags || [])].filter(Boolean).join("\n").toLocaleLowerCase();
 }
 
 function visibleItems() {
@@ -8497,7 +8412,6 @@ function visibleItems() {
   if (
     managerVisibleMemo.items === state.items &&
     managerVisibleMemo.status === state.status &&
-    managerVisibleMemo.testStatusFilter === state.testStatusFilter &&
     managerVisibleMemo.search === search &&
     managerVisibleMemo.workspaceStore === state.workspaceStore &&
     managerVisibleMemo.language === state.language &&
@@ -8513,13 +8427,11 @@ function visibleItems() {
     if (state.status === "already_organized" && !item.alreadyOrganized) return false;
     if (!["all", "pending", "needs_categorization", "already_organized"].includes(state.status)
       && item.status !== state.status) return false;
-    if (!metadataMatchesTestFilter(metadataForItem(item))) return false;
     return itemMatchesManagerSearch(item, search);
   });
 
   managerVisibleMemo.items = state.items;
   managerVisibleMemo.status = state.status;
-  managerVisibleMemo.testStatusFilter = state.testStatusFilter;
   managerVisibleMemo.search = search;
   managerVisibleMemo.workspaceStore = state.workspaceStore;
   managerVisibleMemo.language = state.language;
@@ -8983,36 +8895,9 @@ async function confirmManualMove() {
   }
 }
 
-const TEST_STATUS_OPTIONS = [
-  ["", "testStatusNone"],
-  ["untested", "untested"],
-  ["working", "working"],
-  ["problem", "problemStatus"],
-  ["removed", "removedStatus"],
-];
-
-// Test status is edited right where the package is viewed.
-function buildPreviewNotes(item, localMetadata) {
+function buildPreviewNotes(item) {
   const notes = document.createElement("div");
   notes.className = "preview-notes";
-  const disabled = !state.folder || !state.workspaceStore || state.toolsBusy || item.status === "invalid";
-
-  const label = document.createElement("label");
-  label.className = "preview-test-status";
-  const caption = document.createElement("span");
-  caption.textContent = t("testStatus");
-  const select = document.createElement("select");
-  select.className = "text-input";
-  select.disabled = disabled;
-  for (const [value, key] of TEST_STATUS_OPTIONS) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = t(key);
-    option.selected = value === (localMetadata?.testStatus || "");
-    select.appendChild(option);
-  }
-  select.addEventListener("change", () => savePreviewMetadata(item, { testStatus: select.value }));
-  label.append(caption, select);
 
   const makeRule = document.createElement("button");
   makeRule.type = "button";
@@ -9021,7 +8906,7 @@ function buildPreviewNotes(item, localMetadata) {
   makeRule.disabled = !state.workspaceStore || state.toolsBusy;
   makeRule.addEventListener("click", () => openRuleFromPackage(item));
 
-  notes.append(label, makeRule);
+  notes.append(makeRule);
   return notes;
 }
 
@@ -9123,26 +9008,6 @@ async function createRuleFromPackage() {
   closeRuleFromPackage();
   await persistWorkspaceStore();
 }
-
-async function savePreviewMetadata(item, changes) {
-  if (!state.folder || !item?.path || state.toolsBusy) return;
-  const current = metadataForItem(item);
-  state.toolsBusy = true;
-  try {
-    state.workspaceStore = await invoke("set_package_metadata", {
-      folder: state.folder,
-      packagePath: item.path,
-      tags: current?.tags || [],
-      testStatus: changes.testStatus ?? current?.testStatus ?? "",
-    });
-  } catch (error) {
-    state.error = String(error);
-  } finally {
-    state.toolsBusy = false;
-    render();
-  }
-}
-
 
 function evidenceSourceLabel(source) {
   return {
@@ -9303,7 +9168,7 @@ function renderPreview() {
   meta.appendChild(buildClassificationEvidence(item));
   const localMetadata = metadataForItem(item);
   appendMeta(meta, t("tags"), localMetadata?.tags);
-  const notes = buildPreviewNotes(item, localMetadata);
+  const notes = buildPreviewNotes(item);
 
   const rule = customRuleFor(item);
   const reason = ineligibleReason(item);
@@ -9475,7 +9340,6 @@ function createPackageRow(item) {
   const main = document.createElement("div");
   main.className = "package-main";
   const name = document.createElement("strong");
-  const localMetadata = metadataForItem(item);
   name.textContent = item.name;
   const details = document.createElement("span");
   const manual = item.classificationConfidence === "manual"
@@ -9498,12 +9362,6 @@ function createPackageRow(item) {
   badge.className = `status-dot status-${item.status}`;
   badge.setAttribute("aria-label", statusLabel(item.status));
   side.append(source, badge);
-  if (localMetadata?.testStatus) {
-    const testBadge = document.createElement("span");
-    testBadge.className = `test-status-badge test-status-${localMetadata.testStatus}`;
-    testBadge.textContent = testStatusLabel(localMetadata.testStatus);
-    side.appendChild(testBadge);
-  }
   if (item.alreadyOrganized) {
     const organized = document.createElement("span");
     organized.className = "organized-badge";
@@ -11210,12 +11068,6 @@ el.statusFilterToggleBtn.addEventListener("click", (event) => {
   state.isStatusFilterOpen = !state.isStatusFilterOpen;
   el.languageMenu?.classList.add("hidden");
   renderStatusFilter();
-});
-
-el.testStatusFilter?.addEventListener("change", () => {
-  state.testStatusFilter = el.testStatusFilter.value;
-  persistPreferences();
-  renderResults(true);
 });
 
 el.searchInput.value = state.search;

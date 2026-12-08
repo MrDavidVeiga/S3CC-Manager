@@ -362,7 +362,7 @@ html[data-theme-choice] body.release-v1 .analysis-cache-card {
   box-sizing:border-box;
 }
 
-/* Package details: test status. */
+/* Package details actions. */
 html[data-theme-choice] body.release-v1 .preview-notes {
   display:flex;
   flex-wrap:wrap;
@@ -370,16 +370,6 @@ html[data-theme-choice] body.release-v1 .preview-notes {
   gap:8px 12px;
   margin:8px 0 4px;
 }
-html[data-theme-choice] body.release-v1 .preview-test-status {
-  display:flex;
-  flex-direction:column;
-  gap:4px;
-  flex:1 1 140px;
-  min-width:0;
-  color:var(--winui-text-secondary);
-  font:400 12px/16px var(--fluent-body-font);
-}
-
 /* Restore stacks in normal flow. History panels never shrink into each
    other; if the window is short, the page scrolls and each history list
    keeps its own internal scrollbar. */

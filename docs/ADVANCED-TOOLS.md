@@ -81,11 +81,10 @@ Package-local metadata is stored by SHA-256 rather than being written into the p
 Available fields:
 
 - tags;
-- test status: Untested / Working / Problem / Removed;
 
 No free-form package notes are implemented in this phase.
 
-Tags and status participate in Manager search.
+Tags participate in Manager search.
 
 ## Before / After tree
 
@@ -267,7 +266,7 @@ Timestamps use a common RFC3339 representation where available.
 Audit JSON/Markdown now also captures the available state for:
 
 - workspace profiles/rules/protected folders;
-- tags/status;
+- tags;
 - Mods Health;
 - snapshots and current snapshot comparison;
 - conservative dependencies;

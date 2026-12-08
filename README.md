@@ -137,7 +137,7 @@ See [docs/MANUAL-STRUCTURE-MANAGER.md](docs/MANUAL-STRUCTURE-MANAGER.md).
 
 ## Advanced tools
 
-The Tools workspace adds profiles and custom organization rules, per-package tags/test status, read-only mode, before/after plan visualization, manual undo, empty-folder reporting, Resource.cfg coverage/load-order inspection, Mods snapshots, two-root comparison, safe New CC Inbox import, technical TGI/SHA search, package comparison, conservative dependency evidence, selection export and unified operation history.
+The Tools workspace adds profiles and custom organization rules, per-package tags, read-only mode, before/after plan visualization, manual undo, empty-folder reporting, Resource.cfg coverage/load-order inspection, Mods snapshots, two-root comparison, safe New CC Inbox import, technical TGI/SHA search, package comparison, conservative dependency evidence, selection export and unified operation history.
 
 Free-form package notes are intentionally not included in this phase.
 
@@ -187,7 +187,6 @@ Implemented in code:
 - persistent Intentional Override decisions keyed by package SHA-256 pairs;
 - Markdown + JSON audit reports including manual Structure history;
 - profiles and rules, with protected folders managed from the Organizer;
-- test status, set from the package details and stored by SHA-256;
 - global read-only protection for the selected Mods tree;
 - manual Structure undo and empty-folder detection/removal;
 - Resource.cfg coverage and load-order inspection;
