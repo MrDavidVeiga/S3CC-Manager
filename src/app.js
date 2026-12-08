@@ -396,6 +396,8 @@ const I18N = {
     emptyProtected: "No protected folders yet.",
     emptyRules: "No custom rules yet.",
     emptyGroupPackages: "Scan your Mods folder to pick packages.",
+    emptyGroupPackagesGrouped: "No available packages. Packages already in a group are hidden.",
+    emptyGroupPackagesSearch: "No available packages match your search. Packages already in a group are hidden.",
     emptyGroups: "No groups yet.",
     cacheSummary: "{count} packages cached · {size}",
     workspaceSettings: "Workspace Settings",
@@ -1047,6 +1049,8 @@ const I18N = {
     emptyProtected: "Nenhuma pasta protegida ainda.",
     emptyRules: "Nenhuma regra personalizada ainda.",
     emptyGroupPackages: "Analise sua pasta Mods para escolher pacotes.",
+    emptyGroupPackagesGrouped: "Nenhum pacote disponível. Pacotes que já estão em um grupo ficam ocultos.",
+    emptyGroupPackagesSearch: "Nenhum pacote disponível corresponde à busca. Pacotes que já estão em um grupo ficam ocultos.",
     emptyGroups: "Nenhum grupo ainda.",
     cacheSummary: "{count} pacotes no cache · {size}",
     workspaceSettings: "Configurações do Workspace",
@@ -1698,6 +1702,8 @@ const I18N = {
     emptyProtected: "Aún no hay carpetas protegidas.",
     emptyRules: "Aún no hay reglas personalizadas.",
     emptyGroupPackages: "Analiza tu carpeta Mods para elegir paquetes.",
+    emptyGroupPackagesGrouped: "No hay paquetes disponibles. Los paquetes que ya están en un grupo se ocultan.",
+    emptyGroupPackagesSearch: "Ningún paquete disponible coincide con la búsqueda. Los paquetes que ya están en un grupo se ocultan.",
     emptyGroups: "Aún no hay grupos.",
     cacheSummary: "{count} paquetes en caché · {size}",
     workspaceSettings: "Configuración del Workspace",
@@ -6076,9 +6082,36 @@ function renderMetadataTools() {
   const query = (el.toolsGroupSearch?.value || "").trim().toLocaleLowerCase();
   const groupScrollTop = el.toolsGroupPackageList.scrollTop;
   el.toolsGroupPackageList.innerHTML = "";
-  const groupItems = (state.items || []).filter((item) =>
+  // A package already in a saved group disappears from the picker, so it
+  // cannot be picked again for another group. While editing, that group's
+  // own members stay visible/selected for review; other groups stay hidden.
+  // Membership is by SHA-256, so duplicate files hide together.
+  const savedGroups = state.workspaceStore?.groups || [];
+  const editingGroup = savedGroups.find((group) => group.id === state.editingGroupId);
+  const editingHashes = new Set((editingGroup?.memberSha256 || [])
+    .map((hash) => String(hash).toUpperCase()).filter(Boolean));
+  const groupedElsewhereHashes = new Set();
+  for (const group of savedGroups) {
+    if (group.id === state.editingGroupId) continue;
+    for (const hash of group.memberSha256 || []) {
+      const normalized = String(hash).toUpperCase();
+      if (normalized && !editingHashes.has(normalized)) groupedElsewhereHashes.add(normalized);
+    }
+  }
+  const isGroupedElsewhere = (item) =>
+    groupedElsewhereHashes.has((item.sha256 || "").toUpperCase());
+  // Dependency suggestions can preselect packages that are already grouped;
+  // prune those so no invisible selection can be saved into another group.
+  for (const item of state.items || []) {
+    if (isGroupedElsewhere(item)) state.metadataGroupSelected.delete(item.path);
+  }
+  const availableItems = (state.items || []).filter((item) => !isGroupedElsewhere(item));
+  const groupItems = availableItems.filter((item) =>
     !query || state.metadataGroupSelected.has(item.path)
       || `${item.name} ${item.relativePath || ""}`.toLocaleLowerCase().includes(query));
+  el.toolsGroupPackageList.dataset.empty = !(state.items || []).length
+    ? t("emptyGroupPackages")
+    : query ? t("emptyGroupPackagesSearch") : t("emptyGroupPackagesGrouped");
   for (const item of groupItems) {
     const row = selectableToolListItem(item.name, item.relativePath,
       state.metadataGroupSelected.has(item.path),
@@ -8578,6 +8611,7 @@ el.confirmActionBtn.addEventListener("click", async () => {
         state.workspaceStore = await invoke("delete_package_group", {
           folder: state.folder, id: item.id,
         });
+        if (state.editingGroupId === item.id) clearGroupForm();
         state.plan = null;
       } catch (error) {
         state.toolsError = String(error);
