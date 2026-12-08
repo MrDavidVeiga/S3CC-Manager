@@ -430,6 +430,26 @@ pub fn save_workspace(folder: String, store: WorkspaceStore) -> Result<Workspace
     {
         normalized.active_profile_id = "default".to_string();
     }
+    // Rule destinations use the same relative-folder validation as manual
+    // organization. Saving a rule only records the destination; the folder
+    // itself is created by the executor when a package actually moves.
+    for profile in &mut normalized.profiles {
+        for rule in &mut profile.rules {
+            let destination = validate_manual_destination(&rule.destination).map_err(|error| {
+                format!(
+                    "Custom rule '{}' has an invalid destination: {error}",
+                    rule.name
+                )
+            })?;
+            if destination.is_empty() {
+                return Err(format!(
+                    "Custom rule '{}' must name a destination folder inside Packages.",
+                    rule.name
+                ));
+            }
+            rule.destination = destination;
+        }
+    }
     save_to_root(&root, &normalized)?;
     Ok(normalized)
 }
@@ -715,6 +735,42 @@ mod tests {
             ..OrganizationProfile::default()
         };
         assert!(matching_rule(&profile, "a.package", "x", Some("CAS"), Some("Hair"), &[]).is_some());
+    }
+
+    #[test]
+    fn saving_rule_destination_validates_and_does_not_create_folder() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let base = std::env::temp_dir().join(format!("s3cc-rule-destination-{nonce}"));
+        let root = base.join("Mods");
+        fs::create_dir_all(root.join("Packages")).unwrap();
+        let root = root.canonicalize().unwrap();
+        let folder = root.to_string_lossy().to_string();
+
+        let mut store = WorkspaceStore::default();
+        store.profiles[0].rules = vec![CustomRule {
+            id: "new-folder".into(),
+            name: "Creator hair".into(),
+            enabled: true,
+            destination: r"Packages\CAS\Creator\Hair\Favorites".into(),
+            ..CustomRule::default()
+        }];
+        let saved = save_workspace(folder.clone(), store).unwrap();
+        assert_eq!(
+            saved.profiles[0].rules[0].destination,
+            r"Creator\Hair\Favorites"
+        );
+        assert!(
+            !root.join("Packages").join("Creator").exists(),
+            "saving the rule must not create the destination folder yet"
+        );
+
+        let mut invalid = saved;
+        invalid.profiles[0].rules[0].destination = r"..\Elsewhere".into();
+        assert!(save_workspace(folder, invalid).is_err());
+        let _ = fs::remove_dir_all(&base);
     }
 
     #[test]

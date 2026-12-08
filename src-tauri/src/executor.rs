@@ -864,6 +864,92 @@ mod tests {
     }
 
     #[test]
+    fn custom_rule_creates_new_nested_folder_on_move_without_overwriting() {
+        use crate::workspace::{save_workspace, CustomRule, WorkspaceStore};
+
+        let base = test_root("custom-rule-new-folder");
+        let root = base.join("Mods");
+        fs::create_dir_all(root.join("Packages")).unwrap();
+        fs::write(
+            root.join("Resource.cfg"),
+            "Priority 500\nPackedFile Packages/*.package\nPackedFile Packages/*/*.package\nPackedFile Packages/*/*/*.package\nPackedFile Packages/*/*/*/*.package\nPackedFile Packages/*/*/*/*/*.package\n",
+        )
+        .unwrap();
+        let source = root.join("Packages").join("Inbox").join("a.package");
+        write_valid_package(&source, 1);
+        let root = root.canonicalize().unwrap();
+        let source = root.join("Packages").join("Inbox").join("a.package");
+        let root_text = root.to_string_lossy().to_string();
+
+        let mut store = WorkspaceStore::default();
+        store.profiles[0].destination_prefix = r"CC\2026".to_string();
+        store.profiles[0].rules = vec![CustomRule {
+            id: "creator-hair".into(),
+            name: "Creator hair".into(),
+            enabled: true,
+            name_contains: Some(".package".into()),
+            destination: r"BrandNew\Nested".into(),
+            ..CustomRule::default()
+        }];
+        save_workspace(root_text.clone(), store).unwrap();
+        assert!(
+            !root.join("Packages").join("CC").exists(),
+            "saving the rule must not create the destination folder"
+        );
+
+        let result = execute_organization(
+            root_text.clone(),
+            AppLanguage::En,
+            vec![source.to_string_lossy().to_string()],
+            Some(true),
+        )
+        .unwrap();
+        assert_eq!(result.status, "COMPLETE");
+        assert_eq!(result.moved, 1);
+        let destination_dir = root
+            .join("Packages")
+            .join("CC")
+            .join("2026")
+            .join("BrandNew")
+            .join("Nested");
+        let moved = destination_dir.join("a.package");
+        assert!(moved.is_file());
+        assert!(!source.exists());
+        let manifest = result.manifest_path.as_deref().unwrap();
+        let manifest_text = fs::read_to_string(manifest).unwrap();
+        assert!(manifest_text.contains("status=COMPLETE"));
+        assert!(manifest_text.contains("created_dir="));
+        assert!(manifest_text.contains("BrandNew"));
+        assert!(manifest_text.contains("organized="));
+        assert!(manifest_text.contains("a.package"));
+
+        // A later package colliding with an existing destination file is
+        // swept to Manager Review; the existing file is never overwritten.
+        let colliding = root.join("Packages").join("Inbox").join("b.package");
+        let existing = destination_dir.join("b.package");
+        write_valid_package(&colliding, 2);
+        write_valid_package(&existing, 3);
+        let existing_bytes = fs::read(&existing).unwrap();
+        let collision = execute_organization(
+            root_text,
+            AppLanguage::En,
+            vec![colliding.to_string_lossy().to_string()],
+            Some(true),
+        )
+        .unwrap();
+        assert_eq!(collision.moved, 1);
+        assert!(!colliding.exists());
+        assert_eq!(fs::read(&existing).unwrap(), existing_bytes);
+        let review_copy = root
+            .join("Packages")
+            .join("Manager Review")
+            .join("Inbox")
+            .join("b.package");
+        assert_eq!(fs::read(&review_copy).unwrap()[95], 2);
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn only_ready_items_are_written_to_manifest() {
         let items = vec![
             PlanItem {

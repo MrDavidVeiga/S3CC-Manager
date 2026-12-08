@@ -477,6 +477,12 @@ const I18N = {
     customRulesHint: "Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination \u2014 for example, hair whose name contains a creator's name, sent to Hair\\Favorites. A package must match every filled field; empty fields are ignored. Rules also work for packages the scan could not classify. Rule name is only an optional label to identify the rule.",
     ruleDetected: "Detected resource",
     ruleDestinationExample: "e.g. Hair\\Favorites",
+    existingFolder: "Existing folder",
+    createNewFolder: "Create new folder",
+    ruleDestinationNewExample: "e.g. Creator\\Hair\\Favorites",
+    ruleDestinationNewHint: "The folder will be created under Packages when this rule moves packages; saving the rule does not create it yet.",
+    ruleDestinationChooseExisting: "Choose an existing destination, or switch to Create new folder.",
+    ruleDestinationRequired: "Choose or type a destination folder.",
     ruleCategoryExample: "e.g. Hair",
     ruleSubcategoryExample: "e.g. Facial Hair",
     protectedFoldersTitle: "Don't move these folders",
@@ -1223,6 +1229,12 @@ const I18N = {
     customRulesHint: "Opcional. Use uma regra só quando quiser que certos pacotes vão para um destino diferente do automático \u2014 por exemplo, cabelos cujo nome contém o nome de um criador, enviados para Cabelos\\Favoritos. O pacote precisa combinar com todos os campos preenchidos; campos vazios são ignorados. As regras também valem para pacotes que a análise não conseguiu classificar. O nome da regra é só um rótulo opcional para identificar a regra.",
     ruleDetected: "Recurso detectado",
     ruleDestinationExample: "ex.: Cabelos\\Favoritos",
+    existingFolder: "Pasta existente",
+    createNewFolder: "Criar nova pasta",
+    ruleDestinationNewExample: "ex.: Criadora\\Cabelos\\Favoritos",
+    ruleDestinationNewHint: "A pasta será criada dentro de Packages quando esta regra mover pacotes; salvar a regra ainda não a cria.",
+    ruleDestinationChooseExisting: "Escolha um destino existente ou mude para Criar nova pasta.",
+    ruleDestinationRequired: "Escolha ou digite uma pasta de destino.",
     ruleCategoryExample: "ex.: Cabelos",
     ruleSubcategoryExample: "ex.: Pelos Faciais",
     protectedFoldersTitle: "Não mexer nestas pastas",
@@ -1969,6 +1981,12 @@ const I18N = {
     customRulesHint: "Opcional. Usa una regla solo cuando quieras que ciertos paquetes vayan a un destino distinto del automático \u2014 por ejemplo, cabellos cuyo nombre contiene el nombre de un creador, enviados a Cabello\\Favoritos. El paquete debe coincidir con todos los campos llenos; los campos vacíos se ignoran. Las reglas también sirven para paquetes que el análisis no pudo clasificar. El nombre de la regla es solo una etiqueta opcional para identificarla.",
     ruleDetected: "Recurso detectado",
     ruleDestinationExample: "p. ej.: Cabello\\Favoritos",
+    existingFolder: "Carpeta existente",
+    createNewFolder: "Crear carpeta nueva",
+    ruleDestinationNewExample: "p. ej.: Creadora\\Cabello\\Favoritos",
+    ruleDestinationNewHint: "La carpeta se creará dentro de Packages cuando esta regla mueva paquetes; guardar la regla aún no la crea.",
+    ruleDestinationChooseExisting: "Elige un destino existente o cambia a Crear carpeta nueva.",
+    ruleDestinationRequired: "Elige o escribe una carpeta de destino.",
     ruleCategoryExample: "p. ej.: Cabello",
     ruleSubcategoryExample: "p. ej.: Vello Facial",
     protectedFoldersTitle: "No mover estas carpetas",
@@ -2719,6 +2737,10 @@ const el = {
   ruleFromPackageModal: document.querySelector("#rule-from-package-modal"),
   ruleFromPackageName: document.querySelector("#rule-from-package-name"),
   ruleFromPackageDestination: document.querySelector("#rule-from-package-destination"),
+  ruleFromPackageDestinationExisting: document.querySelector("#rule-from-package-destination-existing"),
+  ruleFromPackageDestinationNew: document.querySelector("#rule-from-package-destination-new"),
+  ruleFromPackageDestinationOptions: document.querySelector("#rule-from-package-destination-options"),
+  ruleFromPackageDestinationPreview: document.querySelector("#rule-from-package-destination-preview"),
   ruleFromPackageFilters: document.querySelector("#rule-from-package-filters"),
   ruleFromPackageRuleName: document.querySelector("#rule-from-package-rulename"),
   ruleFromPackageCancel: document.querySelector("#rule-from-package-cancel"),
@@ -2746,6 +2768,9 @@ const el = {
   ruleNameContains: document.querySelector("#rule-name-contains"),
   rulePathContains: document.querySelector("#rule-path-contains"),
   ruleDestination: document.querySelector("#rule-destination"),
+  ruleDestinationExisting: document.querySelector("#rule-destination-existing"),
+  ruleDestinationNew: document.querySelector("#rule-destination-new"),
+  ruleDestinationPreview: document.querySelector("#rule-destination-preview"),
   toolsAddRule: document.querySelector("#tools-add-rule"),
   toolsCancelRuleEdit: document.querySelector("#tools-cancel-rule-edit"),
   rulePreview: document.querySelector("#rule-preview"),
@@ -6178,6 +6203,120 @@ function setRuleSelectValue(select, value) {
   select.value = value || "";
 }
 
+
+let ruleDestinationMode = "existing";
+let ruleFromPackageDestinationMode = "existing";
+let ruleDestinationChoices = [];
+
+// Known rule destinations are relative to Packages and to the destination
+// prefix: physical Packages folders, classification destinations/categories
+// from the scan, and destinations already used by other rules.
+function collectRuleDestinationChoices(excludeRuleId = "") {
+  const choices = new Map();
+  const add = (value, stripPrefix = false) => {
+    let destination = destinationWithoutPackages(value);
+    if (stripPrefix) destination = stripDestinationPrefix(destination);
+    if (destination) choices.set(destination.toLowerCase(), destination);
+  };
+  for (const item of state.items || []) {
+    if (item.status === "classified" && item.destinationPath) add(item.destinationPath, true);
+    for (const candidate of item.candidateDestinations || []) add(candidate);
+    add([item.category, item.subCategory].filter(Boolean).join("\\"));
+    const parts = String(item.relativePath || "").replaceAll("/", "\\")
+      .split("\\").filter(Boolean);
+    if (parts[0]?.toLowerCase() === "packages") {
+      parts.shift();
+      parts.pop();
+      for (let depth = 1; depth <= parts.length; depth += 1) {
+        add(parts.slice(0, depth).join("\\"), true);
+      }
+    }
+  }
+  for (const directory of state.protectedDirectories || []) {
+    const relative = String(directory.relativePath || "").replaceAll("/", "\\");
+    if (/^packages\\/i.test(relative)) add(relative, true);
+  }
+  for (const rule of activeWorkspaceProfile()?.rules || []) {
+    if (rule.id !== excludeRuleId) add(rule.destination);
+  }
+  return [...choices.values()].sort((a, b) => a.localeCompare(b));
+}
+
+function validatedRuleDestination(input, mode) {
+  const raw = input?.value.trim() || "";
+  if (!raw) return { destination: "", error: t("ruleDestinationRequired") };
+  const destination = normalizeManualDestination(raw);
+  if (!destination) {
+    return { destination: "", error: t("categorizationInvalidDestination") };
+  }
+  if (mode === "existing"
+      && !ruleDestinationChoices.some(
+        (choice) => choice.toLowerCase() === destination.toLowerCase())) {
+    return { destination: "", error: t("ruleDestinationChooseExisting") };
+  }
+  return { destination, error: "" };
+}
+
+function updateRuleDestinationField({ input, preview, existingBtn, newBtn, mode, listId }) {
+  if (!input || !preview) return;
+  for (const [button, active] of [
+    [existingBtn, mode === "existing"],
+    [newBtn, mode === "new"],
+  ]) {
+    button?.classList.toggle("active", active);
+    button?.setAttribute("aria-pressed", String(active));
+  }
+  if (mode === "existing") input.setAttribute("list", listId);
+  else input.removeAttribute("list");
+  input.placeholder = mode === "new"
+    ? t("ruleDestinationNewExample")
+    : t("ruleDestinationExample");
+  const raw = input.value.trim();
+  if (!raw) {
+    preview.textContent = mode === "new" ? t("ruleDestinationNewHint") : "";
+    preview.classList.remove("error");
+    input.removeAttribute("aria-invalid");
+    return;
+  }
+  const { destination, error } = validatedRuleDestination(input, mode);
+  preview.textContent = error || [
+    t("finalDestination").replace(
+      "{destination}", manualDestinationPreview(destination)),
+    mode === "new" ? t("ruleDestinationNewHint") : "",
+  ].filter(Boolean).join(" ");
+  preview.classList.toggle("error", !!error);
+  input.setAttribute("aria-invalid", String(!!error));
+}
+
+function updateRuleDestinationUI() {
+  updateRuleDestinationField({
+    input: el.ruleDestination,
+    preview: el.ruleDestinationPreview,
+    existingBtn: el.ruleDestinationExisting,
+    newBtn: el.ruleDestinationNew,
+    mode: ruleDestinationMode,
+    listId: "rule-destination-options",
+  });
+}
+
+function updateRuleFromPackageDestinationUI() {
+  updateRuleDestinationField({
+    input: el.ruleFromPackageDestination,
+    preview: el.ruleFromPackageDestinationPreview,
+    existingBtn: el.ruleFromPackageDestinationExisting,
+    newBtn: el.ruleFromPackageDestinationNew,
+    mode: ruleFromPackageDestinationMode,
+    listId: "rule-from-package-destination-options",
+  });
+}
+
+function inferredRuleDestinationMode(destination) {
+  return destination && ruleDestinationChoices.some(
+    (choice) => choice.toLowerCase() === destination.toLowerCase())
+    ? "existing"
+    : destination ? "new" : "existing";
+}
+
 function populateRuleSelects() {
   const items = state.items || [];
   fillRuleSelect(el.ruleCategory, items.map((item) => item.category), t("anyCategory"));
@@ -6194,17 +6333,25 @@ function populateRuleSelects() {
     items.flatMap((item) => item.detectedFrom || []),
     t("anyDetected")
   );
-  el.ruleDestinationOptions.innerHTML = "";
-  for (const directory of state.protectedDirectories) {
-    const value = directory.relativePath.replace(/^Packages\\/i, "");
-    if (!value || value.toLowerCase() === "packages") continue;
-    const option = document.createElement("option");
-    option.value = value;
-    el.ruleDestinationOptions.appendChild(option);
+  ruleDestinationChoices = collectRuleDestinationChoices(state.editingRuleId);
+  for (const list of [el.ruleDestinationOptions,
+    el.ruleFromPackageDestinationOptions]) {
+    if (!list) continue;
+    list.innerHTML = "";
+    for (const value of ruleDestinationChoices) {
+      const option = document.createElement("option");
+      option.value = value;
+      list.appendChild(option);
+    }
+  }
+  updateRuleDestinationUI();
+  if (!el.ruleFromPackageModal?.classList.contains("hidden")) {
+    updateRuleFromPackageDestinationUI();
   }
 }
 
 function renderRulePreview() {
+  updateRuleDestinationUI();
   if (!el.rulePreview) return;
   const criteria = ruleCriteriaFromForm();
   const hasCriteria = Object.values(criteria).some(Boolean);
@@ -6233,6 +6380,7 @@ function renderRulePreview() {
 
 function clearRuleForm() {
   state.editingRuleId = "";
+  ruleDestinationMode = "existing";
   for (const input of [el.ruleName, el.ruleCategory, el.ruleSubcategory, el.ruleDetected,
     el.ruleNameContains, el.rulePathContains, el.ruleDestination]) input.value = "";
   el.toolsAddRule.textContent = t("addRule");
@@ -6381,7 +6529,10 @@ function renderProfileTools() {
       setRuleSelectValue(el.ruleDetected, rule.detectedFrom);
       el.ruleNameContains.value = rule.nameContains || "";
       el.rulePathContains.value = rule.pathContains || "";
-      el.ruleDestination.value = rule.destination || "";
+      const destination = stripDestinationPrefix(
+        destinationWithoutPackages(rule.destination));
+      el.ruleDestination.value = destination;
+      ruleDestinationMode = inferredRuleDestinationMode(destination);
       renderProfileTools();
     });
     row.appendChild(edit);
@@ -7288,8 +7439,13 @@ async function chooseProtectedFolder() {
 async function addCustomRule() {
   const profile = activeWorkspaceProfile();
   if (!profile) return;
-  const destination = el.ruleDestination.value.trim();
-  if (!destination) return;
+  const { destination, error } =
+    validatedRuleDestination(el.ruleDestination, ruleDestinationMode);
+  if (error) {
+    updateRuleDestinationUI();
+    el.ruleDestination.focus();
+    return;
+  }
   const criteria = ruleCriteriaFromForm();
   if (!Object.values(criteria).some(Boolean)
     && !window.confirm(t("ruleCatchAllConfirm"))) return;
@@ -8120,7 +8276,12 @@ function openRuleFromPackage(item) {
   if (!el.ruleFromPackageModal || !item) return;
   state.ruleFromPackageItem = item;
   el.ruleFromPackageName.textContent = item.relativePath || item.name;
-  el.ruleFromPackageDestination.value = item.destinationPath || "Packages";
+  populateRuleSelects();
+  const destination = stripDestinationPrefix(
+    destinationWithoutPackages(item.destinationPath));
+  el.ruleFromPackageDestination.value = destination;
+  ruleFromPackageDestinationMode = inferredRuleDestinationMode(destination);
+  updateRuleFromPackageDestinationUI();
   el.ruleFromPackageRuleName.value = item.subCategory || item.category || item.name.replace(/\.package$/i, "");
 
   el.ruleFromPackageFilters.innerHTML = "";
@@ -8174,8 +8335,14 @@ function closeRuleFromPackage() {
 
 async function createRuleFromPackage() {
   const profile = activeWorkspaceProfile();
-  const destination = el.ruleFromPackageDestination.value.trim();
-  if (!profile || !destination) return;
+  if (!profile) return;
+  const { destination, error } = validatedRuleDestination(
+    el.ruleFromPackageDestination, ruleFromPackageDestinationMode);
+  if (error) {
+    updateRuleFromPackageDestinationUI();
+    el.ruleFromPackageDestination.focus();
+    return;
+  }
   const rule = {
     id: `rule-${Date.now()}`,
     name: el.ruleFromPackageRuleName.value.trim() || `Rule ${profile.rules.length + 1}`,
@@ -8193,6 +8360,9 @@ async function createRuleFromPackage() {
   const nameInput = document.querySelector("#rule-from-package-namecontains");
   const nameCheck = document.querySelector("#rule-from-package-namecontains-check");
   if (nameCheck?.checked && nameInput?.value.trim()) rule.nameContains = nameInput.value.trim();
+  const hasCriteria = [rule.category, rule.subCategory, rule.detectedFrom,
+    rule.nameContains, rule.pathContains].some(Boolean);
+  if (!hasCriteria && !window.confirm(t("ruleCatchAllConfirm"))) return;
   profile.rules.push(rule);
   closeRuleFromPackage();
   await persistWorkspaceStore();
@@ -9877,6 +10047,28 @@ el.protectedFoldersModal?.addEventListener("click", (event) => {
 el.toolsAddProtected.addEventListener("click", addProtectedFolder);
 el.toolsChooseProtected?.addEventListener("click", chooseProtectedFolder);
 el.toolsProtectedInput.addEventListener("keydown", (event) => { if (event.key === "Enter") addProtectedFolder(); });
+el.ruleDestinationExisting?.addEventListener("click", () => {
+  ruleDestinationMode = "existing";
+  updateRuleDestinationUI();
+  el.ruleDestination.focus();
+});
+el.ruleDestinationNew?.addEventListener("click", () => {
+  ruleDestinationMode = "new";
+  updateRuleDestinationUI();
+  el.ruleDestination.focus();
+});
+el.ruleFromPackageDestinationExisting?.addEventListener("click", () => {
+  ruleFromPackageDestinationMode = "existing";
+  updateRuleFromPackageDestinationUI();
+  el.ruleFromPackageDestination.focus();
+});
+el.ruleFromPackageDestinationNew?.addEventListener("click", () => {
+  ruleFromPackageDestinationMode = "new";
+  updateRuleFromPackageDestinationUI();
+  el.ruleFromPackageDestination.focus();
+});
+el.ruleFromPackageDestination?.addEventListener(
+  "input", updateRuleFromPackageDestinationUI);
 el.toolsAddRule.addEventListener("click", addCustomRule);
 el.toolsCancelRuleEdit.addEventListener("click", clearRuleForm);
 el.ruleCategory.addEventListener("change", () => {

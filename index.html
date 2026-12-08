@@ -477,8 +477,23 @@
                     <label><span data-i18n="ruleDetected">Detected resource</span><select id="rule-detected" class="text-input"></select></label>
                     <label><span data-i18n="nameContains">Name contains</span><input id="rule-name-contains" class="text-input" type="text" /></label>
                     <label><span data-i18n="pathContains">Path contains</span><input id="rule-path-contains" class="text-input" type="text" /></label>
-                    <label><span data-i18n="destination">Destination</span><input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="ruleDestinationExample" list="rule-destination-options" /><datalist id="rule-destination-options"></datalist></label>
-                    <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button><button id="tools-cancel-rule-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button><div id="rule-preview" class="tools-rule-preview"></div>
+                    <div class="rule-destination-field">
+                      <div class="rule-destination-head">
+                        <span id="rule-destination-label" data-i18n="destination">Destination</span>
+                        <div class="rule-destination-mode" role="group" aria-labelledby="rule-destination-label">
+                          <button id="rule-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
+                          <button id="rule-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+                        </div>
+                      </div>
+                      <div class="rule-destination-row">
+                        <input id="rule-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-destination-label" aria-describedby="rule-destination-preview" list="rule-destination-options" />
+                        <datalist id="rule-destination-options"></datalist>
+                        <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button>
+                        <button id="tools-cancel-rule-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button>
+                      </div>
+                      <p id="rule-destination-preview" class="rule-destination-preview" aria-live="polite"></p>
+                    </div>
+                    <div id="rule-preview" class="tools-rule-preview"></div>
                   </div>
                   <div id="tools-rules-list" class="tools-list" data-i18n-empty="emptyRules"></div>
                 </section>
@@ -1014,9 +1029,18 @@
       <section class="confirm-modal rule-from-package-modal card" role="dialog" aria-modal="true" aria-labelledby="rule-from-package-title">
         <h2 id="rule-from-package-title" data-i18n="ruleFromPackageTitle">Create a rule from this package</h2>
         <p id="rule-from-package-name" class="review-details-name"></p>
-        <label><span data-i18n="ruleSendMatchingTo">Send packages like this to</span>
-          <input id="rule-from-package-destination" class="text-input" type="text" />
-        </label>
+        <div class="rule-destination-field rule-from-package-destination-field">
+          <div class="rule-destination-head">
+            <span id="rule-from-package-destination-label" data-i18n="ruleSendMatchingTo">Send packages like this to</span>
+            <div class="rule-destination-mode" role="group" aria-labelledby="rule-from-package-destination-label">
+              <button id="rule-from-package-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
+              <button id="rule-from-package-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+            </div>
+          </div>
+          <input id="rule-from-package-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-from-package-destination-label" aria-describedby="rule-from-package-destination-preview" list="rule-from-package-destination-options" />
+          <datalist id="rule-from-package-destination-options"></datalist>
+          <p id="rule-from-package-destination-preview" class="rule-destination-preview" aria-live="polite"></p>
+        </div>
         <p class="tools-field-caption" data-i18n="ruleWhenMatches">Apply to packages that have:</p>
         <div id="rule-from-package-filters" class="rule-from-package-filters"></div>
         <label><span data-i18n="ruleName">Rule name</span>
