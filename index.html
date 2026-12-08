@@ -737,19 +737,6 @@
               </button>
               <div id="restore-manifest-path" class="restore-manifest-path" data-i18n="noManifest">No restore record selected.</div>
               <button id="preview-restore-btn" class="secondary-btn hidden" type="button" data-i18n="previewRestore">Preview Restore</button>
-              <button id="execute-restore-btn" class="primary-btn restore-primary hidden" type="button" data-i18n="executeRestore">Restore Structure</button>
-            </div>
-
-            <div id="restore-root-check" class="restore-root-check hidden">
-              <div>
-                <span data-i18n="manifestRoot">Record root</span>
-                <code id="restore-manifest-root"></code>
-              </div>
-              <div>
-                <span data-i18n="selectedRoot">Selected Mods root</span>
-                <code id="restore-selected-root"></code>
-              </div>
-              <strong id="restore-root-status"></strong>
             </div>
 
             <div class="restore-history-panel">
@@ -770,21 +757,6 @@
                 </div>
               </div>
               <div id="restore-quarantine-list" class="restore-history-list scrollable-list"></div>
-            </div>
-
-            <section id="restore-preview-summary" class="restore-preview-summary hidden" aria-labelledby="restore-preview-summary-title">
-              <h3 id="restore-preview-summary-title" data-i18n="restorePreviewSummary">Restore preview</h3>
-              <div class="restore-summary">
-                <article><b id="restore-stat-tracked">0</b><span data-i18n="tracked">Tracked</span></article>
-                <article><b id="restore-stat-ready">0</b><span data-i18n="readyToRestore">Ready</span></article>
-                <article><b id="restore-stat-new">0</b><span data-i18n="newFiles">New Files</span></article>
-                <article><b id="restore-stat-collisions">0</b><span data-i18n="collisions">Collisions</span></article>
-                <article><b id="restore-stat-blocked">0</b><span data-i18n="blocked">Blocked</span></article>
-              </div>
-            </section>
-
-            <div id="restore-results" class="restore-results hidden">
-              <div id="restore-items" class="plan-items"></div>
             </div>
           </section>
         </section>
@@ -910,6 +882,51 @@
           <div class="planner-footer-actions">
             <button id="plan-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
             <button id="plan-execute-btn" class="primary-btn planner-execute-btn" type="button" disabled data-i18n="organizeSelected">Organize Selected</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <div id="restore-preview-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="restore-preview-modal card" role="dialog" aria-modal="true" aria-labelledby="restore-preview-summary-title">
+        <header class="planner-modal-header">
+          <div>
+            <h2 id="restore-preview-summary-title" data-i18n="restorePreviewSummary">Restore preview</h2>
+            <p id="restore-preview-manifest-path"></p>
+          </div>
+        </header>
+
+        <div id="restore-root-check" class="restore-root-check hidden">
+          <div>
+            <span data-i18n="manifestRoot">Record root</span>
+            <code id="restore-manifest-root"></code>
+          </div>
+          <div>
+            <span data-i18n="selectedRoot">Selected Mods root</span>
+            <code id="restore-selected-root"></code>
+          </div>
+          <strong id="restore-root-status"></strong>
+        </div>
+
+        <section id="restore-preview-summary" class="restore-preview-summary" aria-label="Restore preview">
+          <div class="restore-summary">
+            <article><b id="restore-stat-tracked">0</b><span data-i18n="tracked">Tracked</span></article>
+            <article><b id="restore-stat-ready">0</b><span data-i18n="readyToRestore">Ready</span></article>
+            <article><b id="restore-stat-new">0</b><span data-i18n="newFiles">New Files</span></article>
+            <article><b id="restore-stat-collisions">0</b><span data-i18n="collisions">Collisions</span></article>
+            <article><b id="restore-stat-blocked">0</b><span data-i18n="blocked">Blocked</span></article>
+          </div>
+        </section>
+
+        <div id="restore-results" class="restore-results">
+          <div id="restore-items" class="plan-items scrollable-list"></div>
+        </div>
+
+        <footer class="planner-footer restore-preview-footer">
+          <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-i18n="restorePreviewSafety">Review every change before restoring. Nothing is overwritten.</span></span>
+          <div class="planner-footer-actions">
+            <button id="restore-preview-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
+            <button id="execute-restore-btn" class="primary-btn restore-primary hidden" type="button" data-i18n="executeRestore">Restore Structure</button>
           </div>
         </footer>
       </section>

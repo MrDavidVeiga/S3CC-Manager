@@ -36,6 +36,19 @@ test("Organize status bars are side by side, then stack when narrow", () => {
   assert.match(css, /@media \(max-width: 1050px\) \{[\s\S]*?\.organize-status-bars \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/);
 });
 
+test("Restore preview is a popup and histories share the full page height", () => {
+  const restorePage = html.slice(
+    html.indexOf('id="page-restore"'),
+    html.indexOf('id="restore-preview-modal"'),
+  );
+  assert.doesNotMatch(restorePage, /id="restore-preview-summary"|id="restore-results"|id="execute-restore-btn"/);
+  assert.match(html, /id="restore-preview-modal"[\s\S]*?id="restore-preview-summary"[\s\S]*?id="restore-results"[\s\S]*?id="restore-preview-close-footer-btn"[\s\S]*?id="execute-restore-btn"/);
+  assert.match(css, /#page-restore \.restore-history-panel \{\s*flex: 1 1 0;/);
+  assert.match(css, /\.restore-preview-modal \{[\s\S]*?height: min\(860px, calc\(100dvh - 20px\)\);/);
+  assert.match(app, /previewRestore\(\{ openPreview: true \}\)/);
+  assert.match(app, /const showRestorePreview = !!plan && state\.restorePreviewOpen;/);
+});
+
 test("manual organization commands run on blocking workers, not the UI thread", () => {
   for (const source of [planner, executor, workspace, structure]) {
     assert.match(source, /spawn_blocking/);

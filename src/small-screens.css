@@ -314,22 +314,22 @@ html[data-theme-choice] body.release-v1 .package-compressor-results {
   }
 }
 
-/* Restore: histories and preview shrink; their lists scroll internally. */
+/* Restore: preview is a popup; both histories share the full remaining
+   height equally and their lists scroll internally. */
 html[data-theme-choice] body.release-v1 #page-restore:not(.hidden) {
   overflow: hidden;
 }
 
 html[data-theme-choice] body.release-v1 #page-restore > :not(
-  .restore-history-panel,
-  .restore-results
+  .restore-history-panel
 ) {
   flex: 0 0 auto;
 }
 
 html[data-theme-choice] body.release-v1 #page-restore .restore-history-panel {
-  flex: 0 1 230px;
+  flex: 1 1 0;
   min-height: 0;
-  margin: 8px 0;
+  margin: 6px 0;
 }
 
 html[data-theme-choice] body.release-v1 #page-restore .restore-history-list {
@@ -338,13 +338,15 @@ html[data-theme-choice] body.release-v1 #page-restore .restore-history-list {
   max-height: none;
 }
 
-html[data-theme-choice] body.release-v1 #page-restore .restore-results {
-  flex: 1 1 0;
-  min-height: 0;
+html[data-theme-choice] body.release-v1 .restore-preview-modal {
+  width: min(1080px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
 }
 
-html[data-theme-choice] body.release-v1 #page-restore .restore-preview-summary {
-  margin: 8px 0;
+html[data-theme-choice] body.release-v1 .restore-preview-modal .restore-results {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
 }
 
 /* Modals fit the viewport; only their body/list scrolls. */
@@ -371,6 +373,7 @@ html[data-theme-choice] body.release-v1 :is(
   .duplicate-details-modal,
   .conflict-details-modal,
   .collision-review-modal,
+  .restore-preview-modal,
   .categorization-modal,
   .protected-folders-modal
 ) {
@@ -441,9 +444,6 @@ html[data-theme-choice] body.release-v1 .categorization-destination-list {
 }
 
 @media (max-height: 700px) {
-  html[data-theme-choice] body.release-v1 #page-restore .restore-history-panel {
-    flex-basis: 180px;
-  }
   html[data-theme-choice] body.release-v1 .dashboard-actions-help { display: none; }
 }
 

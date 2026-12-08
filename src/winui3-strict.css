@@ -105,7 +105,7 @@ body :is(
   .loading-dialog, .app-modal, #app-modal, #app-modal-panel,
   .analysis-results-dialog, .analysis-results-panel,
   .catalog-import-modal, .collision-review-modal, .structure-modal,
-  .duplicate-details-modal, .conflict-details-modal, .plan-modal,
+  .duplicate-details-modal, .conflict-details-modal, .restore-preview-modal, .plan-modal,
   .context-menu, .picker-menu
 ) {
   border-radius: var(--veiga-winui-overlay-radius) !important;

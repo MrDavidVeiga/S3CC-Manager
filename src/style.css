@@ -1000,7 +1000,7 @@ button:disabled {
 
 .restore-toolbar {
   display: grid;
-  grid-template-columns: auto minmax(200px, 1fr) auto auto;
+  grid-template-columns: auto minmax(200px, 1fr) auto;
   gap: 10px;
   align-items: center;
   margin: 18px 0 14px;
@@ -1053,10 +1053,46 @@ button:disabled {
   font-size: .75rem;
 }
 
+.restore-preview-modal {
+  width: min(1080px, 94vw);
+  height: min(860px, 92vh);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgba(18,23,27,.99);
+  overflow: hidden;
+}
+
+.restore-preview-modal .planner-modal-header p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.restore-preview-modal .restore-root-check {
+  flex: 0 0 auto;
+  margin: 14px 0 0;
+}
+
+.restore-preview-modal .restore-preview-summary {
+  flex: 0 0 auto;
+  margin: 12px 0;
+}
+
+.restore-preview-modal .restore-summary {
+  margin: 0;
+}
+
 .restore-results {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
+}
+
+.restore-preview-footer {
+  flex: 0 0 auto;
+  margin-top: 14px;
 }
 
 .restore-results .plan-items {

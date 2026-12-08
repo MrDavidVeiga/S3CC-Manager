@@ -661,6 +661,7 @@ const I18N = {
     noManifest: "No restore record selected.",
     previewRestore: "Preview Restore",
     restorePreviewSummary: "Restore preview",
+    restorePreviewSafety: "Review every change before restoring. Nothing is overwritten.",
     executeRestore: "Restore Structure",
     tracked: "Tracked",
     readyToRestore: "Ready",
@@ -1445,6 +1446,7 @@ const I18N = {
     noManifest: "Nenhum registro de restauração selecionado.",
     previewRestore: "Visualizar Restauração",
     restorePreviewSummary: "Pré-visualização da restauração",
+    restorePreviewSafety: "Revise todas as alterações antes de restaurar. Nada será sobrescrito.",
     executeRestore: "Restaurar Estrutura",
     tracked: "Rastreados",
     readyToRestore: "Prontos",
@@ -2229,6 +2231,7 @@ const I18N = {
     noManifest: "Ningún registro de restauración seleccionado.",
     previewRestore: "Ver Restauración",
     restorePreviewSummary: "Vista previa de restauración",
+    restorePreviewSafety: "Revisa todos los cambios antes de restaurar. Nada será sobrescrito.",
     executeRestore: "Restaurar Estructura",
     tracked: "Rastreados",
     readyToRestore: "Listos",
@@ -2413,6 +2416,7 @@ const state = {
   organizationCollisionItems: [],
   restoreManifest: "",
   restorePlan: null,
+  restorePreviewOpen: false,
   restoreBusy: false,
   restoreError: "",
   restoreNotice: "",
@@ -2703,6 +2707,9 @@ const el = {
   executeRestoreBtn: document.querySelector("#execute-restore-btn"),
   restoreManifestPath: document.querySelector("#restore-manifest-path"),
   restoreState: document.querySelector("#restore-state"),
+  restorePreviewModal: document.querySelector("#restore-preview-modal"),
+  restorePreviewManifestPath: document.querySelector("#restore-preview-manifest-path"),
+  restorePreviewCloseFooterBtn: document.querySelector("#restore-preview-close-footer-btn"),
   restorePreviewSummary: document.querySelector("#restore-preview-summary"),
   restoreResults: document.querySelector("#restore-results"),
   restoreItems: document.querySelector("#restore-items"),
@@ -5689,7 +5696,7 @@ function renderRestoreHistory() {
       state.restoreError = "";
       state.restoreNotice = "";
       render();
-      await previewRestore();
+      await previewRestore({ openPreview: true });
     });
 
     const remove = document.createElement("button");
@@ -6107,6 +6114,7 @@ function invalidateAnalysesAfterStructureChange() {
   state.packagePreviewLoading = {};
   state.packagePreviewErrors = {};
   state.restorePlan = null;
+  state.restorePreviewOpen = false;
   state.quarantineSelected.clear();
   state.quarantinePlan = null;
   state.lastAuditReport = null;
@@ -7980,6 +7988,7 @@ async function deleteRestoreHistoryRecord(item) {
     if (state.restoreManifest === item.path) {
       state.restoreManifest = "";
       state.restorePlan = null;
+      state.restorePreviewOpen = false;
     }
     state.restoreError = "";
     state.restoreNotice = t("historyRecordDeleted");
@@ -9785,6 +9794,9 @@ function renderRestore() {
 
   el.restoreManifestPath.textContent = state.restoreManifest || t("noManifest");
   el.restoreManifestPath.title = state.restoreManifest;
+  el.restorePreviewManifestPath.textContent = state.restoreManifest;
+  el.restorePreviewManifestPath.title = state.restoreManifest;
+  el.restorePreviewCloseFooterBtn.disabled = state.restoreBusy;
 
   el.previewRestoreBtn.classList.toggle("hidden", !hasManifest);
   el.previewRestoreBtn.disabled = state.restoreBusy || state.structureBusy;
@@ -9834,8 +9846,9 @@ function renderRestore() {
     el.restoreState.className = "scan-state";
   }
 
-  el.restorePreviewSummary.classList.toggle("hidden", !plan);
-  el.restoreResults.classList.toggle("hidden", !plan);
+  const showRestorePreview = !!plan && state.restorePreviewOpen;
+  el.restorePreviewModal.classList.toggle("hidden", !showRestorePreview);
+  el.restorePreviewModal.setAttribute("aria-hidden", showRestorePreview ? "false" : "true");
   const planKey = [plan, state.language];
   if (sameRenderKey(restorePlanRenderKey, planKey)) return;
   restorePlanRenderKey = planKey;
@@ -9895,6 +9908,13 @@ function renderRestore() {
   }
   el.restoreItems.appendChild(restoreFragment);
   el.restoreItems.scrollTop = restoreScrollTop;
+}
+
+function closeRestorePreview() {
+  if (state.restoreBusy) return;
+  state.restorePreviewOpen = false;
+  el.restorePreviewModal.classList.add("hidden");
+  el.restorePreviewModal.setAttribute("aria-hidden", "true");
 }
 
 function openPlanModal() {
@@ -10498,12 +10518,13 @@ async function chooseManifest() {
 
   state.restoreManifest = selected;
   state.restorePlan = null;
+  state.restorePreviewOpen = false;
   state.restoreError = "";
   state.restoreNotice = "";
   render();
 }
 
-async function previewRestore() {
+async function previewRestore({ openPreview = false } = {}) {
   if (!state.restoreManifest || state.restoreBusy || state.structureBusy) return;
 
   state.restoreBusy = true;
@@ -10518,7 +10539,9 @@ async function previewRestore() {
       currentLanguage: state.language,
       expectedRoot: state.folder || null,
     });
+    if (openPreview) state.restorePreviewOpen = true;
   } catch (error) {
+    state.restorePreviewOpen = false;
     state.restoreError = String(error);
   } finally {
     state.restoreBusy = false;
@@ -10783,6 +10806,7 @@ document.addEventListener("keydown", (event) => {
   if (!el.protectedFoldersModal.classList.contains("hidden")) closeProtectedFoldersModal();
   else if (!el.structureModal.classList.contains("hidden")) closeStructureModal();
   else if (!el.confirmModal.classList.contains("hidden")) closeConfirm();
+  else if (!el.restorePreviewModal.classList.contains("hidden")) closeRestorePreview();
   else if (!el.planModal.classList.contains("hidden")) closePlanModal();
 });
 
@@ -11032,7 +11056,11 @@ el.duplicatesFilter.addEventListener("change", (event) => {
 });
 
 el.chooseManifestBtn.addEventListener("click", chooseManifest);
-el.previewRestoreBtn.addEventListener("click", previewRestore);
+el.previewRestoreBtn.addEventListener("click", () => void previewRestore({ openPreview: true }));
+el.restorePreviewCloseFooterBtn.addEventListener("click", closeRestorePreview);
+el.restorePreviewModal.addEventListener("click", (event) => {
+  if (event.target === el.restorePreviewModal) closeRestorePreview();
+});
 el.executeRestoreBtn.addEventListener("click", () => openConfirm("restore"));
 
 el.confirmCancelBtn.addEventListener("click", closeConfirm);
