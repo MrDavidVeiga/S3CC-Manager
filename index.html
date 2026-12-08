@@ -405,18 +405,18 @@
                 </section>
                 <section class="tools-card">
                   <h3 data-i18n="protectedFolders">Protected Folders</h3>
-                  <div class="tool-inline"><input id="tools-protected-input" class="text-input" type="text" placeholder="NRaas" /><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></div>
+                  <div id="tools-protected-picker" class="tools-list compact"></div><div class="tool-actions"><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></div>
                   <div id="tools-protected-list" class="tools-list"></div>
                   <h3 data-i18n="customRules">Custom Rules</h3>
                   <div class="tools-rule-form">
                     <input id="rule-name" class="text-input" type="text" data-i18n-placeholder="ruleName" />
-                    <input id="rule-category" class="text-input" type="text" data-i18n-placeholder="category" />
-                    <input id="rule-subcategory" class="text-input" type="text" data-i18n-placeholder="subCategory" />
-                    <input id="rule-detected" class="text-input" type="text" placeholder="CASP / OBJD / S3SA" />
+                    <select id="rule-category" class="text-input"></select>
+                    <select id="rule-subcategory" class="text-input"></select>
+                    <select id="rule-detected" class="text-input"></select>
                     <input id="rule-name-contains" class="text-input" type="text" data-i18n-placeholder="nameContains" />
                     <input id="rule-path-contains" class="text-input" type="text" data-i18n-placeholder="pathContains" />
-                    <input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="destination" />
-                    <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button>
+                    <input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="destination" list="rule-destination-options" /><datalist id="rule-destination-options"></datalist>
+                    <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button><button id="tools-cancel-rule-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button><div id="rule-preview" class="tools-rule-preview"></div>
                   </div>
                   <div id="tools-rules-list" class="tools-list"></div>
                 </section>

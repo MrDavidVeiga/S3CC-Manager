@@ -20,6 +20,22 @@ The Manager only enables execution after a fresh backend preflight reports a cle
 
 No overwrite is allowed.
 
+## Selection and the pending list
+
+Package selection follows Windows Explorer habits: each row has a checkbox,
+Ctrl+click toggles one package and Shift+click applies the same checked
+state to the visible range between the anchor row and the target. The same
+selection model is used by the Keep Together group list and the Inbox list.
+
+The scanner marks a package as already organized when it already sits
+exactly where automatic organization would put it, using the same
+destination resolution as the Planner (classification, custom rules,
+profile prefix/collapse and Resource.cfg fitting). Already-organized
+packages are not eligible or preselected, and the Manager filter separates
+**To organize** (pending) from **Already organized**. After organization
+the Manager rescans automatically and lands on the pending list, so moved
+packages leave it instead of coming back selected.
+
 ## Why the manifest snapshots every package
 
 An organization can target only part of a Mods folder.

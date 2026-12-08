@@ -50,6 +50,7 @@ pub struct ScanPackageItem {
     pub usage_categories: Vec<String>,
     pub destination_parts: Vec<String>,
     pub destination_path: Option<String>,
+    pub already_organized: bool,
     pub candidate_destinations: Vec<String>,
     pub classifications: Vec<CatalogClassification>,
     pub classification_reason: Option<String>,
@@ -1361,6 +1362,7 @@ fn scan_one(
                 usage_categories: Vec::new(),
                 destination_parts: Vec::new(),
                 destination_path: None,
+                already_organized: false,
                 candidate_destinations: Vec::new(),
                 classifications: Vec::new(),
                 classification_reason: None,
@@ -1697,6 +1699,7 @@ fn scan_one(
         usage_categories: usage_categories.into_iter().collect(),
         destination_parts,
         destination_path,
+        already_organized: false,
         candidate_destinations: candidate_destinations.into_iter().collect(),
         classifications,
         classification_reason,
@@ -1794,6 +1797,8 @@ pub fn scan_packages_core(
             })
             .collect();
     }
+
+    crate::planner::annotate_already_organized(&root, &mut items);
 
     let mut stats = ScanStats::default();
     stats.packages = items.len();
@@ -2000,7 +2005,7 @@ mod tests {
             detected_from: Vec::new(), category: Some("Objects".into()),
             sub_category: None, gender: None, age: None, species: None,
             usage_categories: Vec::new(), destination_parts: vec!["Objects".into()],
-            destination_path: Some("Objects".into()),
+            destination_path: Some("Objects".into()), already_organized: false,
             candidate_destinations: Vec::new(), classifications: Vec::new(),
             classification_reason: None, warnings: Vec::new(),
         };

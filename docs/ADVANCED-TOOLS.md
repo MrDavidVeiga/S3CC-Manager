@@ -27,11 +27,21 @@ Custom rules may match:
 
 A matching rule changes only the proposed destination. It never changes the technical classification.
 
+In the interface, category, subcategory and detected-resource criteria are
+picked from values present in the current scan, so a rule cannot silently
+never match because of free-text or language differences. The form previews
+how many scanned packages match, how many an earlier rule already captures,
+and warns before saving a rule with no criteria. Rules show their priority
+(first enabled match wins), can be reordered with up/down controls, and can
+be edited in place instead of deleted and recreated.
+
 Every custom destination still passes the Planner's Windows path and traversal validation.
 
 ### Protected folders
 
-A protected folder and its descendants are blocked from automatic Planner moves.
+Protected folders are picked from the real folder tree of the selected
+root instead of being typed by hand, so a typo cannot silently protect
+nothing. A protected folder and its descendants are blocked from automatic Planner moves.
 
 The files remain visible to Scan, Duplicates, Conflicts, Health and technical tools.
 
