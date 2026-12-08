@@ -200,17 +200,26 @@ Implemented in code:
 - Sims3Pack conversion with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
 - side-by-side normalized package comparison;
 - conservative package dependency evidence;
-- quarantine and restore history in the Restore view.
+- quarantine and restore history in the Restore view;
+- Windows Explorer-style checkbox selection with Ctrl+click and Shift+click ranges;
+- already-organized packages leaving the pending list after a rescan;
+- guided custom rules with live match preview, explicit priority and plain-language guidance;
+- global progress popups for Scan, Duplicates and Conflicts, visible from every tab.
+
+Validated so far:
+
+- the frontend builds successfully;
+- the Rust test suite passes (125 tests);
+- portable builds succeed for all eight targets: Windows x64/x86/ARM64, Linux x64/x86/ARM64 and macOS Intel/Apple Silicon;
+- portable package contents and SHA-256 checksums are verified after each build.
 
 Still pending before release:
 
-- successful Rust/Tauri build in an available execution environment;
-- runtime validation of write actions through the compiled Tauri application;
-- running the added Rust/ZIP audit regression suites in an available execution environment;
-- analyzing the already-supplied Store and mixed ZIPs at the resource/payload level;
+- runtime validation of write actions through the compiled application on Windows, including organize, restore and quarantine flows;
 - large mixed Mods-folder performance testing;
+- analyzing the already-supplied Store and mixed ZIPs at the resource/payload level;
 - additional authoritative package-family classifiers only when real samples prove safe resource-level rules;
-- portable/release workflows after runtime validation.
+- final release packaging and publication after runtime validation.
 
 ## License and credits
 
