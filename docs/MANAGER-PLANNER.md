@@ -42,7 +42,7 @@ blocked
 - `already_organized` — source already matches the safe destination.
 - `duplicate_skipped` — byte-identical destination/plan duplicate; stays in place for Duplicates/Quarantine review.
 - `collision_different_content` — destination collision with different data; stays in place.
-- `blocked` — a true safety blocker such as protected-folder/group/path constraints.
+- `blocked` — a true safety blocker such as protected-folder/path constraints.
 
 Only executable ready items appear in the restore-manifest preview.
 

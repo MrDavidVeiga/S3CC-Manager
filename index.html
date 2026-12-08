@@ -145,6 +145,14 @@
             </div>
 
             <div id="results-state" class="results-state hidden">
+              <section class="protected-folders-bar" aria-labelledby="protected-folders-bar-title">
+                <div class="protected-folders-bar-copy">
+                  <strong id="protected-folders-bar-title" data-i18n="protectedFoldersTitle">Don't move these folders</strong>
+                  <span id="protected-folders-summary" aria-live="polite"></span>
+                </div>
+                <button id="protected-folders-manage-btn" class="secondary-btn" type="button" data-i18n="protectedFoldersManage">Manage</button>
+              </section>
+
               <div class="results-actions">
                 <div class="results-query-controls">
                   <div id="status-filter" class="content-filter">
@@ -430,23 +438,11 @@
             <div id="tools-profiles" class="tools-panel">
               <div class="tools-grid two">
                 <section class="tools-card">
-                  <h3 data-i18n="protectedFolders">Protected Folders</h3>
-                  <p class="tools-card-note" data-i18n="protectedFoldersHint">Packages inside these folders are never moved by Organize.</p>
-                  <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
-                  <div id="tools-protected-list" class="tools-list protected-checklist" data-i18n-empty="protectedChecklistEmpty"></div>
-                  <details class="tools-advanced tools-protected-manual">
-                    <summary data-i18n="addByName">Add by name</summary>
-                    <p class="tools-card-note" data-i18n="protectedManualHint">Type a folder name to protect it anywhere inside Mods, even if it is not in the list.</p>
-                    <label><span data-i18n="protectedFolderName">Folder name</span>
-                      <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
-                    </label>
-                  </details>
                   <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
                   <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
                   <details class="tools-advanced">
                     <summary data-i18n="advancedOptions">Advanced options</summary>
                     <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
-                    <label class="tool-check"><input id="tools-profile-collapse" type="checkbox" /><span data-i18n="collapseCategory">Collapse to main category</span></label>
                     <div class="tool-actions"><button id="tools-save-profile" class="primary-btn" type="button" data-i18n="saveSettings">Save</button></div>
                   </details>
                 </section>
@@ -466,20 +462,6 @@
                   <div id="tools-rules-list" class="tools-list" data-i18n-empty="emptyRules"></div>
                 </section>
               </div>
-              <section class="tools-card tools-groups-card">
-                <h3 data-i18n="keepTogetherGroups">Keep Together Groups</h3>
-                <p class="tools-card-note" data-i18n="keepTogetherHint">Packages in a group are only moved together, such as a set and its mesh.</p>
-                <div class="tools-grid two">
-                  <div class="tools-group-form">
-                    <label><span data-i18n="groupName">Group name</span><input id="tools-group-name" class="text-input" type="text" /></label>
-                    <input id="tools-group-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
-                    <span class="tools-field-caption" data-i18n="groupPickPackages">Pick the packages that belong together:</span>
-                    <div id="tools-group-package-list" class="tools-list selectable compact" data-i18n-empty="emptyGroupPackages"></div>
-                    <div class="tool-actions"><button id="tools-save-group" class="secondary-btn" type="button" data-i18n="createGroup">Create Group</button><button id="tools-cancel-group-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button><button id="tools-clear-group-selection" class="secondary-btn" type="button" data-i18n="clearSelection">Clear Selection</button><span id="tools-group-selected-count" class="tools-field-caption"></span></div>
-                  </div>
-                  <div id="tools-groups-list" class="tools-list" data-i18n-empty="emptyGroups"></div>
-                </div>
-              </section>
             </div>
 
             <div id="tools-technical" class="tools-panel hidden">
@@ -981,6 +963,35 @@
           <button id="review-details-cancel" class="secondary-btn" type="button" data-i18n="close">Close</button>
           <button id="review-details-organize" class="primary-btn" type="button" data-i18n="sendToReview">Send to Manager Review</button>
         </div>
+      </section>
+    </div>
+
+    <div id="protected-folders-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="protected-folders-modal card" role="dialog" aria-modal="true" aria-labelledby="protected-folders-modal-title" aria-describedby="protected-folders-modal-hint">
+        <header class="planner-modal-header">
+          <div>
+            <h2 id="protected-folders-modal-title" data-i18n="protectedFoldersTitle">Don't move these folders</h2>
+            <p id="protected-folders-modal-hint" data-i18n="protectedFoldersHint">Packages inside these folders are never moved by Organize.</p>
+          </div>
+          <button id="protected-folders-close-btn" class="icon-btn" type="button" aria-label="Close">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+          </button>
+        </header>
+        <div class="protected-folders-modal-body">
+          <input id="tools-protected-search" class="text-input" type="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="search" />
+          <div id="tools-protected-list" class="tools-list protected-checklist" data-i18n-empty="protectedChecklistEmpty"></div>
+          <details class="tools-advanced tools-protected-manual">
+            <summary data-i18n="addByName">Add by name</summary>
+            <p class="tools-card-note" data-i18n="protectedManualHint">Type a folder name to protect it anywhere inside Mods, even if it is not in the list.</p>
+            <label><span data-i18n="protectedFolderName">Folder name</span>
+              <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
+            </label>
+          </details>
+        </div>
+        <footer class="planner-footer protected-folders-footer">
+          <span id="protected-folders-modal-summary" aria-live="polite"></span>
+          <button id="protected-folders-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
+        </footer>
       </section>
     </div>
 

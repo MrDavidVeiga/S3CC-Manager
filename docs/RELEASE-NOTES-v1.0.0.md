@@ -31,7 +31,7 @@
 
 ### Tools enabled
 - **Structure**: create, move and rename folders, with undo.
-- **Organization** in Tools: protected folders, custom rules and keep-together groups, each explained on screen.
+- **Protected folders** in the Organizer and **Organization** rules in Tools, each explained on screen.
 - **Favorites and test status** are set directly in the package details.
 - **Quarantine history** is in the Restore view: bring packages back or finish an interrupted move.
 

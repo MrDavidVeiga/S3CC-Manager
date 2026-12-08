@@ -54,10 +54,6 @@ pub struct ScanPackageItem {
     pub destination_parts: Vec<String>,
     pub destination_path: Option<String>,
     pub already_organized: bool,
-    /// File SHA-256, filled only when Keep Together groups exist so the UI
-    /// can match group members against the scan; empty otherwise.
-    #[serde(default)]
-    pub sha256: String,
     pub candidate_destinations: Vec<String>,
     pub classifications: Vec<CatalogClassification>,
     pub classification_reason: Option<String>,
@@ -1400,7 +1396,6 @@ fn scan_one(
                 destination_parts: Vec::new(),
                 destination_path: None,
                 already_organized: false,
-                sha256: String::new(),
                 candidate_destinations: Vec::new(),
                 classifications: Vec::new(),
                 classification_reason: None,
@@ -1739,7 +1734,6 @@ fn scan_one(
         destination_parts,
         destination_path,
         already_organized: false,
-        sha256: String::new(),
         candidate_destinations: candidate_destinations.into_iter().collect(),
         classifications,
         classification_reason,
@@ -1917,13 +1911,6 @@ pub fn scan_packages_core(
                 physical_destination_parts(&root, &split_destination(value)).join("\\")
             })
             .collect();
-    }
-
-    if !load_workspace_for_root(&root).groups.is_empty() {
-        let hashes = crate::cache::file_sha256_many(&package_paths);
-        for (item, hash) in items.iter_mut().zip(hashes) {
-            item.sha256 = hash.unwrap_or_default();
-        }
     }
 
     crate::planner::annotate_already_organized(&root, &mut items);
@@ -2134,7 +2121,6 @@ mod tests {
             sub_category: None, gender: None, age: None, species: None,
             usage_categories: Vec::new(), destination_parts: vec!["Objects".into()],
             destination_path: Some("Objects".into()), already_organized: false,
-            sha256: String::new(),
             candidate_destinations: Vec::new(), classifications: Vec::new(),
             classification_reason: None, warnings: Vec::new(),
         };

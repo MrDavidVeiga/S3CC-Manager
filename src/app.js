@@ -238,8 +238,6 @@ const I18N = {
     clearManualReview: "Clear Review",
     manualReviewHint: "Use a folder such as Sliders\\Face or Gameplay\\Other. The decision is stored by SHA-256 and never changes the package.",
     manualReviewSaved: "Manual review saved",
-    suggestedDependencyGroup: "Suggested Keep Together Group",
-    reviewSuggestedGroup: "Review Group",
     clearSelection: "Clear Selection",
     navigationFailed: "Could not open location",
     savedIntentionalOverride: "Saved Intentional Override",
@@ -301,7 +299,6 @@ const I18N = {
     healthResourceCfg: "Health",
     snapshotsCompare: "Snapshots & Compare",
     inboxNewCc: "Inbox",
-    metadataGroups: "Metadata",
     technicalLab: "Technical",
     operationHistory: "History",
     createRule: "Create Rule",
@@ -358,7 +355,6 @@ const I18N = {
     protectedFoldersHint: "Packages inside these folders stay where they are when you organize. A name like NRaas protects that folder wherever it is inside Mods.",
     advancedOptions: "Advanced options",
     saveSettings: "Save",
-    keepTogetherHint: "Packages in a group are only moved together, such as a set and its mesh.",
     quarantineHistory: "Packages in quarantine",
     quarantineHistoryHint: "Packages removed by Cleanup. Bring them back to their original place or finish an interrupted move.",
     noQuarantineHistory: "Nothing has been sent to quarantine yet.",
@@ -381,7 +377,7 @@ const I18N = {
     restoreStatusPending: "Pending",
     restoreStatusInterrupted: "Interrupted",
     testStatusNone: "Not set",
-    toolsHelp_profiles: "Choose what Organize must never move and where specific packages should go. Rules are checked before the automatic categories.",
+    toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
     toolsHelp_maintenance: "The analysis cache makes the next scans faster. Clear it if results look outdated; it is rebuilt on the next scan.",
     destinationPrefixExample: "e.g. CC\\2026",
@@ -392,13 +388,13 @@ const I18N = {
     ruleDestinationExample: "e.g. Hair\\Favorites",
     ruleCategoryExample: "e.g. Hair",
     ruleSubcategoryExample: "e.g. Facial Hair",
-    groupPickPackages: "Pick the packages that belong together:",
-    emptyProtected: "No protected folders yet.",
+    protectedFoldersTitle: "Don't move these folders",
+    protectedFoldersManage: "Manage",
+    protectedFoldersNone: "No folders protected yet",
+    protectedFoldersMore: "+{count} more",
+    protectedPackagesCount: "{count} packages protected",
+    protectedPackagesCountOne: "1 package protected",
     emptyRules: "No custom rules yet.",
-    emptyGroupPackages: "Scan your Mods folder to pick packages.",
-    emptyGroupPackagesGrouped: "No available packages. Packages already in a group are hidden.",
-    emptyGroupPackagesSearch: "No available packages match your search. Packages already in a group are hidden.",
-    emptyGroups: "No groups yet.",
     cacheSummary: "{count} packages cached · {size}",
     workspaceSettings: "Workspace Settings",
     readOnlyMode: "Read-only mode",
@@ -406,21 +402,13 @@ const I18N = {
     profileName: "Profile name",
     addProfile: "Add Profile",
     destinationPrefix: "Destination prefix",
-    collapseCategory: "Collapse to main category",
     saveProfile: "Save Profile",
     deleteProfile: "Delete Profile",
     confirmDeleteProfileTitle: "Delete this profile?",
     confirmDeleteProfileMessage: "Its custom rules and protected folders will be deleted with it. Packages are not changed.",
-    confirmDeleteGroupTitle: "Remove this group?",
-    confirmDeleteGroupMessage: "The Keep Together group will be removed. Packages are not changed.",
     confirmDeleteRuleTitle: "Remove this rule?",
     confirmDeleteRuleMessage: "The custom rule will be removed. Packages are not changed.",
     deleteRule: "Remove Rule",
-    editGroup: "Edit",
-    saveGroup: "Save Group",
-    groupSelectedCount: "{count} selected",
-    groupPackageCount: "{count} packages",
-    groupPackageCountOne: "1 package",
     confirmImportTitle: "Import selected packages?",
     confirmImportMessage: "Selected packages will be imported according to the preview. Nothing is overwritten.",
     protectedFolders: "Protected Folders",
@@ -465,9 +453,6 @@ const I18N = {
     removedStatus: "Removed",
     favorite: "Favorite",
     saveMetadata: "Save Metadata",
-    keepTogetherGroups: "Keep Together Groups",
-    groupName: "Group name",
-    createGroup: "Create Group",
     advancedSearch: "Advanced Technical Search",
     searchAction: "Search",
     sideBySideCompare: "Side-by-side Package Compare",
@@ -494,10 +479,8 @@ const I18N = {
     readOnlyDisabled: "Read-only mode disabled",
     profileSaved: "Profile saved",
     metadataSaved: "Metadata saved",
-    groupSaved: "Group saved",
     exportSaved: "Export saved",
     noData: "No data.",
-    deleteGroup: "Remove Group",
     removeEmptyFolder: "Remove Empty Folder",
 
     organizeSelected: "Organize Selected",
@@ -891,8 +874,6 @@ const I18N = {
     clearManualReview: "Limpar Revisão",
     manualReviewHint: "Use uma pasta como Sliders\\Rosto ou Jogabilidade\\Outros. A decisão é salva pelo SHA-256 e nunca altera o package.",
     manualReviewSaved: "Revisão manual salva",
-    suggestedDependencyGroup: "Grupo Manter Juntos Sugerido",
-    reviewSuggestedGroup: "Revisar Grupo",
     clearSelection: "Limpar Seleção",
     navigationFailed: "Não foi possível abrir a localização",
     savedIntentionalOverride: "Override Intencional Salvo",
@@ -954,7 +935,6 @@ const I18N = {
     healthResourceCfg: "Saúde",
     snapshotsCompare: "Snapshots e Comparação",
     inboxNewCc: "Inbox",
-    metadataGroups: "Metadados",
     technicalLab: "Técnico",
     operationHistory: "Histórico",
     createRule: "Criar Regra",
@@ -1011,7 +991,6 @@ const I18N = {
     protectedFoldersHint: "Pacotes dentro destas pastas ficam onde estão ao organizar. Um nome como NRaas protege essa pasta em qualquer lugar dentro de Mods.",
     advancedOptions: "Opções avançadas",
     saveSettings: "Salvar",
-    keepTogetherHint: "Pacotes de um grupo só são movidos juntos, como um conjunto e sua malha.",
     quarantineHistory: "Pacotes em quarentena",
     quarantineHistoryHint: "Pacotes removidos pela Limpeza. Traga-os de volta ao lugar original ou conclua uma movimentação interrompida.",
     noQuarantineHistory: "Nada foi mandado para a quarentena ainda.",
@@ -1034,7 +1013,7 @@ const I18N = {
     restoreStatusPending: "Pendente",
     restoreStatusInterrupted: "Interrompida",
     testStatusNone: "Não definido",
-    toolsHelp_profiles: "Escolha o que o Organizar nunca deve mover e para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
+    toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
     toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas. Limpe se os resultados parecerem desatualizados; ele é refeito na próxima análise.",
     destinationPrefixExample: "ex.: CC\\2026",
@@ -1045,13 +1024,13 @@ const I18N = {
     ruleDestinationExample: "ex.: Cabelos\\Favoritos",
     ruleCategoryExample: "ex.: Cabelos",
     ruleSubcategoryExample: "ex.: Pelos Faciais",
-    groupPickPackages: "Escolha os pacotes que devem ficar juntos:",
-    emptyProtected: "Nenhuma pasta protegida ainda.",
+    protectedFoldersTitle: "Não mexer nestas pastas",
+    protectedFoldersManage: "Gerenciar",
+    protectedFoldersNone: "Nenhuma pasta protegida ainda",
+    protectedFoldersMore: "+{count} outras",
+    protectedPackagesCount: "{count} pacotes protegidos",
+    protectedPackagesCountOne: "1 pacote protegido",
     emptyRules: "Nenhuma regra personalizada ainda.",
-    emptyGroupPackages: "Analise sua pasta Mods para escolher pacotes.",
-    emptyGroupPackagesGrouped: "Nenhum pacote disponível. Pacotes que já estão em um grupo ficam ocultos.",
-    emptyGroupPackagesSearch: "Nenhum pacote disponível corresponde à busca. Pacotes que já estão em um grupo ficam ocultos.",
-    emptyGroups: "Nenhum grupo ainda.",
     cacheSummary: "{count} pacotes no cache · {size}",
     workspaceSettings: "Configurações do Workspace",
     readOnlyMode: "Modo somente leitura",
@@ -1059,21 +1038,13 @@ const I18N = {
     profileName: "Nome do perfil",
     addProfile: "Adicionar Perfil",
     destinationPrefix: "Prefixo de destino",
-    collapseCategory: "Reduzir à categoria principal",
     saveProfile: "Salvar Perfil",
     deleteProfile: "Excluir Perfil",
     confirmDeleteProfileTitle: "Excluir este perfil?",
     confirmDeleteProfileMessage: "As regras personalizadas e pastas protegidas dele serão excluídas junto. Os packages não são alterados.",
-    confirmDeleteGroupTitle: "Remover este grupo?",
-    confirmDeleteGroupMessage: "O grupo Keep Together será removido. Os packages não são alterados.",
     confirmDeleteRuleTitle: "Remover esta regra?",
     confirmDeleteRuleMessage: "A regra personalizada será removida. Os packages não são alterados.",
     deleteRule: "Remover Regra",
-    editGroup: "Editar",
-    saveGroup: "Salvar Grupo",
-    groupSelectedCount: "{count} selecionados",
-    groupPackageCount: "{count} pacotes",
-    groupPackageCountOne: "1 pacote",
     confirmImportTitle: "Importar packages selecionados?",
     confirmImportMessage: "Os packages selecionados serão importados conforme o preview. Nada será sobrescrito.",
     protectedFolders: "Pastas Protegidas",
@@ -1118,9 +1089,6 @@ const I18N = {
     removedStatus: "Removido",
     favorite: "Favorito",
     saveMetadata: "Salvar Metadados",
-    keepTogetherGroups: "Grupos Manter Juntos",
-    groupName: "Nome do grupo",
-    createGroup: "Criar Grupo",
     advancedSearch: "Busca Técnica Avançada",
     searchAction: "Pesquisar",
     sideBySideCompare: "Comparar Packages Lado a Lado",
@@ -1147,10 +1115,8 @@ const I18N = {
     readOnlyDisabled: "Modo somente leitura desativado",
     profileSaved: "Perfil salvo",
     metadataSaved: "Metadados salvos",
-    groupSaved: "Grupo salvo",
     exportSaved: "Exportação salva",
     noData: "Sem dados.",
-    deleteGroup: "Remover Grupo",
     removeEmptyFolder: "Remover Pasta Vazia",
 
     organizeSelected: "Organizar Selecionados",
@@ -1544,8 +1510,6 @@ const I18N = {
     clearManualReview: "Quitar Revisión",
     manualReviewHint: "Usa una carpeta como Sliders\\Rostro o Jugabilidad\\Otros. La decisión se guarda por SHA-256 y nunca modifica el package.",
     manualReviewSaved: "Revisión manual guardada",
-    suggestedDependencyGroup: "Grupo Mantener Juntos Sugerido",
-    reviewSuggestedGroup: "Revisar Grupo",
     clearSelection: "Limpiar Selección",
     navigationFailed: "No se pudo abrir la ubicación",
     savedIntentionalOverride: "Override Intencional Guardado",
@@ -1607,7 +1571,6 @@ const I18N = {
     healthResourceCfg: "Salud",
     snapshotsCompare: "Snapshots y Comparación",
     inboxNewCc: "Inbox",
-    metadataGroups: "Metadatos",
     technicalLab: "Técnico",
     operationHistory: "Historial",
     createRule: "Crear Regla",
@@ -1664,7 +1627,6 @@ const I18N = {
     protectedFoldersHint: "Los paquetes dentro de estas carpetas se quedan donde están al organizar. Un nombre como NRaas protege esa carpeta en cualquier lugar dentro de Mods.",
     advancedOptions: "Opciones avanzadas",
     saveSettings: "Guardar",
-    keepTogetherHint: "Los paquetes de un grupo solo se mueven juntos, como un conjunto y su malla.",
     quarantineHistory: "Paquetes en cuarentena",
     quarantineHistoryHint: "Paquetes retirados por Limpieza. Devuélvelos a su lugar original o termina un movimiento interrumpido.",
     noQuarantineHistory: "Aún no se envió nada a la cuarentena.",
@@ -1687,7 +1649,7 @@ const I18N = {
     restoreStatusPending: "Pendiente",
     restoreStatusInterrupted: "Interrumpida",
     testStatusNone: "Sin definir",
-    toolsHelp_profiles: "Elige lo que Organizar nunca debe mover y adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
+    toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
     toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis. Límpiala si los resultados parecen desactualizados; se vuelve a crear en el próximo análisis.",
     destinationPrefixExample: "p. ej.: CC\\2026",
@@ -1698,13 +1660,13 @@ const I18N = {
     ruleDestinationExample: "p. ej.: Cabello\\Favoritos",
     ruleCategoryExample: "p. ej.: Cabello",
     ruleSubcategoryExample: "p. ej.: Vello Facial",
-    groupPickPackages: "Elige los paquetes que deben ir juntos:",
-    emptyProtected: "Aún no hay carpetas protegidas.",
+    protectedFoldersTitle: "No mover estas carpetas",
+    protectedFoldersManage: "Gestionar",
+    protectedFoldersNone: "Aún no hay carpetas protegidas",
+    protectedFoldersMore: "+{count} más",
+    protectedPackagesCount: "{count} paquetes protegidos",
+    protectedPackagesCountOne: "1 paquete protegido",
     emptyRules: "Aún no hay reglas personalizadas.",
-    emptyGroupPackages: "Analiza tu carpeta Mods para elegir paquetes.",
-    emptyGroupPackagesGrouped: "No hay paquetes disponibles. Los paquetes que ya están en un grupo se ocultan.",
-    emptyGroupPackagesSearch: "Ningún paquete disponible coincide con la búsqueda. Los paquetes que ya están en un grupo se ocultan.",
-    emptyGroups: "Aún no hay grupos.",
     cacheSummary: "{count} paquetes en caché · {size}",
     workspaceSettings: "Configuración del Workspace",
     readOnlyMode: "Modo de solo lectura",
@@ -1712,21 +1674,13 @@ const I18N = {
     profileName: "Nombre del perfil",
     addProfile: "Añadir Perfil",
     destinationPrefix: "Prefijo de destino",
-    collapseCategory: "Reducir a categoría principal",
     saveProfile: "Guardar Perfil",
     deleteProfile: "Eliminar Perfil",
     confirmDeleteProfileTitle: "¿Eliminar este perfil?",
     confirmDeleteProfileMessage: "Sus reglas personalizadas y carpetas protegidas se eliminarán con él. Los packages no se modifican.",
-    confirmDeleteGroupTitle: "¿Eliminar este grupo?",
-    confirmDeleteGroupMessage: "El grupo Keep Together se eliminará. Los packages no se modifican.",
     confirmDeleteRuleTitle: "¿Eliminar esta regla?",
     confirmDeleteRuleMessage: "La regla personalizada se eliminará. Los packages no se modifican.",
     deleteRule: "Eliminar Regla",
-    editGroup: "Editar",
-    saveGroup: "Guardar Grupo",
-    groupSelectedCount: "{count} seleccionados",
-    groupPackageCount: "{count} paquetes",
-    groupPackageCountOne: "1 paquete",
     confirmImportTitle: "¿Importar packages seleccionados?",
     confirmImportMessage: "Los packages seleccionados se importarán según la vista previa. Nada será sobrescrito.",
     protectedFolders: "Carpetas Protegidas",
@@ -1771,9 +1725,6 @@ const I18N = {
     removedStatus: "Eliminado",
     favorite: "Favorito",
     saveMetadata: "Guardar Metadatos",
-    keepTogetherGroups: "Grupos Mantener Juntos",
-    groupName: "Nombre del grupo",
-    createGroup: "Crear Grupo",
     advancedSearch: "Búsqueda Técnica Avanzada",
     searchAction: "Buscar",
     sideBySideCompare: "Comparar Packages Lado a Lado",
@@ -1800,10 +1751,8 @@ const I18N = {
     readOnlyDisabled: "Modo de solo lectura desactivado",
     profileSaved: "Perfil guardado",
     metadataSaved: "Metadatos guardados",
-    groupSaved: "Grupo guardado",
     exportSaved: "Exportación guardada",
     noData: "Sin datos.",
-    deleteGroup: "Eliminar Grupo",
     removeEmptyFolder: "Eliminar Carpeta Vacía",
 
     organizeSelected: "Organizar Seleccionados",
@@ -2079,12 +2028,9 @@ const state = {
   toolsError: "",
   toolsNotice: "",
   healthReport: null,
-  metadataGroupSelected: new Set(),
-  metadataGroupAnchorPath: "",
   protectedDirectories: [],
   protectedSelectionAnchorPath: "",
   editingRuleId: "",
-  editingGroupId: "",
   pendingRuleItem: null,
   technicalResults: [],
   technicalSelected: new Set(),
@@ -2408,18 +2354,22 @@ const el = {
   ruleFromPackageRuleName: document.querySelector("#rule-from-package-rulename"),
   ruleFromPackageCancel: document.querySelector("#rule-from-package-cancel"),
   ruleFromPackageCreate: document.querySelector("#rule-from-package-create"),
-  toolsGroupSearch: document.querySelector("#tools-group-search"),
   toolsChooseProtected: document.querySelector("#tools-choose-protected"),
   restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
   refreshQuarantineHistoryBtn: document.querySelector("#refresh-quarantine-history-btn"),
   toolsPanels: [...document.querySelectorAll(".tools-panel")],
   toolsReadOnly: document.querySelector("#tools-readonly"),
   toolsProfilePrefix: document.querySelector("#tools-profile-prefix"),
-  toolsProfileCollapse: document.querySelector("#tools-profile-collapse"),
   toolsSaveProfile: document.querySelector("#tools-save-profile"),
   toolsProtectedInput: document.querySelector("#tools-protected-input"),
   toolsAddProtected: document.querySelector("#tools-add-protected"),
   toolsProtectedList: document.querySelector("#tools-protected-list"),
+  protectedFoldersSummary: document.querySelector("#protected-folders-summary"),
+  protectedFoldersManageBtn: document.querySelector("#protected-folders-manage-btn"),
+  protectedFoldersModal: document.querySelector("#protected-folders-modal"),
+  protectedFoldersModalSummary: document.querySelector("#protected-folders-modal-summary"),
+  protectedFoldersCloseBtn: document.querySelector("#protected-folders-close-btn"),
+  protectedFoldersCloseFooterBtn: document.querySelector("#protected-folders-close-footer-btn"),
   ruleName: document.querySelector("#rule-name"),
   ruleCategory: document.querySelector("#rule-category"),
   ruleSubcategory: document.querySelector("#rule-subcategory"),
@@ -2440,13 +2390,6 @@ const el = {
   toolsHealthSummary: document.querySelector("#tools-health-summary"),
   toolsResourcecfg: document.querySelector("#tools-resourcecfg"),
   toolsHealthFindings: document.querySelector("#tools-health-findings"),
-  toolsGroupName: document.querySelector("#tools-group-name"),
-  toolsGroupPackageList: document.querySelector("#tools-group-package-list"),
-  toolsSaveGroup: document.querySelector("#tools-save-group"),
-  toolsCancelGroupEdit: document.querySelector("#tools-cancel-group-edit"),
-  toolsClearGroupSelection: document.querySelector("#tools-clear-group-selection"),
-  toolsGroupSelectedCount: document.querySelector("#tools-group-selected-count"),
-  toolsGroupsList: document.querySelector("#tools-groups-list"),
   toolsTechQuery: document.querySelector("#tools-tech-query"),
   toolsTechSearch: document.querySelector("#tools-tech-search"),
   toolsExportTxt: document.querySelector("#tools-export-txt"),
@@ -2934,7 +2877,6 @@ function buildAuditMarkdown(snapshot) {
       `- Read-only: ${snapshot.workspace.readOnly}`,
       `- Active profile: ${snapshot.workspace.activeProfileId}`,
       `- Profiles: ${snapshot.workspace.profiles?.length || 0}`,
-      `- Groups: ${snapshot.workspace.groups?.length || 0}`,
       `- Tagged packages: ${Object.keys(snapshot.workspace.packageMetadata || {}).length}`,
       ""
     );
@@ -3805,28 +3747,6 @@ function renderDuplicatesPreview() {
     }
     el.duplicatesPreview.appendChild(metrics);
 
-    if (false && ["retexture", "recategorized_variant", "related_variant"].includes(item.kind)) {
-      const groupActions = document.createElement("div");
-      groupActions.className = "quarantine-actions";
-      const keepTogether = document.createElement("button");
-      keepTogether.type = "button";
-      keepTogether.className = "secondary-btn";
-      keepTogether.textContent = t("keepTogetherGroups");
-      keepTogether.addEventListener("click", () => {
-        for (const member of [item.left, item.right]) {
-          const match = state.items.find((candidate) =>
-            candidate.path === member?.path || candidate.relativePath === member?.relativePath
-          );
-          if (match) state.metadataGroupSelected.add(match.path);
-        }
-        state.tab = "tools";
-        state.toolsTab = "profiles";
-        persistPreferences();
-        render();
-      });
-      groupActions.appendChild(keepTogether);
-      el.duplicatesPreview.appendChild(groupActions);
-    }
 
     if (item.evidence?.length) {
       const evidenceTitle = document.createElement("h4");
@@ -5723,6 +5643,46 @@ function clearRuleForm() {
   renderRulePreview();
 }
 
+function renderProtectedFoldersSummary() {
+  const folders = activeWorkspaceProfile()?.protectedFolders || [];
+  // protectedFolderFor returns the first matching entry, so each scanned
+  // package counts once even when several protected entries match it.
+  const protectedPackages = (state.items || [])
+    .filter((item) => protectedFolderFor(item)).length;
+  const countLabel = protectedPackages === 1
+    ? t("protectedPackagesCountOne")
+    : t("protectedPackagesCount").replace("{count}", String(protectedPackages));
+  const shown = folders.slice(0, 3).join(", ");
+  const more = folders.length > 3
+    ? ` ${t("protectedFoldersMore").replace("{count}", String(folders.length - 3))}`
+    : "";
+  const summary = folders.length
+    ? `${shown}${more} · ${countLabel}`
+    : `${t("protectedFoldersNone")} · ${countLabel}`;
+  for (const element of [el.protectedFoldersSummary, el.protectedFoldersModalSummary]) {
+    if (!element) continue;
+    element.textContent = summary;
+    element.title = folders.join(", ");
+  }
+  if (el.protectedFoldersManageBtn) {
+    el.protectedFoldersManageBtn.disabled = !state.folder || state.toolsBusy;
+  }
+}
+
+function openProtectedFoldersModal() {
+  if (!state.folder || state.toolsBusy) return;
+  renderProfileTools();
+  el.protectedFoldersModal.classList.remove("hidden");
+  el.protectedFoldersModal.setAttribute("aria-hidden", "false");
+  el.toolsProtectedSearch?.focus();
+}
+
+function closeProtectedFoldersModal() {
+  el.protectedFoldersModal.classList.add("hidden");
+  el.protectedFoldersModal.setAttribute("aria-hidden", "true");
+  el.protectedFoldersManageBtn?.focus();
+}
+
 function renderProfileTools() {
   if (!el.toolsProtectedList) return;
   const store = state.workspaceStore;
@@ -5732,12 +5692,15 @@ function renderProfileTools() {
 
   const profile = activeWorkspaceProfile();
   el.toolsProfilePrefix.value = profile?.destinationPrefix || "";
-  el.toolsProfileCollapse.checked = !!profile?.collapseToCategory;
   el.toolsProfilePrefix.disabled = disabled || !profile;
-  el.toolsProfileCollapse.disabled = disabled || !profile;
   el.toolsSaveProfile.disabled = disabled || !profile;
 
   renderProtectedChecklist(profile, disabled);
+  renderProtectedFoldersSummary();
+  for (const element of [el.toolsProtectedSearch, el.toolsProtectedInput,
+    el.toolsChooseProtected, el.toolsAddProtected]) {
+    if (element) element.disabled = disabled || !profile;
+  }
 
   populateRuleSelects();
   el.toolsAddRule.textContent = state.editingRuleId ? t("saveRule") : t("addRule");
@@ -6077,105 +6040,6 @@ function renderLoadOrderList() {
 
 
 
-function renderMetadataTools() {
-  if (!el.toolsGroupPackageList) return;
-  const query = (el.toolsGroupSearch?.value || "").trim().toLocaleLowerCase();
-  const groupScrollTop = el.toolsGroupPackageList.scrollTop;
-  el.toolsGroupPackageList.innerHTML = "";
-  // A package already in a saved group disappears from the picker, so it
-  // cannot be picked again for another group. While editing, that group's
-  // own members stay visible/selected for review; other groups stay hidden.
-  // Membership is by SHA-256, so duplicate files hide together.
-  const savedGroups = state.workspaceStore?.groups || [];
-  const editingGroup = savedGroups.find((group) => group.id === state.editingGroupId);
-  const editingHashes = new Set((editingGroup?.memberSha256 || [])
-    .map((hash) => String(hash).toUpperCase()).filter(Boolean));
-  const groupedElsewhereHashes = new Set();
-  for (const group of savedGroups) {
-    if (group.id === state.editingGroupId) continue;
-    for (const hash of group.memberSha256 || []) {
-      const normalized = String(hash).toUpperCase();
-      if (normalized && !editingHashes.has(normalized)) groupedElsewhereHashes.add(normalized);
-    }
-  }
-  const isGroupedElsewhere = (item) =>
-    groupedElsewhereHashes.has((item.sha256 || "").toUpperCase());
-  // Dependency suggestions can preselect packages that are already grouped;
-  // prune those so no invisible selection can be saved into another group.
-  for (const item of state.items || []) {
-    if (isGroupedElsewhere(item)) state.metadataGroupSelected.delete(item.path);
-  }
-  const availableItems = (state.items || []).filter((item) => !isGroupedElsewhere(item));
-  const groupItems = availableItems.filter((item) =>
-    !query || state.metadataGroupSelected.has(item.path)
-      || `${item.name} ${item.relativePath || ""}`.toLocaleLowerCase().includes(query));
-  el.toolsGroupPackageList.dataset.empty = !(state.items || []).length
-    ? t("emptyGroupPackages")
-    : query ? t("emptyGroupPackagesSearch") : t("emptyGroupPackagesGrouped");
-  for (const item of groupItems) {
-    const row = selectableToolListItem(item.name, item.relativePath,
-      state.metadataGroupSelected.has(item.path),
-      (checked, shiftKey) => {
-        state.metadataGroupAnchorPath = applySelectionClick({
-          items: groupItems,
-          selected: state.metadataGroupSelected,
-          anchorKey: state.metadataGroupAnchorPath,
-          targetKey: item.path,
-          keyOf: (candidate) => candidate.path,
-          canSelect: () => true,
-          checked,
-          shiftKey,
-        });
-        renderMetadataTools();
-      });
-    el.toolsGroupPackageList.appendChild(row);
-  }
-  el.toolsGroupPackageList.scrollTop = groupScrollTop;
-
-  if (el.toolsGroupSelectedCount) {
-    el.toolsGroupSelectedCount.textContent =
-      t("groupSelectedCount").replace("{count}", String(state.metadataGroupSelected.size));
-    el.toolsClearGroupSelection.disabled = !state.metadataGroupSelected.size;
-    el.toolsCancelGroupEdit.classList.toggle("hidden", !state.editingGroupId);
-    el.toolsSaveGroup.textContent = state.editingGroupId ? t("saveGroup") : t("createGroup");
-  }
-
-  el.toolsGroupsList.innerHTML = "";
-  for (const group of state.workspaceStore?.groups || []) {
-    const members = group.memberSha256 || [];
-    const countDetail = members.length === 1
-      ? t("groupPackageCountOne")
-      : t("groupPackageCount").replace("{count}", String(members.length));
-    const row = toolListItem(group.name, countDetail, "group-list-item");
-    const text = document.createElement("div");
-    text.className = "group-list-text";
-    text.append(...row.childNodes);
-    const name = text.querySelector("strong");
-    if (name) name.title = group.name || "";
-    const actions = document.createElement("div");
-    actions.className = "group-list-actions";
-    row.append(text, actions);
-    const edit = document.createElement("button");
-    edit.type = "button"; edit.className = "secondary-btn compact-btn"; edit.textContent = t("editGroup");
-    edit.addEventListener("click", () => {
-      state.editingGroupId = group.id;
-      el.toolsGroupName.value = group.name || "";
-      const memberHashes = new Set(members.map((hash) => hash.toUpperCase()));
-      state.metadataGroupSelected = new Set((state.items || [])
-        .filter((item) => memberHashes.has((item.sha256 || "").toUpperCase()))
-        .map((item) => item.path));
-      renderMetadataTools();
-    });
-    actions.appendChild(edit);
-    const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "secondary-btn compact-btn"; remove.textContent = t("deleteGroup");
-    remove.addEventListener("click", () => {
-      state.pendingHistoryItem = group;
-      openConfirm("delete_group");
-    });
-    actions.appendChild(remove); el.toolsGroupsList.appendChild(row);
-  }
-}
 
 function renderTechnicalTools() {
   el.toolsTechResults.innerHTML = "";
@@ -6243,42 +6107,11 @@ function renderTechnicalTools() {
       dependencyNotes.join(" · ")
     );
     el.toolsDependencyResults.appendChild(summary);
-    for (const [index, group] of (state.dependenciesAnalysis.suggestedGroups || []).entries()) {
-      const row = toolListItem(
-        `${t("suggestedDependencyGroup")} ${index + 1}`,
-        `${group.packagePaths?.length || 0} packages · ${group.evidenceCount || 0} evidence`
-      );
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "secondary-btn compact-btn";
-      button.textContent = t("reviewSuggestedGroup");
-      button.addEventListener("click", () => {
-        state.metadataGroupSelected.clear();
-        for (const relativePath of group.packagePaths || []) {
-          const match = state.items.find((item) => item.relativePath === relativePath);
-          if (match) state.metadataGroupSelected.add(match.path);
-        }
-        el.toolsGroupName.value = `${t("suggestedDependencyGroup")} ${index + 1}`;
-        state.toolsTab = "profiles";
-        renderTools();
-      });
-      row.appendChild(button);
-      el.toolsDependencyResults.appendChild(row);
-    }
     for (const finding of (state.dependenciesAnalysis.findings || []).slice(0, 1000)) {
       const row = toolListItem(
         `${finding.sourceRelativePath} → ${finding.targetRelativePath}`,
         `${finding.sourceResource} → ${finding.targetResource} · ${finding.evidence}`
       );
-      row.title = t("keepTogetherGroups");
-      row.addEventListener("click", () => {
-        const source = state.items.find((item) => item.relativePath === finding.sourceRelativePath);
-        const target = state.items.find((item) => item.relativePath === finding.targetRelativePath);
-        if (source) state.metadataGroupSelected.add(source.path);
-        if (target) state.metadataGroupSelected.add(target.path);
-        state.toolsTab = "profiles";
-        renderTools();
-      });
       el.toolsDependencyResults.appendChild(row);
     }
   }
@@ -6488,7 +6321,6 @@ async function saveActiveProfile() {
   const profile = activeWorkspaceProfile();
   if (!profile) return;
   profile.destinationPrefix = el.toolsProfilePrefix.value.trim();
-  profile.collapseToCategory = el.toolsProfileCollapse.checked;
   await persistWorkspaceStore();
 }
 
@@ -6567,38 +6399,7 @@ async function analyzeHealth() {
 
 
 
-function clearGroupForm() {
-  state.editingGroupId = "";
-  state.metadataGroupSelected.clear();
-  el.toolsGroupName.value = "";
-}
 
-async function saveGroupTool() {
-  if (!state.folder || !state.metadataGroupSelected.size || toolsOperationLocked()) return;
-  // Members missing from the current scan stay in the group when editing:
-  // only the packages picked in the form are re-resolved by path.
-  const editing = (state.workspaceStore?.groups || [])
-    .find((group) => group.id === state.editingGroupId);
-  const scannedHashes = new Set((state.items || [])
-    .map((item) => (item.sha256 || "").toUpperCase()).filter(Boolean));
-  const preserveMemberSha256 = editing && scannedHashes.size
-    ? (editing.memberSha256 || []).filter((hash) => !scannedHashes.has(hash.toUpperCase()))
-    : [];
-  state.toolsBusy = true; renderTools();
-  try {
-    state.workspaceStore = await invoke("save_package_group", {
-      folder: state.folder,
-      id: state.editingGroupId || "",
-      name: el.toolsGroupName.value.trim() || `Group ${Date.now()}`,
-      keepTogether: true,
-      packagePaths: [...state.metadataGroupSelected],
-      preserveMemberSha256,
-    });
-    clearGroupForm();
-    state.plan = null; state.toolsNotice = t("groupSaved");
-  } catch (error) { state.toolsError = String(error); }
-  finally { state.toolsBusy = false; renderTools(); }
-}
 
 async function runTechnicalSearch() {
   if (!state.folder || !el.toolsTechQuery.value.trim() || toolsOperationLocked()) return;
@@ -6719,7 +6520,6 @@ function renderTools() {
 
   renderProfileTools();
   renderHealthTools();
-  renderMetadataTools();
   renderTechnicalTools();
 }
 
@@ -7302,6 +7102,7 @@ function scheduleManagerVirtualRows() {
 }
 
 function renderResults(forceRows = false) {
+  renderProtectedFoldersSummary();
   const hasScan = !!state.stats;
   el.emptyState.classList.toggle("hidden", hasScan);
   el.resultsState.classList.toggle("hidden", !hasScan);
@@ -7650,11 +7451,6 @@ function openConfirm(action) {
     el.confirmMessage.textContent =
       `${state.pendingRuleItem?.name || state.pendingRuleItem?.id || ""}\n${t("confirmDeleteRuleMessage")}`;
     el.confirmActionBtn.textContent = t("deleteRule");
-  } else if (action === "delete_group") {
-    el.confirmTitle.textContent = t("confirmDeleteGroupTitle");
-    el.confirmMessage.textContent =
-      `${state.pendingHistoryItem?.name || ""}\n${t("confirmDeleteGroupMessage")}`;
-    el.confirmActionBtn.textContent = t("deleteGroup");
   } else if (action === "quarantine") {
     el.confirmTitle.textContent = t("confirmQuarantineTitle");
     el.confirmMessage.textContent = t("confirmQuarantineMessage");
@@ -7860,8 +7656,6 @@ async function chooseFolder() {
   state.selectedId = "";
   state.selectedForPlan.clear();
   state.managerSelectionAnchorId = "";
-  state.metadataGroupSelected.clear();
-  state.metadataGroupAnchorPath = "";
   state.protectedDirectories = [];
   state.protectedSelectionAnchorPath = "";
   state.error = "";
@@ -8412,7 +8206,8 @@ document.addEventListener("keydown", (event) => {
     renderStatusFilter();
     return;
   }
-  if (!el.structureModal.classList.contains("hidden")) closeStructureModal();
+  if (!el.protectedFoldersModal.classList.contains("hidden")) closeProtectedFoldersModal();
+  else if (!el.structureModal.classList.contains("hidden")) closeStructureModal();
   else if (!el.confirmModal.classList.contains("hidden")) closeConfirm();
   else if (!el.planModal.classList.contains("hidden")) closePlanModal();
 });
@@ -8450,6 +8245,12 @@ for (const button of el.toolsSubtabs) {
 }
 el.toolsReadOnly.addEventListener("change", toggleReadOnly);
 el.toolsSaveProfile.addEventListener("click", saveActiveProfile);
+el.protectedFoldersManageBtn?.addEventListener("click", openProtectedFoldersModal);
+el.protectedFoldersCloseBtn?.addEventListener("click", closeProtectedFoldersModal);
+el.protectedFoldersCloseFooterBtn?.addEventListener("click", closeProtectedFoldersModal);
+el.protectedFoldersModal?.addEventListener("click", (event) => {
+  if (event.target === el.protectedFoldersModal) closeProtectedFoldersModal();
+});
 el.toolsAddProtected.addEventListener("click", addProtectedFolder);
 el.toolsChooseProtected?.addEventListener("click", chooseProtectedFolder);
 el.toolsProtectedInput.addEventListener("keydown", (event) => { if (event.key === "Enter") addProtectedFolder(); });
@@ -8467,8 +8268,6 @@ for (const input of [el.ruleSubcategory, el.ruleDetected, el.ruleNameContains,
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
 el.dashboardLoading?.addEventListener("toggle", () => renderHealthTools());
 el.toolsLoadOrder?.addEventListener("toggle", () => renderLoadOrderList());
-el.toolsSaveGroup.addEventListener("click", saveGroupTool);
-el.toolsGroupSearch?.addEventListener("input", () => renderMetadataTools());
 el.refreshQuarantineHistoryBtn?.addEventListener("click", refreshOperationHistory);
 el.toolsTechSearch.addEventListener("click", runTechnicalSearch);
 el.toolsExportTxt.addEventListener("click", () => exportTechnicalSelection("txt"));
@@ -8600,26 +8399,7 @@ el.confirmActionBtn.addEventListener("click", async () => {
       if (state.editingRuleId === item.id) clearRuleForm();
       await persistWorkspaceStore();
     }
-  } else if (state.pendingAction === "delete_group") {
-    const item = state.pendingHistoryItem;
-    state.pendingAction = "";
-    state.pendingHistoryItem = null;
-    el.confirmModal.classList.add("hidden");
-    el.confirmModal.setAttribute("aria-hidden", "true");
-    if (item) {
-      try {
-        state.workspaceStore = await invoke("delete_package_group", {
-          folder: state.folder, id: item.id,
-        });
-        if (state.editingGroupId === item.id) clearGroupForm();
-        state.plan = null;
-      } catch (error) {
-        state.toolsError = String(error);
-      }
-      renderTools();
-    }
-  }
-  else if (state.pendingAction === "clear_cache") {
+  } else if (state.pendingAction === "clear_cache") {
     await clearAnalysisCache();
     state.pendingAction = "";
     el.confirmModal.classList.add("hidden");
@@ -9028,11 +8808,6 @@ el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
 el.reviewDetailsCancel?.addEventListener("click", closeReviewDetails);
 el.reviewDetailsOrganize?.addEventListener("click", organizeReviewItem);
 el.toolsProtectedSearch?.addEventListener("input", () => renderProfileTools());
-el.toolsCancelGroupEdit?.addEventListener("click", () => { clearGroupForm(); renderMetadataTools(); });
-el.toolsClearGroupSelection?.addEventListener("click", () => {
-  state.metadataGroupSelected.clear();
-  renderMetadataTools();
-});
 el.ruleFromPackageCancel?.addEventListener("click", closeRuleFromPackage);
 el.ruleFromPackageCreate?.addEventListener("click", createRuleFromPackage);
 

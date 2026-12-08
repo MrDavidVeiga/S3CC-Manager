@@ -25,13 +25,12 @@ No overwrite is allowed.
 Package selection follows Windows Explorer habits: each row has a checkbox,
 Ctrl+click toggles one package and Shift+click applies the same checked
 state to the visible range between the anchor row and the target. The same
-selection model is used by the Keep Together group list and the
-protected-folders checklist.
+selection model is used by the Organizer protected-folders checklist.
 
 The scanner marks a package as already organized when it already sits
 exactly where automatic organization would put it, using the same
 destination resolution as the Planner (classification, custom rules,
-profile prefix/collapse and Resource.cfg fitting). Already-organized
+profile prefix and Resource.cfg fitting). Already-organized
 packages are not eligible or preselected, and the Manager filter separates
 **To organize** (pending) from **Already organized**. After organization
 the Manager rescans automatically and lands on the pending list, so moved

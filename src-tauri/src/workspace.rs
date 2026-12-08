@@ -36,7 +36,6 @@ pub struct OrganizationProfile {
     pub id: String,
     pub name: String,
     pub destination_prefix: String,
-    pub collapse_to_category: bool,
     pub rules: Vec<CustomRule>,
     pub protected_folders: Vec<String>,
     #[serde(default)]
@@ -59,7 +58,6 @@ impl Default for OrganizationProfile {
             id: "default".to_string(),
             name: "Default".to_string(),
             destination_prefix: String::new(),
-            collapse_to_category: false,
             rules: Vec::new(),
             protected_folders: Vec::new(),
             catalog_sources: Vec::new(),
@@ -84,16 +82,6 @@ pub struct PackageMetadata {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
-pub struct PackageGroup {
-    pub id: String,
-    pub name: String,
-    pub keep_together: bool,
-    pub member_sha256: Vec<String>,
-    pub updated_at: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-#[serde(rename_all = "camelCase")]
 pub struct ManualClassification {
     pub sha256: String,
     pub last_path: String,
@@ -109,7 +97,6 @@ pub struct WorkspaceStore {
     pub active_profile_id: String,
     pub profiles: Vec<OrganizationProfile>,
     pub package_metadata: BTreeMap<String, PackageMetadata>,
-    pub groups: Vec<PackageGroup>,
     #[serde(default)]
     pub manual_classifications: BTreeMap<String, ManualClassification>,
 }
@@ -122,7 +109,6 @@ impl Default for WorkspaceStore {
             active_profile_id: "default".to_string(),
             profiles: vec![OrganizationProfile::default()],
             package_metadata: BTreeMap::new(),
-            groups: Vec::new(),
             manual_classifications: BTreeMap::new(),
         }
     }
@@ -440,67 +426,6 @@ pub fn set_manual_classification(
     Ok(store)
 }
 
-#[tauri::command]
-pub fn save_package_group(
-    folder: String,
-    id: String,
-    name: String,
-    keep_together: bool,
-    package_paths: Vec<String>,
-    preserve_member_sha256: Vec<String>,
-) -> Result<WorkspaceStore, String> {
-    let root = canonical_root(&folder)?;
-    let mut members = Vec::new();
-    for raw in package_paths {
-        let path = PathBuf::from(&raw)
-            .canonicalize()
-            .map_err(|error| format!("Could not resolve group package: {error}"))?;
-        if !path.starts_with(&root) || !path.is_file() || !is_package(&path) {
-            return Err(format!("Group member is outside the selected root or is not a .package file: {raw}"));
-        }
-        let (hash, _) = sha256_file(&path)
-            .map_err(|error| format!("Could not hash group package: {error}"))?;
-        members.push(hash);
-    }
-    // Members missing from the current scan are kept when editing a group.
-    members.extend(preserve_member_sha256);
-    members.sort();
-    members.dedup();
-    if members.is_empty() {
-        return Err("A package group must contain at least one package.".to_string());
-    }
-
-    let mut store = load_from_root(&root);
-    let group_id = if id.trim().is_empty() {
-        format!("group-{}", Local::now().timestamp_millis())
-    } else {
-        id.trim().to_string()
-    };
-    let group = PackageGroup {
-        id: group_id.clone(),
-        name: name.trim().to_string(),
-        keep_together,
-        member_sha256: members,
-        updated_at: Local::now().to_rfc3339(),
-    };
-    if let Some(existing) = store.groups.iter_mut().find(|item| item.id == group_id) {
-        *existing = group;
-    } else {
-        store.groups.push(group);
-    }
-    save_to_root(&root, &store)?;
-    Ok(store)
-}
-
-#[tauri::command]
-pub fn delete_package_group(folder: String, id: String) -> Result<WorkspaceStore, String> {
-    let root = canonical_root(&folder)?;
-    let mut store = load_from_root(&root);
-    store.groups.retain(|group| group.id != id);
-    save_to_root(&root, &store)?;
-    Ok(store)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -540,5 +465,34 @@ mod tests {
             ..OrganizationProfile::default()
         };
         assert!(matching_rule(&profile, "a.package", "x", Some("CAS"), Some("Hair"), &[]).is_some());
+    }
+
+    #[test]
+    fn old_workspace_json_with_groups_and_collapse_still_loads_and_drops_them() {
+        let old = r#"{
+            "version": 1,
+            "readOnly": false,
+            "activeProfileId": "default",
+            "profiles": [{
+                "id": "default",
+                "name": "Default",
+                "destinationPrefix": "",
+                "collapseToCategory": true,
+                "rules": [],
+                "protectedFolders": []
+            }],
+            "packageMetadata": {},
+            "groups": [{
+                "id": "group-1",
+                "name": "Old set",
+                "keepTogether": true,
+                "memberSha256": ["ABC"],
+                "updatedAt": "2026-12-08T00:00:00-03:00"
+            }]
+        }"#;
+        let store: WorkspaceStore = serde_json::from_str(old).unwrap();
+        let serialized = serde_json::to_string(&store).unwrap();
+        assert!(!serialized.contains("\"groups\""));
+        assert!(!serialized.contains("collapseToCategory"));
     }
 }

@@ -521,20 +521,12 @@ fn sweep_into_review(
     selected: &HashSet<PathBuf>,
     selected_hashes: &HashMap<PathBuf, String>,
     profile: &crate::workspace::OrganizationProfile,
-    workspace: &crate::workspace::WorkspaceStore,
     resource_cfg: Option<&ResourceCfgContext>,
     selected_only: bool,
     items: &mut Vec<PlanItem>,
     directories: &mut BTreeSet<String>,
 ) -> Result<(), String> {
     let library = packages_root.unwrap_or(root);
-    let grouped = workspace
-        .groups
-        .iter()
-        .filter(|group| group.keep_together)
-        .flat_map(|group| group.member_sha256.iter().map(|hash| hash.to_ascii_uppercase()))
-        .collect::<HashSet<_>>();
-
     // Destinations already taken by this plan.
     let mut taken = items
         .iter()
@@ -584,13 +576,9 @@ fn sweep_into_review(
     };
 
     let place = |source: &Path,
-                     hash: &str,
                      taken: &mut HashSet<String>,
                      directories: &mut BTreeSet<String>|
      -> Option<(PathBuf, String, Option<String>)> {
-        if grouped.contains(&hash.to_ascii_uppercase()) {
-            return None;
-        }
         let file_name = source.file_name()?;
         let (parts, note) =
             fit_destination_to_resource_cfg(root, source, file_name, &review_parts(source), resource_cfg).ok()?;
@@ -616,13 +604,13 @@ fn sweep_into_review(
         {
             continue;
         }
-        let Some(hash) = item.sha256.clone() else { continue };
+        if item.sha256.is_none() { continue; }
         let source = PathBuf::from(&item.source_path);
         let Ok(canonical) = source.canonicalize() else { continue };
         if !path_is_within_root(library, &canonical) {
             continue;
         }
-        if let Some((destination, relative, note)) = place(&canonical, &hash, &mut taken, directories) {
+        if let Some((destination, relative, note)) = place(&canonical, &mut taken, directories) {
             item.warnings.push(format!(
                 "Organize could not place it ({}); it goes to {} for review.",
                 item.plan_status, REVIEW_FOLDER
@@ -639,7 +627,7 @@ fn sweep_into_review(
     // Packages that were not selected because they cannot be categorized.
     for ((path, item), hash) in unselected.into_iter().zip(unselected_hashes) {
         let Ok(hash) = hash else { continue };
-        let Some((destination, relative, note)) = place(&path, &hash, &mut taken, directories) else { continue };
+        let Some((destination, relative, note)) = place(&path, &mut taken, directories) else { continue };
         let size = fs::metadata(&path).map(|metadata| metadata.len()).unwrap_or(item.file_size);
         let mut warnings = vec![format!(
             "The scan could not categorize this package ({}); it goes to {} for review.",
@@ -716,7 +704,7 @@ fn make_blocked(item: &ScanPackageItem, reason: String) -> PlanItem {
 }
 
 // Single source of truth for where automatic organization would put a
-// package: classification destination, custom rule / collapsed profile,
+// package: classification destination, custom rule,
 // destination prefix and Resource.cfg depth fitting. The Planner and the
 // scanner's already-organized detection must agree, otherwise organized
 // packages would reappear as pending after a rescan.
@@ -745,18 +733,7 @@ fn resolved_destination_parts(
             rule.name,
             destination_parts.join("\\")
         ));
-    } else if profile.collapse_to_category {
-        if let Some(category) = &item.category {
-            destination_parts = vec![category.clone()];
-            classification_reason = Some(format!(
-                "{} | Profile '{}' collapsed destination to category '{}'.",
-                classification_reason.unwrap_or_default(),
-                profile.name,
-                category
-            ));
-        }
     }
-
     let prefix = split_destination(&profile.destination_prefix);
     if !prefix.is_empty() {
         let mut prefixed = prefix;
@@ -935,7 +912,6 @@ pub fn build_organization_plan(
     // again, on several threads.
     let selected_list = selected.iter().cloned().collect::<Vec<_>>();
     let mut selected_hashes = HashMap::<PathBuf, String>::new();
-    let mut selected_hash_set = HashSet::<String>::new();
     for (path, hash) in selected_list
         .iter()
         .zip(crate::cache::file_sha256_many(&selected_list))
@@ -943,27 +919,6 @@ pub fn build_organization_plan(
         let hash = hash
             .map_err(|error| format!("Could not hash selected package {}: {error}", path.display()))?;
         selected_hashes.insert(path.clone(), hash.clone());
-        selected_hash_set.insert(hash);
-    }
-
-    let mut partial_group_hashes = HashSet::<String>::new();
-
-    for group in workspace.groups.iter().filter(|group| group.keep_together) {
-        let intersects = group
-            .member_sha256
-            .iter()
-            .any(|hash| selected_hash_set.contains(hash));
-        let complete = group
-            .member_sha256
-            .iter()
-            .all(|hash| selected_hash_set.contains(hash));
-        if intersects && !complete {
-            for hash in &group.member_sha256 {
-                if selected_hash_set.contains(hash) {
-                    partial_group_hashes.insert(hash.clone());
-                }
-            }
-        }
     }
 
     let mut stats = PlanStats {
@@ -1010,15 +965,6 @@ pub fn build_organization_plan(
             items.push(make_blocked(
                 item,
                 "The package is outside Mods/Packages. It will not be moved into the organized Packages library.".to_string(),
-            ));
-            continue;
-        }
-
-        if partial_group_hashes.contains(&source_hash) {
-            stats.blocked += 1;
-            items.push(make_blocked(
-                item,
-                "This package belongs to a Keep Together group. Select every member of the group before organizing it.".to_string(),
             ));
             continue;
         }
@@ -1190,49 +1136,10 @@ pub fn build_organization_plan(
     // This catches multiple selected packages that resolve to the same final path.
     mark_intra_plan_destination_collisions(&mut items, &mut stats);
 
-    for group in workspace.groups.iter().filter(|group| group.keep_together) {
-        if !group
-            .member_sha256
-            .iter()
-            .all(|hash| selected_hash_set.contains(hash))
-        {
-            continue;
-        }
-
-        let destinations = items
-            .iter()
-            .filter(|item| {
-                item.sha256
-                    .as_ref()
-                    .map(|hash| group.member_sha256.contains(hash))
-                    .unwrap_or(false)
-            })
-            .filter_map(|item| item.destination_relative_path.as_ref())
-            .filter_map(|path| Path::new(path).parent().map(relative_key))
-            .collect::<HashSet<_>>();
-
-        if destinations.len() > 1 {
-            for item in items.iter_mut().filter(|item| {
-                item.sha256
-                    .as_ref()
-                    .map(|hash| group.member_sha256.contains(hash))
-                    .unwrap_or(false)
-            }) {
-                if item.plan_status.starts_with("ready") {
-                    item.plan_status = "blocked".to_string();
-                    item.warnings.push(format!(
-                        "Keep Together group '{}' would be split across multiple destination folders.",
-                        group.name
-                    ));
-                }
-            }
-        }
-    }
-
     // Everything left behind goes to one review folder, keeping its original
     // subfolders: packages the scan could not classify (selected or not),
     // unreadable ones, and selected packages held back as duplicates or name
-    // collisions. Protected folders, keep-together members and packages that
+    // collisions. Protected folders and packages that
     // are already in the review folder stay where they are.
     sweep_into_review(
         &root,
@@ -1241,7 +1148,6 @@ pub fn build_organization_plan(
         &selected,
         &selected_hashes,
         &profile,
-        &workspace,
         resource_cfg.as_ref(),
         selected_only,
         &mut items,
@@ -1335,7 +1241,6 @@ mod tests {
             destination_parts: vec!["Packages".into(), "Clothing".into()],
             destination_path: Some("Packages\\Clothing".into()),
             already_organized: false,
-            sha256: String::new(),
             candidate_destinations: Vec::new(),
             classifications: Vec::new(),
             classification_reason: None,

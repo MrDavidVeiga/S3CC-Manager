@@ -159,8 +159,6 @@ Primary new capability: user-maintained organization that survives file moves/re
 - favorites;
 - test status;
 - SHA-256-stable manual classifications;
-- Keep Together groups;
-- dependency-based group suggestions requiring explicit approval;
 - protected folder integration.
 
 Free-form notes remain intentionally excluded unless there is a later concrete need.

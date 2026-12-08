@@ -70,8 +70,8 @@ No package is deleted.
 ## Manual review
 Unknown/Mixed/Needs Review packages can receive an explicit user-approved destination stored by SHA-256. Invalid Windows/traversal destinations are rejected. Authoritative automatic classifications continue to take priority.
 
-## Dependency group suggestions
-Conservative dependency evidence is aggregated into reviewable Keep Together suggestions. No group is created without explicit user approval.
+## Dependency evidence
+Conservative dependency evidence is reported for review; it never moves or groups packages automatically.
 
 ## Large-folder safety and performance
 

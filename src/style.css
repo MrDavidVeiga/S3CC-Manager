@@ -332,6 +332,72 @@ button:disabled {
   min-height: 0;
 }
 
+.protected-folders-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 13px;
+  background: rgba(0,0,0,.12);
+  flex: 0 0 auto;
+}
+.protected-folders-bar-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.protected-folders-bar-copy strong { font-size: .82rem; }
+.protected-folders-bar-copy span {
+  color: var(--muted);
+  font-size: .74rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.protected-folders-bar .secondary-btn { flex: 0 0 auto; width: auto; }
+
+.protected-folders-modal {
+  width: min(560px, 94vw);
+  max-height: 92vh;
+  padding: 20px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  background: rgba(18,23,27,.98);
+  overflow: hidden;
+}
+.protected-folders-modal-body {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  align-content: start;
+}
+.protected-folders-modal .protected-checklist {
+  max-height: min(42vh, 360px);
+  overflow: auto;
+}
+.protected-folders-modal label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: .72rem;
+}
+.protected-folders-modal .tools-card-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: .74rem;
+  line-height: 1.45;
+}
+.protected-folders-footer span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .results-toolbar {
   display: grid;
   grid-template-columns: minmax(220px, 1fr) 190px;
@@ -2653,33 +2719,6 @@ button:disabled {
   display: grid;
   gap: 4px;
   min-width: 0;
-}
-.tools-list-item.group-list-item {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: stretch;
-  column-gap: 10px;
-}
-.group-list-text {
-  display: grid;
-  gap: 4px;
-  align-content: center;
-  min-width: 0;
-}
-.group-list-text strong,
-.group-list-text small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.group-list-actions {
-  display: flex;
-  gap: 6px;
-  align-items: stretch;
-}
-.group-list-actions .secondary-btn {
-  align-self: stretch;
-  height: auto;
-  white-space: nowrap;
 }
 .selection-check {
   width: 24px;

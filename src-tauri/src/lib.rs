@@ -103,8 +103,6 @@ pub fn run() {
             workspace::set_read_only,
             workspace::set_package_metadata,
             workspace::set_manual_classification,
-            workspace::save_package_group,
-            workspace::delete_package_group,
             snapshots::create_snapshot,
             snapshots::list_snapshots,
             snapshots::compare_snapshot_to_current,

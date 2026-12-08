@@ -13,8 +13,6 @@ The Manager stores per-root workspace settings outside the selected package tree
 A profile can define:
 
 - a destination prefix;
-- category-only / minimalist organization;
-- protected folders;
 - custom rules.
 
 Custom rules may match:
@@ -39,8 +37,8 @@ Every custom destination still passes the Planner's Windows path and traversal v
 
 ### Protected folders
 
-Protected folders are toggled in a checklist of the folders found in the
-scan (Shift+click applies the same state to a visible range), with manual
+Protected folders are managed from the Organizer's "Don't move these
+folders" bar, which opens a checklist of the folders found in the scan (Shift+click applies the same state to a visible range), with manual
 add-by-name kept for folders not in the list. A protected folder and its descendants are blocked from automatic Planner moves.
 
 The files remain visible to Scan, Duplicates, Conflicts, Health and technical tools.
@@ -72,17 +70,6 @@ Available fields:
 No free-form package notes are implemented in this phase.
 
 Tags and status participate in Manager search.
-
-## Keep Together groups
-
-A user can create a content-stable group from package SHA-256 values.
-
-When **Keep Together** is enabled, the Planner blocks:
-
-- selecting only part of the group;
-- a plan that would distribute selected group members across different destination folders.
-
-Related Duplicates findings and conservative dependency findings can be sent to the group selection UI.
 
 ## Before / After tree
 
@@ -251,7 +238,6 @@ Audit JSON/Markdown now also captures the available state for:
 
 - workspace profiles/rules/protected folders;
 - tags/status/favorites;
-- Keep Together groups;
 - Mods Health;
 - snapshots and current snapshot comparison;
 - conservative dependencies;
@@ -279,14 +265,6 @@ The decision:
 - never overrides a later authoritative automatic classification.
 
 Manual destinations are validated against traversal and Windows-invalid/reserved folder names before being stored.
-
-## Dependency group suggestions
-
-Dependency analysis now aggregates connected evidence into suggested Keep Together groups.
-
-Suggestions are never created automatically. The user reviews the suggested member list and explicitly saves it through the existing Keep Together workflow.
-
-This is intentionally conservative because binary TGI evidence can still contain false positives.
 
 ## Reversible Duplicate Quarantine
 
