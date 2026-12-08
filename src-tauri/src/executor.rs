@@ -1,5 +1,5 @@
 use crate::{
-    workspace::ensure_writable,
+    workspace::{ensure_writable, update_package_metadata_paths},
     i18n::AppLanguage,
     manifest::{
         replace_manifest_atomic, sha256_file, write_manifest_atomic, RestoreEntry, RestoreManifest,
@@ -415,6 +415,13 @@ pub fn execute_organization(
 
     manifest.status = "COMPLETE".to_string();
     replace_manifest_atomic(&manifest_path, &manifest)?;
+
+    // Annotation only: a metadata write failure must not fail a verified move.
+    let metadata_moves = moved_pairs
+        .iter()
+        .map(|(_, destination, hash, _)| (hash.clone(), destination.clone()))
+        .collect::<Vec<_>>();
+    let _ = update_package_metadata_paths(&root, &metadata_moves);
 
     Ok(ExecutionResult {
         status: "COMPLETE".to_string(),

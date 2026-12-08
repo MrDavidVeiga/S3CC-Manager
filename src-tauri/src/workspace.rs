@@ -230,6 +230,68 @@ pub fn active_profile(store: &WorkspaceStore) -> OrganizationProfile {
         .unwrap_or_default()
 }
 
+fn relative_metadata_path(root: &Path, destination: &Path) -> String {
+    if let Ok(relative) = destination.strip_prefix(root) {
+        return relative.to_string_lossy().replace('/', "\\");
+    }
+    // Quarantine lives beside the Mods root; keep an accurate ../ path so a
+    // later restore can replace it with the in-root path again.
+    let mut relative = PathBuf::from("..");
+    if let Some(parent) = root.parent() {
+        if let Ok(rest) = destination.strip_prefix(parent) {
+            relative.push(rest);
+            return relative.to_string_lossy().replace('/', "\\");
+        }
+    }
+    destination.to_string_lossy().replace('/', "\\")
+}
+
+fn apply_package_metadata_paths(
+    store: &mut WorkspaceStore,
+    root: &Path,
+    moves: &[(String, PathBuf)],
+) -> usize {
+    let mut changed = 0;
+    for (sha256, destination) in moves {
+        let key = store
+            .package_metadata
+            .keys()
+            .find(|key| key.eq_ignore_ascii_case(sha256))
+            .cloned();
+        let Some(key) = key else { continue };
+        let last_path = relative_metadata_path(root, destination);
+        if let Some(meta) = store.package_metadata.get_mut(&key) {
+            if meta.last_path != last_path {
+                meta.last_path = last_path;
+                meta.updated_at = Local::now().to_rfc3339();
+                changed += 1;
+            }
+        }
+    }
+    changed
+}
+
+/// Keep favorite/test-status annotations findable after the Manager itself
+/// moves a package: the UI matches metadata by last_path (it does not hash
+/// the whole scan), while the record stays keyed by SHA-256.
+pub fn update_package_metadata_paths(
+    root: &Path,
+    moves: &[(String, PathBuf)],
+) -> Result<usize, String> {
+    if moves.is_empty() {
+        return Ok(0);
+    }
+    let mut store = load_from_root(root);
+    if store.package_metadata.is_empty() {
+        return Ok(0);
+    }
+    let changed = apply_package_metadata_paths(&mut store, root, moves);
+    if changed > 0 {
+        save_to_root(root, &store)?;
+    }
+    Ok(changed)
+}
+
 pub fn ensure_writable(root: &Path) -> Result<(), String> {
     if load_from_root(root).read_only {
         Err("The Manager is in read-only mode for this Mods root.".to_string())
@@ -465,6 +527,55 @@ mod tests {
             ..OrganizationProfile::default()
         };
         assert!(matching_rule(&profile, "a.package", "x", Some("CAS"), Some("Hair"), &[]).is_some());
+    }
+
+    #[test]
+    fn metadata_last_path_follows_manager_moves() {
+        let root = Path::new("/home/david/The Sims 3/Mods");
+        let mut store = WorkspaceStore::default();
+        store.package_metadata.insert(
+            "ABC123".to_string(),
+            PackageMetadata {
+                sha256: "ABC123".to_string(),
+                last_path: r"Packages\Old\hair.package".to_string(),
+                test_status: "working".to_string(),
+                favorite: true,
+                ..PackageMetadata::default()
+            },
+        );
+        let destination = root.join("Packages/CAS/Hair/hair.package");
+        let changed = apply_package_metadata_paths(
+            &mut store,
+            root,
+            &[("abc123".to_string(), destination)],
+        );
+        assert_eq!(changed, 1);
+        assert_eq!(
+            store.package_metadata["ABC123"].last_path,
+            r"Packages\CAS\Hair\hair.package"
+        );
+        assert!(store.package_metadata["ABC123"].favorite);
+        assert_eq!(store.package_metadata["ABC123"].test_status, "working");
+
+        // Quarantine destination beside the root, then back inside on restore.
+        let quarantined = root
+            .parent()
+            .unwrap()
+            .join("S3CC Manager/Quarantine/session/Packages/CAS/Hair/hair.package");
+        apply_package_metadata_paths(&mut store, root, &[("ABC123".to_string(), quarantined)]);
+        assert_eq!(
+            store.package_metadata["ABC123"].last_path,
+            r"..\S3CC Manager\Quarantine\session\Packages\CAS\Hair\hair.package"
+        );
+        // Unknown hashes are ignored.
+        assert_eq!(
+            apply_package_metadata_paths(
+                &mut store,
+                root,
+                &[("missing".to_string(), root.join("x.package"))],
+            ),
+            0
+        );
     }
 
     #[test]

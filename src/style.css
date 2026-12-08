@@ -2522,6 +2522,8 @@ button:disabled {
 
 .structure-row {
   width: 100%;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr);
   gap: 9px;
@@ -2740,6 +2742,21 @@ button:disabled {
   color: var(--muted);
   font-size: .58rem;
   white-space: nowrap;
+}
+.test-status-badge {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: .58rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.test-status-untested { color: #c9a24f; }
+.test-status-working { color: #7fad2d; }
+.test-status-problem { color: #e0704a; }
+.test-status-removed { color: var(--muted); }
+.test-status-filter {
+  flex: 0 1 clamp(150px, 17vw, 210px);
 }
 .tools-stats { margin: 8px 0 12px; }
 .tools-health-bad { color: #f0b0b0; }
@@ -4359,6 +4376,7 @@ button:disabled {
   .release-v1 #page-manager .content-filter,
   .release-v1 #page-manager .content-filter-dropdown,
   .release-v1 #page-manager .content-filter-toggle-btn,
+  .release-v1 #page-manager .test-status-filter,
   .release-v1 #page-manager .results-search-input {
     width: 100%;
     max-width: none;
@@ -4853,6 +4871,8 @@ body.release-v1 .conflicts-results {
   position: relative;
   font-size: .74rem;
   border-bottom: 1px solid rgba(255,255,255,.04);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34px;
 }
 .dashboard-row::before {
   content: "";

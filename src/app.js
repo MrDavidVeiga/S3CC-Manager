@@ -200,7 +200,6 @@ const I18N = {
     confidenceLow: "Low",
     confidenceManual: "Manual",
     keptUncategorized: "Kept in place",
-    openManifestFolder: "Open Record Folder",
     manifestRoot: "Record root",
     selectedRoot: "Selected Mods root",
     rootMatch: "Roots match",
@@ -377,6 +376,8 @@ const I18N = {
     restoreStatusPending: "Pending",
     restoreStatusInterrupted: "Interrupted",
     testStatusNone: "Not set",
+    allTestStatuses: "All test statuses",
+    favorites: "Favorites",
     toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
     toolsHelp_maintenance: "The analysis cache makes the next scans faster. Clear it if results look outdated; it is rebuilt on the next scan.",
@@ -836,7 +837,6 @@ const I18N = {
     confidenceLow: "Baixa",
     confidenceManual: "Manual",
     keptUncategorized: "Mantidos no lugar",
-    openManifestFolder: "Abrir Pasta do Registro",
     manifestRoot: "Raiz do registro",
     selectedRoot: "Raiz de Mods selecionada",
     rootMatch: "Raízes correspondem",
@@ -1013,6 +1013,8 @@ const I18N = {
     restoreStatusPending: "Pendente",
     restoreStatusInterrupted: "Interrompida",
     testStatusNone: "Não definido",
+    allTestStatuses: "Todos os status de teste",
+    favorites: "Favoritos",
     toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
     toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas. Limpe se os resultados parecerem desatualizados; ele é refeito na próxima análise.",
@@ -1472,7 +1474,6 @@ const I18N = {
     confidenceLow: "Baja",
     confidenceManual: "Manual",
     keptUncategorized: "Mantenidos en su lugar",
-    openManifestFolder: "Abrir Carpeta del Registro",
     manifestRoot: "Raíz del registro",
     selectedRoot: "Raíz de Mods seleccionada",
     rootMatch: "Las raíces coinciden",
@@ -1649,6 +1650,8 @@ const I18N = {
     restoreStatusPending: "Pendiente",
     restoreStatusInterrupted: "Interrumpida",
     testStatusNone: "Sin definir",
+    allTestStatuses: "Todos los estados de prueba",
+    favorites: "Favoritos",
     toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
     toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis. Límpiala si los resultados parecen desactualizados; se vuelve a crear en el próximo análisis.",
@@ -1944,6 +1947,9 @@ const state = {
   managerSelectionAnchorId: "",
   search: typeof preferences.search === "string" ? preferences.search : "",
   status: typeof preferences.status === "string" ? preferences.status : "pending",
+  testStatusFilter: ["all", "favorites", "not_set", "untested", "working", "problem", "removed"].includes(preferences.testStatusFilter)
+    ? preferences.testStatusFilter
+    : "all",
   isStatusFilterOpen: false,
   scanning: false,
   planning: false,
@@ -1983,6 +1989,7 @@ const state = {
   conflictSelectedId: "",
   operations: { scan: null, duplicates: null, conflicts: null },
   technicalDetails: {},
+  technicalDetailsVersion: 0,
   technicalDetailsLoading: "",
   technicalDetailsErrors: {},
   technicalDetailsOpen: new Set(),
@@ -2052,7 +2059,11 @@ const VIRTUAL_OVERSCAN = 10;
 const SEARCH_DEBOUNCE_MS = 100;
 
 const managerSearchIndex = new WeakMap();
-const managerVisibleMemo = { items: null, status: "", search: "", result: [] };
+const managerVisibleMemo = {
+  items: null, status: "", testStatusFilter: "", search: "",
+  workspaceStore: null, language: "", technicalDetails: null,
+  technicalDetailsVersion: -1, result: [],
+};
 const duplicateVisibleMemo = { analysis: null, filter: "", search: "", result: [] };
 const conflictVisibleMemo = { analysis: null, filter: "", search: "", marksVersion: 0, result: [] };
 const virtualViews = {
@@ -2116,6 +2127,7 @@ function itemMatchesManagerSearch(item, query) {
   const normalized = String(query || "").trim().toLocaleLowerCase();
   if (!normalized) return true;
   if (managerSearchText(item).includes(normalized)) return true;
+  if (metadataSearchText(metadataForItem(item)).includes(normalized)) return true;
 
   const instance = normalizedInstanceQuery(normalized);
   if (!instance) return false;
@@ -2177,6 +2189,7 @@ const el = {
   statusFilterCurrent: document.querySelector("#status-filter-current"),
   statusFilterToggleIcon: document.querySelector("#status-filter-toggle-icon"),
   statusFilterMenu: document.querySelector("#status-filter-menu"),
+  testStatusFilter: document.querySelector("#test-status-filter"),
   selectAllBtn: document.querySelector("#select-all-btn"),
   selectNoneBtn: document.querySelector("#select-none-btn"),
   statPackages: document.querySelector("#stat-packages"),
@@ -2284,7 +2297,6 @@ const el = {
   conflictsProgressCount: document.querySelector("#conflicts-progress-count"),
   conflictsCancelBtn: document.querySelector("#conflicts-cancel-btn"),
   restoreHistoryList: document.querySelector("#restore-history-list"),
-  refreshRestoreHistoryBtn: document.querySelector("#refresh-restore-history-btn"),
   appShell: document.querySelector(".app-shell"),
   layout: document.querySelector(".layout"),
   cacheStatusDot: document.querySelector("#cache-status-dot"),
@@ -2293,7 +2305,6 @@ const el = {
   clearCacheBtn: document.querySelector("#clear-cache-btn"),
   diagnosticsPanel: document.querySelector("#diagnostics-panel"),
   diagnosticsContent: document.querySelector("#diagnostics-content"),
-  openManifestFolderBtn: document.querySelector("#open-manifest-folder-btn"),
   restoreRootCheck: document.querySelector("#restore-root-check"),
   restoreManifestRoot: document.querySelector("#restore-manifest-root"),
   restoreSelectedRoot: document.querySelector("#restore-selected-root"),
@@ -2356,7 +2367,6 @@ const el = {
   ruleFromPackageCreate: document.querySelector("#rule-from-package-create"),
   toolsChooseProtected: document.querySelector("#tools-choose-protected"),
   restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
-  refreshQuarantineHistoryBtn: document.querySelector("#refresh-quarantine-history-btn"),
   toolsPanels: [...document.querySelectorAll(".tools-panel")],
   toolsReadOnly: document.querySelector("#tools-readonly"),
   toolsProfilePrefix: document.querySelector("#tools-profile-prefix"),
@@ -2411,6 +2421,7 @@ function persistPreferences() {
     folder: state.folder,
     search: state.search,
     status: state.status,
+    testStatusFilter: state.testStatusFilter,
     duplicatesSearch: state.duplicatesSearch,
     duplicatesFilter: state.duplicatesFilter,
     conflictsSearch: state.conflictsSearch,
@@ -3101,18 +3112,27 @@ function restoreStatusLabel(status) {
   }[status] || status;
 }
 
+let renderedStaticLanguage = "";
+
 function renderLanguage() {
   document.documentElement.lang = state.language;
-  for (const element of document.querySelectorAll("[data-i18n]")) {
-    const key = element.dataset.i18n;
-    element.textContent = t(key);
-  }
-  for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
-    element.placeholder = t(element.dataset.i18nPlaceholder);
-  }
-  // Empty lists show a localized hint through CSS (:empty::before).
-  for (const element of document.querySelectorAll("[data-i18n-empty]")) {
-    element.dataset.empty = t(element.dataset.i18nEmpty);
+  // Static labels only change with the language; rewriting ~200 DOM nodes on
+  // every render made tab switches feel heavy. Dynamic filters below still
+  // refresh on every call.
+  if (renderedStaticLanguage !== state.language) {
+    renderedStaticLanguage = state.language;
+    for (const element of document.querySelectorAll("[data-i18n]")) {
+      const key = element.dataset.i18n;
+      element.textContent = t(key);
+    }
+    for (const element of document.querySelectorAll("[data-i18n-placeholder]")) {
+      element.placeholder = t(element.dataset.i18nPlaceholder);
+    }
+    // Empty lists show a localized hint through CSS (:empty::before).
+    for (const element of document.querySelectorAll("[data-i18n-empty]")) {
+      element.dataset.empty = t(element.dataset.i18nEmpty);
+    }
+    window.dispatchEvent(new CustomEvent("s3cc-language-changed", { detail: state.language }));
   }
   if (el.languageCode) el.languageCode.textContent = state.language.toUpperCase();
   // Like the Splitter, the active language is shown on the button only.
@@ -3133,10 +3153,10 @@ function renderLanguage() {
   if (el.duplicatesSearch) el.duplicatesSearch.placeholder = t("search");
   if (el.conflictsSearch) el.conflictsSearch.placeholder = t("search");
   renderStatusFilter();
+  renderTestStatusFilter();
   renderDuplicateFilter();
   renderConflictFilter();
   renderSelectionSummary();
-  window.dispatchEvent(new CustomEvent("s3cc-language-changed", { detail: state.language }));
 }
 
 
@@ -3154,14 +3174,12 @@ function renderStatusFilter() {
     ["invalid", t("invalid")],
   ];
 
-  const counts = {
-    all: state.items.length,
-    pending: state.items.filter((item) => !item.alreadyOrganized).length,
-    already_organized: state.items.filter((item) => item.alreadyOrganized).length,
-  };
-  for (const [value] of options) {
-    if (value in counts) continue;
-    counts[value] = state.items.filter((item) => item.status === value).length;
+  const counts = { all: state.items.length, pending: 0, already_organized: 0 };
+  for (const item of state.items) {
+    counts[item.alreadyOrganized ? "already_organized" : "pending"] += 1;
+    if (item.status in counts || options.some(([value]) => value === item.status)) {
+      counts[item.status] = (counts[item.status] || 0) + 1;
+    }
   }
 
   const active = options.find(([value]) => value === state.status) || options[0];
@@ -3320,7 +3338,7 @@ async function executeQuarantine() {
     state.quarantinePlan = null;
     state.duplicatesAnalysis = null;
     state.duplicateSelectedId = "";
-    await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
+    await Promise.all([refreshRestoreHistories(), refreshCacheInfo()]);
     state.quarantineBusy = false;
     await scanFolder(false, true);
     rescanned = true;
@@ -4761,15 +4779,12 @@ function renderQuarantineHistory() {
     const meta = document.createElement("span");
     meta.textContent = [item.timestamp, quarantineStatusLabel(item.status)].filter(Boolean).join(" · ");
     main.append(name, meta);
+    const badge = document.createElement("span");
+    badge.className = "restore-history-status";
+    badge.textContent = quarantineStatusLabel(item.status);
     const actions = document.createElement("div");
     actions.className = "history-record-actions quarantine-history-actions";
     if (item.destination) {
-      const open = document.createElement("button");
-      open.type = "button";
-      open.className = "secondary-btn compact-btn";
-      open.textContent = t("openStructureLocation");
-      open.addEventListener("click", () => revealSafe(item.destination));
-      actions.appendChild(open);
       if (QUARANTINE_RECOVERABLE.includes(item.status)) {
         const recover = document.createElement("button");
         recover.type = "button";
@@ -4797,7 +4812,7 @@ function renderQuarantineHistory() {
       remove.addEventListener("click", () => confirmDeleteQuarantineHistory(item));
       actions.appendChild(remove);
     }
-    row.append(main, actions);
+    row.append(main, badge, actions);
     el.restoreQuarantineList.appendChild(row);
   }
 }
@@ -4822,6 +4837,13 @@ async function loadRestoreHistory() {
   }
 }
 
+// Both Restore histories load together: entering the tab and every
+// organize/restore/quarantine/delete operation refreshes them, so the
+// page needs no manual Refresh buttons.
+async function refreshRestoreHistories() {
+  await Promise.all([loadRestoreHistory(), refreshOperationHistory()]);
+}
+
 async function loadTechnicalDetails(item) {
   if (!item || !state.folder || state.technicalDetailsLoading) return;
   state.technicalDetailsOpen.add(item.path);
@@ -4838,7 +4860,9 @@ async function loadTechnicalDetails(item) {
     state.technicalDetailsErrors[item.path] = String(error);
   } finally {
     state.technicalDetailsLoading = "";
+    state.technicalDetailsVersion += 1;
     renderPreview();
+    if (state.tab === "manager") renderResults(true);
   }
 }
 
@@ -5200,8 +5224,10 @@ function renderStructurePreview() {
   el.structurePreview.append(header, meta, actions);
 }
 
+let structureListCache = { key: null, scrollTop: 0 };
+
 function renderStructure() {
-  if (!el.structureState) return;
+  if (!el.structureState || state.tab !== "structure") return;
 
   const hasRoot = !!state.folder;
   const listing = state.structureListing;
@@ -5242,16 +5268,34 @@ function renderStructure() {
   }
 
   if (!listing) {
+    structureListCache = { key: null, scrollTop: 0 };
     renderStructurePreview();
     return;
   }
 
-  el.structureList.innerHTML = "";
+  // The row DOM only depends on folder/listing/language. Selection, busy,
+  // error/notice, read-only and manual-operation state are refreshed above
+  // and in the preview, so switching back does not rebuild thousands of rows.
+  const listKey = [state.folder, listing, state.language];
+  if (structureListCache.key &&
+      listKey.every((value, index) => value === structureListCache.key[index])) {
+    for (const row of el.structureList.querySelectorAll(".structure-row")) {
+      row.classList.toggle("active", row.dataset.relativePath === state.structureSelectedPath);
+    }
+    if (el.structureList.scrollTop !== structureListCache.scrollTop) {
+      el.structureList.scrollTop = structureListCache.scrollTop;
+    }
+    renderStructurePreview();
+    return;
+  }
+  const sameListing = structureListCache.key?.[1] === listing;
+  const scrollTop = sameListing ? structureListCache.scrollTop : 0;
+  const fragment = document.createDocumentFragment();
   if (!(listing.entries || []).length) {
     const empty = document.createElement("div");
     empty.className = "list-empty";
     empty.textContent = t("structureNoItems");
-    el.structureList.appendChild(empty);
+    fragment.appendChild(empty);
   } else {
     for (const entry of listing.entries || []) {
       const row = document.createElement("button");
@@ -5259,6 +5303,7 @@ function renderStructure() {
       row.className =
         "structure-row" +
         (entry.relativePath === state.structureSelectedPath ? " active" : "");
+      row.dataset.relativePath = entry.relativePath;
 
       const icon = document.createElement("i");
       icon.className = entry.isDirectory
@@ -5283,9 +5328,12 @@ function renderStructure() {
       row.addEventListener("dblclick", () => {
         if (entry.isDirectory) loadStructure(entry.relativePath);
       });
-      el.structureList.appendChild(row);
+      fragment.appendChild(row);
     }
   }
+  el.structureList.replaceChildren(fragment);
+  structureListCache = { key: listKey, scrollTop };
+  el.structureList.scrollTop = scrollTop;
 
   renderStructurePreview();
 }
@@ -6155,7 +6203,7 @@ async function deleteRestoreHistoryRecord(item) {
     }
     state.restoreError = "";
     state.restoreNotice = t("historyRecordDeleted");
-    await Promise.all([loadRestoreHistory(), refreshOperationHistory()]);
+    await refreshRestoreHistories();
   } catch (error) {
     state.restoreError = String(error);
   } finally {
@@ -6196,7 +6244,7 @@ async function deleteQuarantineHistoryRecord(item) {
       manifestPath: item.destination,
     });
     state.restoreNotice = t("historyRecordDeleted");
-    await refreshOperationHistory();
+    await refreshRestoreHistories();
   } catch (error) {
     state.restoreError = String(error);
   } finally {
@@ -6232,7 +6280,7 @@ async function restoreQuarantineFromHistory(item) {
     state.duplicatesAnalysis = null;
     state.quarantinePlan = null;
     state.quarantineSelected.clear();
-    await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
+    await Promise.all([refreshRestoreHistories(), refreshCacheInfo()]);
     state.toolsBusy = false;
     await scanFolder(false, true);
   } catch (error) {
@@ -6259,7 +6307,7 @@ async function recoverQuarantineFromHistory(item) {
     state.quarantinePlan = null;
     state.quarantineSelected.clear();
     state.toolsBusy = false;
-    await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
+    await Promise.all([refreshRestoreHistories(), refreshCacheInfo()]);
     await scanFolder(false, true);
   } catch (error) {
     state.restoreError = String(error);
@@ -6544,6 +6592,20 @@ function renderStats() {
   el.statInvalid.textContent = stats.invalid ?? 0;
 }
 
+let metadataIndexCache = { store: null, byPath: new Map() };
+
+function metadataByPath() {
+  if (metadataIndexCache.store !== state.workspaceStore) {
+    const byPath = new Map();
+    for (const meta of Object.values(state.workspaceStore?.packageMetadata || {})) {
+      const key = String(meta.lastPath || "").replaceAll("/", "\\").toLowerCase();
+      if (key && !byPath.has(key)) byPath.set(key, meta);
+    }
+    metadataIndexCache = { store: state.workspaceStore, byPath };
+  }
+  return metadataIndexCache.byPath;
+}
+
 function metadataForItem(item) {
   if (!item || !state.workspaceStore?.packageMetadata) return null;
   const details = state.technicalDetails[item.path];
@@ -6551,9 +6613,74 @@ function metadataForItem(item) {
     return state.workspaceStore.packageMetadata[details.fileSha256];
   }
   const target = String(item.relativePath || "").replaceAll("/", "\\").toLowerCase();
-  return Object.values(state.workspaceStore.packageMetadata).find(
-    (meta) => String(meta.lastPath || "").replaceAll("/", "\\").toLowerCase() === target
-  ) || null;
+  return metadataByPath().get(target) || null;
+}
+
+function testStatusLabel(value) {
+  const option = TEST_STATUS_OPTIONS.find(([status]) => status === (value || ""));
+  return option ? t(option[1]) : String(value || "");
+}
+
+function metadataMatchesTestFilter(meta) {
+  switch (state.testStatusFilter) {
+    case "favorites": return !!meta?.favorite;
+    case "not_set": return !meta?.testStatus;
+    case "untested":
+    case "working":
+    case "problem":
+    case "removed": return meta?.testStatus === state.testStatusFilter;
+    default: return true;
+  }
+}
+
+function metadataSearchText(meta) {
+  if (!meta) return "";
+  return [
+    meta.favorite ? `${t("favorite")} ${t("favorites")} favorite favorites favorito favoritos` : "",
+    meta.testStatus ? `${testStatusLabel(meta.testStatus)} ${meta.testStatus}` : t("testStatusNone"),
+    ...(meta.tags || []),
+  ].filter(Boolean).join("\n").toLocaleLowerCase();
+}
+
+let testStatusCountsCache = { key: null, counts: null };
+
+function renderTestStatusFilter() {
+  if (!el.testStatusFilter) return;
+  const key = [
+    state.items, state.workspaceStore, state.language,
+    state.technicalDetails, state.technicalDetailsVersion,
+  ];
+  if (!testStatusCountsCache.key ||
+      key.some((value, index) => value !== testStatusCountsCache.key[index])) {
+    const counts = { all: state.items.length, favorites: 0, not_set: 0,
+      untested: 0, working: 0, problem: 0, removed: 0 };
+    for (const item of state.items) {
+      const meta = metadataForItem(item);
+      if (meta?.favorite) counts.favorites += 1;
+      if (meta?.testStatus && meta.testStatus in counts) counts[meta.testStatus] += 1;
+      else if (!meta?.testStatus) counts.not_set += 1;
+    }
+    testStatusCountsCache = { key, counts };
+  }
+  const counts = testStatusCountsCache.counts;
+  const options = [
+    ["all", t("allTestStatuses")],
+    ["favorites", `★ ${t("favorites")}`],
+    ["not_set", t("testStatusNone")],
+    ["untested", t("untested")],
+    ["working", t("working")],
+    ["problem", t("problemStatus")],
+    ["removed", t("removedStatus")],
+  ];
+  el.testStatusFilter.title = t("testStatus");
+  el.testStatusFilter.setAttribute("aria-label", t("testStatus"));
+  el.testStatusFilter.replaceChildren(...options.map(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = `${label} (${counts[value] ?? 0})`;
+    option.selected = value === state.testStatusFilter;
+    return option;
+  }));
 }
 
 function visibleItems() {
@@ -6561,7 +6688,12 @@ function visibleItems() {
   if (
     managerVisibleMemo.items === state.items &&
     managerVisibleMemo.status === state.status &&
-    managerVisibleMemo.search === search
+    managerVisibleMemo.testStatusFilter === state.testStatusFilter &&
+    managerVisibleMemo.search === search &&
+    managerVisibleMemo.workspaceStore === state.workspaceStore &&
+    managerVisibleMemo.language === state.language &&
+    managerVisibleMemo.technicalDetails === state.technicalDetails &&
+    managerVisibleMemo.technicalDetailsVersion === state.technicalDetailsVersion
   ) {
     return managerVisibleMemo.result;
   }
@@ -6571,12 +6703,18 @@ function visibleItems() {
     if (state.status === "already_organized" && !item.alreadyOrganized) return false;
     if (!["all", "pending", "already_organized"].includes(state.status)
       && item.status !== state.status) return false;
+    if (!metadataMatchesTestFilter(metadataForItem(item))) return false;
     return itemMatchesManagerSearch(item, search);
   });
 
   managerVisibleMemo.items = state.items;
   managerVisibleMemo.status = state.status;
+  managerVisibleMemo.testStatusFilter = state.testStatusFilter;
   managerVisibleMemo.search = search;
+  managerVisibleMemo.workspaceStore = state.workspaceStore;
+  managerVisibleMemo.language = state.language;
+  managerVisibleMemo.technicalDetails = state.technicalDetails;
+  managerVisibleMemo.technicalDetailsVersion = state.technicalDetailsVersion;
   managerVisibleMemo.result = result;
   return result;
 }
@@ -7019,6 +7157,12 @@ function createPackageRow(item) {
   badge.className = `status-dot status-${item.status}`;
   badge.setAttribute("aria-label", statusLabel(item.status));
   side.append(source, badge);
+  if (localMetadata?.testStatus) {
+    const testBadge = document.createElement("span");
+    testBadge.className = `test-status-badge test-status-${localMetadata.testStatus}`;
+    testBadge.textContent = testStatusLabel(localMetadata.testStatus);
+    side.appendChild(testBadge);
+  }
   if (item.alreadyOrganized) {
     const organized = document.createElement("span");
     organized.className = "organized-badge";
@@ -7309,9 +7453,6 @@ function renderRestore() {
   el.previewRestoreBtn.classList.toggle("hidden", !hasManifest);
   el.previewRestoreBtn.disabled = state.restoreBusy || state.structureBusy;
 
-  el.openManifestFolderBtn.classList.toggle("hidden", !hasManifest);
-  el.openManifestFolderBtn.disabled = state.restoreBusy;
-
   el.executeRestoreBtn.classList.toggle("hidden", !canExecuteRestore);
   el.executeRestoreBtn.disabled =
     state.restoreBusy || state.structureBusy || analysisReadsBusy() || workspaceReadOnly();
@@ -7521,7 +7662,7 @@ function render() {
   renderCachePanel();
   renderDiagnostics();
   renderAuditPanel();
-  renderStructure();
+  if (state.tab === "structure") renderStructure();
   renderOrganizationReview();
 
   el.folderPath.textContent = state.folder || t("noFolder");
@@ -7929,7 +8070,7 @@ async function executeOrganization() {
     state.managerSelectionAnchorId = "";
     persistPreferences();
     await scanFolder(false, true);
-    await loadRestoreHistory();
+    await refreshRestoreHistories();
   }
 }
 
@@ -8008,7 +8149,7 @@ async function executeRestore() {
   if (!state.restoreError) {
     await previewRestore();
     if (state.restorePlan) state.restoreNotice = t("restoreComplete");
-    await loadRestoreHistory();
+    await refreshRestoreHistories();
     render();
   }
 }
@@ -8125,7 +8266,7 @@ for (const button of el.tabs) {
     state.tab = button.dataset.tab || "manager";
     persistPreferences();
     render();
-    if (state.tab === "restore" && state.folder) void loadRestoreHistory();
+    if (state.tab === "restore" && state.folder) void refreshRestoreHistories();
     if (state.tab === "structure" && state.folder && !state.structureListing) {
       void loadStructure(state.structureCurrent || "");
     }
@@ -8217,8 +8358,6 @@ el.chooseFolderBtn.addEventListener("click", chooseFolder);
 el.scanCancelBtn.addEventListener("click", () => cancelAnalysis("scan"));
 el.duplicatesCancelBtn.addEventListener("click", () => cancelAnalysis("duplicates"));
 el.conflictsCancelBtn.addEventListener("click", () => cancelAnalysis("conflicts"));
-el.refreshRestoreHistoryBtn.addEventListener("click", loadRestoreHistory);
-el.openManifestFolderBtn.addEventListener("click", () => openDirectorySafe(state.restoreManifest));
 el.openCacheBtn.addEventListener("click", () => openDirectorySafe(state.cacheInfo?.path));
 el.clearCacheBtn.addEventListener("click", () => openConfirm("clear_cache"));
 el.structureUpBtn.addEventListener("click", () => {
@@ -8268,7 +8407,6 @@ for (const input of [el.ruleSubcategory, el.ruleDetected, el.ruleNameContains,
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
 el.dashboardLoading?.addEventListener("toggle", () => renderHealthTools());
 el.toolsLoadOrder?.addEventListener("toggle", () => renderLoadOrderList());
-el.refreshQuarantineHistoryBtn?.addEventListener("click", refreshOperationHistory);
 el.toolsTechSearch.addEventListener("click", runTechnicalSearch);
 el.toolsExportTxt.addEventListener("click", () => exportTechnicalSelection("txt"));
 el.toolsExportCsv.addEventListener("click", () => exportTechnicalSelection("csv"));
@@ -8282,6 +8420,12 @@ el.planBtn.addEventListener("click", buildPlan);
 el.selectAllBtn.addEventListener("click", selectAllVisible);
 el.selectNoneBtn.addEventListener("click", selectNoneVisible);
 el.packageList.addEventListener("scroll", scheduleManagerVirtualRows, { passive: true });
+el.structureList?.addEventListener("scroll", () => {
+  structureListCache.scrollTop = el.structureList.scrollTop;
+}, { passive: true });
+el.dashboardList?.addEventListener("scroll", () => {
+  dashboardRenderCache.scrollTop = el.dashboardList.scrollTop;
+}, { passive: true });
 el.duplicatesList.addEventListener("scroll", scheduleDuplicateVirtualRows, { passive: true });
 el.conflictsList.addEventListener("scroll", scheduleConflictVirtualRows, { passive: true });
 el.planCloseBtn.addEventListener("click", closePlanModal);
@@ -8446,6 +8590,12 @@ el.statusFilterToggleBtn.addEventListener("click", (event) => {
   renderStatusFilter();
 });
 
+el.testStatusFilter?.addEventListener("change", () => {
+  state.testStatusFilter = el.testStatusFilter.value;
+  persistPreferences();
+  renderResults(true);
+});
+
 el.searchInput.value = state.search;
 el.duplicatesSearch.value = state.duplicatesSearch;
 el.conflictsSearch.value = state.conflictsSearch;
@@ -8574,9 +8724,44 @@ function dashboardStateLabel(id) {
   return t(DASHBOARD_STATES.find(([key]) => key === id)?.[1] || id);
 }
 
+let dashboardRenderCache = { key: null, visible: [], hasItems: false, scrollTop: 0 };
+
+function dashboardRenderKey() {
+  return [
+    state.folder, state.items, state.duplicatesAnalysis, state.conflictsAnalysis,
+    state.healthReport,
+    JSON.stringify([state.conflictMarks || {}, state.persistentConflictMarks || {}]),
+    JSON.stringify(state.duplicateKeepChoice),
+    state.language, state.dashboardFilter, state.dashboardSearch,
+    state.dashboardNotice, analysisReadsBusy(), state.dashboardBusy,
+    state.quarantineBusy, state.auditBusy, workspaceReadOnly(),
+  ];
+}
+
 function renderDashboard() {
   if (!el.dashboardList) return;
   void ensureDashboardHealth();
+  const renderKey = dashboardRenderKey();
+  if (dashboardRenderCache.key &&
+      renderKey.every((value, index) => value === dashboardRenderCache.key[index])) {
+    // Selection is intentionally not in the key: sync checkboxes/footer in
+    // place instead of recreating every row when returning to Cleanup.
+    el.dashboardEmpty.classList.toggle("hidden", dashboardRenderCache.hasItems);
+    el.dashboardResults.classList.toggle("hidden", !dashboardRenderCache.hasItems);
+    el.dashboardSearch.placeholder = t("search");
+    el.dashboardState.textContent = state.dashboardNotice ||
+      (analysisReadsBusy() ? t("dashboardPending") : "");
+    for (const row of el.dashboardList.querySelectorAll(".dashboard-row")) {
+      const box = row.querySelector('input[type="checkbox"]');
+      if (box) box.checked = state.dashboardSelected.has(row.dataset.path);
+    }
+    if (el.dashboardList.scrollTop !== dashboardRenderCache.scrollTop) {
+      el.dashboardList.scrollTop = dashboardRenderCache.scrollTop;
+    }
+    renderDashboardSelection(dashboardRenderCache.visible);
+    renderHealthTools();
+    return;
+  }
   const entries = dashboardEntries();
   const hasItems = entries.length > 0;
   el.dashboardEmpty.classList.toggle("hidden", hasItems);
@@ -8640,6 +8825,7 @@ function renderDashboard() {
   for (const { item, states, primary } of visible) {
     const row = document.createElement("div");
     row.className = `dashboard-row dashboard-state-${primary}`;
+    row.dataset.path = item.path;
     const check = document.createElement("label");
     check.className = "dashboard-check";
     const box = document.createElement("input");
@@ -8697,7 +8883,10 @@ function renderDashboard() {
     row.append(check, name, folder, type, size, stateCell, recCell, open);
     fragment.appendChild(row);
   }
+  const scrollTop = el.dashboardList.scrollTop || dashboardRenderCache.scrollTop || 0;
   el.dashboardList.replaceChildren(fragment);
+  el.dashboardList.scrollTop = scrollTop;
+  dashboardRenderCache = { key: renderKey, visible, hasItems, scrollTop };
 
   el.dashboardLegend.replaceChildren(...[...DASHBOARD_STATES.map(([id]) => id), "ok"].map((id) => {
     const item = document.createElement("span");
@@ -9034,7 +9223,7 @@ async function organizeReviewItem() {
     state.dashboardNotice = (result?.moved ?? 0) > 0
       ? t("reviewSentNotice").replace("{name}", item.name)
       : t("reviewNotMovedNotice").replace("{name}", item.name);
-    await Promise.all([refreshOperationHistory(), refreshCacheInfo()]);
+    await Promise.all([refreshRestoreHistories(), refreshCacheInfo()]);
     state.dashboardBusy = false;
     state.quarantinePlanning = false;
     await scanFolder(false, true);

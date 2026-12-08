@@ -165,6 +165,7 @@
                       <div id="status-filter-menu" class="lang-menu content-filter-menu hidden" role="listbox"></div>
                     </div>
                   </div>
+                  <select id="test-status-filter" class="text-input results-filter-input test-status-filter" aria-label="Test status"></select>
                   <input id="search-input" class="text-input results-search-input" type="search" autocomplete="off" spellcheck="false" />
                 </div>
                 <div class="results-selection-controls">
@@ -257,11 +258,11 @@
                 <div class="tool-actions"><button id="tools-health-run" class="secondary-btn" type="button" data-i18n="analyzeHealth">Analyze Again</button></div>
                 <div id="tools-health-summary" class="stats tools-stats"></div>
                 <div class="tools-grid two health-grid">
-                  <section class="tools-card">
+                  <section class="tools-card health-card health-card-findings">
                     <h3 data-i18n="healthFindings">Problems found</h3>
                     <div id="tools-health-findings" class="tools-list health-scroll" data-i18n-empty="healthNoFindings"></div>
                   </section>
-                  <section class="tools-card">
+                  <section class="tools-card health-card health-card-resource">
                     <h3 data-i18n="resourceCfgViewer">Resource.cfg and load order</h3>
                     <div id="tools-resourcecfg" class="health-cfg"></div>
                     <details id="tools-load-order" class="health-load-order">
@@ -672,7 +673,6 @@
               <div id="restore-manifest-path" class="restore-manifest-path" data-i18n="noManifest">No restore record selected.</div>
               <button id="preview-restore-btn" class="secondary-btn hidden" type="button" data-i18n="previewRestore">Preview Restore</button>
               <button id="execute-restore-btn" class="primary-btn restore-primary hidden" type="button" data-i18n="executeRestore">Restore Structure</button>
-              <button id="open-manifest-folder-btn" class="secondary-btn hidden" type="button" data-i18n="openManifestFolder">Open Record Folder</button>
             </div>
 
             <div id="restore-root-check" class="restore-root-check hidden">
@@ -693,9 +693,8 @@
                   <strong data-i18n="restoreHistory">Previous organizations</strong>
                   <span data-i18n="restoreHistoryHint">Records created when you organize. Choose one to preview undoing that organization.</span>
                 </div>
-                <button id="refresh-restore-history-btn" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
               </div>
-              <div id="restore-history-list" class="restore-history-list"></div>
+              <div id="restore-history-list" class="restore-history-list scrollable-list"></div>
             </div>
 
             <div class="restore-history-panel">
@@ -704,9 +703,8 @@
                   <strong data-i18n="quarantineHistory">Packages in quarantine</strong>
                   <span data-i18n="quarantineHistoryHint">Packages removed by Cleanup. Bring them back to their original place or finish an interrupted move.</span>
                 </div>
-                <button id="refresh-quarantine-history-btn" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
               </div>
-              <div id="restore-quarantine-list" class="restore-history-list"></div>
+              <div id="restore-quarantine-list" class="restore-history-list scrollable-list"></div>
             </div>
 
             <div class="restore-summary">

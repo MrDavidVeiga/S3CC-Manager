@@ -1,6 +1,6 @@
 use crate::{
     manifest::sha256_file,
-    workspace::{ensure_writable, load_workspace_for_root},
+    workspace::{ensure_writable, load_workspace_for_root, update_package_metadata_paths},
 };
 use chrono::Local;
 use serde::{Deserialize, Serialize};
@@ -607,6 +607,11 @@ pub fn execute_quarantine(
     if let Err(error) = write_manifest_atomic(&manifest_path, &journal) {
         return Err(abort_quarantine(&manifest_path, &mut journal, &moved, error));
     }
+    let metadata_moves = moved
+        .iter()
+        .map(|(_, destination, hash, _)| (hash.clone(), destination.clone()))
+        .collect::<Vec<_>>();
+    let _ = update_package_metadata_paths(&root, &metadata_moves);
     Ok(QuarantineResult {
         moved: moved.len(),
         quarantine_root: plan.quarantine_root,
@@ -679,6 +684,11 @@ pub fn restore_quarantine(folder: String, manifest_path: String) -> Result<Quara
     if let Err(error) = write_manifest_atomic(&path, &journal) {
         return Err(abort_restore(&path, &mut journal, &restored, error));
     }
+    let metadata_moves = restored
+        .iter()
+        .map(|(source, _, hash, _)| (hash.clone(), source.clone()))
+        .collect::<Vec<_>>();
+    let _ = update_package_metadata_paths(&root, &metadata_moves);
     // Never delete user content or unexpected files under quarantine.
     Ok(QuarantineResult {
         moved: restored.len(),
@@ -738,6 +748,11 @@ pub fn recover_quarantine(folder: String, manifest_path: String) -> Result<Quara
     }
     journal.status = if prior.starts_with("RESTORE") { "RESTORED" } else { "ROLLED_BACK" }.into();
     write_manifest_atomic(&path, &journal)?;
+    let metadata_moves = moved
+        .iter()
+        .map(|(source, _, hash, _)| (hash.clone(), source.clone()))
+        .collect::<Vec<_>>();
+    let _ = update_package_metadata_paths(&root, &metadata_moves);
     Ok(QuarantineResult {
         moved: moved.len(),
         quarantine_root: qroot.to_string_lossy().into_owned(),

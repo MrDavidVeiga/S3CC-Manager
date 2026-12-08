@@ -285,8 +285,70 @@ html[data-theme-choice] body.release-v1 .preview-test-status {
   font:400 12px/16px var(--fluent-body-font);
 }
 
-/* Restore: quarantine entries carry their own actions. */
-html[data-theme-choice] body.release-v1 .quarantine-history-item { cursor:default; }
+/* Restore history: same list-card surface, type ramp and row treatment
+   as the Tools/Cleanup cards (tools-card / tools-list-item tokens).
+   Histories refresh automatically, so there are no Refresh buttons. */
+html[data-theme-choice] body.release-v1 .restore-history-panel {
+  margin:12px 0;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-card-fill);
+  overflow:hidden;
+}
+html[data-theme-choice] body.release-v1 .restore-history-header {
+  padding:12px 16px;
+  border-bottom:1px solid var(--winui-divider);
+}
+html[data-theme-choice] body.release-v1 .restore-history-header strong {
+  color:var(--winui-text-primary);
+  font:600 14px/20px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .restore-history-header span {
+  color:var(--winui-text-secondary);
+  font:400 12px/16px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .restore-history-list {
+  gap:6px;
+  padding:8px;
+}
+html[data-theme-choice] body.release-v1 .restore-history-item {
+  padding:8px 12px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--fluent-radius-control);
+  background:var(--winui-control-fill);
+  color:var(--winui-text-primary);
+  font:400 13px/18px var(--fluent-body-font);
+  cursor:default;
+}
+html[data-theme-choice] body.release-v1 .restore-history-item:hover {
+  background:var(--winui-control-fill-hover);
+}
+html[data-theme-choice] body.release-v1 .restore-history-item.active {
+  border-color:var(--accent-outline);
+  background:var(--accent-low);
+}
+html[data-theme-choice] body.release-v1 .restore-history-item strong {
+  font-size:13px;
+  font-weight:600;
+}
+html[data-theme-choice] body.release-v1 .restore-history-item > div > span {
+  color:var(--winui-text-secondary);
+  font-size:12px;
+  line-height:16px;
+}
+html[data-theme-choice] body.release-v1 .restore-history-status {
+  padding:2px 8px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:999px;
+  background:var(--winui-control-fill);
+  color:var(--winui-text-secondary);
+  font:400 12px/16px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .restore-history-empty {
+  padding:12px;
+  color:var(--winui-text-tertiary);
+  font:400 13px/19px var(--fluent-body-font);
+}
 html[data-theme-choice] body.release-v1 .history-record-actions {
   display:flex;
   flex-wrap:wrap;
@@ -297,6 +359,15 @@ html[data-theme-choice] body.release-v1 .history-record-actions > button {
   flex:0 0 auto;
   width:auto;
 }
+@media (max-width:900px) {
+  html[data-theme-choice] body.release-v1 .restore-history-item {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  html[data-theme-choice] body.release-v1 .history-record-actions {
+    grid-column:1 / -1;
+    justify-content:flex-start;
+  }
+}
 
 /* Cleanup › Game loading and Resource.cfg */
 html[data-theme-choice] body.release-v1 .health-intro {
@@ -305,17 +376,32 @@ html[data-theme-choice] body.release-v1 .health-intro {
   color:var(--winui-text-secondary);
   font:400 13px/19px var(--fluent-body-font);
 }
-html[data-theme-choice] body.release-v1 .health-grid { align-items:start; }
-html[data-theme-choice] body.release-v1 .health-grid > .tools-card { min-width:0; }
-/* Both lists scroll vertically and sideways; long paths stay on one line. */
+html[data-theme-choice] body.release-v1 .health-grid {
+  align-items:stretch;
+  grid-auto-rows:clamp(340px,48vh,460px);
+}
+html[data-theme-choice] body.release-v1 .health-grid > .tools-card {
+  min-width:0;
+  min-height:0;
+  height:100%;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .health-card > h3 { flex:0 0 auto; }
+/* Both sides scroll vertically and sideways; long paths stay on one line. */
 html[data-theme-choice] body.release-v1 .health-scroll {
   display:flex;
   flex-direction:column;
-  max-height:320px;
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+  max-height:none;
   overflow:auto;
   overscroll-behavior:contain;
   padding-right:2px;
+  border-radius:var(--fluent-radius-control);
+  scrollbar-gutter:stable;
 }
+/* Scrollbar track/corner/arrows: shared standard in scrollbars.css. */
 html[data-theme-choice] body.release-v1 .health-scroll > .tools-list-item {
   flex:0 0 auto;
   width:max-content;
@@ -333,14 +419,42 @@ html[data-theme-choice] body.release-v1 .health-cfg {
   display:flex;
   flex-direction:column;
   gap:6px;
-  overflow-x:auto;
+  flex:0 1 auto;
+  min-height:0;
+  min-width:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border-radius:var(--fluent-radius-control);
+  scrollbar-gutter:stable;
 }
-html[data-theme-choice] body.release-v1 .health-cfg > .tools-list-item { white-space:nowrap; width:max-content; min-width:100%; box-sizing:border-box; }
+html[data-theme-choice] body.release-v1 .health-cfg > .tools-list-item {
+  flex:0 0 auto;
+  white-space:nowrap;
+  width:max-content;
+  min-width:100%;
+  box-sizing:border-box;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 52px;
+}
+html[data-theme-choice] body.release-v1 .health-load-order {
+  display:flex;
+  flex-direction:column;
+  flex:1 1 auto;
+  min-height:0;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .health-load-order:not([open]) { flex:0 0 auto; }
 html[data-theme-choice] body.release-v1 .health-load-order > summary {
+  flex:0 0 auto;
   cursor:pointer;
   margin:4px 0 8px;
   color:var(--winui-text-primary);
   font:600 13px/20px var(--fluent-body-font);
+}
+@media (max-width:1050px) {
+  html[data-theme-choice] body.release-v1 .health-grid {
+    grid-auto-rows:clamp(300px,44vh,420px);
+  }
 }
 html[data-theme-choice] body.release-v1 .health-stat-bad b { color:var(--manager-caution); }
 html[data-theme-choice] body.release-v1 .tools-health-bad strong { color:var(--winui-text-primary); }
