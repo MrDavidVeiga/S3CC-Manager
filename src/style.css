@@ -2578,6 +2578,11 @@ button:disabled {
   gap: 7px;
 }
 .tools-rule-form > :last-child { grid-column: 1 / -1; }
+.tools-rule-preview {
+  color: var(--muted);
+  font-size: .65rem;
+  min-height: 1em;
+}
 .tools-list {
   display: grid;
   gap: 6px;
@@ -2608,6 +2613,38 @@ button:disabled {
 .tools-list-item.selected {
   border-color: rgba(var(--accent-rgb),.45);
   background: rgba(var(--accent-rgb),.12);
+}
+.tools-list-item.selectable {
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+.tools-list-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.selection-check {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.selection-check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+}
+.organized-badge {
+  border: 1px solid rgba(110, 123, 130, .55);
+  border-radius: 999px;
+  padding: 1px 6px;
+  color: var(--muted);
+  font-size: .58rem;
+  white-space: nowrap;
 }
 .tools-stats { margin: 8px 0 12px; }
 .tools-health-bad { color: #f0b0b0; }

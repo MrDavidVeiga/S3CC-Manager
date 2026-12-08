@@ -485,13 +485,13 @@
                   <p class="tools-card-note" data-i18n="customRulesHint">A package must match every filled field. Empty fields are ignored.</p>
                   <div class="tools-rule-form">
                     <label><span data-i18n="ruleName">Rule name</span><input id="rule-name" class="text-input" type="text" /></label>
-                    <label><span data-i18n="destination">Destination</span><input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="ruleDestinationExample" /></label>
-                    <label><span data-i18n="category">Category</span><input id="rule-category" class="text-input" type="text" data-i18n-placeholder="ruleCategoryExample" /></label>
-                    <label><span data-i18n="subCategory">Subcategory</span><input id="rule-subcategory" class="text-input" type="text" data-i18n-placeholder="ruleSubcategoryExample" /></label>
-                    <label><span data-i18n="ruleDetected">Detected resource</span><input id="rule-detected" class="text-input" type="text" placeholder="CASP / OBJD / S3SA" /></label>
+                    <label><span data-i18n="category">Category</span><select id="rule-category" class="text-input"></select></label>
+                    <label><span data-i18n="subCategory">Subcategory</span><select id="rule-subcategory" class="text-input"></select></label>
+                    <label><span data-i18n="ruleDetected">Detected resource</span><select id="rule-detected" class="text-input"></select></label>
                     <label><span data-i18n="nameContains">Name contains</span><input id="rule-name-contains" class="text-input" type="text" /></label>
                     <label><span data-i18n="pathContains">Path contains</span><input id="rule-path-contains" class="text-input" type="text" /></label>
-                    <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button>
+                    <label><span data-i18n="destination">Destination</span><input id="rule-destination" class="text-input" type="text" data-i18n-placeholder="ruleDestinationExample" list="rule-destination-options" /><datalist id="rule-destination-options"></datalist></label>
+                    <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button><button id="tools-cancel-rule-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button><div id="rule-preview" class="tools-rule-preview"></div>
                   </div>
                   <div id="tools-rules-list" class="tools-list" data-i18n-empty="emptyRules"></div>
                 </section>

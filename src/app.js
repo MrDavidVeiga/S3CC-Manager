@@ -85,6 +85,7 @@ const I18N = {
     search: "Search by name or Instance ID",
     filter: "Filter",
     allStatuses: "All statuses",
+    pendingOrganization: "To organize",
     selectPackage: "Select a package to see its classification.",
     detectedFrom: "Detected from",
     category: "Category",
@@ -222,6 +223,10 @@ const I18N = {
     confirmQuarantineMessage: "Selected files will be moved outside Packages after a fresh SHA-256 preflight. No file is deleted or overwritten, and failures are rolled back.",
     quarantineComplete: "Quarantine completed",
     restoreQuarantine: "Restore Quarantine",
+    confirmRestoreQuarantineTitle: "Restore quarantined packages?",
+    confirmRestoreQuarantineMessage: "Quarantined packages will return to their original paths. Nothing is overwritten.",
+    confirmRecoverQuarantineTitle: "Recover interrupted quarantine?",
+    confirmRecoverQuarantineMessage: "The interrupted quarantine will be rolled back to its original paths. Nothing is overwritten.",
     quarantineRestored: "Quarantine restored",
     recoverQuarantine: "Recover interrupted Quarantine",
     quarantineRecovered: "Quarantine recovery completed",
@@ -388,7 +393,14 @@ const I18N = {
     collapseCategory: "Collapse to main category",
     saveProfile: "Save Profile",
     deleteProfile: "Delete Profile",
+    confirmDeleteProfileTitle: "Delete this profile?",
+    confirmDeleteProfileMessage: "Its custom rules and protected folders will be deleted with it. Packages are not changed.",
+    confirmDeleteGroupTitle: "Remove this group?",
+    confirmDeleteGroupMessage: "The Keep Together group will be removed. Packages are not changed.",
+    confirmImportTitle: "Import selected packages?",
+    confirmImportMessage: "Selected packages will be imported according to the preview. Nothing is overwritten.",
     protectedFolders: "Protected Folders",
+    chooseProtectedFolder: "Choose a folder to protect",
     customRules: "Custom Rules",
     add: "Add",
     ruleName: "Rule name",
@@ -396,6 +408,18 @@ const I18N = {
     pathContains: "Path contains",
     destination: "Destination",
     addRule: "Add Rule",
+    anyCategory: "Any category",
+    anySubCategory: "Any subcategory",
+    anyDetected: "Any detected resource",
+    ruleMatches: "packages match",
+    ruleShadowed: "already captured by an earlier rule",
+    ruleCatchAll: "No criteria: this rule matches every classified package.",
+    ruleCatchAllConfirm: "This rule has no criteria and will match every classified package. Save it anyway?",
+    editRule: "Edit",
+    saveRule: "Save Rule",
+    cancelEdit: "Cancel",
+    moveRuleUp: "Move up (higher priority)",
+    moveRuleDown: "Move down (lower priority)",
     analyzeHealth: "Analyze Again",
     resourceCfgViewer: "Resource.cfg and load order",
     healthFindings: "Problems found",
@@ -690,6 +714,7 @@ const I18N = {
     search: "Buscar por nome ou Instance ID",
     filter: "Filtro",
     allStatuses: "Todos os estados",
+    pendingOrganization: "A organizar",
     selectPackage: "Selecione um package para ver a classificação.",
     detectedFrom: "Detectado por",
     category: "Categoria",
@@ -827,6 +852,10 @@ const I18N = {
     confirmQuarantineMessage: "Os arquivos selecionados serão movidos para fora de Packages após um novo preflight de SHA-256. Nada será apagado ou sobrescrito e falhas serão revertidas.",
     quarantineComplete: "Quarentena concluída",
     restoreQuarantine: "Restaurar Quarentena",
+    confirmRestoreQuarantineTitle: "Restaurar packages em quarentena?",
+    confirmRestoreQuarantineMessage: "Os packages em quarentena voltarão aos caminhos originais. Nada será sobrescrito.",
+    confirmRecoverQuarantineTitle: "Recuperar quarentena interrompida?",
+    confirmRecoverQuarantineMessage: "A quarentena interrompida será desfeita para os caminhos originais. Nada será sobrescrito.",
     quarantineRestored: "Quarentena restaurada",
     recoverQuarantine: "Recuperar Quarentena interrompida",
     quarantineRecovered: "Recuperação da Quarentena concluída",
@@ -993,7 +1022,14 @@ const I18N = {
     collapseCategory: "Reduzir à categoria principal",
     saveProfile: "Salvar Perfil",
     deleteProfile: "Excluir Perfil",
+    confirmDeleteProfileTitle: "Excluir este perfil?",
+    confirmDeleteProfileMessage: "As regras personalizadas e pastas protegidas dele serão excluídas junto. Os packages não são alterados.",
+    confirmDeleteGroupTitle: "Remover este grupo?",
+    confirmDeleteGroupMessage: "O grupo Keep Together será removido. Os packages não são alterados.",
+    confirmImportTitle: "Importar packages selecionados?",
+    confirmImportMessage: "Os packages selecionados serão importados conforme o preview. Nada será sobrescrito.",
     protectedFolders: "Pastas Protegidas",
+    chooseProtectedFolder: "Escolha uma pasta para proteger",
     customRules: "Regras Personalizadas",
     add: "Adicionar",
     ruleName: "Nome da regra",
@@ -1001,6 +1037,18 @@ const I18N = {
     pathContains: "Caminho contém",
     destination: "Destino",
     addRule: "Adicionar Regra",
+    anyCategory: "Qualquer categoria",
+    anySubCategory: "Qualquer subcategoria",
+    anyDetected: "Qualquer recurso detectado",
+    ruleMatches: "packages correspondem",
+    ruleShadowed: "já capturados por uma regra anterior",
+    ruleCatchAll: "Sem critérios: esta regra atinge todos os packages classificados.",
+    ruleCatchAllConfirm: "Esta regra não tem critérios e vai atingir todos os packages classificados. Salvar mesmo assim?",
+    editRule: "Editar",
+    saveRule: "Salvar Regra",
+    cancelEdit: "Cancelar",
+    moveRuleUp: "Subir (maior prioridade)",
+    moveRuleDown: "Descer (menor prioridade)",
     analyzeHealth: "Analisar de Novo",
     resourceCfgViewer: "Resource.cfg e ordem de carregamento",
     healthFindings: "Problemas encontrados",
@@ -1294,6 +1342,7 @@ const I18N = {
     search: "Buscar por nombre o Instance ID",
     filter: "Filtro",
     allStatuses: "Todos los estados",
+    pendingOrganization: "Por organizar",
     selectPackage: "Selecciona un package para ver su clasificación.",
     detectedFrom: "Detectado por",
     category: "Categoría",
@@ -1431,6 +1480,10 @@ const I18N = {
     confirmQuarantineMessage: "Los archivos seleccionados se moverán fuera de Packages tras un nuevo preflight SHA-256. Nada se elimina ni se sobrescribe y los fallos se revierten.",
     quarantineComplete: "Cuarentena completada",
     restoreQuarantine: "Restaurar Cuarentena",
+    confirmRestoreQuarantineTitle: "¿Restaurar packages en cuarentena?",
+    confirmRestoreQuarantineMessage: "Los packages en cuarentena volverán a sus rutas originales. Nada será sobrescrito.",
+    confirmRecoverQuarantineTitle: "¿Recuperar cuarentena interrumpida?",
+    confirmRecoverQuarantineMessage: "La cuarentena interrumpida se deshará a sus rutas originales. Nada será sobrescrito.",
     quarantineRestored: "Cuarentena restaurada",
     recoverQuarantine: "Recuperar Cuarentena interrumpida",
     quarantineRecovered: "Recuperación de la Cuarentena completada",
@@ -1597,7 +1650,14 @@ const I18N = {
     collapseCategory: "Reducir a categoría principal",
     saveProfile: "Guardar Perfil",
     deleteProfile: "Eliminar Perfil",
+    confirmDeleteProfileTitle: "¿Eliminar este perfil?",
+    confirmDeleteProfileMessage: "Sus reglas personalizadas y carpetas protegidas se eliminarán con él. Los packages no se modifican.",
+    confirmDeleteGroupTitle: "¿Eliminar este grupo?",
+    confirmDeleteGroupMessage: "El grupo Keep Together se eliminará. Los packages no se modifican.",
+    confirmImportTitle: "¿Importar packages seleccionados?",
+    confirmImportMessage: "Los packages seleccionados se importarán según la vista previa. Nada será sobrescrito.",
     protectedFolders: "Carpetas Protegidas",
+    chooseProtectedFolder: "Elige una carpeta para proteger",
     customRules: "Reglas Personalizadas",
     add: "Añadir",
     ruleName: "Nombre de la regla",
@@ -1605,6 +1665,18 @@ const I18N = {
     pathContains: "Ruta contiene",
     destination: "Destino",
     addRule: "Añadir Regla",
+    anyCategory: "Cualquier categoría",
+    anySubCategory: "Cualquier subcategoría",
+    anyDetected: "Cualquier recurso detectado",
+    ruleMatches: "packages coinciden",
+    ruleShadowed: "ya capturados por una regla anterior",
+    ruleCatchAll: "Sin criterios: esta regla alcanza todos los packages clasificados.",
+    ruleCatchAllConfirm: "Esta regla no tiene criterios y alcanzará todos los packages clasificados. ¿Guardarla de todos modos?",
+    editRule: "Editar",
+    saveRule: "Guardar Regla",
+    cancelEdit: "Cancelar",
+    moveRuleUp: "Subir (mayor prioridad)",
+    moveRuleDown: "Bajar (menor prioridad)",
     analyzeHealth: "Analizar de Nuevo",
     resourceCfgViewer: "Resource.cfg y orden de carga",
     healthFindings: "Problemas encontrados",
@@ -1847,8 +1919,9 @@ const state = {
   stats: null,
   selectedId: "",
   selectedForPlan: new Set(),
+  managerSelectionAnchorId: "",
   search: typeof preferences.search === "string" ? preferences.search : "",
-  status: typeof preferences.status === "string" ? preferences.status : "all",
+  status: typeof preferences.status === "string" ? preferences.status : "pending",
   isStatusFilterOpen: false,
   scanning: false,
   planning: false,
@@ -1934,12 +2007,17 @@ const state = {
   toolsNotice: "",
   healthReport: null,
   metadataGroupSelected: new Set(),
+  metadataGroupAnchorPath: "",
+  protectedDirectories: [],
+  protectedSelectionAnchorPath: "",
+  editingRuleId: "",
   technicalResults: [],
   technicalSelected: new Set(),
   packageCompare: null,
   dependenciesAnalysis: null,
   operationHistory: [],
   pendingEmptyFolder: "",
+  pendingHistoryItem: null,
   pendingAction: "",
 };
 
@@ -2270,6 +2348,9 @@ const el = {
   rulePathContains: document.querySelector("#rule-path-contains"),
   ruleDestination: document.querySelector("#rule-destination"),
   toolsAddRule: document.querySelector("#tools-add-rule"),
+  toolsCancelRuleEdit: document.querySelector("#tools-cancel-rule-edit"),
+  rulePreview: document.querySelector("#rule-preview"),
+  ruleDestinationOptions: document.querySelector("#rule-destination-options"),
   toolsRulesList: document.querySelector("#tools-rules-list"),
   toolsHealthRun: document.querySelector("#tools-health-run"),
   dashboardLoading: document.querySelector("#dashboard-loading"),
@@ -2901,11 +2982,43 @@ function customRuleFor(item) {
 }
 
 function eligibleForPlan(item) {
-  if (!item?.path || item.status === "invalid") return false;
+  if (!item?.path || item.alreadyOrganized || item.status === "invalid") return false;
   if (isOutsidePackages(item) || protectedFolderFor(item)) return false;
   if (customRuleFor(item)) return true;
   if (item.status !== "classified" || !item.destinationPath) return false;
   return item.classificationConfidence === "high" || item.classificationConfidence === "manual";
+}
+
+// Windows Explorer-style selection for checkbox lists: a plain checkbox
+// click toggles one item and becomes the anchor, Shift+click applies the
+// same checked state to the visible range between anchor and target, and
+// Ctrl+click on a row toggles without disturbing the rest of the selection.
+function applySelectionClick({ items, selected, anchorKey, targetKey, keyOf, canSelect, checked, shiftKey }) {
+  const targetIndex = items.findIndex((item) => keyOf(item) === targetKey);
+  if (targetIndex < 0) return anchorKey;
+  const anchorIndex = shiftKey
+    ? items.findIndex((item) => keyOf(item) === anchorKey)
+    : -1;
+  const start = anchorIndex >= 0 ? Math.min(anchorIndex, targetIndex) : targetIndex;
+  const end = anchorIndex >= 0 ? Math.max(anchorIndex, targetIndex) : targetIndex;
+  for (let index = start; index <= end; index += 1) {
+    const item = items[index];
+    if (!canSelect(item)) continue;
+    if (checked) selected.add(keyOf(item));
+    else selected.delete(keyOf(item));
+  }
+  return shiftKey && anchorIndex >= 0 ? anchorKey : targetKey;
+}
+
+function selectionCheckbox(checked, title) {
+  const label = document.createElement("label");
+  label.className = "selection-check";
+  label.title = title;
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.checked = checked;
+  label.appendChild(checkbox);
+  return { label, checkbox };
 }
 
 function statusLabel(status) {
@@ -3006,6 +3119,8 @@ function renderStatusFilter() {
   if (!el.statusFilterMenu) return;
 
   const options = [
+    ["pending", t("pendingOrganization")],
+    ["already_organized", t("alreadyOrganized")],
     ["all", t("allStatuses")],
     ["classified", t("classified")],
     ["mixed", t("mixed")],
@@ -3014,9 +3129,13 @@ function renderStatusFilter() {
     ["invalid", t("invalid")],
   ];
 
-  const counts = { all: state.items.length };
+  const counts = {
+    all: state.items.length,
+    pending: state.items.filter((item) => !item.alreadyOrganized).length,
+    already_organized: state.items.filter((item) => item.alreadyOrganized).length,
+  };
   for (const [value] of options) {
-    if (value === "all") continue;
+    if (value in counts) continue;
     counts[value] = state.items.filter((item) => item.status === value).length;
   }
 
@@ -5327,6 +5446,140 @@ function toolListItem(title, detail = "", extraClass = "") {
   return row;
 }
 
+function selectableToolListItem(title, detail, selected, onSelect) {
+  const row = toolListItem(title, detail, selected ? "selected selectable" : "selectable");
+  const text = document.createElement("div");
+  text.className = "tools-list-text";
+  text.append(...row.childNodes);
+  const { label, checkbox } = selectionCheckbox(selected, t("selected"));
+  checkbox.addEventListener("click", (event) => {
+    event.stopPropagation();
+    onSelect(checkbox.checked, event.shiftKey);
+  });
+  row.append(label, text);
+  row.addEventListener("click", (event) => {
+    onSelect(event.shiftKey ? true : !selected, event.shiftKey);
+  });
+  return row;
+}
+
+function ruleCriteriaFromForm() {
+  return {
+    category: el.ruleCategory.value || null,
+    subCategory: el.ruleSubcategory.value || null,
+    detectedFrom: el.ruleDetected.value || null,
+    nameContains: el.ruleNameContains.value.trim() || null,
+    pathContains: el.rulePathContains.value.trim() || null,
+  };
+}
+
+function ruleMatchesItem(rule, item) {
+  const eq = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+  if (rule.category && !eq(item.category, rule.category)) return false;
+  if (rule.subCategory && !eq(item.subCategory, rule.subCategory)) return false;
+  if (rule.detectedFrom
+    && !(item.detectedFrom || []).some((value) => eq(value, rule.detectedFrom))) return false;
+  if (rule.nameContains
+    && !item.name.toLowerCase().includes(rule.nameContains.toLowerCase())) return false;
+  if (rule.pathContains
+    && !String(item.relativePath || "").toLowerCase()
+      .includes(rule.pathContains.toLowerCase())) return false;
+  return true;
+}
+
+function fillRuleSelect(select, values, placeholder) {
+  const current = select.value;
+  const options = [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  if (current && !options.includes(current)) options.push(current);
+  select.innerHTML = "";
+  const empty = document.createElement("option");
+  empty.value = "";
+  empty.textContent = placeholder;
+  select.appendChild(empty);
+  for (const value of options) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    option.selected = value === current;
+    select.appendChild(option);
+  }
+}
+
+// Category/subcategory/detected choices come from the actual scan, so a
+// rule can only pick values that really match in the current language
+// instead of free text that silently never matches.
+function setRuleSelectValue(select, value) {
+  if (value && ![...select.options].some((option) => option.value === value)) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  }
+  select.value = value || "";
+}
+
+function populateRuleSelects() {
+  const items = state.items || [];
+  fillRuleSelect(el.ruleCategory, items.map((item) => item.category), t("anyCategory"));
+  const category = el.ruleCategory.value;
+  fillRuleSelect(
+    el.ruleSubcategory,
+    items
+      .filter((item) => !category || item.category === category)
+      .map((item) => item.subCategory),
+    t("anySubCategory")
+  );
+  fillRuleSelect(
+    el.ruleDetected,
+    items.flatMap((item) => item.detectedFrom || []),
+    t("anyDetected")
+  );
+  el.ruleDestinationOptions.innerHTML = "";
+  for (const directory of state.protectedDirectories) {
+    const value = directory.relativePath.replace(/^Packages\\/i, "");
+    if (!value || value.toLowerCase() === "packages") continue;
+    const option = document.createElement("option");
+    option.value = value;
+    el.ruleDestinationOptions.appendChild(option);
+  }
+}
+
+function renderRulePreview() {
+  if (!el.rulePreview) return;
+  const criteria = ruleCriteriaFromForm();
+  const hasCriteria = Object.values(criteria).some(Boolean);
+  const editing = !!state.editingRuleId;
+  if (!hasCriteria && !el.ruleDestination.value.trim() && !editing) {
+    el.rulePreview.textContent = "";
+    return;
+  }
+  const profile = activeWorkspaceProfile();
+  const rules = profile?.rules || [];
+  const editingIndex = rules.findIndex((rule) => rule.id === state.editingRuleId);
+  const earlier = (editingIndex >= 0 ? rules.slice(0, editingIndex) : rules)
+    .filter((rule) => rule.enabled !== false && rule.destination);
+  const matches = (state.items || []).filter((item) => ruleMatchesItem(criteria, item));
+  const shadowed = matches.filter((item) =>
+    earlier.some((rule) => ruleMatchesItem(rule, item))
+  ).length;
+  const examples = matches.slice(0, 3).map((item) => item.name).join(", ");
+  el.rulePreview.textContent = [
+    hasCriteria ? "" : t("ruleCatchAll"),
+    `${matches.length} ${t("ruleMatches")}`,
+    shadowed ? `${shadowed} ${t("ruleShadowed")}` : "",
+    examples,
+  ].filter(Boolean).join(" · ");
+}
+
+function clearRuleForm() {
+  state.editingRuleId = "";
+  for (const input of [el.ruleName, el.ruleCategory, el.ruleSubcategory, el.ruleDetected,
+    el.ruleNameContains, el.rulePathContains, el.ruleDestination]) input.value = "";
+  el.toolsAddRule.textContent = t("addRule");
+  el.toolsCancelRuleEdit.classList.add("hidden");
+  renderRulePreview();
+}
+
 function renderProfileTools() {
   if (!el.toolsProtectedList) return;
   const store = state.workspaceStore;
@@ -5343,8 +5596,14 @@ function renderProfileTools() {
 
   renderProtectedChecklist(profile, disabled);
 
+  populateRuleSelects();
+  el.toolsAddRule.textContent = state.editingRuleId ? t("saveRule") : t("addRule");
+  el.toolsCancelRuleEdit.classList.toggle("hidden", !state.editingRuleId);
+  renderRulePreview();
+
   el.toolsRulesList.innerHTML = "";
-  for (const rule of profile?.rules || []) {
+  const rules = profile?.rules || [];
+  rules.forEach((rule, index) => {
     const criteria = [
       rule.category && `category=${rule.category}`,
       rule.subCategory && `sub=${rule.subCategory}`,
@@ -5352,8 +5611,9 @@ function renderProfileTools() {
       rule.nameContains && `name~${rule.nameContains}`,
       rule.pathContains && `path~${rule.pathContains}`,
     ].filter(Boolean).join(" · ");
+    // Priority is explicit: the first enabled rule that matches wins.
     const matches = (state.items || []).filter((item) => item.status !== "invalid" && ruleMatches({ ...rule, enabled: true }, item)).length;
-    const row = toolListItem(rule.name || rule.id, `${criteria || "*"} → ${rule.destination}`
+    const row = toolListItem(`#${index + 1} ${rule.name || rule.id}`, `${criteria || "*"} → ${rule.destination}`
       + (state.items?.length ? ` · ${t("ruleMatchCount").replace("{count}", String(matches))}` : ""));
     const enabled = document.createElement("input");
     enabled.type = "checkbox";
@@ -5364,17 +5624,61 @@ function renderProfileTools() {
       await persistWorkspaceStore();
     });
     row.appendChild(enabled);
+
+    const move = (delta) => async () => {
+      const target = index + delta;
+      if (target < 0 || target >= rules.length) return;
+      [rules[index], rules[target]] = [rules[target], rules[index]];
+      await persistWorkspaceStore();
+    };
+    const up = document.createElement("button");
+    up.type = "button";
+    up.className = "secondary-btn compact-btn";
+    up.textContent = "↑";
+    up.title = t("moveRuleUp");
+    up.disabled = index === 0;
+    up.addEventListener("click", move(-1));
+    row.appendChild(up);
+    const down = document.createElement("button");
+    down.type = "button";
+    down.className = "secondary-btn compact-btn";
+    down.textContent = "↓";
+    down.title = t("moveRuleDown");
+    down.disabled = index === rules.length - 1;
+    down.addEventListener("click", move(1));
+    row.appendChild(down);
+
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "secondary-btn compact-btn";
+    edit.textContent = t("editRule");
+    edit.addEventListener("click", () => {
+      state.editingRuleId = rule.id;
+      el.ruleName.value = rule.name || "";
+      populateRuleSelects();
+      setRuleSelectValue(el.ruleCategory, rule.category);
+      populateRuleSelects();
+      setRuleSelectValue(el.ruleSubcategory, rule.subCategory);
+      setRuleSelectValue(el.ruleDetected, rule.detectedFrom);
+      el.ruleNameContains.value = rule.nameContains || "";
+      el.rulePathContains.value = rule.pathContains || "";
+      el.ruleDestination.value = rule.destination || "";
+      renderProfileTools();
+    });
+    row.appendChild(edit);
+
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "secondary-btn compact-btn";
     remove.textContent = "×";
     remove.addEventListener("click", async () => {
       profile.rules = profile.rules.filter((item) => item.id !== rule.id);
+      if (state.editingRuleId === rule.id) clearRuleForm();
       await persistWorkspaceStore();
     });
     row.appendChild(remove);
     el.toolsRulesList.appendChild(row);
-  }
+  });
 }
 
 // Keeps case, unlike normalizeRelativeText (which lowercases).
@@ -5432,6 +5736,7 @@ async function toggleProtectedFolder(profile, folder, on) {
 // Protected folders as a checklist: known frameworks first, then protected
 // entries, then the rest of the folders found in the scan.
 function renderProtectedChecklist(profile, disabled) {
+  const protectedScrollTop = el.toolsProtectedList.scrollTop;
   el.toolsProtectedList.innerHTML = "";
   const counts = protectedCandidates();
   const entries = new Map(); // folder -> {count, protected, recommended}
@@ -5464,7 +5769,33 @@ function renderProtectedChecklist(profile, disabled) {
     checkbox.type = "checkbox";
     checkbox.checked = info.protected;
     checkbox.disabled = disabled || !profile;
-    checkbox.addEventListener("change", () => toggleProtectedFolder(profile, folder, checkbox.checked));
+    checkbox.addEventListener("click", async (event) => {
+      // Same selection model as the other lists: a plain or Ctrl+click
+      // toggles one folder, Shift+click applies the same protected state
+      // to the visible range between the anchor and this folder.
+      const anchorIndex = event.shiftKey
+        ? rows.findIndex(([candidate]) => candidate === state.protectedSelectionAnchorPath)
+        : -1;
+      if (anchorIndex < 0) {
+        state.protectedSelectionAnchorPath = folder;
+        await toggleProtectedFolder(profile, folder, checkbox.checked);
+        return;
+      }
+      const targetIndex = rows.findIndex(([candidate]) => candidate === folder);
+      const start = Math.min(anchorIndex, targetIndex);
+      const end = Math.max(anchorIndex, targetIndex);
+      for (let index = start; index <= end; index += 1) {
+        const candidate = rows[index][0];
+        if (checkbox.checked) {
+          if (!isProtectedFolder(profile, candidate)) profile.protectedFolders.push(candidate);
+        } else {
+          profile.protectedFolders = profile.protectedFolders.filter(
+            (value) => value.toLowerCase() !== candidate.toLowerCase()
+          );
+        }
+      }
+      await persistWorkspaceStore();
+    });
     const text = document.createElement("span");
     text.className = "protected-item-text";
     const name = document.createElement("strong");
@@ -5481,6 +5812,7 @@ function renderProtectedChecklist(profile, disabled) {
     }
     el.toolsProtectedList.appendChild(label);
   }
+  el.toolsProtectedList.scrollTop = protectedScrollTop;
 }
 
 function healthCoverageSorted(report) {
@@ -5605,28 +5937,39 @@ function renderLoadOrderList() {
 function renderMetadataTools() {
   if (!el.toolsGroupPackageList) return;
   const query = (el.toolsGroupSearch?.value || "").trim().toLocaleLowerCase();
+  const groupScrollTop = el.toolsGroupPackageList.scrollTop;
   el.toolsGroupPackageList.innerHTML = "";
-  for (const item of state.items || []) {
-    if (query && !state.metadataGroupSelected.has(item.path)
-        && !`${item.name} ${item.relativePath || ""}`.toLocaleLowerCase().includes(query)) continue;
-    const row = toolListItem(item.name, item.relativePath,
-      state.metadataGroupSelected.has(item.path) ? "selected" : "");
-    row.addEventListener("click", () => {
-      if (state.metadataGroupSelected.has(item.path)) state.metadataGroupSelected.delete(item.path);
-      else state.metadataGroupSelected.add(item.path);
-      renderMetadataTools();
-    });
+  const groupItems = (state.items || []).filter((item) =>
+    !query || state.metadataGroupSelected.has(item.path)
+      || `${item.name} ${item.relativePath || ""}`.toLocaleLowerCase().includes(query));
+  for (const item of groupItems) {
+    const row = selectableToolListItem(item.name, item.relativePath,
+      state.metadataGroupSelected.has(item.path),
+      (checked, shiftKey) => {
+        state.metadataGroupAnchorPath = applySelectionClick({
+          items: groupItems,
+          selected: state.metadataGroupSelected,
+          anchorKey: state.metadataGroupAnchorPath,
+          targetKey: item.path,
+          keyOf: (candidate) => candidate.path,
+          canSelect: () => true,
+          checked,
+          shiftKey,
+        });
+        renderMetadataTools();
+      });
     el.toolsGroupPackageList.appendChild(row);
   }
+  el.toolsGroupPackageList.scrollTop = groupScrollTop;
 
   el.toolsGroupsList.innerHTML = "";
   for (const group of state.workspaceStore?.groups || []) {
     const row = toolListItem(group.name, `${group.memberSha256?.length || 0} packages · keep together`);
     const remove = document.createElement("button");
     remove.type = "button"; remove.className = "secondary-btn compact-btn"; remove.textContent = t("deleteGroup");
-    remove.addEventListener("click", async () => {
-      state.workspaceStore = await invoke("delete_package_group", { folder: state.folder, id: group.id });
-      state.plan = null; renderTools();
+    remove.addEventListener("click", () => {
+      state.pendingHistoryItem = group;
+      openConfirm("delete_group");
     });
     row.appendChild(remove); el.toolsGroupsList.appendChild(row);
   }
@@ -5813,12 +6156,28 @@ async function refreshOperationHistory() {
   renderQuarantineHistory();
 }
 
+async function loadProtectedDirectories() {
+  if (!state.folder) {
+    state.protectedDirectories = [];
+    return;
+  }
+  try {
+    state.protectedDirectories = await invoke("list_structure_directories", {
+      folder: state.folder,
+    });
+  } catch (_) {
+    state.protectedDirectories = [];
+  }
+}
+
 async function refreshToolsContext() {
   if (!state.folder) return;
   await Promise.all([
     loadWorkspaceTools(),
+    loadProtectedDirectories(),
     refreshOperationHistory(),
   ]);
+  renderTools();
 }
 
 async function toggleReadOnly() {
@@ -5875,18 +6234,24 @@ async function addCustomRule() {
   if (!profile) return;
   const destination = el.ruleDestination.value.trim();
   if (!destination) return;
-  profile.rules.push({
-    id: `rule-${Date.now()}`,
-    name: el.ruleName.value.trim() || `Rule ${profile.rules.length + 1}`,
-    enabled: true,
-    category: el.ruleCategory.value.trim() || null,
-    subCategory: el.ruleSubcategory.value.trim() || null,
-    detectedFrom: el.ruleDetected.value.trim() || null,
-    nameContains: el.ruleNameContains.value.trim() || null,
-    pathContains: el.rulePathContains.value.trim() || null,
-    destination,
-  });
-  for (const input of [el.ruleName, el.ruleCategory, el.ruleSubcategory, el.ruleDetected, el.ruleNameContains, el.rulePathContains, el.ruleDestination]) input.value = "";
+  const criteria = ruleCriteriaFromForm();
+  if (!Object.values(criteria).some(Boolean)
+    && !window.confirm(t("ruleCatchAllConfirm"))) return;
+
+  const editing = profile.rules.find((rule) => rule.id === state.editingRuleId);
+  if (editing) {
+    editing.name = el.ruleName.value.trim() || editing.name;
+    Object.assign(editing, criteria, { destination });
+  } else {
+    profile.rules.push({
+      id: `rule-${Date.now()}`,
+      name: el.ruleName.value.trim() || `Rule ${profile.rules.length + 1}`,
+      enabled: true,
+      ...criteria,
+      destination,
+    });
+  }
+  clearRuleForm();
   await persistWorkspaceStore();
 }
 
@@ -6096,7 +6461,10 @@ function visibleItems() {
   }
 
   const result = state.items.filter((item) => {
-    if (state.status !== "all" && item.status !== state.status) return false;
+    if (state.status === "pending" && item.alreadyOrganized) return false;
+    if (state.status === "already_organized" && !item.alreadyOrganized) return false;
+    if (!["all", "pending", "already_organized"].includes(state.status)
+      && item.status !== state.status) return false;
     return itemMatchesManagerSearch(item, search);
   });
 
@@ -6386,6 +6754,8 @@ function renderPreview() {
   const rule = customRuleFor(item);
   if (protectedFolder) {
     appendMeta(meta, t("organizationPlan"), t("protectedPackage").replace("{folder}", protectedFolder));
+  } else if (item.alreadyOrganized) {
+    appendMeta(meta, t("organizationPlan"), t("alreadyOrganized"));
   } else if (rule && !outsidePackages) {
     appendMeta(meta, t("organizationPlan"), t("ruleSendsTo").replace("{rule}", rule.name || "—").replace("{destination}", rule.destination));
   } else if (!outsidePackages && !eligibleForPlan(item)) {
@@ -6480,12 +6850,20 @@ function renderPreview() {
   el.previewCard.appendChild(technical);
 }
 
-function setPlanSelection(id, checked) {
-  if (checked) state.selectedForPlan.add(id);
-  else state.selectedForPlan.delete(id);
+function setPlanSelection(item, checked, shiftKey = false) {
+  state.managerSelectionAnchorId = applySelectionClick({
+    items: visibleItems(),
+    selected: state.selectedForPlan,
+    anchorKey: state.managerSelectionAnchorId,
+    targetKey: item.id,
+    keyOf: (candidate) => candidate.id,
+    canSelect: eligibleForPlan,
+    checked,
+    shiftKey,
+  });
   state.plan = null;
   state.planError = "";
-  renderSelectionSummary();
+  renderResults(true);
 }
 
 function createPackageRow(item) {
@@ -6501,17 +6879,17 @@ function createPackageRow(item) {
 
   const selection = document.createElement("label");
   selection.className = "package-check";
-  selection.title = eligibleForPlan(item) ? t("selected") : t("notEligible");
+  selection.title = item.alreadyOrganized
+    ? t("alreadyOrganized")
+    : eligibleForPlan(item) ? t("selected") : t("notEligible");
 
   const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
   checkbox.checked = state.selectedForPlan.has(item.id);
   checkbox.disabled = !eligibleForPlan(item);
-  checkbox.addEventListener("click", (event) => event.stopPropagation());
-  checkbox.addEventListener("change", (event) => {
+  checkbox.addEventListener("click", (event) => {
     event.stopPropagation();
-    setPlanSelection(item.id, checkbox.checked);
-    row.classList.toggle("plan-selected", checkbox.checked);
+    setPlanSelection(item, checkbox.checked, event.shiftKey);
   });
   selection.appendChild(checkbox);
 
@@ -6535,6 +6913,12 @@ function createPackageRow(item) {
   badge.className = `status-dot status-${item.status}`;
   badge.setAttribute("aria-label", statusLabel(item.status));
   side.append(source, badge);
+  if (item.alreadyOrganized) {
+    const organized = document.createElement("span");
+    organized.className = "organized-badge";
+    organized.textContent = t("alreadyOrganized");
+    side.appendChild(organized);
+  }
 
   row.append(selection, main, side);
 
@@ -6544,7 +6928,16 @@ function createPackageRow(item) {
     updateActiveVirtualRow(el.packageList, "packageId", item.id, "active");
     renderPreview();
   };
-  row.addEventListener("click", choose);
+  row.addEventListener("click", (event) => {
+    if ((event.ctrlKey || event.metaKey || event.shiftKey) && eligibleForPlan(item)) {
+      event.preventDefault();
+      state.selectedId = item.id;
+      const checked = event.shiftKey ? true : !state.selectedForPlan.has(item.id);
+      setPlanSelection(item, checked, event.shiftKey);
+      return;
+    }
+    choose();
+  });
   row.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -6936,6 +7329,19 @@ function openConfirm(action) {
     el.confirmTitle.textContent = t("confirmRemoveEmptyTitle");
     el.confirmMessage.textContent = `${t("confirmRemoveEmptyMessage")}\n${state.pendingEmptyFolder}`;
     el.confirmActionBtn.textContent = t("removeEmptyFolderAction");
+  } else if (action === "restore_quarantine") {
+    el.confirmTitle.textContent = t("confirmRestoreQuarantineTitle");
+    el.confirmMessage.textContent = t("confirmRestoreQuarantineMessage");
+    el.confirmActionBtn.textContent = t("restoreQuarantine");
+  } else if (action === "recover_quarantine") {
+    el.confirmTitle.textContent = t("confirmRecoverQuarantineTitle");
+    el.confirmMessage.textContent = t("confirmRecoverQuarantineMessage");
+    el.confirmActionBtn.textContent = t("recoverQuarantine");
+  } else if (action === "delete_group") {
+    el.confirmTitle.textContent = t("confirmDeleteGroupTitle");
+    el.confirmMessage.textContent =
+      `${state.pendingHistoryItem?.name || ""}\n${t("confirmDeleteGroupMessage")}`;
+    el.confirmActionBtn.textContent = t("deleteGroup");
   } else if (action === "quarantine") {
     el.confirmTitle.textContent = t("confirmQuarantineTitle");
     el.confirmMessage.textContent = t("confirmQuarantineMessage");
@@ -6953,6 +7359,7 @@ function closeConfirm() {
   if (state.executing || state.restoreBusy || state.quarantineBusy) return;
   state.pendingAction = "";
   state.pendingQuarantineItem = null;
+  state.pendingHistoryItem = null;
   el.confirmModal.classList.add("hidden");
   el.confirmModal.setAttribute("aria-hidden", "true");
 }
@@ -7063,7 +7470,7 @@ function clearLoadedLibrary() {
   state.selectedId = "";
   state.selectedForPlan.clear();
   state.search = "";
-  state.status = "all";
+  state.status = "pending";
   state.plan = null;
   state.planError = "";
   state.notice = "";
@@ -7120,6 +7527,7 @@ async function chooseFolder() {
     directory: true,
     multiple: false,
     title: t("chooseModsFolder"),
+    defaultPath: state.folder || undefined,
   });
   if (!selected || Array.isArray(selected) || analysisReadsBusy() ||
       state.auditBusy || state.restoreBusy || state.quarantineBusy ||
@@ -7133,6 +7541,11 @@ async function chooseFolder() {
   state.stats = null;
   state.selectedId = "";
   state.selectedForPlan.clear();
+  state.managerSelectionAnchorId = "";
+  state.metadataGroupSelected.clear();
+  state.metadataGroupAnchorPath = "";
+  state.protectedDirectories = [];
+  state.protectedSelectionAnchorPath = "";
   state.error = "";
   state.planError = "";
   state.notice = "";
@@ -7174,6 +7587,9 @@ async function chooseFolder() {
     ...(state.tab === "structure" ? [loadStructure("")] : []),
     refreshToolsContext(),
   ]);
+  // Choosing a folder is the start of the workflow, not a separate step:
+  // scan it right away so the pending list is ready.
+  await scanFolder(false);
 }
 
 async function scanFolder(preserveSelection = false, preserveNotice = false) {
@@ -7394,6 +7810,12 @@ async function executeOrganization() {
   }
 
   if (!state.planError) {
+    // Rescan and land on the pending list: packages that just reached
+    // their destination are recognized as already organized and leave
+    // this list instead of coming back preselected.
+    state.status = "pending";
+    state.managerSelectionAnchorId = "";
+    persistPreferences();
     await scanFolder(false, true);
     await loadRestoreHistory();
   }
@@ -7714,6 +8136,16 @@ el.toolsAddProtected.addEventListener("click", addProtectedFolder);
 el.toolsChooseProtected?.addEventListener("click", chooseProtectedFolder);
 el.toolsProtectedInput.addEventListener("keydown", (event) => { if (event.key === "Enter") addProtectedFolder(); });
 el.toolsAddRule.addEventListener("click", addCustomRule);
+el.toolsCancelRuleEdit.addEventListener("click", clearRuleForm);
+el.ruleCategory.addEventListener("change", () => {
+  populateRuleSelects();
+  renderRulePreview();
+});
+for (const input of [el.ruleSubcategory, el.ruleDetected, el.ruleNameContains,
+  el.rulePathContains, el.ruleDestination]) {
+  input.addEventListener("input", renderRulePreview);
+  input.addEventListener("change", renderRulePreview);
+}
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
 el.dashboardLoading?.addEventListener("toggle", () => renderHealthTools());
 el.toolsLoadOrder?.addEventListener("toggle", () => renderLoadOrderList());
@@ -7814,12 +8246,31 @@ el.confirmActionBtn.addEventListener("click", async () => {
     const item = state.pendingQuarantineItem;
     state.pendingAction = ""; state.pendingQuarantineItem = null;
     el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
     if (item) await restoreQuarantineFromHistory(item);
   } else if (state.pendingAction === "recover_quarantine") {
     const item = state.pendingQuarantineItem;
     state.pendingAction = ""; state.pendingQuarantineItem = null;
     el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
     if (item) await recoverQuarantineFromHistory(item);
+  } else if (state.pendingAction === "delete_group") {
+    const item = state.pendingHistoryItem;
+    state.pendingAction = "";
+    state.pendingHistoryItem = null;
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+    if (item) {
+      try {
+        state.workspaceStore = await invoke("delete_package_group", {
+          folder: state.folder, id: item.id,
+        });
+        state.plan = null;
+      } catch (error) {
+        state.toolsError = String(error);
+      }
+      renderTools();
+    }
   }
   else if (state.pendingAction === "clear_cache") {
     await clearAnalysisCache();

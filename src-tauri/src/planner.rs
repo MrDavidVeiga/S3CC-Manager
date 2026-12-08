@@ -5,7 +5,7 @@ use crate::{
     scanner::{cached_scan_for, scan_packages_core, ScanPackageItem},
     workspace::{
         active_profile, is_protected, load_workspace_for_root, matching_rule,
-        split_destination,
+        split_destination, OrganizationProfile,
     },
 };
 use chrono::{Local, SecondsFormat};
@@ -715,6 +715,137 @@ fn make_blocked(item: &ScanPackageItem, reason: String) -> PlanItem {
     }
 }
 
+// Single source of truth for where automatic organization would put a
+// package: classification destination, custom rule / collapsed profile,
+// destination prefix and Resource.cfg depth fitting. The Planner and the
+// scanner's already-organized detection must agree, otherwise organized
+// packages would reappear as pending after a rescan.
+fn resolved_destination_parts(
+    root: &Path,
+    source: &Path,
+    item: &ScanPackageItem,
+    profile: &OrganizationProfile,
+    resource_cfg: Option<&ResourceCfgContext>,
+) -> Result<(Vec<String>, Option<String>), String> {
+    let mut destination_parts = item.destination_parts.clone();
+    let mut classification_reason = item.classification_reason.clone();
+
+    if let Some(rule) = matching_rule(
+        profile,
+        &item.name,
+        &item.relative_path,
+        item.category.as_deref(),
+        item.sub_category.as_deref(),
+        &item.detected_from,
+    ) {
+        destination_parts = split_destination(&rule.destination);
+        classification_reason = Some(format!(
+            "{} | Custom rule '{}' => {}",
+            classification_reason.unwrap_or_default(),
+            rule.name,
+            destination_parts.join("\\")
+        ));
+    } else if profile.collapse_to_category {
+        if let Some(category) = &item.category {
+            destination_parts = vec![category.clone()];
+            classification_reason = Some(format!(
+                "{} | Profile '{}' collapsed destination to category '{}'.",
+                classification_reason.unwrap_or_default(),
+                profile.name,
+                category
+            ));
+        }
+    }
+
+    let prefix = split_destination(&profile.destination_prefix);
+    if !prefix.is_empty() {
+        let mut prefixed = prefix;
+        prefixed.extend(destination_parts);
+        destination_parts = prefixed;
+    }
+
+    let file_name = source
+        .file_name()
+        .ok_or_else(|| format!("Source has no filename: {}", source.display()))?;
+
+    let (fitted, note) = fit_destination_to_resource_cfg(
+        root,
+        source,
+        file_name,
+        &destination_parts,
+        resource_cfg,
+    )?;
+    if let Some(note) = note {
+        classification_reason = Some(format!(
+            "{} | {}",
+            classification_reason.unwrap_or_default(),
+            note
+        ));
+    }
+    validate_destination_parts(&fitted)?;
+    Ok((fitted, classification_reason))
+}
+
+// Mark packages that already sit exactly where automatic organization
+// would put them, so the Manager can drop them from the pending list
+// after a rescan instead of preselecting them again.
+pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageItem]) {
+    if !is_mods_root(root) && !is_packages_root(root) {
+        return;
+    }
+    let workspace = load_workspace_for_root(root);
+    let profile = active_profile(&workspace);
+    let resource_cfg = resource_cfg_context(root);
+    let mods_root = is_mods_root(root);
+
+    for item in items.iter_mut() {
+        item.already_organized = false;
+        // Mirror the Planner: a custom rule can also cover a package the
+        // scanner could not classify (but never an unreadable one).
+        let rule = if item.status == "invalid" {
+            None
+        } else {
+            matching_rule(
+                &profile,
+                &item.name,
+                &item.relative_path,
+                item.category.as_deref(),
+                item.sub_category.as_deref(),
+                &item.detected_from,
+            )
+        };
+        if rule.is_none()
+            && (item.status != "classified"
+                || item.destination_parts.is_empty()
+                || !matches!(item.classification_confidence.as_str(), "high" | "manual"))
+        {
+            continue;
+        }
+        if mods_root
+            && !item
+                .relative_path
+                .replace('/', "\\")
+                .to_ascii_lowercase()
+                .starts_with("packages\\")
+        {
+            continue;
+        }
+        let source = Path::new(&item.path);
+        let Ok((destination_parts, _)) =
+            resolved_destination_parts(root, source, item, &profile, resource_cfg.as_ref())
+        else {
+            continue;
+        };
+        let mut destination_relative = PathBuf::new();
+        for part in &destination_parts {
+            destination_relative.push(part);
+        }
+        destination_relative.push(&item.name);
+        item.already_organized = relative_key(Path::new(&item.relative_path))
+            .eq_ignore_ascii_case(&relative_key(&destination_relative));
+    }
+}
+
 #[tauri::command]
 pub fn build_organization_plan(
     folder: String,
@@ -938,69 +1069,24 @@ pub fn build_organization_plan(
             continue;
         }
 
-        let mut destination_parts = item.destination_parts.clone();
-        let mut classification_reason = item.classification_reason.clone();
-
-        if let Some(rule) = rule {
-            destination_parts = split_destination(&rule.destination);
-            classification_reason = Some(format!(
-                "{} | Custom rule '{}' => {}",
-                classification_reason.unwrap_or_default(),
-                rule.name,
-                destination_parts.join("\\")
-            ));
-        } else if profile.collapse_to_category {
-            if let Some(category) = &item.category {
-                destination_parts = vec![category.clone()];
-                classification_reason = Some(format!(
-                    "{} | Profile '{}' collapsed destination to category '{}'.",
-                    classification_reason.unwrap_or_default(),
-                    profile.name,
-                    category
-                ));
-            }
-        }
-
-        let prefix = split_destination(&profile.destination_prefix);
-        if !prefix.is_empty() {
-            let mut prefixed = prefix;
-            prefixed.extend(destination_parts);
-            destination_parts = prefixed;
-        }
-
-        let file_name = source
-            .file_name()
-            .ok_or_else(|| format!("Source has no filename: {}", source.display()))?;
-
-        match fit_destination_to_resource_cfg(
+        let (destination_parts, classification_reason) = match resolved_destination_parts(
             &root,
             &source_canonical,
-            file_name,
-            &destination_parts,
+            item,
+            &profile,
             resource_cfg.as_ref(),
         ) {
-            Ok((fitted, note)) => {
-                destination_parts = fitted;
-                if let Some(note) = note {
-                    classification_reason = Some(format!(
-                        "{} | {}",
-                        classification_reason.unwrap_or_default(),
-                        note
-                    ));
-                }
-            }
+            Ok(resolved) => resolved,
             Err(reason) => {
                 stats.blocked += 1;
                 items.push(make_blocked(item, reason));
                 continue;
             }
-        }
+        };
 
-        if let Err(reason) = validate_destination_parts(&destination_parts) {
-            stats.blocked += 1;
-            items.push(make_blocked(item, reason));
-            continue;
-        }
+        let file_name = source
+            .file_name()
+            .ok_or_else(|| format!("Source has no filename: {}", source.display()))?;
 
         if !path_is_within_root(&root, &source_canonical) {
             return Err(format!(
@@ -1215,6 +1301,52 @@ mod tests {
             ensure_packages_destination(mods, &["Packages".into(), "CAS".into()]),
             vec!["Packages"]
         );
+    }
+
+    #[test]
+    fn annotate_marks_packages_already_at_their_destination() {
+        let root = Path::new("The Sims 3").join("Mods");
+        let make_item = |relative_path: &str| ScanPackageItem {
+            id: relative_path.into(),
+            name: "Top.package".into(),
+            path: root.join(relative_path).to_string_lossy().to_string(),
+            relative_path: relative_path.into(),
+            file_size: 0,
+            modified_ms: None,
+            resource_count: 0,
+            catalog_resource_count: 0,
+            resource_types: Vec::new(),
+            instances: Vec::new(),
+            scripted: false,
+            content_source: String::new(),
+            source_confidence: None,
+            status: "classified".into(),
+            classification_confidence: "high".into(),
+            creator: None,
+            mod_name: None,
+            gameplay_category: None,
+            detected_from: Vec::new(),
+            category: Some("Clothing".into()),
+            sub_category: None,
+            gender: None,
+            age: None,
+            species: None,
+            usage_categories: Vec::new(),
+            destination_parts: vec!["Packages".into(), "Clothing".into()],
+            destination_path: Some("Packages\\Clothing".into()),
+            already_organized: false,
+            candidate_destinations: Vec::new(),
+            classifications: Vec::new(),
+            classification_reason: None,
+            warnings: Vec::new(),
+        };
+        let mut items = vec![
+            make_item("Packages\\Clothing\\Top.package"),
+            make_item("Packages\\Top.package"),
+        ];
+        annotate_already_organized(&root, &mut items);
+        assert!(items[0].already_organized);
+        assert!(!items[1].already_organized);
     }
 
     #[test]
