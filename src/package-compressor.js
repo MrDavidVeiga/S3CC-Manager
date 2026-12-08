@@ -5,7 +5,7 @@ const PREFS_KEY = "s3cc-manager-preferences-v1";
 const TEXT = {
   en: {
     title: "Compress", intro: "Compress stored resources with the same RefPack compression s3pe and the Splitter use. Already-compressed resources keep their original bytes; originals are never overwritten unless you choose in-place with backup.",
-    chooseFiles: "Choose .package file(s)", chooseFolder: "Choose folder", chooseDestination: "Choose destination folder",
+    chooseFiles: "Choose .package(s)", chooseFolder: "Choose Folder", chooseDestination: "Choose Destination",
     compress: "Compress", cancel: "Cancel", files: "Files", destination: "Destination",
     sameFolder: "Same folder, with _compressed suffix", inPlace: "Replace originals in place (creates a .before-compression backup)",
     empty: "Choose one or more .package files, or a folder, to analyze compression.",
@@ -20,7 +20,7 @@ const TEXT = {
   },
   pt: {
     title: "Comprimir", intro: "Comprima resources armazenados com a mesma compressão RefPack do s3pe e do Splitter. Resources já comprimidos mantêm os bytes originais; originais nunca são sobrescritos, salvo se você escolher substituir no local com backup.",
-    chooseFiles: "Escolher arquivo(s) .package", chooseFolder: "Escolher pasta", chooseDestination: "Escolher pasta de destino",
+    chooseFiles: "Escolher .package(s)", chooseFolder: "Escolher pasta", chooseDestination: "Escolher destino",
     compress: "Comprimir", cancel: "Cancelar", files: "Arquivos", destination: "Destino",
     sameFolder: "Mesma pasta, com sufixo _compressed", inPlace: "Substituir originais no local (cria backup .before-compression)",
     empty: "Escolha um ou mais arquivos .package, ou uma pasta, para analisar a compressão.",
@@ -35,7 +35,7 @@ const TEXT = {
   },
   es: {
     title: "Comprimir", intro: "Comprime resources almacenados con la misma compresión RefPack de s3pe y del Splitter. Los resources ya comprimidos conservan sus bytes originales; los originales nunca se sobrescriben salvo que elijas reemplazar en el lugar con copia de seguridad.",
-    chooseFiles: "Elegir archivo(s) .package", chooseFolder: "Elegir carpeta", chooseDestination: "Elegir carpeta de destino",
+    chooseFiles: "Elegir .package(s)", chooseFolder: "Elegir carpeta", chooseDestination: "Elegir destino",
     compress: "Comprimir", cancel: "Cancelar", files: "Archivos", destination: "Destino",
     sameFolder: "Misma carpeta, con sufijo _compressed", inPlace: "Reemplazar originales en el lugar (crea copia .before-compression)",
     empty: "Elige uno o más archivos .package, o una carpeta, para analizar la compresión.",

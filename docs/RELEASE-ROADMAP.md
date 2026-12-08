@@ -81,7 +81,7 @@ The first public release must already make the application clearly more than a C
 - preservation of files added after organization;
 - localized Not Categorized destination.
 
-### Sims3Pack → Package
+### Sims3Pack → .package / .world
 
 - one or multiple Sims3Pack inputs;
 - embedded DBPF detection;

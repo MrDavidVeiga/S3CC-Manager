@@ -14,6 +14,19 @@ const TYPE_MANIFEST: u32 = 0x73E9_3EEB;
 const TYPE_KEY: u32 = 0x0166_038C;
 const TYPE_MERGE_SKIP: u32 = 0x7672_F0C5;
 const TYPE_OBJD: u32 = 0x319E_4F1D;
+/// Resource types that only occur in a world DBPF (WDET, world metadata /
+/// export / package-id records). Their presence identifies the embedded
+/// payload as a .world even when the Sims3Pack manifest is incomplete.
+const WORLD_RESOURCE_TYPES: &[u32] = &[
+    0x04A4_D951, // WDET - World Detail
+    0x022B_756C, // World Description Name Hash
+    0x296A_6258, // World Metadata
+    0x0668_F628, // World Metadata Details
+    0x06CE_4804, // World MetaData
+    0x06BC_1F92, // World Export
+    0xF609_FD60, // World Package Id
+    0x087C_4287, // World Textures
+];
 const TYPE_OBJK: u32 = 0x02DC_343F;
 const CACHE_THUMB_TYPES: &[u32] = &[
     0x0580_A2B4, 0x0580_A2B5, 0x0580_A2B6,
@@ -32,6 +45,7 @@ const MAX_PAYLOAD_BYTES: usize = 1024 * 1024 * 1024;
 
 #[derive(Debug, Clone, Default)]
 struct ManifestNames {
+    package_type: Option<String>,
     display_name: Option<String>,
     package_title: Option<String>,
     package_id: Option<String>,
@@ -63,6 +77,8 @@ pub struct Sims3PackConversionItem {
     pub display_name: String,
     pub name_source: String,
     pub content_type: String,
+    /// "package" or "world": the extension/kind of the converted output.
+    pub output_kind: String,
     pub size: u64,
     pub convertible: bool,
     pub warning: Option<String>,
@@ -77,6 +93,9 @@ pub struct Sims3PackInspection {
     pub file_name: String,
     pub display_name: String,
     pub package_count: usize,
+    pub world_count: usize,
+    pub convertible_count: usize,
+    pub package_type: Option<String>,
     pub set: bool,
     pub items: Vec<Sims3PackConversionItem>,
     pub warnings: Vec<String>,
@@ -202,13 +221,14 @@ fn meaningful_packaged_name(value: &str) -> Option<String> {
     }
 }
 
-fn attr_language(
+fn attr_value(
     event: &quick_xml::events::BytesStart<'_>,
     reader: &Reader<&[u8]>,
+    wanted: &str,
 ) -> Option<String> {
     for attr in event.attributes().flatten() {
         let key = String::from_utf8_lossy(attr.key.as_ref()).to_ascii_lowercase();
-        if key == "language" {
+        if key == wanted {
             return attr
                 .decode_and_unescape_value(reader)
                 .ok()
@@ -216,6 +236,13 @@ fn attr_language(
         }
     }
     None
+}
+
+fn attr_language(
+    event: &quick_xml::events::BytesStart<'_>,
+    reader: &Reader<&[u8]>,
+) -> Option<String> {
+    attr_value(event, reader, "language")
 }
 
 fn parse_manifest_and_files(xml: &str) -> Result<(ManifestNames, Vec<PackagedFile>), String> {
@@ -237,6 +264,17 @@ fn parse_manifest_and_files(xml: &str) -> Result<(ManifestNames, Vec<PackagedFil
             Ok(Event::Start(event)) => {
                 let tag = String::from_utf8_lossy(event.name().as_ref()).to_ascii_lowercase();
                 match tag.as_str() {
+                    "sims3package" => {
+                        // <Sims3Package Type="world" ...> is how a world
+                        // Sims3Pack identifies itself; without this the
+                        // embedded world DBPF was converted as .package.
+                        if let Some(value) = attr_value(&event, &reader, "type") {
+                            let value = value.trim().to_ascii_lowercase();
+                            if !value.is_empty() {
+                                manifest.package_type = Some(value);
+                            }
+                        }
+                    }
                     "localizednames" => in_localized_names = true,
                     "localizedname" if in_localized_names => {
                         let locale = attr_language(&event, &reader).unwrap_or_default();
@@ -553,11 +591,18 @@ fn temporary_package_path(index: usize) -> Result<PathBuf, String> {
     )))
 }
 
+fn package_has_world_resources(package: &Package) -> bool {
+    package
+        .entries
+        .iter()
+        .any(|entry| WORLD_RESOURCE_TYPES.contains(&entry.type_id))
+}
+
 fn inspect_payload(
     payload: &[u8],
     index: usize,
     language: AppLanguage,
-) -> Result<(Option<String>, Option<String>), String> {
+) -> Result<(Option<String>, Option<String>, bool), String> {
     if payload.len() < 96 || &payload[..4] != b"DBPF" {
         return Err("Embedded file is not a supported Sims 3 DBPF package.".to_string());
     }
@@ -568,7 +613,8 @@ fn inspect_payload(
         let manifest = package_manifest_names(&package);
         let manifest_name = best_manifest_name(&manifest, language);
         let casp_name = package_casp_name(&package);
-        Ok((manifest_name, casp_name))
+        let is_world = package_has_world_resources(&package);
+        Ok((manifest_name, casp_name, is_world))
     })();
     let _ = fs::remove_file(&temp);
     result
@@ -582,31 +628,48 @@ fn proposed_name(
     casp_name: Option<&str>,
     index: usize,
     language: AppLanguage,
+    is_world: bool,
 ) -> (String, String, String) {
+    let extension = if is_world { "world" } else { "package" };
     if let Some(value) = manifest_name.filter(|v| !v.trim().is_empty()) {
         let stem = sanitize_file_stem(value);
-        return (format!("{stem}.package"), stem, "manifest".to_string());
+        return (format!("{stem}.{extension}"), stem, "manifest".to_string());
     }
 
-    if valid_package_count == 1 {
+    // A world takes the Sims3Pack's own name even when the pack also carries
+    // companion packages; a lone package keeps the existing behaviour.
+    if is_world || valid_package_count == 1 {
         if let Some(value) = best_manifest_name(&pack.manifest, language) {
             let stem = sanitize_file_stem(&value);
-            return (format!("{stem}.package"), stem, "sims3pack_manifest".to_string());
+            return (format!("{stem}.{extension}"), stem, "sims3pack_manifest".to_string());
         }
     }
 
     if let Some(value) = casp_name.filter(|v| !v.trim().is_empty()) {
         let stem = sanitize_file_stem(value);
-        return (format!("{stem}.package"), stem, "casp".to_string());
+        return (format!("{stem}.{extension}"), stem, "casp".to_string());
     }
 
     if let Some(value) = meaningful_packaged_name(&packaged.name) {
         let stem = sanitize_file_stem(&value);
-        return (format!("{stem}.package"), stem, "packaged_file".to_string());
+        return (format!("{stem}.{extension}"), stem, "packaged_file".to_string());
     }
 
-    let fallback = format!("Converted Package {}", index + 1);
-    (format!("{fallback}.package"), fallback, "fallback".to_string())
+    let fallback = if is_world {
+        format!("Converted World {}", index + 1)
+    } else {
+        format!("Converted Package {}", index + 1)
+    };
+    (format!("{fallback}.{extension}"), fallback, "fallback".to_string())
+}
+
+fn packaged_file_is_world(packaged: &PackagedFile) -> bool {
+    let name = packaged.name.trim().to_ascii_lowercase();
+    name.ends_with(".world")
+        || packaged
+            .content_type
+            .split(|ch: char| !ch.is_ascii_alphanumeric())
+            .any(|part| part == "world")
 }
 
 fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection, String> {
@@ -633,12 +696,43 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
         }
     }
 
+    // Inspect every DBPF payload first so world detection can use the whole
+    // pack: explicit .world name/content type, world resources inside the
+    // DBPF, or the root <Sims3Package Type="world"> manifest marker.
+    let mut inspected = Vec::new();
+    for (index, packaged, payload, prewarning) in staged {
+        let info = payload.as_ref().map(|payload| inspect_payload(payload, index, language));
+        inspected.push((index, packaged, payload, prewarning, info));
+    }
+    let mut world_indices = HashSet::new();
+    for (index, packaged, _, _, info) in &inspected {
+        let resource_world = matches!(info, Some(Ok((_, _, true))));
+        if packaged_file_is_world(packaged) || resource_world {
+            world_indices.insert(*index);
+        }
+    }
+    if world_indices.is_empty()
+        && pack.manifest.package_type.as_deref() == Some("world")
+    {
+        // A world pack whose payload carries no marker we recognise: the
+        // world is the largest embedded DBPF (companion lots/CC are smaller).
+        if let Some((index, _, _, _, _)) = inspected
+            .iter()
+            .filter(|(_, _, payload, _, info)| payload.is_some() && matches!(info, Some(Ok(_))))
+            .max_by_key(|(_, packaged, _, _, _)| packaged.length)
+        {
+            world_indices.insert(*index);
+        }
+    }
+
     let mut items = Vec::new();
     let mut warnings = Vec::new();
-    for (index, packaged, payload, prewarning) in staged {
-        if let Some(payload) = payload {
-            match inspect_payload(&payload, index, language) {
-                Ok((manifest_name, casp_name)) => {
+    for (index, packaged, payload, prewarning, info) in inspected {
+        let is_world = world_indices.contains(&index);
+        let output_kind = if is_world { "world" } else { "package" }.to_string();
+        if payload.is_some() {
+            match info.expect("payload inspected above") {
+                Ok((manifest_name, casp_name, _)) => {
                     let (file_name, display_name, name_source) = proposed_name(
                         &pack,
                         packaged,
@@ -647,6 +741,7 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
                         casp_name.as_deref(),
                         index,
                         language,
+                        is_world,
                     );
                     items.push(Sims3PackConversionItem {
                         index,
@@ -655,6 +750,7 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
                         display_name,
                         name_source,
                         content_type: packaged.content_type.clone(),
+                        output_kind,
                         size: packaged.length as u64,
                         convertible: true,
                         warning: prewarning,
@@ -671,6 +767,7 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
                         display_name: packaged.name.clone(),
                         name_source: "invalid".to_string(),
                         content_type: packaged.content_type.clone(),
+                        output_kind,
                         size: packaged.length as u64,
                         convertible: false,
                         warning: Some(error),
@@ -689,6 +786,7 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
                 display_name: packaged.name.clone(),
                 name_source: "non_package".to_string(),
                 content_type: packaged.content_type.clone(),
+                output_kind,
                 size: packaged.length as u64,
                 convertible: false,
                 warning: Some(warning),
@@ -706,7 +804,16 @@ fn inspect_one(path: &Path, language: AppLanguage) -> Result<Sims3PackInspection
         path: path.to_string_lossy().to_string(),
         file_name: path.file_name().map(|v| v.to_string_lossy().to_string()).unwrap_or_default(),
         display_name,
-        package_count: valid_count,
+        package_count: items
+            .iter()
+            .filter(|item| item.convertible && item.output_kind == "package")
+            .count(),
+        world_count: items
+            .iter()
+            .filter(|item| item.convertible && item.output_kind == "world")
+            .count(),
+        convertible_count: items.iter().filter(|item| item.convertible).count(),
+        package_type: pack.manifest.package_type.clone(),
         set: valid_count > 1,
         items,
         warnings,
@@ -1059,12 +1166,11 @@ fn combined_output_name(source: &Path, pack: &Sims3Pack, language: AppLanguage) 
 fn merge_sims3pack_payloads(
     source: &Path,
     pack: &Sims3Pack,
-    inspection: &Sims3PackInspection,
+    items: &[&Sims3PackConversionItem],
     target: &Path,
 ) -> Result<usize, String> {
-    let convertible = inspection.items.iter().filter(|item| item.convertible).collect::<Vec<_>>();
-    if convertible.len() == 1 {
-        let item = convertible[0];
+    if items.len() == 1 {
+        let item = items[0];
         let packaged = pack.packaged_files.get(item.index)
             .ok_or_else(|| format!("Missing packaged item {}.", item.index))?;
         let payload = read_packaged_payload(source, pack, packaged)?;
@@ -1079,7 +1185,7 @@ fn merge_sims3pack_payloads(
     let mut packages = Vec::<Package>::new();
 
     let result = (|| -> Result<usize, String> {
-        for item in convertible {
+        for item in items {
             let packaged = pack.packaged_files.get(item.index)
                 .ok_or_else(|| format!("Missing packaged item {}.", item.index))?;
             let payload = read_packaged_payload(source, pack, packaged)?;
@@ -1105,6 +1211,34 @@ fn merge_sims3pack_payloads(
         let _ = fs::remove_file(path);
     }
     result
+}
+
+/// Write one embedded payload verbatim under its proposed name (used for
+/// .world outputs, which must never be merged or rewritten).
+fn write_item_no_replace(
+    source: &Path,
+    pack: &Sims3Pack,
+    item: &Sims3PackConversionItem,
+    output_root: &Path,
+) -> Result<PathBuf, String> {
+    let packaged = pack
+        .packaged_files
+        .get(item.index)
+        .ok_or_else(|| format!("Missing packaged item {}.", item.index))?;
+    let payload = read_packaged_payload(source, pack, packaged)?;
+    if payload.len() < 4 || &payload[..4] != b"DBPF" {
+        return Err("Embedded file is not a DBPF package.".to_string());
+    }
+    let mut target = unique_output_path(output_root, &item.proposed_file_name);
+    loop {
+        match write_no_replace(&target, &payload) {
+            Ok(()) => return Ok(target),
+            Err(_error) if target.exists() => {
+                target = unique_output_path(output_root, &item.proposed_file_name);
+            }
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 #[tauri::command]
@@ -1154,35 +1288,73 @@ pub fn convert_sims3packs(
         };
 
         if combined {
-            let (file_name, name_source) = combined_output_name(&source, &pack, language);
-            let mut target = unique_output_path(&destination, &file_name);
-            loop {
-                match merge_sims3pack_payloads(&source, &pack, &inspection, &target) {
-                    Ok(_) => break,
-                    Err(_error) if target.exists() => {
-                        target = unique_output_path(&destination, &file_name);
+            // Worlds are never merged into a .package: each .world is
+            // written verbatim and only companion packages combine.
+            let worlds = inspection
+                .items
+                .iter()
+                .filter(|item| item.convertible && item.output_kind == "world")
+                .collect::<Vec<_>>();
+            let packages = inspection
+                .items
+                .iter()
+                .filter(|item| item.convertible && item.output_kind != "world")
+                .collect::<Vec<_>>();
+
+            for item in &worlds {
+                match write_item_no_replace(&source, &pack, item, &destination) {
+                    Ok(target) => {
+                        result.converted += 1;
+                        result.items.push(Sims3PackConvertedItem {
+                            source_path: source.to_string_lossy().to_string(),
+                            packaged_name: item.packaged_name.clone(),
+                            output_file_name: target.file_name().map(|v| v.to_string_lossy().to_string()).unwrap_or_default(),
+                            output_path: target.to_string_lossy().to_string(),
+                            name_source: item.name_source.clone(),
+                        });
                     }
                     Err(error) => {
-                        result.skipped += inspection.items.iter().filter(|item| item.convertible).count();
+                        result.skipped += 1;
                         result.errors.push(format!("{}: {error}", source.display()));
-                        target = PathBuf::new();
-                        break;
                     }
                 }
             }
 
-            if !target.as_os_str().is_empty() {
-                let _ = restore_cached_thumbnails(&target);
-                result.converted += 1;
-                result.skipped += inspection.items.iter().filter(|item| !item.convertible).count();
-                result.items.push(Sims3PackConvertedItem {
-                    source_path: source.to_string_lossy().to_string(),
-                    packaged_name: inspection.display_name.clone(),
-                    output_file_name: target.file_name().map(|v| v.to_string_lossy().to_string()).unwrap_or_default(),
-                    output_path: target.to_string_lossy().to_string(),
-                    name_source,
-                });
+            if !packages.is_empty() {
+                let (file_name, name_source) = if packages.len() == 1 && !worlds.is_empty() {
+                    (packages[0].proposed_file_name.clone(), packages[0].name_source.clone())
+                } else {
+                    combined_output_name(&source, &pack, language)
+                };
+                let mut target = unique_output_path(&destination, &file_name);
+                loop {
+                    match merge_sims3pack_payloads(&source, &pack, &packages, &target) {
+                        Ok(_) => break,
+                        Err(_error) if target.exists() => {
+                            target = unique_output_path(&destination, &file_name);
+                        }
+                        Err(error) => {
+                            result.skipped += packages.len();
+                            result.errors.push(format!("{}: {error}", source.display()));
+                            target = PathBuf::new();
+                            break;
+                        }
+                    }
+                }
+
+                if !target.as_os_str().is_empty() {
+                    let _ = restore_cached_thumbnails(&target);
+                    result.converted += 1;
+                    result.items.push(Sims3PackConvertedItem {
+                        source_path: source.to_string_lossy().to_string(),
+                        packaged_name: inspection.display_name.clone(),
+                        output_file_name: target.file_name().map(|v| v.to_string_lossy().to_string()).unwrap_or_default(),
+                        output_path: target.to_string_lossy().to_string(),
+                        name_source,
+                    });
+                }
             }
+            result.skipped += inspection.items.iter().filter(|item| !item.convertible).count();
             continue;
         }
 
@@ -1243,7 +1415,9 @@ pub fn convert_sims3packs(
                 continue;
             }
 
-            let _ = restore_cached_thumbnails(&target);
+            if item.output_kind != "world" {
+                let _ = restore_cached_thumbnails(&target);
+            }
             result.converted += 1;
             result.items.push(Sims3PackConvertedItem {
                 source_path: source.to_string_lossy().to_string(),
@@ -1309,4 +1483,158 @@ mod tests {
     fn file_name_sanitizer_keeps_readable_names() {
         assert_eq!(sanitize_file_stem("Cool: Hair / Set"), "Cool_ Hair _ Set");
     }
+    fn synthetic_dbpf(type_ids: &[u32]) -> Vec<u8> {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "veigas-sims3pack-fixture-{}-{nonce}.package",
+            std::process::id()
+        ));
+        let resources = type_ids
+            .iter()
+            .enumerate()
+            .map(|(index, type_id)| OwnedRawResource {
+                type_id: *type_id,
+                group: 0,
+                instance: index as u64 + 1,
+                raw: vec![1, 2, 3, 4],
+                mem_size: 4,
+                compressed: 0,
+                unknown2: 0,
+            })
+            .collect::<Vec<_>>();
+        write_owned_package_no_replace(&path, &resources, &BTreeMap::new()).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        let _ = fs::remove_file(path);
+        bytes
+    }
+
+    fn synthetic_sims3pack(
+        dir: &Path,
+        file_name: &str,
+        root_type: &str,
+        display_name: &str,
+        files: &[(&str, &str, Vec<u8>)],
+    ) -> PathBuf {
+        let mut offset = 0usize;
+        let mut packaged = String::new();
+        for (name, content_type, payload) in files {
+            packaged.push_str(&format!(
+                "<PackagedFile><Name>{name}</Name><Length>{}</Length><Offset>{offset}</Offset><Guid>0x1234</Guid><ContentType>{content_type}</ContentType></PackagedFile>",
+                payload.len()
+            ));
+            offset += payload.len();
+        }
+        let xml = format!(
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?><Sims3Package Type=\"{root_type}\" SubType=\"0x00000000\"><DisplayName>{display_name}</DisplayName>{packaged}</Sims3Package>"
+        );
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&7u32.to_le_bytes());
+        bytes.extend_from_slice(b"TS3Pack");
+        bytes.extend_from_slice(&0x0101u16.to_le_bytes());
+        bytes.extend_from_slice(&(xml.len() as u32).to_le_bytes());
+        bytes.extend_from_slice(xml.as_bytes());
+        for (_, _, payload) in files {
+            bytes.extend_from_slice(payload);
+        }
+        let path = dir.join(file_name);
+        fs::write(&path, bytes).unwrap();
+        path
+    }
+
+    fn fixture_dir(label: &str) -> PathBuf {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "veigas-sims3pack-{label}-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn world_sims3pack_converts_to_world_extension() {
+        let dir = fixture_dir("world");
+        let payload = synthetic_dbpf(&[TYPE_OBJD]);
+        let source = synthetic_sims3pack(
+            &dir,
+            "Riverview.Sims3Pack",
+            "world",
+            "Riverview",
+            &[("0xabcdef.package", "world", payload.clone())],
+        );
+        let inspection = inspect_one(&source, AppLanguage::En).unwrap();
+        assert_eq!(inspection.package_type.as_deref(), Some("world"));
+        assert_eq!(inspection.world_count, 1);
+        assert_eq!(inspection.package_count, 0);
+        assert_eq!(inspection.items[0].output_kind, "world");
+        assert_eq!(inspection.items[0].proposed_file_name, "Riverview.world");
+
+        let destination = dir.join("out");
+        let result = convert_sims3packs(
+            vec![source.to_string_lossy().to_string()],
+            destination.to_string_lossy().to_string(),
+            AppLanguage::En,
+            false,
+        )
+        .unwrap();
+        assert_eq!(result.converted, 1);
+        assert_eq!(result.items[0].output_file_name, "Riverview.world");
+        assert_eq!(fs::read(destination.join("Riverview.world")).unwrap(), payload);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn package_sims3pack_still_converts_to_package() {
+        let dir = fixture_dir("package");
+        let payload = synthetic_dbpf(&[TYPE_OBJD]);
+        let source = synthetic_sims3pack(
+            &dir,
+            "Hair.Sims3Pack",
+            "CasPart",
+            "Cool Hair",
+            &[("0xabcdef.package", "casPart", payload)],
+        );
+        let inspection = inspect_one(&source, AppLanguage::En).unwrap();
+        assert_eq!(inspection.world_count, 0);
+        assert_eq!(inspection.package_count, 1);
+        assert_eq!(inspection.items[0].output_kind, "package");
+        assert_eq!(inspection.items[0].proposed_file_name, "Cool Hair.package");
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn mixed_world_pack_keeps_world_separate_in_combined_mode() {
+        let dir = fixture_dir("mixed");
+        let world_payload = synthetic_dbpf(&[0x04A4_D951]);
+        let package_payload = synthetic_dbpf(&[TYPE_OBJD]);
+        let source = synthetic_sims3pack(
+            &dir,
+            "Mixed.Sims3Pack",
+            "world",
+            "Mixed World",
+            &[
+                ("0x1111.package", "world", world_payload.clone()),
+                ("Companion.package", "object", package_payload.clone()),
+            ],
+        );
+        let inspection = inspect_one(&source, AppLanguage::En).unwrap();
+        assert_eq!(inspection.world_count, 1);
+        assert_eq!(inspection.package_count, 1);
+        assert_eq!(inspection.items[0].proposed_file_name, "Mixed World.world");
+        assert_eq!(inspection.items[1].proposed_file_name, "Companion.package");
+
+        let destination = dir.join("out");
+        let result = convert_sims3packs(
+            vec![source.to_string_lossy().to_string()],
+            destination.to_string_lossy().to_string(),
+            AppLanguage::En,
+            true,
+        )
+        .unwrap();
+        assert_eq!(result.converted, 2);
+        assert_eq!(fs::read(destination.join("Mixed World.world")).unwrap(), world_payload);
+        assert_eq!(fs::read(destination.join("Companion.package")).unwrap(), package_payload);
+        let _ = fs::remove_dir_all(dir);
+    }
+
 }

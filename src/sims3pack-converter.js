@@ -5,44 +5,44 @@ const PREFS_KEY = "s3cc-manager-preferences-v1";
 
 const TEXT = {
   en: {
-    title:"Sims3Pack → Package",
-    intro:"Extract embedded packages and give them readable names from the Sims3Pack manifest or CASP.",
-    chooseFiles:"Choose Sims3Pack(s)", chooseDestination:"Choose Destination", convert:"Convert to .package",
+    title:"Sims3Pack → .package / .world",
+    intro:"Extract embedded .package and .world files with readable names from the Sims3Pack manifest or CASP.",
+    chooseFiles:"Choose .sims3pack(s)", chooseDestination:"Choose Destination", convert:"Convert",
     files:"Files", destination:"Destination", empty:"Choose one or more .Sims3Pack files to preview the conversion.",
     inspecting:"Reading Sims3Pack…", converting:"Converting…", ready:"Ready to convert",
-    set:n=>`Set · ${n} packages`, single:"Single package", nonPackage:"Not a package",
+    set:n=>`Set · ${n} packages`, single:"Single package", world:"World", worldSet:(w,n)=>`${w} world · ${n} package(s)`, packageKind:"Package", nonPackage:"Not a package",
     manifest:"Manifest name", sims3packManifest:"Sims3Pack localized name", casp:"CASP name",
     packaged:"Packaged file name", fallback:"Fallback name", invalid:"Invalid",
-    converted:n=>`${n} package(s) converted`, skipped:n=>`${n} skipped`,
-    noPackages:"No convertible .package payloads were found.", openDestination:"Open destination",
+    converted:n=>`${n} file(s) converted`, skipped:n=>`${n} skipped`,
+    noPackages:"No convertible .package or .world payloads were found.", openDestination:"Open destination",
     warning:"Warning", source:"Name source", output:"Output", internal:"Internal file",
     combined:"Combined conversion", separateHint:"Unchecked: separate conversion",
   },
   pt: {
-    title:"Sims3Pack → Package",
-    intro:"Extraia os packages internos usando nomes legíveis do manifest do Sims3Pack ou do CASP.",
-    chooseFiles:"Escolher Sims3Pack(s)", chooseDestination:"Escolher Destino", convert:"Converter para .package",
+    title:"Sims3Pack → .package / .world",
+    intro:"Extraia os arquivos .package e .world internos usando nomes legíveis do manifest do Sims3Pack ou do CASP.",
+    chooseFiles:"Escolher .sims3pack(s)", chooseDestination:"Escolher destino", convert:"Converter",
     files:"Arquivos", destination:"Destino", empty:"Escolha um ou mais arquivos .Sims3Pack para visualizar a conversão.",
     inspecting:"Lendo Sims3Pack…", converting:"Convertendo…", ready:"Pronto para converter",
-    set:n=>`Set · ${n} packages`, single:"Package único", nonPackage:"Não é package",
+    set:n=>`Set · ${n} packages`, single:"Package único", world:"Mundo", worldSet:(w,n)=>`${w} mundo · ${n} package(s)`, packageKind:"Package", nonPackage:"Não é package",
     manifest:"Nome do manifest", sims3packManifest:"Nome localizado do Sims3Pack", casp:"Nome do CASP",
     packaged:"Nome do arquivo interno", fallback:"Nome de fallback", invalid:"Inválido",
-    converted:n=>`${n} package(s) convertido(s)`, skipped:n=>`${n} ignorado(s)`,
-    noPackages:"Nenhum payload .package convertível foi encontrado.", openDestination:"Abrir destino",
+    converted:n=>`${n} arquivo(s) convertido(s)`, skipped:n=>`${n} ignorado(s)`,
+    noPackages:"Nenhum payload .package ou .world convertível foi encontrado.", openDestination:"Abrir destino",
     warning:"Aviso", source:"Origem do nome", output:"Saída", internal:"Arquivo interno",
     combined:"Conversão conjunta", separateHint:"Desmarcado: conversão separada",
   },
   es: {
-    title:"Sims3Pack → Package",
-    intro:"Extrae los packages internos usando nombres legibles del manifest del Sims3Pack o del CASP.",
-    chooseFiles:"Elegir Sims3Pack(s)", chooseDestination:"Elegir Destino", convert:"Convertir a .package",
+    title:"Sims3Pack → .package / .world",
+    intro:"Extrae los archivos .package y .world internos usando nombres legibles del manifest del Sims3Pack o del CASP.",
+    chooseFiles:"Elegir .sims3pack(s)", chooseDestination:"Elegir destino", convert:"Convertir",
     files:"Archivos", destination:"Destino", empty:"Elige uno o más archivos .Sims3Pack para previsualizar la conversión.",
     inspecting:"Leyendo Sims3Pack…", converting:"Convirtiendo…", ready:"Listo para convertir",
-    set:n=>`Set · ${n} packages`, single:"Package único", nonPackage:"No es package",
+    set:n=>`Set · ${n} packages`, single:"Package único", world:"Mundo", worldSet:(w,n)=>`${w} mundo · ${n} package(s)`, packageKind:"Package", nonPackage:"No es package",
     manifest:"Nombre del manifest", sims3packManifest:"Nombre localizado del Sims3Pack", casp:"Nombre del CASP",
     packaged:"Nombre del archivo interno", fallback:"Nombre alternativo", invalid:"Inválido",
-    converted:n=>`${n} package(s) convertido(s)`, skipped:n=>`${n} omitido(s)`,
-    noPackages:"No se encontraron payloads .package convertibles.", openDestination:"Abrir destino",
+    converted:n=>`${n} archivo(s) convertido(s)`, skipped:n=>`${n} omitido(s)`,
+    noPackages:"No se encontraron payloads .package o .world convertibles.", openDestination:"Abrir destino",
     warning:"Aviso", source:"Origen del nombre", output:"Salida", internal:"Archivo interno",
     combined:"Conversión conjunta", separateHint:"Desmarcado: conversión separada",
   }
@@ -156,7 +156,9 @@ function renderInspection() {
     titleWrap.append(title, source);
     const badge = document.createElement("span");
     badge.className = "status-badge";
-    badge.textContent = inspection.set ? tr("set")(inspection.packageCount) : tr("single");
+    badge.textContent = inspection.worldCount
+      ? (inspection.packageCount ? tr("worldSet")(inspection.worldCount, inspection.packageCount) : tr("world"))
+      : inspection.set ? tr("set")(inspection.packageCount) : tr("single");
     header.append(titleWrap, badge);
     group.appendChild(header);
 
@@ -174,7 +176,8 @@ function renderInspection() {
       output.textContent = item.convertible ? item.proposedFileName : item.packagedName;
       const details = document.createElement("span");
       const sizeMb = Number(item.size || 0) / (1024 * 1024);
-      details.textContent = `${sourceLabel(item.nameSource)} · ${sizeMb >= 1 ? sizeMb.toFixed(2) + " MB" : Math.max(1, Math.round(Number(item.size || 0) / 1024)) + " KB"}`;
+      const kind = item.outputKind === "world" ? tr("world") : tr("packageKind");
+      details.textContent = `${kind} · ${sourceLabel(item.nameSource)} · ${sizeMb >= 1 ? sizeMb.toFixed(2) + " MB" : Math.max(1, Math.round(Number(item.size || 0) / 1024)) + " KB"}`;
       main.append(output, details);
 
       const technical = document.createElement("div");

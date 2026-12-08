@@ -9,7 +9,7 @@ The Manager is designed around five views:
 - **Organize** — classify packages from their actual game resources, protect folders that must not move, and propose a folder structure. Scanning only reads files; nothing moves until a plan is reviewed and confirmed.
 - **Cleanup** — every package that needs attention (duplicates, conflicts, unreadable or encrypted Store files, packages Resource.cfg does not load), with a recommendation of what stays and what can leave, bulk selection and quarantine. Includes the Resource.cfg load order and health findings. Clicking a duplicate or conflict opens its side-by-side details.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
-- **Tools** — Organization (custom rules, read-only mode and the analysis cache) and Sims3Pack→Package conversion.
+- **Tools** — Organization (custom rules, read-only mode and the analysis cache) and Sims3Pack → .package/.world conversion.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.
@@ -149,7 +149,7 @@ Public releases are intentionally staged so each minor version adds a meaningful
 
 Planned progression:
 
-- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package, plus Structure + Undo, Health + Resource.cfg, and Organization rules (originally planned for v1.1.0–v1.4.0).
+- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → .package / .world, plus Structure + Undo, Health + Resource.cfg, and Organization rules (originally planned for v1.1.0–v1.4.0).
 - **v1.5.0** — Technical Search + Package Compare + Dependencies.
 - **v1.6.0** — Advanced Mesh Analyzer.
 - **v1.7.x–v1.9.x** — reserved for meaningful capabilities discovered through real testing and beta feedback.
@@ -194,7 +194,7 @@ Implemented in code:
 - reversible duplicate Quarantine with a durable manifest, no-overwrite transfer, rollback, restore from the Restore view and interrupted-transaction recovery;
 - advanced TGI/SHA technical search and TXT/CSV/JSON selection export;
 - on-demand GEOM/MLOD/MODL vertex and triangle/polycount analysis with LOD-aware summaries;
-- Sims3Pack conversion with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
+- Sims3Pack conversion to .package/.world with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
 - side-by-side normalized package comparison;
 - conservative package dependency evidence;
 - quarantine and restore history in the Restore view;
