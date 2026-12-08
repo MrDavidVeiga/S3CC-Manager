@@ -2260,6 +2260,7 @@ const el = {
   confStatPotential: document.querySelector("#conf-stat-potential"),
   confStatShared: document.querySelector("#conf-stat-shared"),
   scanProgress: document.querySelector("#scan-progress"),
+  scanProgressTrack: document.querySelector("#scan-progress-track"),
   scanProgressBar: document.querySelector("#scan-progress-bar"),
   scanProgressText: document.querySelector("#scan-progress-text"),
   scanProgressPercent: document.querySelector("#scan-progress-percent"),
@@ -4576,6 +4577,8 @@ function renderOperationProgress(kind) {
   const status = state.operations[kind];
   const visible = operationBusy(kind) || status?.running || status?.phase === "cancelling";
   container.classList.toggle("hidden", !visible);
+  // The scan container is the global popup backdrop, not an in-page card.
+  if (kind === "scan") container.setAttribute("aria-hidden", String(!visible));
   if (!visible) return;
 
   const total = Number(status?.total || 0);
@@ -4586,6 +4589,9 @@ function renderOperationProgress(kind) {
   const roundedPercent = Math.round(percent);
 
   bar.style.width = `${percent}%`;
+  if (kind === "scan") {
+    el.scanProgressTrack?.setAttribute("aria-valuenow", String(roundedPercent));
+  }
   percentText.textContent = `${roundedPercent}%`;
   countText.textContent = total > 0
     ? `${integerLabel(processed)} / ${integerLabel(total)}`

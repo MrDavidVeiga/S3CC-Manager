@@ -132,16 +132,6 @@
               <div id="scan-state" class="scan-state"></div>
             </div>
 
-            <div id="scan-progress" class="operation-progress hidden">
-              <div class="operation-progress-topline">
-                <span id="scan-progress-text" class="operation-progress-text"></span>
-                <strong id="scan-progress-percent" class="operation-progress-percent">0%</strong>
-              </div>
-              <div class="operation-progress-track"><span id="scan-progress-bar"></span></div>
-              <div id="scan-progress-count" class="operation-progress-count">0 / 0</div>
-              <button id="scan-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="scan" data-i18n="cancelAnalysis">Cancel</button>
-            </div>
-
             <div class="stats">
               <article><b id="stat-packages">0</b><span data-i18n="packages">Packages</span></article>
               <article><b id="stat-classified">0</b><span data-i18n="classified">Classified</span></article>
@@ -800,6 +790,22 @@
           
     </div>
 
+    <!-- Global scan popup: lives outside every page so the progress bar is
+         visible on whichever tab the scan was started from. -->
+    <div id="scan-progress" class="modal-backdrop scan-modal hidden" aria-hidden="true">
+      <div class="busy-dialog scan-dialog" role="alertdialog" aria-modal="true" aria-labelledby="scan-modal-title" aria-describedby="scan-progress-text">
+        <div id="scan-modal-title" class="busy-title" data-i18n="scanning">Scanning packages…</div>
+        <div class="operation-progress scan-progress-card">
+          <div class="operation-progress-topline">
+            <span id="scan-progress-text" class="operation-progress-text" aria-live="polite"></span>
+            <strong id="scan-progress-percent" class="operation-progress-percent">0%</strong>
+          </div>
+          <div id="scan-progress-track" class="operation-progress-track" role="progressbar" aria-labelledby="scan-modal-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="scan-progress-bar"></span></div>
+          <div id="scan-progress-count" class="operation-progress-count">0 / 0</div>
+          <button id="scan-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="scan" data-i18n="cancelAnalysis">Cancel</button>
+        </div>
+      </div>
+    </div>
     <div id="busy-modal" class="modal-backdrop busy-modal hidden" aria-hidden="true">
       <div class="busy-dialog" role="alertdialog" aria-modal="true" aria-labelledby="busy-modal-title" aria-describedby="busy-modal-message">
         <div id="busy-modal-title" class="busy-title">Working…</div>
