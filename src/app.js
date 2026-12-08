@@ -417,6 +417,8 @@ const I18N = {
     editGroup: "Edit",
     saveGroup: "Save Group",
     groupSelectedCount: "{count} selected",
+    groupPackageCount: "{count} packages",
+    groupPackageCountOne: "1 package",
     confirmImportTitle: "Import selected packages?",
     confirmImportMessage: "Selected packages will be imported according to the preview. Nothing is overwritten.",
     protectedFolders: "Protected Folders",
@@ -1066,6 +1068,8 @@ const I18N = {
     editGroup: "Editar",
     saveGroup: "Salvar Grupo",
     groupSelectedCount: "{count} selecionados",
+    groupPackageCount: "{count} pacotes",
+    groupPackageCountOne: "1 pacote",
     confirmImportTitle: "Importar packages selecionados?",
     confirmImportMessage: "Os packages selecionados serão importados conforme o preview. Nada será sobrescrito.",
     protectedFolders: "Pastas Protegidas",
@@ -1715,6 +1719,8 @@ const I18N = {
     editGroup: "Editar",
     saveGroup: "Guardar Grupo",
     groupSelectedCount: "{count} seleccionados",
+    groupPackageCount: "{count} paquetes",
+    groupPackageCountOne: "1 paquete",
     confirmImportTitle: "¿Importar packages seleccionados?",
     confirmImportMessage: "Los packages seleccionados se importarán según la vista previa. Nada será sobrescrito.",
     protectedFolders: "Carpetas Protegidas",
@@ -6104,7 +6110,18 @@ function renderMetadataTools() {
   el.toolsGroupsList.innerHTML = "";
   for (const group of state.workspaceStore?.groups || []) {
     const members = group.memberSha256 || [];
-    const row = toolListItem(group.name, `${members.length} packages · keep together`);
+    const countDetail = members.length === 1
+      ? t("groupPackageCountOne")
+      : t("groupPackageCount").replace("{count}", String(members.length));
+    const row = toolListItem(group.name, countDetail, "group-list-item");
+    const text = document.createElement("div");
+    text.className = "group-list-text";
+    text.append(...row.childNodes);
+    const name = text.querySelector("strong");
+    if (name) name.title = group.name || "";
+    const actions = document.createElement("div");
+    actions.className = "group-list-actions";
+    row.append(text, actions);
     const edit = document.createElement("button");
     edit.type = "button"; edit.className = "secondary-btn compact-btn"; edit.textContent = t("editGroup");
     edit.addEventListener("click", () => {
@@ -6116,14 +6133,14 @@ function renderMetadataTools() {
         .map((item) => item.path));
       renderMetadataTools();
     });
-    row.appendChild(edit);
+    actions.appendChild(edit);
     const remove = document.createElement("button");
     remove.type = "button"; remove.className = "secondary-btn compact-btn"; remove.textContent = t("deleteGroup");
     remove.addEventListener("click", () => {
       state.pendingHistoryItem = group;
       openConfirm("delete_group");
     });
-    row.appendChild(remove); el.toolsGroupsList.appendChild(row);
+    actions.appendChild(remove); el.toolsGroupsList.appendChild(row);
   }
 }
 

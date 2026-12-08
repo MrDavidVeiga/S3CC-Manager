@@ -2654,6 +2654,33 @@ button:disabled {
   gap: 4px;
   min-width: 0;
 }
+.tools-list-item.group-list-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  column-gap: 10px;
+}
+.group-list-text {
+  display: grid;
+  gap: 4px;
+  align-content: center;
+  min-width: 0;
+}
+.group-list-text strong,
+.group-list-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.group-list-actions {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.group-list-actions .secondary-btn {
+  align-self: stretch;
+  height: auto;
+  white-space: nowrap;
+}
 .selection-check {
   width: 24px;
   height: 24px;

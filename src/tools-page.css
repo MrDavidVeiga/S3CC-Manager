@@ -204,6 +204,17 @@ html[data-theme-choice] body.release-v1 .tools-list-item.selected {
   border-color:var(--accent-outline);
   background:var(--accent-low);
 }
+html[data-theme-choice] body.release-v1 .tools-list-item.group-list-item {
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:stretch;
+  column-gap:12px;
+}
+html[data-theme-choice] body.release-v1 .group-list-actions { gap:8px; }
+html[data-theme-choice] body.release-v1 .group-list-actions .secondary-btn {
+  align-self:stretch;
+  height:auto;
+  padding-inline:12px;
+}
 
 /* Maintenance cards share the same card rhythm. */
 html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-header strong {
@@ -222,6 +233,9 @@ html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-actio
 
 @media (max-width:900px) {
   html[data-theme-choice] body.release-v1 .tools-rule-form { grid-template-columns:1fr; }
+  html[data-theme-choice] body.release-v1 .tools-list-item.group-list-item { column-gap:8px; }
+  html[data-theme-choice] body.release-v1 .group-list-actions { gap:6px; }
+  html[data-theme-choice] body.release-v1 .group-list-actions .secondary-btn { padding-inline:8px; }
 }
 
 /* Sims3Pack converter uses the same type ramp as the other Tools cards. */
