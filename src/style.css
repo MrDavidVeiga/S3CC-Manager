@@ -4987,3 +4987,87 @@ body.release-v1 .conflicts-results {
 
 .conflict-mark-help { display:grid; gap:2px; margin-top:8px; }
 .conflict-mark-help p { margin:0; color:var(--muted); font-size:.74rem; line-height:1.4; }
+
+/* Conflict correction: keep one side, move the other out of the way */
+.conflict-pair article.conflict-kept {
+  border-color: rgba(var(--accent-rgb), .55);
+  background: rgba(var(--accent-rgb), .08);
+}
+.conflict-keep-btn.selected {
+  border-color: rgba(var(--accent-rgb), .7);
+  background: rgba(var(--accent-rgb), .18);
+  font-weight: 700;
+}
+.conflict-correction {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 11px;
+  background: rgba(255,255,255,.035);
+}
+.conflict-correction > strong { font-size: .78rem; }
+.conflict-correction p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+.conflict-correction-subtitle { font-size: .72rem; }
+.conflict-correction-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.conflict-correction-option {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 9px;
+  cursor: pointer;
+}
+.conflict-correction-option.selected {
+  border-color: rgba(var(--accent-rgb), .55);
+  background: rgba(var(--accent-rgb), .08);
+}
+.conflict-correction-option input { margin-top: 2px; flex: none; }
+.conflict-correction-option span { display: grid; gap: 2px; min-width: 0; }
+.conflict-correction-option strong { font-size: .72rem; }
+.conflict-correction-option small {
+  color: var(--muted);
+  font-size: .66rem;
+  line-height: 1.45;
+}
+.conflict-correction-folder {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.conflict-correction-folder code {
+  color: #cbd5d9;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: .64rem;
+  overflow-wrap: anywhere;
+}
+.conflict-correction .conflict-correction-warning { color: #d8a24a; }
+.conflict-correction .conflict-correction-error { color: #e0655f; }
+.conflict-correction-review { justify-self: start; }
+.dashboard-actions-help {
+  display: grid;
+  gap: 2px;
+  margin-top: 6px;
+}
+.dashboard-actions-help p {
+  margin: 0;
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.45;
+}
+@media (max-width: 720px) {
+  .conflict-correction-options { grid-template-columns: 1fr; }
+}

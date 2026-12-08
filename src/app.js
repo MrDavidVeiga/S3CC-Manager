@@ -241,6 +241,34 @@ const I18N = {
     markIntentionalHelp: "Saved for this exact package pair (by SHA): the override is treated as intended and leaves the actionable conflict counts.",
     ignoreSessionHelp: "Hides this conflict only until the app closes; it will be shown again next session.",
     conflictMarkNoFileChange: "Neither option moves or deletes files or changes load order.",
+    conflictCorrectionTitle: "Fix this conflict",
+    conflictCorrectionHelp: "Choose the package to keep using. It stays in Mods and in the load order; the other one is moved out of the way. Nothing is deleted.",
+    keepThisOne: "Keep this one",
+    keptThisOne: "Kept",
+    conflictCorrectionDestination: "Where the other package goes",
+    conflictCorrectionQuarantine: "Quarantine (recommended, reversible)",
+    conflictCorrectionQuarantineHelp: "Moved outside Packages with a manifest. Restore it any time from the Restore tab.",
+    conflictCorrectionFolder: "Another folder",
+    conflictCorrectionFolderHelp: "Choose a folder outside Packages (or outside Mods) so it stops loading. The move is logged and can be undone from Structure.",
+    conflictCorrectionChooseFolder: "Choose folder…",
+    conflictCorrectionNoFolder: "No folder chosen yet.",
+    conflictCorrectionInsidePackages: "That folder is inside Packages, so the package could still load and conflict. Choose Quarantine or a folder outside Packages.",
+    conflictCorrectionReview: "Review correction",
+    conflictCorrectionChooseKeep: "Choose which package to keep first.",
+    conflictCorrectionInactive: "Correction is unavailable: at least one side is not loaded under the current Resource.cfg, so there is no active conflict to fix.",
+    conflictCorrectionIdentical: "Correction is unavailable: the shared resources are identical, so neither side overrides the other.",
+    conflictCorrectionProtected: "The package to move is in a protected folder ({folder}). Unprotect it first.",
+    conflictCorrectionReadOnly: "Read-only mode: conflict correction cannot move files.",
+    conflictCorrectionMultiple: "The package to move also appears in {count} other conflict(s); moving it affects those too.",
+    confirmConflictCorrectionTitle: "Fix this conflict?",
+    confirmConflictCorrectionMessage: "Keep: {keep}\nMove: {move}\nDestination: {destination}\nNothing is deleted. {reversible}",
+    conflictCorrectionReversibleQuarantine: "Reversible from the Restore tab (quarantine history).",
+    conflictCorrectionReversibleFolder: "Recorded in the manual-operation log; undo it from Structure.",
+    conflictCorrectionConfirmAction: "Move the other package",
+    conflictCorrectionDone: "Conflict fixed: kept {keep}, moved {move}.",
+    conflictCorrectionFailed: "Conflict correction failed",
+    applyRecommendationsHelp: "Apply Recommendations: selects the recommended removals for you — extra duplicate copies, conflict losers fully overridden by the winner, and invalid/unreadable packages — then moves them to Quarantine after confirmation.",
+    dashboardQuarantineHelp: "Move to Quarantine: moves only the packages you selected yourself, after confirmation. Nothing is deleted.",
     clearMark: "Clear Mark",
     ignoredSession: "Ignored This Session",
     selectForQuarantine: "Select for quarantine preview",
@@ -995,6 +1023,34 @@ const I18N = {
     markIntentionalHelp: "Salvo para este par exato de packages (por SHA): o override é tratado como intencional e sai das contagens de conflitos acionáveis.",
     ignoreSessionHelp: "Oculta este conflito só até fechar o app; ele volta a aparecer na próxima sessão.",
     conflictMarkNoFileChange: "Nenhuma opção move ou exclui arquivos nem muda a ordem de carregamento.",
+    conflictCorrectionTitle: "Corrigir este conflito",
+    conflictCorrectionHelp: "Escolha o package que vai continuar usando. Ele fica em Mods e na ordem de carregamento; o outro é movido para fora do caminho. Nada é excluído.",
+    keepThisOne: "Usar este",
+    keptThisOne: "Mantido",
+    conflictCorrectionDestination: "Para onde vai o outro package",
+    conflictCorrectionQuarantine: "Quarentena (recomendado, reversível)",
+    conflictCorrectionQuarantineHelp: "Movido para fora de Packages com manifesto. Restaure quando quiser na aba Restaurar.",
+    conflictCorrectionFolder: "Outra pasta",
+    conflictCorrectionFolderHelp: "Escolha uma pasta fora de Packages (ou fora de Mods) para ele parar de carregar. A movimentação é registrada e pode ser desfeita em Estrutura.",
+    conflictCorrectionChooseFolder: "Escolher pasta…",
+    conflictCorrectionNoFolder: "Nenhuma pasta escolhida ainda.",
+    conflictCorrectionInsidePackages: "Essa pasta fica dentro de Packages, então o package ainda poderia carregar e conflitar. Escolha Quarentena ou uma pasta fora de Packages.",
+    conflictCorrectionReview: "Revisar correção",
+    conflictCorrectionChooseKeep: "Escolha primeiro qual package fica.",
+    conflictCorrectionInactive: "Correção indisponível: pelo menos um lado não carrega com o Resource.cfg atual, então não há conflito ativo para corrigir.",
+    conflictCorrectionIdentical: "Correção indisponível: os recursos compartilhados são idênticos, então nenhum lado sobrescreve o outro.",
+    conflictCorrectionProtected: "O package a mover está numa pasta protegida ({folder}). Desproteja primeiro.",
+    conflictCorrectionReadOnly: "Modo somente leitura: a correção de conflito não pode mover arquivos.",
+    conflictCorrectionMultiple: "O package a mover também aparece em {count} outro(s) conflito(s); movê-lo afeta esses também.",
+    confirmConflictCorrectionTitle: "Corrigir este conflito?",
+    confirmConflictCorrectionMessage: "Manter: {keep}\nMover: {move}\nDestino: {destination}\nNada é excluído. {reversible}",
+    conflictCorrectionReversibleQuarantine: "Reversível na aba Restaurar (histórico de quarentena).",
+    conflictCorrectionReversibleFolder: "Registrado no log de operações manuais; desfaça em Estrutura.",
+    conflictCorrectionConfirmAction: "Mover o outro package",
+    conflictCorrectionDone: "Conflito corrigido: mantido {keep}, movido {move}.",
+    conflictCorrectionFailed: "A correção do conflito falhou",
+    applyRecommendationsHelp: "Aplicar Recomendações: seleciona as remoções recomendadas para você — cópias duplicadas extras, perdedores de conflito totalmente sobrescritos pelo vencedor e packages inválidos/ilegíveis — e move para a Quarentena após confirmação.",
+    dashboardQuarantineHelp: "Mandar para a Quarentena: move só os packages que você mesmo selecionou, após confirmação. Nada é excluído.",
     clearMark: "Limpar Marcação",
     ignoredSession: "Ignorado Nesta Sessão",
     selectForQuarantine: "Selecionar para preview de quarentena",
@@ -1749,6 +1805,34 @@ const I18N = {
     markIntentionalHelp: "Guardado para este par exacto de packages (por SHA): el override se trata como intencional y sale de los conteos de conflictos accionables.",
     ignoreSessionHelp: "Oculta este conflicto solo hasta cerrar la app; volverá a aparecer en la próxima sesión.",
     conflictMarkNoFileChange: "Ninguna opción mueve o elimina archivos ni cambia el orden de carga.",
+    conflictCorrectionTitle: "Corregir este conflicto",
+    conflictCorrectionHelp: "Elige el package que seguirás usando. Se queda en Mods y en el orden de carga; el otro se mueve fuera del camino. Nada se elimina.",
+    keepThisOne: "Usar este",
+    keptThisOne: "Conservado",
+    conflictCorrectionDestination: "Adónde va el otro package",
+    conflictCorrectionQuarantine: "Cuarentena (recomendado, reversible)",
+    conflictCorrectionQuarantineHelp: "Se mueve fuera de Packages con un manifiesto. Restáuralo cuando quieras en la pestaña Restaurar.",
+    conflictCorrectionFolder: "Otra carpeta",
+    conflictCorrectionFolderHelp: "Elige una carpeta fuera de Packages (o fuera de Mods) para que deje de cargar. El movimiento queda registrado y se puede deshacer en Estructura.",
+    conflictCorrectionChooseFolder: "Elegir carpeta…",
+    conflictCorrectionNoFolder: "Aún no se eligió ninguna carpeta.",
+    conflictCorrectionInsidePackages: "Esa carpeta está dentro de Packages, así que el package aún podría cargar y entrar en conflicto. Elige Cuarentena o una carpeta fuera de Packages.",
+    conflictCorrectionReview: "Revisar corrección",
+    conflictCorrectionChooseKeep: "Elige primero qué package se queda.",
+    conflictCorrectionInactive: "Corrección no disponible: al menos un lado no carga con el Resource.cfg actual, así que no hay conflicto activo que corregir.",
+    conflictCorrectionIdentical: "Corrección no disponible: los recursos compartidos son idénticos, así que ningún lado sobrescribe al otro.",
+    conflictCorrectionProtected: "El package a mover está en una carpeta protegida ({folder}). Desprotégela primero.",
+    conflictCorrectionReadOnly: "Modo de solo lectura: la corrección de conflictos no puede mover archivos.",
+    conflictCorrectionMultiple: "El package a mover también aparece en {count} otro(s) conflicto(s); moverlo también los afecta.",
+    confirmConflictCorrectionTitle: "¿Corregir este conflicto?",
+    confirmConflictCorrectionMessage: "Conservar: {keep}\nMover: {move}\nDestino: {destination}\nNada se elimina. {reversible}",
+    conflictCorrectionReversibleQuarantine: "Reversible en la pestaña Restaurar (historial de cuarentena).",
+    conflictCorrectionReversibleFolder: "Registrado en el log de operaciones manuales; deshazlo en Estructura.",
+    conflictCorrectionConfirmAction: "Mover el otro package",
+    conflictCorrectionDone: "Conflicto corregido: conservado {keep}, movido {move}.",
+    conflictCorrectionFailed: "La corrección del conflicto falló",
+    applyRecommendationsHelp: "Aplicar Recomendaciones: selecciona las eliminaciones recomendadas por ti — copias duplicadas extra, perdedores de conflicto totalmente sobrescritos por el ganador y packages inválidos/ilegibles — y los mueve a Cuarentena tras la confirmación.",
+    dashboardQuarantineHelp: "Enviar a Cuarentena: mueve solo los packages que seleccionaste tú mismo, tras la confirmación. Nada se elimina.",
     clearMark: "Quitar Marca",
     ignoredSession: "Ignorado Esta Sesión",
     selectForQuarantine: "Seleccionar para vista previa de cuarentena",
@@ -2370,6 +2454,8 @@ const state = {
   persistentConflictMarks: {},
   persistentConflictRecords: [],
   reviewBusy: false,
+  conflictCorrection: null,
+  conflictCorrectionBusy: false,
   quarantineSelected: new Set(),
   dashboardFilter: "problems",
   dashboardSearch: "",
@@ -4658,6 +4744,274 @@ function closeConflictDetails() {
   el.conflictDetailsModal.setAttribute("aria-hidden", "true");
 }
 
+
+// --- Conflict correction: "I choose this one to use, the other goes elsewhere"
+function conflictCorrectionState(finding) {
+  if (!state.conflictCorrection || state.conflictCorrection.findingId !== finding?.id) {
+    state.conflictCorrection = {
+      findingId: finding?.id || "",
+      keepSide: "",
+      destinationMode: "quarantine",
+      destinationFolder: "",
+      error: "",
+    };
+  }
+  return state.conflictCorrection;
+}
+
+function conflictCorrectionSides(finding) {
+  const correction = conflictCorrectionState(finding);
+  if (correction.keepSide === "left") return { keep: finding.left, move: finding.right };
+  if (correction.keepSide === "right") return { keep: finding.right, move: finding.left };
+  return { keep: null, move: null };
+}
+
+function conflictCorrectionOtherCount(finding, movePath) {
+  if (!movePath) return 0;
+  const key = dashboardPathKey(movePath);
+  return (state.conflictsAnalysis?.findings || []).filter((item) =>
+    item.id !== finding.id && item.kind !== "shared_identical" &&
+    [item.left?.path, item.right?.path].some((path) => dashboardPathKey(path) === key)
+  ).length;
+}
+
+function conflictCorrectionFolderInsidePackages(folder) {
+  if (!folder || !state.folder) return false;
+  const normalize = (value) => String(value).replaceAll("/", "\\").replace(/\\+$/, "").toLowerCase();
+  const root = normalize(state.folder);
+  const chosen = normalize(folder);
+  return chosen === root || chosen.startsWith(`${root}\\packages\\`) || chosen === `${root}\\packages`;
+}
+
+// Returns a localized blocked reason, or "" when the correction can proceed.
+function conflictCorrectionBlockedReason(finding) {
+  if (isInactiveConflictFinding(finding)) return t("conflictCorrectionInactive");
+  if (finding.kind === "shared_identical" || !(finding.differentPayloadCount > 0)) {
+    return t("conflictCorrectionIdentical");
+  }
+  if (workspaceReadOnly()) return t("conflictCorrectionReadOnly");
+  const { keep, move } = conflictCorrectionSides(finding);
+  if (!keep || !move) return t("conflictCorrectionChooseKeep");
+  if (dashboardPathKey(keep.path) === dashboardPathKey(move.path)) {
+    return t("conflictCorrectionIdentical");
+  }
+  const protectedFolder = protectedFolderFor(move);
+  if (protectedFolder) {
+    return t("conflictCorrectionProtected").replace("{folder}", protectedFolder);
+  }
+  const correction = conflictCorrectionState(finding);
+  if (correction.destinationMode === "folder") {
+    if (!correction.destinationFolder) return t("conflictCorrectionNoFolder");
+    if (conflictCorrectionFolderInsidePackages(correction.destinationFolder)) {
+      return t("conflictCorrectionInsidePackages");
+    }
+  }
+  return "";
+}
+
+async function chooseConflictCorrectionFolder(finding) {
+  const selected = await open({
+    directory: true,
+    multiple: false,
+    defaultPath: state.folder || undefined,
+    title: t("conflictCorrectionFolder"),
+  });
+  if (!selected || Array.isArray(selected)) return;
+  const correction = conflictCorrectionState(finding);
+  correction.destinationFolder = String(selected);
+  correction.destinationMode = "folder";
+  correction.error = "";
+  renderConflictsPreview();
+}
+
+function reviewConflictCorrection(finding) {
+  if (conflictCorrectionBlockedReason(finding) || state.conflictCorrectionBusy) return;
+  const { keep, move } = conflictCorrectionSides(finding);
+  const correction = conflictCorrectionState(finding);
+  state.pendingConflictCorrection = {
+    findingId: finding.id,
+    keepPath: keep.path,
+    keepName: keep.name || keep.relativePath,
+    movePath: move.path,
+    moveName: move.name || move.relativePath,
+    destinationMode: correction.destinationMode,
+    destinationFolder: correction.destinationFolder,
+    otherCount: conflictCorrectionOtherCount(finding, move.path),
+  };
+  openConfirm("conflict_correction");
+}
+
+async function executeConflictCorrection() {
+  const pending = state.pendingConflictCorrection;
+  if (!pending || !state.folder || state.conflictCorrectionBusy || analysisReadsBusy()) return;
+  state.conflictCorrectionBusy = true;
+  state.quarantineBusy = true;
+  renderBusyModal();
+  renderConflictsPreview();
+  let rescanned = false;
+  try {
+    if (pending.destinationMode === "folder") {
+      await invoke("move_conflict_package", {
+        folder: state.folder,
+        keepPath: pending.keepPath,
+        movePath: pending.movePath,
+        destinationFolder: pending.destinationFolder,
+      });
+    } else {
+      const plan = await invoke("build_quarantine_plan", {
+        folder: state.folder,
+        selectedPaths: [pending.movePath],
+      });
+      if (!plan?.canExecute) {
+        throw new Error(`${t("dashboardQuarantineBlocked")} (${plan?.stats?.blocked ?? 0}).`);
+      }
+      await invoke("execute_quarantine", {
+        folder: state.folder,
+        selectedPaths: [pending.movePath],
+        plannedQuarantineRoot: plan.quarantineRoot,
+      });
+    }
+    state.notice = t("conflictCorrectionDone")
+      .replace("{keep}", pending.keepName)
+      .replace("{move}", pending.moveName);
+    state.dashboardNotice = state.notice;
+    state.conflictsNotice = state.notice;
+    state.pendingConflictCorrection = null;
+    state.conflictCorrection = null;
+    closeConflictDetails();
+    await Promise.all([refreshRestoreHistories(), refreshCacheInfo(), refreshManualOperations()]);
+    state.conflictCorrectionBusy = false;
+    state.quarantineBusy = false;
+    state.pendingAction = "";
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+    await scanFolder(false, true);
+    rescanned = true;
+  } catch (error) {
+    const message = `${t("conflictCorrectionFailed")}: ${String(error)}`;
+    if (state.conflictCorrection) state.conflictCorrection.error = message;
+    state.conflictsNotice = message;
+    state.pendingAction = "";
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+  } finally {
+    state.conflictCorrectionBusy = false;
+    state.quarantineBusy = false;
+    renderBusyModal();
+    render();
+  }
+  return rescanned;
+}
+
+function buildConflictCorrection(finding) {
+  const correction = conflictCorrectionState(finding);
+  const { keep, move } = conflictCorrectionSides(finding);
+  const section = document.createElement("section");
+  section.className = "conflict-correction";
+  section.setAttribute("aria-label", t("conflictCorrectionTitle"));
+  const title = document.createElement("strong");
+  title.textContent = t("conflictCorrectionTitle");
+  const help = document.createElement("p");
+  help.textContent = t("conflictCorrectionHelp");
+  section.append(title, help);
+
+  const destinationTitle = document.createElement("strong");
+  destinationTitle.className = "conflict-correction-subtitle";
+  destinationTitle.textContent = t("conflictCorrectionDestination");
+  section.appendChild(destinationTitle);
+
+  const options = document.createElement("div");
+  options.className = "conflict-correction-options";
+  options.setAttribute("role", "radiogroup");
+  options.setAttribute("aria-label", t("conflictCorrectionDestination"));
+  for (const [mode, labelKey, helpKey] of [
+    ["quarantine", "conflictCorrectionQuarantine", "conflictCorrectionQuarantineHelp"],
+    ["folder", "conflictCorrectionFolder", "conflictCorrectionFolderHelp"],
+  ]) {
+    const label = document.createElement("label");
+    label.className = "conflict-correction-option" +
+      (correction.destinationMode === mode ? " selected" : "");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "conflict-correction-destination";
+    radio.value = mode;
+    radio.checked = correction.destinationMode === mode;
+    radio.disabled = state.conflictCorrectionBusy;
+    radio.addEventListener("change", () => {
+      correction.destinationMode = mode;
+      correction.error = "";
+      renderConflictsPreview();
+    });
+    const text = document.createElement("span");
+    const strong = document.createElement("strong");
+    strong.textContent = t(labelKey);
+    const small = document.createElement("small");
+    small.textContent = t(helpKey);
+    text.append(strong, small);
+    label.append(radio, text);
+    options.appendChild(label);
+  }
+  section.appendChild(options);
+
+  if (correction.destinationMode === "folder") {
+    const folderRow = document.createElement("div");
+    folderRow.className = "conflict-correction-folder";
+    const choose = document.createElement("button");
+    choose.type = "button";
+    choose.className = "secondary-btn";
+    choose.textContent = t("conflictCorrectionChooseFolder");
+    choose.disabled = state.conflictCorrectionBusy;
+    choose.addEventListener("click", () => void chooseConflictCorrectionFolder(finding));
+    const chosen = document.createElement("code");
+    chosen.textContent = correction.destinationFolder || t("conflictCorrectionNoFolder");
+    chosen.title = correction.destinationFolder || "";
+    folderRow.append(choose, chosen);
+    section.appendChild(folderRow);
+    if (correction.destinationFolder &&
+        conflictCorrectionFolderInsidePackages(correction.destinationFolder)) {
+      const warning = document.createElement("p");
+      warning.className = "conflict-correction-warning";
+      warning.textContent = t("conflictCorrectionInsidePackages");
+      section.appendChild(warning);
+    }
+  }
+
+  const otherCount = move ? conflictCorrectionOtherCount(finding, move.path) : 0;
+  if (otherCount > 0) {
+    const warning = document.createElement("p");
+    warning.className = "conflict-correction-warning";
+    warning.textContent = t("conflictCorrectionMultiple").replace("{count}", String(otherCount));
+    section.appendChild(warning);
+  }
+
+  const blocked = conflictCorrectionBlockedReason(finding);
+  if (blocked && correction.keepSide) {
+    const note = document.createElement("p");
+    note.className = "conflict-correction-warning";
+    note.textContent = blocked;
+    section.appendChild(note);
+  }
+  if (correction.error) {
+    const error = document.createElement("p");
+    error.className = "conflict-correction-error";
+    error.setAttribute("role", "alert");
+    error.textContent = correction.error;
+    section.appendChild(error);
+  }
+
+  const review = document.createElement("button");
+  review.type = "button";
+  review.className = "primary-btn conflict-correction-review";
+  review.textContent = keep && move
+    ? `${t("conflictCorrectionReview")}: ${keep.name || keep.relativePath}`
+    : t("conflictCorrectionReview");
+  review.disabled = !!blocked || state.conflictCorrectionBusy || analysisReadsBusy();
+  review.title = blocked || "";
+  review.addEventListener("click", () => reviewConflictCorrection(finding));
+  section.appendChild(review);
+  return section;
+}
+
 function renderConflictsPreview() {
   if (!el.conflictsPreview || el.conflictDetailsModal?.classList.contains("hidden")) return;
   const finding = (state.conflictsAnalysis?.findings || []).find(
@@ -4749,7 +5103,8 @@ function renderConflictsPreview() {
 
   const pair = document.createElement("div");
   pair.className = "conflict-pair";
-  for (const [label, member] of [["A", finding.left], ["B", finding.right]]) {
+  const correction = conflictCorrectionState(finding);
+  for (const [label, sideKey, member] of [["A", "left", finding.left], ["B", "right", finding.right]]) {
     const card = document.createElement("article");
     const mark = document.createElement("b");
     mark.textContent = label;
@@ -4790,7 +5145,20 @@ function renderConflictsPreview() {
     open.className = "secondary-btn conflict-member-open";
     open.textContent = t("openLocation");
     open.addEventListener("click", () => revealSafe(member?.path));
-    card.append(mark, visual, name, path, priority, rule, open);
+    const keepBtn = document.createElement("button");
+    keepBtn.type = "button";
+    const isKept = correction.keepSide === sideKey;
+    keepBtn.className = "secondary-btn conflict-keep-btn" + (isKept ? " selected" : "");
+    keepBtn.textContent = isKept ? `✓ ${t("keptThisOne")}` : t("keepThisOne");
+    keepBtn.setAttribute("aria-pressed", String(isKept));
+    keepBtn.disabled = state.conflictCorrectionBusy;
+    keepBtn.addEventListener("click", () => {
+      correction.keepSide = sideKey;
+      correction.error = "";
+      renderConflictsPreview();
+    });
+    card.classList.toggle("conflict-kept", isKept);
+    card.append(mark, visual, name, path, priority, rule, open, keepBtn);
     pair.appendChild(card);
   }
 
@@ -4810,7 +5178,7 @@ function renderConflictsPreview() {
     metrics.appendChild(row);
   }
 
-  el.conflictsPreview.append(header, reason, pair, metrics);
+  el.conflictsPreview.append(header, reason, pair, buildConflictCorrection(finding), metrics);
 
   const loadOrder = document.createElement("div");
   loadOrder.className = "conflict-load-order";
@@ -9561,6 +9929,24 @@ function openConfirm(action) {
     el.confirmMessage.textContent =
       `${state.pendingRuleItem?.name || state.pendingRuleItem?.id || ""}\n${t("confirmDeleteRuleMessage")}`;
     el.confirmActionBtn.textContent = t("deleteRule");
+  } else if (action === "conflict_correction") {
+    const pending = state.pendingConflictCorrection || {};
+    const destination = pending.destinationMode === "folder"
+      ? pending.destinationFolder
+      : t("conflictCorrectionQuarantine");
+    let message = t("confirmConflictCorrectionMessage")
+      .replace("{keep}", pending.keepName || "")
+      .replace("{move}", pending.moveName || "")
+      .replace("{destination}", destination || "")
+      .replace("{reversible}", pending.destinationMode === "folder"
+        ? t("conflictCorrectionReversibleFolder")
+        : t("conflictCorrectionReversibleQuarantine"));
+    if (pending.otherCount > 0) {
+      message += `\n${t("conflictCorrectionMultiple").replace("{count}", String(pending.otherCount))}`;
+    }
+    el.confirmTitle.textContent = t("confirmConflictCorrectionTitle");
+    el.confirmMessage.textContent = message;
+    el.confirmActionBtn.textContent = t("conflictCorrectionConfirmAction");
   } else if (action === "quarantine") {
     el.confirmTitle.textContent = t("confirmQuarantineTitle");
     el.confirmMessage.textContent = t("confirmQuarantineMessage");
@@ -9581,6 +9967,7 @@ function closeConfirm() {
   state.pendingQuarantineItem = null;
   state.pendingHistoryItem = null;
   state.pendingRuleItem = null;
+  state.pendingConflictCorrection = null;
   el.confirmModal.classList.add("hidden");
   el.confirmModal.setAttribute("aria-hidden", "true");
 }
@@ -10597,6 +10984,7 @@ el.confirmActionBtn.addEventListener("click", async () => {
   if (state.pendingAction === "organize") await executeOrganization();
   else if (state.pendingAction === "restore") await executeRestore();
   else if (state.pendingAction === "quarantine") await executeQuarantine();
+  else if (state.pendingAction === "conflict_correction") await executeConflictCorrection();
   else if (state.pendingAction === "reorganize") await reorganizeAfterCleanup();
   else if (state.pendingAction === "restore_quarantine") {
     const item = state.pendingQuarantineItem;
@@ -11051,6 +11439,8 @@ function renderDashboardSelection(visible = visibleDashboardEntries()) {
   el.dashboardClearBtn.disabled = !count;
   const removals = dashboardRecommendedRemovals();
   el.dashboardApplyBtn.textContent = `${t("applyRecommendations")} (${removals.length})`;
+  el.dashboardApplyBtn.title = t("applyRecommendationsHelp");
+  el.dashboardQuarantineBtn.title = t("dashboardQuarantineHelp");
   el.dashboardApplyBtn.disabled = !removals.length || analysisReadsBusy();
   el.dashboardExportBtn.disabled = !state.folder || analysisReadsBusy() || state.auditBusy;
   el.dashboardQuarantineBtn.disabled =

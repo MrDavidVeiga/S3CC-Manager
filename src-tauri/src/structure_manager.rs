@@ -40,6 +40,12 @@ pub struct ManualOperationRecord {
     pub operation: String,
     pub source_relative_path: Option<String>,
     pub destination_relative_path: Option<String>,
+    /// Identity of a moved file (conflict correction), so undo can verify
+    /// it is bringing back the exact bytes that left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -348,6 +354,8 @@ pub fn create_structure_folder(
             operation: "create_folder".to_string(),
             source_relative_path: None,
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
         },
     );
 
@@ -401,6 +409,8 @@ pub fn move_structure_path(
             operation: "move".to_string(),
             source_relative_path: Some(relative_text(&source_relative)),
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
         },
     );
 
@@ -448,6 +458,8 @@ pub fn rename_structure_folder(
             operation: "rename_folder".to_string(),
             source_relative_path: Some(relative_text(&source_relative)),
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
         },
     );
 
@@ -558,6 +570,45 @@ pub fn undo_last_manual_operation(folder: String) -> Result<StructureActionResul
                 .map_err(|error| format!("Could not undo manual operation: {error}"))?;
             (Some(destination_relative), source_relative)
         }
+        "conflict_correction_move" => {
+            let source_relative = original
+                .source_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the original path.".to_string())?;
+            let destination_record = original
+                .destination_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the destination path.".to_string())?;
+            // Stored relative inside the root, absolute outside it.
+            // Recorded paths use backslashes; normalize so undo also
+            // resolves them on non-Windows builds.
+            let recorded = Path::new(&destination_record);
+            let current = if recorded.is_absolute() {
+                recorded.to_path_buf()
+            } else {
+                root.join(destination_record.replace('\\', "/"))
+            };
+            let previous = root.join(source_relative.replace('\\', "/"));
+            if !current.is_file() {
+                return Err("The moved package no longer exists at its recorded destination.".to_string());
+            }
+            if previous.exists() {
+                return Err("The original path is occupied, so undo would overwrite content.".to_string());
+            }
+            if let Some(parent) = previous.parent() {
+                if !parent.exists() {
+                    return Err("The original parent folder no longer exists.".to_string());
+                }
+            }
+            let (hash, size) = match (&original.sha256, original.size) {
+                (Some(hash), Some(size)) => (hash.clone(), size),
+                _ => crate::manifest::sha256_file(&current)
+                    .map_err(|error| format!("Could not verify moved package: {error}"))?,
+            };
+            crate::conflict_correction::transfer_no_replace(&current, &previous, &hash, size)
+                .map_err(|error| format!("Could not undo conflict correction move: {error}"))?;
+            (Some(destination_record), source_relative)
+        }
         _ => return Err(format!("Operation '{}' is not reversible.", original.operation)),
     };
 
@@ -570,6 +621,8 @@ pub fn undo_last_manual_operation(folder: String) -> Result<StructureActionResul
         } else {
             Some(destination_relative.clone())
         },
+        sha256: None,
+        size: None,
     };
     let _ = append_log(&root, &record);
 

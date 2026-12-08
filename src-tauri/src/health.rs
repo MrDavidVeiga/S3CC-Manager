@@ -161,6 +161,8 @@ fn remove_empty_folder_at(root:&Path,relative_path:&str,profile:&OrganizationPro
             operation: "remove_empty_folder".to_string(),
             source_relative_path: Some(relative_path.to_string()),
             destination_relative_path: None,
+            sha256: None,
+            size: None,
         },
     );
     Ok(EmptyRemoval::Removed)
@@ -411,6 +413,7 @@ pub fn add_resource_cfg_folder(folder:String,top_folder:String)->Result<Resource
         operation:"add_resource_cfg_folder".to_string(),
         source_relative_path:Some(if top_folder.is_empty(){".".to_string()}else{top_folder}),
         destination_relative_path:Some("Resource.cfg".to_string()),
+        sha256:None,size:None,
     });
     Ok(ResourceCfgFixResult{cfg_path:cfg_path.to_string_lossy().to_string(),backup_path,lines})
 }
@@ -482,6 +485,7 @@ pub fn move_uncovered_folder(folder:String,top_folder:String)->Result<MoveUncove
         operation:if merged{"move_uncovered_folder".to_string()}else{"move".to_string()},
         source_relative_path:Some(top_folder.clone()),
         destination_relative_path:Some(destination_relative.clone()),
+        sha256:None,size:None,
     });
     Ok(MoveUncoveredResult{source_relative_path:top_folder,destination_relative_path:destination_relative,package_count})
 }
