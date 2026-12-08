@@ -1373,6 +1373,32 @@ button:disabled {
   min-width: 112px;
 }
 
+.member-thumb-button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.member-thumb-button:hover:not(:disabled) .duplicate-member-thumb,
+.member-thumb-button:focus-visible .duplicate-member-thumb,
+.member-thumb-button:hover:not(:disabled) .conflict-member-thumb,
+.member-thumb-button:focus-visible .conflict-member-thumb {
+  border-color: var(--accent-outline);
+  background: var(--accent-low);
+}
+
+.member-thumb-button:focus-visible {
+  outline: 2px solid var(--accent-outline);
+  outline-offset: 2px;
+}
+
+.member-thumb-button:disabled {
+  cursor: default;
+}
+
 .duplicate-member-thumb {
   width: 112px;
   height: 112px;
@@ -1433,6 +1459,10 @@ button:disabled {
   display: flex;
   gap: 7px;
   margin-top: 3px;
+}
+
+.duplicate-member-actions:empty {
+  display: none;
 }
 
 .duplicate-member-actions .secondary-btn {
@@ -4513,6 +4543,8 @@ button:disabled {
   width: 100%;
   height: 106px;
   object-fit: contain;
+  border: 1px solid transparent;
+  box-sizing: border-box;
 }
 .conflict-member-fallback {
   display: flex;
@@ -4524,10 +4556,6 @@ button:disabled {
   font-size: .72rem;
   text-align: center;
   line-height: 1.4;
-}
-.conflict-member-open {
-  width: 100%;
-  margin-top: 4px;
 }
 .conflict-evidence-heading {
   display: block;

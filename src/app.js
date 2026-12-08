@@ -4147,18 +4147,23 @@ async function loadDuplicateMemberPreview(member) {
 }
 
 function appendDuplicateMemberDetails(card, member, label = "") {
-  const visual = document.createElement("div");
-  visual.className = "duplicate-member-visual";
+  const visual = document.createElement("button");
+  visual.type = "button";
+  visual.className = "duplicate-member-visual member-thumb-button";
+  visual.title = t("previewOpenLocation");
+  visual.setAttribute("aria-label", `${t("openLocation")}: ${member?.name || member?.relativePath || ""}`);
+  visual.disabled = !member?.path;
+  visual.addEventListener("click", () => revealSafe(member?.path));
 
   const preview = state.packagePreviews[member?.path];
   if (preview?.thumbnailBase64) {
     const image = document.createElement("img");
     image.className = "duplicate-member-thumb";
-    image.alt = member?.name || "";
+    image.alt = "";
     image.src = `data:${preview.mimeType || "image/png"};base64,${preview.thumbnailBase64}`;
     visual.appendChild(image);
   } else {
-    const fallback = document.createElement("div");
+    const fallback = document.createElement("span");
     fallback.className = "duplicate-member-thumb duplicate-member-thumb-fallback";
     fallback.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
     visual.appendChild(fallback);
@@ -4208,12 +4213,6 @@ function appendDuplicateMemberDetails(card, member, label = "") {
 
   const actions = document.createElement("div");
   actions.className = "duplicate-member-actions";
-  const openButton = document.createElement("button");
-  openButton.type = "button";
-  openButton.className = "secondary-btn";
-  openButton.textContent = t("openLocation");
-  openButton.addEventListener("click", () => revealSafe(member?.path));
-  actions.appendChild(openButton);
 
   body.append(details, actions);
   card.append(visual, body);
@@ -5108,17 +5107,22 @@ function renderConflictsPreview() {
     const card = document.createElement("article");
     const mark = document.createElement("b");
     mark.textContent = label;
-    const visual = document.createElement("div");
-    visual.className = "conflict-member-visual";
+    const visual = document.createElement("button");
+    visual.type = "button";
+    visual.className = "conflict-member-visual member-thumb-button";
+    visual.title = t("previewOpenLocation");
+    visual.setAttribute("aria-label", `${t("openLocation")}: ${member?.name || member?.relativePath || ""}`);
+    visual.disabled = !member?.path;
+    visual.addEventListener("click", () => revealSafe(member?.path));
     const preview = state.packagePreviews[member?.path];
     if (preview?.thumbnailBase64) {
       const image = document.createElement("img");
       image.className = "conflict-member-thumb";
-      image.alt = member?.name || "";
+      image.alt = "";
       image.src = `data:${preview.mimeType || "image/png"};base64,${preview.thumbnailBase64}`;
       visual.appendChild(image);
     } else {
-      const fallback = document.createElement("div");
+      const fallback = document.createElement("span");
       fallback.className = "conflict-member-thumb conflict-member-fallback";
       fallback.textContent = t("conflictPreviewUnavailable");
       visual.appendChild(fallback);
@@ -5140,11 +5144,6 @@ function renderConflictsPreview() {
     rule.textContent =
       `${t("matchingRule")}: ${member?.loadRule || "—"}`;
 
-    const open = document.createElement("button");
-    open.type = "button";
-    open.className = "secondary-btn conflict-member-open";
-    open.textContent = t("openLocation");
-    open.addEventListener("click", () => revealSafe(member?.path));
     const keepBtn = document.createElement("button");
     keepBtn.type = "button";
     const isKept = correction.keepSide === sideKey;
@@ -5158,7 +5157,7 @@ function renderConflictsPreview() {
       renderConflictsPreview();
     });
     card.classList.toggle("conflict-kept", isKept);
-    card.append(mark, visual, name, path, priority, rule, open, keepBtn);
+    card.append(mark, visual, name, path, priority, rule, keepBtn);
     pair.appendChild(card);
   }
 
