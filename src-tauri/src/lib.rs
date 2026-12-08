@@ -31,6 +31,8 @@ pub mod health;
 pub mod dependencies;
 pub mod technical_search;
 pub mod package_compare;
+pub mod package_compressor;
+pub mod refpack_compress;
 pub mod inbox;
 pub mod selection_export;
 pub mod history;
@@ -116,6 +118,8 @@ pub fn run() {
             dependencies::analyze_dependencies,
             technical_search::technical_search,
             package_compare::compare_packages,
+            package_compressor::analyze_package_compression,
+            package_compressor::compress_packages,
             inbox::scan_inbox,
             inbox::build_inbox_import_plan,
             inbox::execute_inbox_import,

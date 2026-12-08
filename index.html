@@ -160,8 +160,6 @@
                 </div>
                 <div class="categorization-bar-actions">
                   <button id="categorization-queue-btn" class="secondary-btn" type="button"></button>
-                  <button id="categorize-selected-btn" class="primary-btn" type="button" disabled></button>
-                  <button id="clear-manual-categorization-btn" class="secondary-btn hidden" type="button"></button>
                 </div>
               </section>
 
@@ -205,6 +203,8 @@
                     <button id="plan-btn" class="primary primary-btn" type="button" disabled>
                       <span data-i18n="previewPlan">Preview Plan</span>
                     </button>
+                    <button id="categorize-selected-btn" class="primary-btn hidden" type="button" disabled></button>
+                    <button id="clear-manual-categorization-btn" class="secondary-btn hidden" type="button"></button>
                     <button id="clear-list-btn" class="danger-btn hidden" type="button">
                       <span data-i18n="clearList">Clear List</span>
                     </button>
@@ -450,6 +450,7 @@
             <div class="tools-subtabs" role="tablist">
               <button class="tools-subtab active" data-tools-tab="profiles" data-i18n="organizationTools" type="button" role="tab" aria-selected="true">Organization</button>
               <button class="tools-subtab" data-tools-tab="technical" data-i18n="converter" type="button" role="tab" aria-selected="false">Converter</button>
+              <button class="tools-subtab" data-tools-tab="compress" data-i18n="compressTools" type="button" role="tab" aria-selected="false">Compress</button>
             </div>
             <p id="tools-panel-help" class="tools-panel-help" aria-live="polite"></p>
 
@@ -486,11 +487,11 @@
                         </div>
                       </div>
                       <div class="rule-destination-row">
-                        <input id="rule-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-destination-label" aria-describedby="rule-destination-preview" list="rule-destination-options" />
-                        <datalist id="rule-destination-options"></datalist>
+                        <input id="rule-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-destination-label" aria-describedby="rule-destination-preview" aria-haspopup="tree" aria-expanded="false" aria-controls="rule-destination-tree" />
                         <button id="tools-add-rule" class="secondary-btn" type="button" data-i18n="addRule">Add Rule</button>
                         <button id="tools-cancel-rule-edit" class="secondary-btn hidden" type="button" data-i18n="cancelEdit">Cancel</button>
                       </div>
+                      <div id="rule-destination-tree" class="destination-tree scrollable-list hidden" role="tree" aria-labelledby="rule-destination-label"></div>
                       <p id="rule-destination-preview" class="rule-destination-preview" aria-live="polite"></p>
                     </div>
                     <div id="rule-preview" class="tools-rule-preview"></div>
@@ -571,6 +572,32 @@
               </section>
             </div>
 
+
+            <div id="tools-compress" class="tools-panel hidden">
+              <section class="tools-card package-compressor-card">
+                <div class="sims3pack-converter-heading">
+                  <div>
+                    <h3 id="package-compressor-title">Compress</h3>
+                    <p id="package-compressor-intro"></p>
+                  </div>
+                  <div id="package-compressor-state" class="scan-state" aria-live="polite"></div>
+                </div>
+                <div class="sims3pack-converter-actions">
+                  <button id="package-compressor-choose-files" class="secondary-btn" type="button"><i class="fa-solid fa-file-import" aria-hidden="true"></i><span></span></button>
+                  <button id="package-compressor-choose-folder" class="secondary-btn" type="button"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span></span></button>
+                  <button id="package-compressor-choose-destination" class="secondary-btn" type="button"><i class="fa-solid fa-folder-open" aria-hidden="true"></i><span></span></button>
+                  <button id="package-compressor-run" class="primary-btn hidden" type="button"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i><span></span></button>
+                  <button id="package-compressor-cancel" class="secondary-btn hidden" type="button"><span></span></button>
+                  <button id="package-compressor-open-output" class="secondary-btn hidden" type="button"><span></span></button>
+                  <label class="tool-check"><input id="package-compressor-inplace" type="checkbox" /><span id="package-compressor-inplace-label"></span></label>
+                </div>
+                <div class="sims3pack-converter-paths">
+                  <div><span id="package-compressor-files-label"></span><code id="package-compressor-files-path">—</code></div>
+                  <div><span id="package-compressor-destination-label"></span><code id="package-compressor-destination-path">—</code></div>
+                </div>
+                <div id="package-compressor-results" class="package-compressor-results scrollable-list" aria-live="polite"></div>
+              </section>
+            </div>
           </section>
 
           <section id="page-catalog" class="tool-page hidden catalog-page">
@@ -928,9 +955,9 @@
             <div id="categorization-suggestions" class="categorization-suggestions"></div>
           </div>
           <label class="categorization-destination-label" for="categorization-destination" data-i18n="manualDestination">Approved destination</label>
-          <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="categorization-destination-list" />
+          <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-haspopup="tree" aria-expanded="true" aria-controls="categorization-destination-list" />
           <strong class="categorization-choices-title" data-i18n="destinationChoices">Existing destinations</strong>
-          <div id="categorization-destination-list" class="categorization-destination-list scrollable-list" role="listbox" aria-label="Existing destinations"></div>
+          <div id="categorization-destination-list" class="categorization-destination-list destination-tree scrollable-list" role="tree" aria-label="Existing destinations"></div>
           <p class="categorization-create-hint" data-i18n="createNewFolderHint"></p>
           <p id="categorization-final-destination" class="categorization-final-destination" aria-live="polite"></p>
           <div id="categorization-confirm-summary" class="categorization-confirm-summary hidden" aria-live="polite"></div>
@@ -1037,8 +1064,8 @@
               <button id="rule-from-package-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
             </div>
           </div>
-          <input id="rule-from-package-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-from-package-destination-label" aria-describedby="rule-from-package-destination-preview" list="rule-from-package-destination-options" />
-          <datalist id="rule-from-package-destination-options"></datalist>
+          <input id="rule-from-package-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-from-package-destination-label" aria-describedby="rule-from-package-destination-preview" aria-haspopup="tree" aria-expanded="false" aria-controls="rule-from-package-destination-tree" />
+          <div id="rule-from-package-destination-tree" class="destination-tree scrollable-list hidden" role="tree" aria-labelledby="rule-from-package-destination-label"></div>
           <p id="rule-from-package-destination-preview" class="rule-destination-preview" aria-live="polite"></p>
         </div>
         <p class="tools-field-caption" data-i18n="ruleWhenMatches">Apply to packages that have:</p>
@@ -1081,13 +1108,9 @@
             <button id="tools-protected-collapse-all" class="secondary-btn compact-btn" type="button" data-i18n="collapseAll">Collapse all</button>
           </div>
           <div id="tools-protected-list" class="tools-list protected-checklist protected-tree" role="tree" data-i18n-empty="protectedChecklistEmpty"></div>
-          <details class="tools-advanced tools-protected-manual">
-            <summary data-i18n="addByName">Add by name</summary>
-            <p class="tools-card-note" data-i18n="protectedManualHint">Type a folder name to protect it anywhere inside Mods, even if it is not in the list.</p>
-            <label><span data-i18n="protectedFolderName">Folder name</span>
-              <span class="tool-inline tool-inline-3"><input id="tools-protected-input" class="text-input" type="text" data-i18n-placeholder="protectedFolderExample" /><button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseEllipsis">Choose…</button><button id="tools-add-protected" class="secondary-btn" type="button" data-i18n="add">Add</button></span>
-            </label>
-          </details>
+          <div class="protected-choose-row">
+            <button id="tools-choose-protected" class="secondary-btn" type="button" data-i18n="chooseProtectedFolder">Choose a folder to protect</button>
+          </div>
         </div>
         <footer class="planner-footer protected-folders-footer">
           <span id="protected-folders-modal-summary" aria-live="polite"></span>
@@ -1122,6 +1145,7 @@
     <script type="module" src="./src/storage-migration.js"></script>
     <script type="module" src="./src/cc-catalog.js"></script>
     <script type="module" src="./src/sims3pack-converter.js"></script>
+    <script type="module" src="./src/package-compressor.js"></script>
     <script type="module" src="./src/theme.js"></script>
     <script type="module" src="./src/app.js"></script>
   </body>

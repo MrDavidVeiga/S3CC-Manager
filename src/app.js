@@ -6,6 +6,12 @@ import {
   buildProtectedFolderTree,
   protectedFolderTreeStates,
 } from "./protected-tree.js";
+import {
+  buildDestinationTree,
+  normalizeDestinationPath,
+  visibleDestinationNodes,
+} from "./destination-tree.js";
+import { virtualRangeFor, VIRTUAL_OVERSCAN } from "./virtual-list.js";
 
 const I18N = {
   en: {
@@ -232,6 +238,9 @@ const I18N = {
     intentionalOverride: "Intentional Override",
     markIntentional: "Mark Intentional",
     ignoreSession: "Ignore This Session",
+    markIntentionalHelp: "Saved for this exact package pair (by SHA): the override is treated as intended and leaves the actionable conflict counts.",
+    ignoreSessionHelp: "Hides this conflict only until the app closes; it will be shown again next session.",
+    conflictMarkNoFileChange: "Neither option moves or deletes files or changes load order.",
     clearMark: "Clear Mark",
     ignoredSession: "Ignored This Session",
     selectForQuarantine: "Select for quarantine preview",
@@ -360,8 +369,6 @@ const I18N = {
     ruleSendMatchingTo: "Send packages like this to",
     ruleWhenMatches: "Apply to packages that have:",
     protectedChecklistEmpty: "Scan your Mods folder to see folders you can protect.",
-    protectedManualHint: "Type a folder name to protect it anywhere inside Mods, even if it is not in the list.",
-    addByName: "Add by name",
     recommended: "recommended",
     reviewDetailsTitle: "Needs review",
     reviewDetailsIntro: "The Manager could not decide a category for this package. Send it to Manager Review and decide there, or categorize it yourself in Organize.",
@@ -471,9 +478,9 @@ const I18N = {
     allTestStatuses: "All test statuses",
     toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories. The analysis cache is also here.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
+    compressTools: "Compress",
+    toolsHelp_compress: "Compress stored package resources with the same RefPack compression as s3pe and the Splitter, without overwriting originals by default.",
     destinationPrefixExample: "e.g. CC\\2026",
-    protectedFolderName: "Folder name",
-    protectedFolderExample: "e.g. NRaas",
     customRulesHint: "Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination \u2014 for example, hair whose name contains a creator's name, sent to Hair\\Favorites. A package must match every filled field; empty fields are ignored. Rules also work for packages the scan could not classify. Rule name is only an optional label to identify the rule.",
     ruleDetected: "Detected resource",
     ruleDestinationExample: "e.g. Hair\\Favorites",
@@ -604,6 +611,7 @@ const I18N = {
     proposed: "Proposed",
     noFoldersNeeded: "No new folders are needed.",
     selectedEligible: "eligible selected",
+    selectedManual: "manual selected",
     notEligible: "Not eligible for automatic organization",
     notEligibleInvalid: "Not eligible: invalid or unreadable package.",
     notEligibleOutside: "Not eligible: outside Mods\\Packages.",
@@ -984,6 +992,9 @@ const I18N = {
     intentionalOverride: "Override Intencional",
     markIntentional: "Marcar como Intencional",
     ignoreSession: "Ignorar Nesta Sessão",
+    markIntentionalHelp: "Salvo para este par exato de packages (por SHA): o override é tratado como intencional e sai das contagens de conflitos acionáveis.",
+    ignoreSessionHelp: "Oculta este conflito só até fechar o app; ele volta a aparecer na próxima sessão.",
+    conflictMarkNoFileChange: "Nenhuma opção move ou exclui arquivos nem muda a ordem de carregamento.",
     clearMark: "Limpar Marcação",
     ignoredSession: "Ignorado Nesta Sessão",
     selectForQuarantine: "Selecionar para preview de quarentena",
@@ -1112,8 +1123,6 @@ const I18N = {
     ruleSendMatchingTo: "Enviar pacotes como este para",
     ruleWhenMatches: "Aplicar a pacotes que tenham:",
     protectedChecklistEmpty: "Analise sua pasta Mods para ver as pastas que você pode proteger.",
-    protectedManualHint: "Digite o nome de uma pasta para protegê-la em qualquer lugar dentro de Mods, mesmo que não esteja na lista.",
-    addByName: "Adicionar por nome",
     recommended: "recomendado",
     reviewDetailsTitle: "Precisa de revisão",
     reviewDetailsIntro: "O Manager não conseguiu decidir uma categoria para este pacote. Mande para a Manager Review e decida lá, ou classifique você mesmo na aba Organizar.",
@@ -1223,9 +1232,9 @@ const I18N = {
     allTestStatuses: "Todos os status de teste",
     toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas. O cache de análise também fica aqui.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
+    compressTools: "Comprimir",
+    toolsHelp_compress: "Comprima resources armazenados com a mesma compressão RefPack do s3pe e do Splitter, sem sobrescrever originais por padrão.",
     destinationPrefixExample: "ex.: CC\\2026",
-    protectedFolderName: "Nome da pasta",
-    protectedFolderExample: "ex.: NRaas",
     customRulesHint: "Opcional. Use uma regra só quando quiser que certos pacotes vão para um destino diferente do automático \u2014 por exemplo, cabelos cujo nome contém o nome de um criador, enviados para Cabelos\\Favoritos. O pacote precisa combinar com todos os campos preenchidos; campos vazios são ignorados. As regras também valem para pacotes que a análise não conseguiu classificar. O nome da regra é só um rótulo opcional para identificar a regra.",
     ruleDetected: "Recurso detectado",
     ruleDestinationExample: "ex.: Cabelos\\Favoritos",
@@ -1356,6 +1365,7 @@ const I18N = {
     proposed: "Proposto",
     noFoldersNeeded: "Nenhuma nova pasta precisa ser criada.",
     selectedEligible: "aptos selecionados",
+    selectedManual: "manuais selecionados",
     notEligible: "Não elegível para organização automática",
     notEligibleInvalid: "Não elegível: pacote inválido ou ilegível.",
     notEligibleOutside: "Não elegível: fora de Mods\\Packages.",
@@ -1736,6 +1746,9 @@ const I18N = {
     intentionalOverride: "Override Intencional",
     markIntentional: "Marcar como Intencional",
     ignoreSession: "Ignorar Esta Sesión",
+    markIntentionalHelp: "Guardado para este par exacto de packages (por SHA): el override se trata como intencional y sale de los conteos de conflictos accionables.",
+    ignoreSessionHelp: "Oculta este conflicto solo hasta cerrar la app; volverá a aparecer en la próxima sesión.",
+    conflictMarkNoFileChange: "Ninguna opción mueve o elimina archivos ni cambia el orden de carga.",
     clearMark: "Quitar Marca",
     ignoredSession: "Ignorado Esta Sesión",
     selectForQuarantine: "Seleccionar para vista previa de cuarentena",
@@ -1864,8 +1877,6 @@ const I18N = {
     ruleSendMatchingTo: "Enviar paquetes como este a",
     ruleWhenMatches: "Aplicar a paquetes que tengan:",
     protectedChecklistEmpty: "Analiza tu carpeta Mods para ver las carpetas que puedes proteger.",
-    protectedManualHint: "Escribe el nombre de una carpeta para protegerla en cualquier lugar dentro de Mods, aunque no esté en la lista.",
-    addByName: "Añadir por nombre",
     recommended: "recomendado",
     reviewDetailsTitle: "Necesita revisión",
     reviewDetailsIntro: "El Manager no pudo decidir una categoría para este paquete. Envíalo a Manager Review y decide allí, o clasifícalo tú mismo en la pestaña Organizar.",
@@ -1975,9 +1986,9 @@ const I18N = {
     allTestStatuses: "Todos los estados de prueba",
     toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas. La caché de análisis también está aquí.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
+    compressTools: "Comprimir",
+    toolsHelp_compress: "Comprime resources almacenados con la misma compresión RefPack de s3pe y del Splitter, sin sobrescribir originales por defecto.",
     destinationPrefixExample: "p. ej.: CC\\2026",
-    protectedFolderName: "Nombre de la carpeta",
-    protectedFolderExample: "p. ej.: NRaas",
     customRulesHint: "Opcional. Usa una regla solo cuando quieras que ciertos paquetes vayan a un destino distinto del automático \u2014 por ejemplo, cabellos cuyo nombre contiene el nombre de un creador, enviados a Cabello\\Favoritos. El paquete debe coincidir con todos los campos llenos; los campos vacíos se ignoran. Las reglas también sirven para paquetes que el análisis no pudo clasificar. El nombre de la regla es solo una etiqueta opcional para identificarla.",
     ruleDetected: "Recurso detectado",
     ruleDestinationExample: "p. ej.: Cabello\\Favoritos",
@@ -2108,6 +2119,7 @@ const I18N = {
     proposed: "Propuesto",
     noFoldersNeeded: "No es necesario crear carpetas nuevas.",
     selectedEligible: "aptos seleccionados",
+    selectedManual: "manuales seleccionados",
     notEligible: "No apto para organización automática",
     notEligibleInvalid: "No apto: paquete no válido o ilegible.",
     notEligibleOutside: "No apto: fuera de Mods\\Packages.",
@@ -2411,7 +2423,6 @@ if (!LANGUAGE_ORDER.includes(state.language)) state.language = "en";
 
 const MANAGER_ROW_STRIDE = 66;
 const ANALYSIS_ROW_STRIDE = 62;
-const VIRTUAL_OVERSCAN = 10;
 const SEARCH_DEBOUNCE_MS = 100;
 
 const managerSearchIndex = new WeakMap();
@@ -2502,14 +2513,13 @@ function virtualSpacer(height) {
 }
 
 function virtualRange(container, itemCount, stride) {
-  const viewport = Math.max(container?.clientHeight || 0, 420);
-  const scrollTop = container?.scrollTop || 0;
-  const start = Math.max(0, Math.floor(scrollTop / stride) - VIRTUAL_OVERSCAN);
-  const end = Math.min(
+  return virtualRangeFor({
+    scrollTop: container?.scrollTop || 0,
+    viewportHeight: container?.clientHeight || 0,
     itemCount,
-    Math.ceil((scrollTop + viewport) / stride) + VIRTUAL_OVERSCAN
-  );
-  return { start, end };
+    stride,
+    overscan: VIRTUAL_OVERSCAN,
+  });
 }
 
 function updateActiveVirtualRow(container, dataKey, id, className) {
@@ -2739,7 +2749,7 @@ const el = {
   ruleFromPackageDestination: document.querySelector("#rule-from-package-destination"),
   ruleFromPackageDestinationExisting: document.querySelector("#rule-from-package-destination-existing"),
   ruleFromPackageDestinationNew: document.querySelector("#rule-from-package-destination-new"),
-  ruleFromPackageDestinationOptions: document.querySelector("#rule-from-package-destination-options"),
+  ruleFromPackageDestinationTree: document.querySelector("#rule-from-package-destination-tree"),
   ruleFromPackageDestinationPreview: document.querySelector("#rule-from-package-destination-preview"),
   ruleFromPackageFilters: document.querySelector("#rule-from-package-filters"),
   ruleFromPackageRuleName: document.querySelector("#rule-from-package-rulename"),
@@ -2751,8 +2761,6 @@ const el = {
   toolsReadOnly: document.querySelector("#tools-readonly"),
   toolsProfilePrefix: document.querySelector("#tools-profile-prefix"),
   toolsSaveProfile: document.querySelector("#tools-save-profile"),
-  toolsProtectedInput: document.querySelector("#tools-protected-input"),
-  toolsAddProtected: document.querySelector("#tools-add-protected"),
   toolsProtectedList: document.querySelector("#tools-protected-list"),
   toolsProtectedExpandAll: document.querySelector("#tools-protected-expand-all"),
   toolsProtectedCollapseAll: document.querySelector("#tools-protected-collapse-all"),
@@ -2774,7 +2782,7 @@ const el = {
   toolsAddRule: document.querySelector("#tools-add-rule"),
   toolsCancelRuleEdit: document.querySelector("#tools-cancel-rule-edit"),
   rulePreview: document.querySelector("#rule-preview"),
-  ruleDestinationOptions: document.querySelector("#rule-destination-options"),
+  ruleDestinationTree: document.querySelector("#rule-destination-tree"),
   toolsRulesList: document.querySelector("#tools-rules-list"),
   toolsHealthRun: document.querySelector("#tools-health-run"),
   dashboardLoading: document.querySelector("#dashboard-loading"),
@@ -3470,6 +3478,13 @@ function manualOrganizationView() {
     .includes(state.status);
 }
 
+// Views whose packages cannot be categorized automatically: the manual
+// action takes Preview Plan's primary footer position there.
+function manualPrimaryView() {
+  return ["needs_categorization", "mixed", "needs_review", "unknown"]
+    .includes(state.status);
+}
+
 function categorizationQueueItems() {
   return (state.items || []).filter(needsCategorization);
 }
@@ -3540,9 +3555,16 @@ function renderCategorizationBar() {
     `${t("needsCategorization")} (${queue.length})`;
   el.categorizationQueueBtn.disabled = !queue.length;
   el.categorizationQueueBtn.classList.toggle("active", state.status === "needs_categorization");
+  el.categorizationQueueBtn.classList.toggle(
+    "hidden", !queue.length || state.status === "needs_categorization");
+  const manualPrimary = manualPrimaryView();
+  el.planBtn?.classList.toggle("hidden", manualPrimary);
   el.categorizeSelectedBtn.textContent =
     t("categorizeSelected").replace("{count}", String(selected.length));
-  el.categorizeSelectedBtn.classList.toggle("hidden", !manualOrganizationView());
+  el.categorizeSelectedBtn.classList.toggle(
+    "hidden", !manualPrimary && !selected.length);
+  el.categorizeSelectedBtn.classList.toggle("primary-btn", manualPrimary);
+  el.categorizeSelectedBtn.classList.toggle("secondary-btn", !manualPrimary);
   el.categorizeSelectedBtn.disabled =
     !selected.length || workspaceReadOnly() || state.reviewBusy || analysisReadsBusy();
   el.categorizeSelectedBtn.title = workspaceReadOnly() ? t("categorizationReadOnly") : "";
@@ -4694,6 +4716,7 @@ function renderConflictsPreview() {
   intentionalButton.type = "button";
   intentionalButton.className = "secondary-btn";
   intentionalButton.textContent = t("markIntentional");
+  intentionalButton.title = t("markIntentionalHelp");
   intentionalButton.disabled = isInactive || sessionMark === "intentional" || state.reviewBusy;
   intentionalButton.addEventListener("click", () => setConflictMark(finding, "intentional"));
 
@@ -4701,6 +4724,7 @@ function renderConflictsPreview() {
   ignoreButton.type = "button";
   ignoreButton.className = "secondary-btn";
   ignoreButton.textContent = t("ignoreSession");
+  ignoreButton.title = t("ignoreSessionHelp");
   ignoreButton.disabled = sessionMark === "ignored" || state.reviewBusy;
   ignoreButton.addEventListener("click", () => setConflictMark(finding, "ignored"));
 
@@ -4714,6 +4738,14 @@ function renderConflictsPreview() {
     markActions.appendChild(clearButton);
   }
   reason.appendChild(markActions);
+  const markHelp = document.createElement("div");
+  markHelp.className = "conflict-mark-help";
+  for (const key of ["markIntentionalHelp", "ignoreSessionHelp", "conflictMarkNoFileChange"]) {
+    const line = document.createElement("p");
+    line.textContent = t(key);
+    markHelp.appendChild(line);
+  }
+  reason.appendChild(markHelp);
 
   const pair = document.createElement("div");
   pair.className = "conflict-pair";
@@ -6204,9 +6236,313 @@ function setRuleSelectValue(select, value) {
 }
 
 
+// Single-select destination tree picker (Existing folder mode), modelled on
+// the protected-folders tree but without checkboxes. Only expanded visible
+// nodes are rendered; the tree itself is cached by buildDestinationTree.
+function destinationChoicesWithAncestors(choices) {
+  const expanded = new Map();
+  for (const choice of choices || []) {
+    const parts = String(choice || "").split("\\").filter(Boolean);
+    for (let depth = 1; depth <= parts.length; depth += 1) {
+      const path = parts.slice(0, depth).join("\\");
+      if (!expanded.has(path.toLowerCase())) expanded.set(path.toLowerCase(), path);
+    }
+  }
+  return [...expanded.values()].sort((a, b) => a.localeCompare(b));
+}
+
+let destinationCountCache = { key: null, paths: [] };
+function destinationCountPaths() {
+  const prefix = activeWorkspaceProfile()?.destinationPrefix || "";
+  const key = [state.items, state.protectedDirectories, prefix];
+  if (destinationCountCache.key
+      && key.every((value, index) => value === destinationCountCache.key[index])) {
+    return destinationCountCache.paths;
+  }
+  const paths = [];
+  for (const item of state.items || []) {
+    const parts = String(item.relativePath || "").replaceAll("/", "\\")
+      .split("\\").filter(Boolean);
+    if (parts[0]?.toLowerCase() === "packages") {
+      parts.shift();
+      parts.pop();
+      const folder = stripDestinationPrefix(parts.join("\\"));
+      if (folder) paths.push(folder);
+    } else if (item.status === "classified" && item.destinationPath) {
+      const destination = stripDestinationPrefix(
+        destinationWithoutPackages(item.destinationPath));
+      if (destination) paths.push(destination);
+    }
+  }
+  destinationCountCache = { key, paths };
+  return paths;
+}
+
+const destinationPickers = [];
+function createDestinationPicker({ input, tree, alwaysVisible = false, onChange }) {
+  if (!input || !tree) return null;
+  const picker = {
+    input, tree, alwaysVisible, onChange,
+    choices: [], countPaths: [], expanded: new Set(), defaultsFor: null,
+    query: "", queryDirty: false, open: alwaysVisible, activeKey: "",
+    mode: "existing",
+  };
+
+  picker.selectedKey = () => normalizeDestinationPath(
+    normalizeManualDestination(input.value) || "");
+  picker.setData = (choices, countPaths) => {
+    picker.choices = choices || [];
+    picker.countPaths = countPaths || [];
+    if (picker.defaultsFor !== picker.choices) {
+      picker.defaultsFor = picker.choices;
+      const { roots } = buildDestinationTree(
+        { choices: picker.choices, countPaths: picker.countPaths });
+      picker.expanded = new Set(roots.map((node) => node.key));
+      picker.expandSelectedAncestors();
+    }
+    if (picker.open) picker.render();
+  };
+  picker.expandSelectedAncestors = () => {
+    const selected = picker.selectedKey();
+    if (!selected) return;
+    const parts = selected.split("\\");
+    for (let depth = 1; depth < parts.length; depth += 1) {
+      picker.expanded.add(parts.slice(0, depth).join("\\"));
+    }
+  };
+  picker.setMode = (mode) => {
+    picker.mode = mode;
+    if (mode !== "existing" && !alwaysVisible) picker.close();
+    else if (alwaysVisible) picker.render();
+  };
+  picker.openTree = () => {
+    if (picker.mode !== "existing" && !alwaysVisible) return;
+    picker.open = true;
+    picker.expandSelectedAncestors();
+    picker.render();
+  };
+  picker.close = () => {
+    if (alwaysVisible) return;
+    picker.open = false;
+    tree.classList.add("hidden");
+    input.setAttribute("aria-expanded", "false");
+  };
+  picker.syncSelection = () => {
+    picker.query = "";
+    picker.queryDirty = false;
+    picker.activeKey = picker.selectedKey();
+    picker.expandSelectedAncestors();
+    if (picker.open) picker.render();
+  };
+  picker.select = (node, { focusInput = true } = {}) => {
+    input.value = node.path;
+    picker.activeKey = node.key;
+    picker.query = "";
+    picker.queryDirty = false;
+    picker.onChange?.();
+    if (!alwaysVisible) picker.close();
+    else picker.render();
+    if (focusInput) input.focus();
+  };
+  picker.visibleNodes = () => {
+    const { roots } = buildDestinationTree(
+      { choices: picker.choices, countPaths: picker.countPaths });
+    return visibleDestinationNodes(roots, {
+      query: picker.queryDirty ? picker.query : "",
+      expanded: picker.expanded,
+    });
+  };
+  picker.render = () => {
+    if (!alwaysVisible && !picker.open) {
+      tree.classList.add("hidden");
+      input.setAttribute("aria-expanded", "false");
+      return;
+    }
+    tree.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+    const scrollTop = tree.scrollTop;
+    const focusedKey = tree.contains(document.activeElement)
+      ? document.activeElement.dataset?.destinationKey || "" : "";
+    const { visible, isExpanded } = picker.visibleNodes();
+    const selected = picker.selectedKey();
+    if (!visible.some((node) => node.key === picker.activeKey)) {
+      picker.activeKey = visible.find((node) => node.key === selected)?.key
+        || visible[0]?.key || "";
+    }
+    tree.replaceChildren();
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "destination-tree-empty";
+      empty.textContent = t("protectedTreeNoMatches");
+      tree.appendChild(empty);
+      return;
+    }
+    const fragment = document.createDocumentFragment();
+    for (const node of visible) {
+      const hasChildren = node.children.length > 0;
+      const expanded = hasChildren && isExpanded(node);
+      const row = document.createElement("div");
+      row.className = "destination-tree-row"
+        + (node.key === selected ? " selected" : "")
+        + (node.key === picker.activeKey ? " active" : "");
+      row.setAttribute("role", "treeitem");
+      row.setAttribute("aria-level", String(node.depth + 1));
+      row.setAttribute("aria-selected", String(node.key === selected));
+      if (hasChildren) row.setAttribute("aria-expanded", String(expanded));
+      row.tabIndex = node.key === picker.activeKey ? 0 : -1;
+      row.dataset.destinationKey = node.key;
+      row.style.setProperty("--destination-tree-depth", String(node.depth));
+      row.title = manualDestinationPreview(node.path);
+
+      const indent = document.createElement("span");
+      indent.className = "destination-tree-indent";
+      indent.setAttribute("aria-hidden", "true");
+      const chevron = document.createElement("button");
+      chevron.type = "button";
+      chevron.className = "destination-tree-chevron";
+      chevron.disabled = !hasChildren;
+      chevron.tabIndex = -1;
+      chevron.setAttribute("aria-expanded", String(expanded));
+      chevron.setAttribute("aria-label", t(expanded ? "collapseFolder" : "expandFolder")
+        .replace("{folder}", node.path));
+      chevron.innerHTML = '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>';
+      chevron.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (picker.expanded.has(node.key)) picker.expanded.delete(node.key);
+        else picker.expanded.add(node.key);
+        picker.activeKey = node.key;
+        picker.render();
+        tree.querySelector(
+          `[data-destination-key="${CSS.escape(node.key)}"]`)?.focus();
+      });
+      const icon = document.createElement("i");
+      icon.className = `fa-${expanded ? "solid" : "regular"} fa-folder${expanded ? "-open" : ""} destination-tree-folder-icon`;
+      icon.setAttribute("aria-hidden", "true");
+      const name = document.createElement("span");
+      name.className = "destination-tree-name";
+      name.textContent = node.name;
+      const count = document.createElement("span");
+      count.className = "destination-tree-count";
+      count.textContent = node.subtreeCount === 1
+        ? t("protectedTreeCountOne")
+        : t("protectedTreeCount").replace("{count}", String(node.subtreeCount));
+      row.append(indent, chevron, icon, name, count);
+      row.addEventListener("click", () => picker.select(node));
+      fragment.appendChild(row);
+    }
+    tree.appendChild(fragment);
+    tree.scrollTop = scrollTop;
+    if (focusedKey) {
+      tree.querySelector(
+        `[data-destination-key="${CSS.escape(focusedKey)}"]`)?.focus();
+    }
+  };
+  picker.focusActive = () => {
+    picker.openTree();
+    tree.querySelector(
+      `[data-destination-key="${CSS.escape(picker.activeKey)}"]`)?.focus();
+  };
+  picker.handleKey = (event) => {
+    const { visible } = picker.visibleNodes();
+    if (!visible.length) return false;
+    const index = Math.max(0, visible.findIndex(
+      (node) => node.key === picker.activeKey));
+    const node = visible[index];
+    const focusNode = (target) => {
+      if (!target) return;
+      picker.activeKey = target.key;
+      picker.render();
+      tree.querySelector(
+        `[data-destination-key="${CSS.escape(target.key)}"]`)
+        ?.focus();
+      tree.querySelector(
+        `[data-destination-key="${CSS.escape(target.key)}"]`)
+        ?.scrollIntoView({ block: "nearest" });
+    };
+    switch (event.key) {
+      case "ArrowDown": focusNode(visible[Math.min(visible.length - 1, index + 1)]); return true;
+      case "ArrowUp": focusNode(visible[Math.max(0, index - 1)]); return true;
+      case "Home": focusNode(visible[0]); return true;
+      case "End": focusNode(visible[visible.length - 1]); return true;
+      case "ArrowRight":
+        if (node.children.length && !picker.expanded.has(node.key)
+            && !picker.queryDirty) {
+          picker.expanded.add(node.key);
+          focusNode(node);
+        } else focusNode(visible[index + 1]);
+        return true;
+      case "ArrowLeft": {
+        if (node.children.length && picker.expanded.has(node.key)
+            && !picker.queryDirty) {
+          picker.expanded.delete(node.key);
+          focusNode(node);
+        } else {
+          const parentKey = node.key.split("\\").slice(0, -1).join("\\");
+          focusNode(visible.find((candidate) => candidate.key === parentKey));
+        }
+        return true;
+      }
+      case "Enter":
+      case " ":
+        if (document.activeElement !== input || event.key === "Enter") {
+          picker.select(node);
+          return true;
+        }
+        return false;
+      case "Escape":
+        picker.close();
+        input.focus();
+        return true;
+      default: return false;
+    }
+  };
+
+  input.addEventListener("focus", () => picker.openTree());
+  input.addEventListener("click", () => picker.openTree());
+  input.addEventListener("input", () => {
+    if (picker.mode !== "existing" && !alwaysVisible) return;
+    picker.query = input.value;
+    picker.queryDirty = true;
+    picker.open = true;
+    picker.render();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" && picker.mode === "existing") {
+      event.preventDefault();
+      picker.focusActive();
+    } else if (event.key === "Escape" && picker.open && !alwaysVisible) {
+      event.preventDefault();
+      picker.close();
+    }
+  });
+  tree.addEventListener("keydown", (event) => {
+    if (picker.handleKey(event)) event.preventDefault();
+  });
+  destinationPickers.push(picker);
+  return picker;
+}
+
+document.addEventListener("click", (event) => {
+  for (const picker of destinationPickers) {
+    if (!picker.alwaysVisible && picker.open
+        && !picker.input.contains(event.target)
+        && !picker.tree.contains(event.target)) picker.close();
+  }
+});
+
 let ruleDestinationMode = "existing";
 let ruleFromPackageDestinationMode = "existing";
 let ruleDestinationChoices = [];
+const ruleDestinationPicker = createDestinationPicker({
+  input: el.ruleDestination,
+  tree: el.ruleDestinationTree,
+  onChange: () => renderRulePreview(),
+});
+const ruleFromPackageDestinationPicker = createDestinationPicker({
+  input: el.ruleFromPackageDestination,
+  tree: el.ruleFromPackageDestinationTree,
+  onChange: () => updateRuleFromPackageDestinationUI(),
+});
 
 // Known rule destinations are relative to Packages and to the destination
 // prefix: physical Packages folders, classification destinations/categories
@@ -6239,7 +6575,7 @@ function collectRuleDestinationChoices(excludeRuleId = "") {
   for (const rule of activeWorkspaceProfile()?.rules || []) {
     if (rule.id !== excludeRuleId) add(rule.destination);
   }
-  return [...choices.values()].sort((a, b) => a.localeCompare(b));
+  return destinationChoicesWithAncestors([...choices.values()]);
 }
 
 function validatedRuleDestination(input, mode) {
@@ -6257,7 +6593,7 @@ function validatedRuleDestination(input, mode) {
   return { destination, error: "" };
 }
 
-function updateRuleDestinationField({ input, preview, existingBtn, newBtn, mode, listId }) {
+function updateRuleDestinationField({ input, preview, existingBtn, newBtn, mode, picker }) {
   if (!input || !preview) return;
   for (const [button, active] of [
     [existingBtn, mode === "existing"],
@@ -6266,8 +6602,7 @@ function updateRuleDestinationField({ input, preview, existingBtn, newBtn, mode,
     button?.classList.toggle("active", active);
     button?.setAttribute("aria-pressed", String(active));
   }
-  if (mode === "existing") input.setAttribute("list", listId);
-  else input.removeAttribute("list");
+  picker?.setMode(mode);
   input.placeholder = mode === "new"
     ? t("ruleDestinationNewExample")
     : t("ruleDestinationExample");
@@ -6295,7 +6630,7 @@ function updateRuleDestinationUI() {
     existingBtn: el.ruleDestinationExisting,
     newBtn: el.ruleDestinationNew,
     mode: ruleDestinationMode,
-    listId: "rule-destination-options",
+    picker: ruleDestinationPicker,
   });
 }
 
@@ -6306,7 +6641,7 @@ function updateRuleFromPackageDestinationUI() {
     existingBtn: el.ruleFromPackageDestinationExisting,
     newBtn: el.ruleFromPackageDestinationNew,
     mode: ruleFromPackageDestinationMode,
-    listId: "rule-from-package-destination-options",
+    picker: ruleFromPackageDestinationPicker,
   });
 }
 
@@ -6334,16 +6669,9 @@ function populateRuleSelects() {
     t("anyDetected")
   );
   ruleDestinationChoices = collectRuleDestinationChoices(state.editingRuleId);
-  for (const list of [el.ruleDestinationOptions,
-    el.ruleFromPackageDestinationOptions]) {
-    if (!list) continue;
-    list.innerHTML = "";
-    for (const value of ruleDestinationChoices) {
-      const option = document.createElement("option");
-      option.value = value;
-      list.appendChild(option);
-    }
-  }
+  const countPaths = destinationCountPaths();
+  ruleDestinationPicker?.setData(ruleDestinationChoices, countPaths);
+  ruleFromPackageDestinationPicker?.setData(ruleDestinationChoices, countPaths);
   updateRuleDestinationUI();
   if (!el.ruleFromPackageModal?.classList.contains("hidden")) {
     updateRuleFromPackageDestinationUI();
@@ -6457,8 +6785,7 @@ function renderProfileTools() {
 
   renderProtectedChecklist(profile, disabled);
   renderProtectedFoldersSummary();
-  for (const element of [el.toolsProtectedSearch, el.toolsProtectedInput,
-    el.toolsChooseProtected, el.toolsAddProtected,
+  for (const element of [el.toolsProtectedSearch, el.toolsChooseProtected,
     el.toolsProtectedExpandAll, el.toolsProtectedCollapseAll]) {
     if (element) element.disabled = disabled || !profile;
   }
@@ -6533,6 +6860,7 @@ function renderProfileTools() {
         destinationWithoutPackages(rule.destination));
       el.ruleDestination.value = destination;
       ruleDestinationMode = inferredRuleDestinationMode(destination);
+      ruleDestinationPicker?.syncSelection();
       renderProfileTools();
     });
     row.appendChild(edit);
@@ -6995,18 +7323,26 @@ function renderHealthTools() {
 const LOAD_ORDER_ROW_STRIDE = 54;
 let loadOrderItems = [];
 let loadOrderReturnFocus = null;
+let loadOrderFilterCache = { key: null, items: [] };
 
 function loadOrderFilteredItems() {
   const query = (el.loadOrderSearch?.value || "").trim().toLocaleLowerCase();
   const status = el.loadOrderStatusFilter?.value || "all";
   const priority = el.loadOrderPriorityFilter?.value || "all";
-  return loadOrderItems.filter((item) => {
+  const key = [loadOrderItems, query, status, priority];
+  if (loadOrderFilterCache.key
+      && key.every((value, index) => value === loadOrderFilterCache.key[index])) {
+    return loadOrderFilterCache.items;
+  }
+  const items = loadOrderItems.filter((item) => {
     if (status === "covered" && !item.covered) return false;
     if (status === "not-covered" && item.covered) return false;
     if (priority !== "all" && String(item.priority ?? "") !== priority) return false;
     if (query && !String(item.relativePath || "").toLocaleLowerCase().includes(query)) return false;
     return true;
   });
+  loadOrderFilterCache = { key, items };
+  return items;
 }
 
 function renderLoadOrderRows(items, force = false) {
@@ -7050,10 +7386,19 @@ function renderLoadOrderRows(items, force = false) {
   if (end < items.length) {
     fragment.appendChild(virtualSpacer((items.length - end) * LOAD_ORDER_ROW_STRIDE));
   }
+  const scrollTop = el.loadOrderList.scrollTop;
   el.loadOrderList.replaceChildren(fragment);
+  if (el.loadOrderList.scrollTop !== scrollTop) {
+    el.loadOrderList.scrollTop = scrollTop;
+  }
 }
 
 function refreshLoadOrderList() {
+  // Only opening or changing search/filters resets to the top; scrolling
+  // reuses the cached filtered array and never resets.
+  if (el.loadOrderList) el.loadOrderList.scrollTop = 0;
+  virtualViews.loadOrder.start = -1;
+  virtualViews.loadOrder.end = -1;
   renderLoadOrderRows(loadOrderFilteredItems(), true);
 }
 
@@ -7072,6 +7417,7 @@ function openLoadOrderModal() {
   if (!state.healthReport?.coverage?.length) return;
   loadOrderReturnFocus = document.activeElement;
   loadOrderItems = healthCoverageSorted(state.healthReport);
+  loadOrderFilterCache = { key: null, items: [] };
   virtualViews.loadOrder.items = null;
   if (el.loadOrderSummary) el.loadOrderSummary.textContent = t("loadOrderSummary");
   if (el.loadOrderSearch) {
@@ -7409,14 +7755,13 @@ async function saveActiveProfile() {
   await persistWorkspaceStore();
 }
 
-async function addProtectedFolder() {
+async function addProtectedFolder(rawValue) {
   const profile = activeWorkspaceProfile();
-  const value = el.toolsProtectedInput.value.trim().replaceAll("/", "\\").replace(/^\\+|\\+$/g, "");
+  const value = String(rawValue || "").trim().replaceAll("/", "\\").replace(/^\\+|\\+$/g, "");
   if (!profile || !value) return;
   if (!(profile.protectedFolders || []).some((folder) => folder.toLowerCase() === value.toLowerCase())) {
     profile.protectedFolders.push(value);
   }
-  el.toolsProtectedInput.value = "";
   await persistWorkspaceStore();
 }
 
@@ -7432,8 +7777,7 @@ async function chooseProtectedFolder() {
     renderTools();
     return;
   }
-  el.toolsProtectedInput.value = chosen.slice(root.length + 1);
-  await addProtectedFolder();
+  await addProtectedFolder(chosen.slice(root.length + 1));
 }
 
 async function addCustomRule() {
@@ -7584,7 +7928,7 @@ async function undoManualOperation() {
 
 function renderTools() {
   if (!el.toolsState) return;
-  if (!["profiles", "technical", "converter"].includes(state.toolsTab)) state.toolsTab = "profiles";
+  if (!["profiles", "technical", "converter", "compress"].includes(state.toolsTab)) state.toolsTab = "profiles";
   for (const button of el.toolsSubtabs) {
     const active = button.dataset.toolsTab === state.toolsTab;
     button.classList.toggle("active", active);
@@ -7768,11 +8112,17 @@ function visibleItems() {
 }
 
 function renderSelectionSummary() {
-  const count = state.selectedForPlan.size;
-  el.selectionSummary.textContent = `${count} ${t("selectedEligible")}`;
+  const eligible = state.selectedForPlan.size;
+  const manual = state.selectedForCategorization.size;
+  el.selectionSummary.textContent = manualPrimaryView()
+    ? `${manual} ${t("selectedManual")}`
+      + (eligible ? ` · ${eligible} ${t("selectedEligible")}` : "")
+    : `${eligible} ${t("selectedEligible")}`
+      + (manual ? ` · ${manual} ${t("selectedManual")}` : "");
   el.planBtn.disabled =
-    count === 0 || analysisReadsBusy() ||
+    eligible === 0 || analysisReadsBusy() ||
     state.planning || state.executing || state.structureBusy;
+  renderCategorizationBar();
 }
 
 function appendMeta(container, label, value) {
@@ -7826,6 +8176,12 @@ let categorizationDestinationChoices = [];
 let categorizationActiveChoice = -1;
 let categorizationPlan = null;
 let categorizationPlanDestination = "";
+const categorizationDestinationPicker = createDestinationPicker({
+  input: el.categorizationDestination,
+  tree: el.categorizationDestinationList,
+  alwaysVisible: true,
+  onChange: () => updateCategorizationPicker(),
+});
 
 function categorizationSuggestions(items) {
   const suggestions = [];
@@ -7878,35 +8234,14 @@ function collectCategorizationDestinations(items) {
     add(directory.relativePath, true);
   }
   for (const rule of activeWorkspaceProfile()?.rules || []) add(rule.destination);
-  return [...choices.values()].sort((a, b) => a.localeCompare(b));
+  return destinationChoicesWithAncestors([...choices.values()]);
 }
 
 function renderCategorizationDestinationChoices() {
   if (!el.categorizationDestinationList) return;
-  const query = el.categorizationDestination.value.trim().toLowerCase();
-  const filtered = categorizationDestinationChoices
-    .filter((choice) => !query || choice.toLowerCase().includes(query))
-    .slice(0, 80);
-  categorizationActiveChoice = Math.min(categorizationActiveChoice, filtered.length - 1);
-  el.categorizationDestinationList.replaceChildren(...filtered.map((choice, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "categorization-destination-choice"
-      + (index === categorizationActiveChoice ? " active" : "");
-    button.textContent = choice;
-    button.title = manualDestinationPreview(choice);
-    button.setAttribute("role", "option");
-    button.setAttribute("aria-selected", String(
-      normalizeManualDestination(el.categorizationDestination.value)?.toLowerCase()
-        === choice.toLowerCase()));
-    button.addEventListener("click", () => {
-      el.categorizationDestination.value = choice;
-      categorizationActiveChoice = index;
-      updateCategorizationPicker();
-      el.categorizationDestination.focus();
-    });
-    return button;
-  }));
+  categorizationDestinationPicker?.setData(
+    categorizationDestinationChoices, destinationCountPaths());
+  categorizationDestinationPicker?.render();
   const destination = normalizeManualDestination(el.categorizationDestination.value);
   const ruleCovered = state.categorizationItems.some((item) => customRuleFor(item));
   const isNewFolder = destination && !categorizationDestinationChoices
@@ -7975,6 +8310,7 @@ function openCategorizationModal(items) {
     chip.title = manualDestinationPreview(suggestion);
     chip.addEventListener("click", () => {
       el.categorizationDestination.value = suggestion;
+      categorizationDestinationPicker?.syncSelection();
       categorizationActiveChoice = -1;
       updateCategorizationPicker();
       el.categorizationDestination.focus();
@@ -7985,6 +8321,7 @@ function openCategorizationModal(items) {
     ? destinationWithoutPackages(manualClassificationForItem(selected[0])?.destination)
     : "";
   el.categorizationDestination.value = existing || suggestions[0] || "";
+  categorizationDestinationPicker?.syncSelection();
   el.categorizationDestination.placeholder = t("destinationSearch");
   categorizationActiveChoice = -1;
   el.categorizationModal.classList.remove("hidden");
@@ -8281,6 +8618,7 @@ function openRuleFromPackage(item) {
     destinationWithoutPackages(item.destinationPath));
   el.ruleFromPackageDestination.value = destination;
   ruleFromPackageDestinationMode = inferredRuleDestinationMode(destination);
+  ruleFromPackageDestinationPicker?.syncSelection();
   updateRuleFromPackageDestinationUI();
   el.ruleFromPackageRuleName.value = item.subCategory || item.category || item.name.replace(/\.package$/i, "");
 
@@ -8706,7 +9044,7 @@ function createPackageRow(item) {
   checkbox.checked = eligible
     ? state.selectedForPlan.has(item.id)
     : state.selectedForCategorization.has(item.id);
-  checkbox.disabled = !eligible && !(queueItem && manualOrganizationView());
+  checkbox.disabled = !eligible && !queueItem;
   checkbox.title = selection.title;
   checkbox.setAttribute("aria-label", selection.title);
   checkbox.addEventListener("click", (event) => {
@@ -8776,8 +9114,7 @@ function createPackageRow(item) {
   };
   row.addEventListener("click", (event) => {
     if ((event.ctrlKey || event.metaKey || event.shiftKey)
-        && (eligibleForPlan(item)
-          || (needsCategorization(item) && manualOrganizationView()))) {
+        && (eligibleForPlan(item) || needsCategorization(item))) {
       event.preventDefault();
       state.selectedId = item.id;
       if (needsCategorization(item)) {
@@ -9884,11 +10221,12 @@ async function analyzeConflicts({ automated = false, folder = state.folder, runI
 
 function selectAllVisible() {
   for (const item of visibleItems()) {
-    if (eligibleForPlan(item)) state.selectedForPlan.add(item.id);
-    // Manual mass organization is contextual: Select All in All files keeps
-    // its Preview Plan-only semantics and does not select the queue.
-    if (manualOrganizationView() && needsCategorization(item)) {
-      state.selectedForCategorization.add(item.id);
+    // Uncategorized views select only the manual queue; All / To organize
+    // and the other views keep Preview Plan-only Select All semantics.
+    if (manualPrimaryView()) {
+      if (needsCategorization(item)) state.selectedForCategorization.add(item.id);
+    } else if (eligibleForPlan(item)) {
+      state.selectedForPlan.add(item.id);
     }
   }
   state.plan = null;
@@ -9899,7 +10237,7 @@ function selectAllVisible() {
 function selectNoneVisible() {
   for (const item of visibleItems()) {
     state.selectedForPlan.delete(item.id);
-    if (manualOrganizationView()) state.selectedForCategorization.delete(item.id);
+    state.selectedForCategorization.delete(item.id);
   }
   state.plan = null;
   state.planError = "";
@@ -10044,9 +10382,7 @@ el.protectedFoldersCloseFooterBtn?.addEventListener("click", closeProtectedFolde
 el.protectedFoldersModal?.addEventListener("click", (event) => {
   if (event.target === el.protectedFoldersModal) closeProtectedFoldersModal();
 });
-el.toolsAddProtected.addEventListener("click", addProtectedFolder);
 el.toolsChooseProtected?.addEventListener("click", chooseProtectedFolder);
-el.toolsProtectedInput.addEventListener("keydown", (event) => { if (event.key === "Enter") addProtectedFolder(); });
 el.ruleDestinationExisting?.addEventListener("click", () => {
   ruleDestinationMode = "existing";
   updateRuleDestinationUI();
@@ -10092,6 +10428,27 @@ el.loadOrderSearch?.addEventListener("input", debounce(refreshLoadOrderList));
 el.loadOrderStatusFilter?.addEventListener("change", refreshLoadOrderList);
 el.loadOrderPriorityFilter?.addEventListener("change", refreshLoadOrderList);
 el.loadOrderList?.addEventListener("scroll", scheduleLoadOrderRows, { passive: true });
+if (el.loadOrderList) {
+  el.loadOrderList.tabIndex = 0;
+  el.loadOrderList.setAttribute("role", "list");
+  el.loadOrderList.setAttribute("aria-label", t("loadOrderTitle"));
+  el.loadOrderList.addEventListener("keydown", (event) => {
+    const page = Math.max(LOAD_ORDER_ROW_STRIDE,
+      el.loadOrderList.clientHeight - LOAD_ORDER_ROW_STRIDE);
+    const max = Math.max(0,
+      el.loadOrderList.scrollHeight - el.loadOrderList.clientHeight);
+    const targets = {
+      PageDown: el.loadOrderList.scrollTop + page,
+      PageUp: el.loadOrderList.scrollTop - page,
+      Home: 0,
+      End: max,
+    };
+    if (!(event.key in targets)) return;
+    event.preventDefault();
+    el.loadOrderList.scrollTop = Math.min(max, Math.max(0, targets[event.key]));
+    scheduleLoadOrderRows();
+  });
+}
 el.toolsTechSearch.addEventListener("click", runTechnicalSearch);
 el.toolsExportTxt.addEventListener("click", () => exportTechnicalSelection("txt"));
 el.toolsExportCsv.addEventListener("click", () => exportTechnicalSelection("csv"));
@@ -10135,25 +10492,22 @@ el.categorizationDestination?.addEventListener("input", () => {
   updateCategorizationPicker();
 });
 el.categorizationDestination?.addEventListener("keydown", (event) => {
-  const choices = [...el.categorizationDestinationList
-    .querySelectorAll(".categorization-destination-choice")];
-  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+  if (event.key === "Enter") {
+    // If the tree has an active row different from the typed value, Enter
+    // selects it; otherwise Enter reviews/confirms as before.
+    const activeKey = categorizationDestinationPicker?.activeKey || "";
+    const typedKey = normalizeDestinationPath(
+      normalizeManualDestination(el.categorizationDestination.value) || "");
+    if (activeKey && activeKey !== typedKey
+        && categorizationDestinationPicker?.queryDirty) {
+      event.preventDefault();
+      const { visible } = categorizationDestinationPicker.visibleNodes();
+      const node = visible.find((candidate) => candidate.key === activeKey);
+      if (node) categorizationDestinationPicker.select(node);
+      return;
+    }
     event.preventDefault();
-    if (!choices.length) return;
-    categorizationActiveChoice = event.key === "ArrowDown"
-      ? Math.min(choices.length - 1, categorizationActiveChoice + 1)
-      : Math.max(0, categorizationActiveChoice - 1);
-    updateCategorizationPicker();
-    el.categorizationDestinationList
-      .querySelectorAll(".categorization-destination-choice")
-      [categorizationActiveChoice]?.scrollIntoView({ block: "nearest" });
-  } else if (event.key === "Enter") {
-    event.preventDefault();
-    const active = choices[categorizationActiveChoice];
-    if (active) {
-      el.categorizationDestination.value = active.textContent;
-      updateCategorizationPicker();
-    } else if (!el.categorizationConfirmBtn.classList.contains("hidden")) {
+    if (!el.categorizationConfirmBtn.classList.contains("hidden")) {
       void confirmManualMove();
     } else {
       void reviewManualMove();

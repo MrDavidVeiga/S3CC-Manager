@@ -38,8 +38,9 @@ Every custom destination still passes the Planner's Windows path and traversal v
 ### Protected folders
 
 Protected folders are managed from the Organizer's "Don't move these
-folders" bar, which opens a checklist of the folders found in the scan (Shift+click applies the same state to a visible range), with manual
-add-by-name kept for folders not in the list. A protected folder and its descendants are blocked from automatic Planner moves.
+folders" bar, which opens a checklist of the folders found in the scan as a checkbox tree (Shift+click applies the same
+state to a visible range). Choose folder adds a real folder inside Mods;
+existing name-only entries remain in the tree and can be removed. A protected folder and its descendants are blocked from automatic Planner moves.
 
 The files remain visible to Scan, Duplicates, Conflicts, Health and technical tools.
 
@@ -51,11 +52,27 @@ Read-only mode blocks modifications to the selected Mods tree:
 - Restore execution;
 - Structure create/move/rename/undo;
 - Inbox import;
-- empty-folder removal.
+- empty-folder removal;
+- Compress writes whose output would be inside the selected Mods root
+  (writing to an explicitly chosen folder outside the root remains allowed).
 
 Analysis remains available.
 
 Manager metadata, reports, cache and snapshots are stored outside the selected package tree and may still be updated.
+
+### Compress
+
+Tools > Compress analyzes one or more `.package` files (or a folder,
+recursively) before writing: current size, estimated size and savings, and
+compressed/stored resource counts. Stored resources are compressed with the
+same RefPack compressor the Splitter and s3pe use (flag `0xFFFF`); resources
+that are already compressed keep their original bytes, and incompressible or
+tiny resources stay stored. Every written package is reloaded and verified
+resource by resource (TGI/order/sizes and decompressed payload) before it is
+committed. By default output goes to a chosen destination folder or beside
+the original with a `_compressed` suffix and never overwrites an existing
+file; replacing originals in place requires explicit confirmation and leaves
+a `.before-compression.package` backup beside each original.
 
 ## Package metadata
 

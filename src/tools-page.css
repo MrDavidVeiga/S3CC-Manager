@@ -936,7 +936,7 @@ html[data-theme-choice] body.release-v1 .load-order-list {
   border:1px solid var(--winui-control-stroke);
   border-radius:var(--winui-overlay-radius,8px);
   background:var(--winui-card-fill);
-  padding:6px;
+  padding:0 6px;
   box-sizing:border-box;
 }
 html[data-theme-choice] body.release-v1 .load-order-row {
@@ -1071,7 +1071,6 @@ html[data-theme-choice] body.release-v1 .protected-tree {
   border:1px solid var(--winui-control-stroke);
   border-radius:var(--winui-overlay-radius,8px);
   background:var(--winui-control-fill);
-  scrollbar-gutter:stable;
   overscroll-behavior:contain;
 }
 html[data-theme-choice] body.release-v1 .protected-tree-row {
@@ -1182,3 +1181,75 @@ html[data-theme-choice] body.release-v1 .protected-tree-empty {
     display:none;
   }
 }
+
+/* Destination tree picker: single-select, protected-tree geometry. */
+html[data-theme-choice] body.release-v1 .destination-tree {
+  display:flex; flex-direction:column; gap:0;
+  max-height:min(38vh,340px); overflow:auto; padding:4px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px);
+  background:var(--winui-control-fill); overscroll-behavior:contain;
+}
+html[data-theme-choice] body.release-v1 .destination-tree.hidden { display:none; }
+html[data-theme-choice] body.release-v1 .destination-tree-row {
+  display:flex; align-items:center; gap:6px; min-height:32px;
+  padding:2px 8px 2px 2px; border-radius:var(--fluent-radius-control);
+  color:var(--winui-text-primary); font:400 13px/18px var(--fluent-body-font);
+  box-sizing:border-box; cursor:pointer; outline:none;
+}
+html[data-theme-choice] body.release-v1 .destination-tree-row:hover,
+html[data-theme-choice] body.release-v1 .destination-tree-row.active {
+  background:var(--winui-control-fill-hover);
+}
+html[data-theme-choice] body.release-v1 .destination-tree-row.selected {
+  background:var(--accent-low, color-mix(in srgb, var(--accent) 18%, transparent));
+  box-shadow:inset 3px 0 0 var(--accent);
+}
+html[data-theme-choice] body.release-v1 .destination-tree-row:focus-visible {
+  outline:2px solid var(--accent); outline-offset:-2px;
+}
+html[data-theme-choice] body.release-v1 .destination-tree-indent {
+  flex:0 0 calc(var(--destination-tree-depth,0) * 18px); align-self:stretch;
+  background-image:repeating-linear-gradient(to right, transparent 0, transparent 8px,
+    var(--winui-divider) 8px, var(--winui-divider) 9px, transparent 9px, transparent 18px);
+}
+html[data-theme-choice] body.release-v1 .destination-tree-chevron {
+  flex:0 0 24px; width:24px; height:24px; min-height:24px;
+  display:inline-grid; place-items:center; padding:0; border:0; border-radius:4px;
+  background:transparent; color:var(--winui-text-secondary); cursor:pointer;
+}
+html[data-theme-choice] body.release-v1 .destination-tree-chevron:hover:not(:disabled) {
+  background:var(--winui-control-fill-hover); color:var(--winui-text-primary);
+}
+html[data-theme-choice] body.release-v1 .destination-tree-chevron:disabled { cursor:default; opacity:.35; }
+html[data-theme-choice] body.release-v1 .destination-tree-chevron i { font-size:10px; transition:transform 100ms ease; }
+html[data-theme-choice] body.release-v1 .destination-tree-row[aria-expanded="true"] .destination-tree-chevron i { transform:rotate(90deg); }
+html[data-theme-choice] body.release-v1 .destination-tree-folder-icon { flex:0 0 auto; color:var(--winui-text-secondary); font-size:13px; }
+html[data-theme-choice] body.release-v1 .destination-tree-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html[data-theme-choice] body.release-v1 .destination-tree-count {
+  flex:0 0 auto; margin-left:auto; color:var(--winui-text-tertiary);
+  font-size:12px; white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .destination-tree-empty {
+  padding:10px 12px; color:var(--winui-text-tertiary); font:400 13px/19px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .protected-choose-row { margin-top:8px; }
+@media (max-width:620px) {
+  html[data-theme-choice] body.release-v1 .destination-tree-count { display:none; }
+}
+
+/* Tools > Compress */
+html[data-theme-choice] body.release-v1 .package-compressor-results {
+  display:flex; flex-direction:column; gap:8px;
+  max-height:min(52vh,520px); overflow:auto; padding:4px;
+}
+html[data-theme-choice] body.release-v1 .package-compressor-summary { font-weight:700; padding:6px 8px; }
+html[data-theme-choice] body.release-v1 .package-compressor-item {
+  display:grid; gap:3px; padding:9px 11px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--winui-overlay-radius,8px); background:var(--winui-card-fill);
+}
+html[data-theme-choice] body.release-v1 .package-compressor-item > div { display:grid; gap:2px; min-width:0; }
+html[data-theme-choice] body.release-v1 .package-compressor-item span,
+html[data-theme-choice] body.release-v1 .package-compressor-item small { color:var(--winui-text-secondary); }
+html[data-theme-choice] body.release-v1 .package-compressor-item code { overflow-wrap:anywhere; }
