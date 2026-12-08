@@ -2267,12 +2267,14 @@ const el = {
   scanProgressCount: document.querySelector("#scan-progress-count"),
   scanCancelBtn: document.querySelector("#scan-cancel-btn"),
   duplicatesProgress: document.querySelector("#duplicates-progress"),
+  duplicatesProgressTrack: document.querySelector("#duplicates-progress-track"),
   duplicatesProgressBar: document.querySelector("#duplicates-progress-bar"),
   duplicatesProgressText: document.querySelector("#duplicates-progress-text"),
   duplicatesProgressPercent: document.querySelector("#duplicates-progress-percent"),
   duplicatesProgressCount: document.querySelector("#duplicates-progress-count"),
   duplicatesCancelBtn: document.querySelector("#duplicates-cancel-btn"),
   conflictsProgress: document.querySelector("#conflicts-progress"),
+  conflictsProgressTrack: document.querySelector("#conflicts-progress-track"),
   conflictsProgressBar: document.querySelector("#conflicts-progress-bar"),
   conflictsProgressText: document.querySelector("#conflicts-progress-text"),
   conflictsProgressPercent: document.querySelector("#conflicts-progress-percent"),
@@ -4539,6 +4541,7 @@ function operationUi(kind) {
       el.scanProgressPercent,
       el.scanProgressCount,
       el.scanCancelBtn,
+      el.scanProgressTrack,
     ],
     duplicates: [
       el.duplicatesProgress,
@@ -4547,6 +4550,7 @@ function operationUi(kind) {
       el.duplicatesProgressPercent,
       el.duplicatesProgressCount,
       el.duplicatesCancelBtn,
+      el.duplicatesProgressTrack,
     ],
     conflicts: [
       el.conflictsProgress,
@@ -4555,6 +4559,7 @@ function operationUi(kind) {
       el.conflictsProgressPercent,
       el.conflictsProgressCount,
       el.conflictsCancelBtn,
+      el.conflictsProgressTrack,
     ],
   }[kind];
 }
@@ -4573,12 +4578,12 @@ function operationPhaseLabel(phase) {
 function renderOperationProgress(kind) {
   const ui = operationUi(kind);
   if (!ui) return;
-  const [container, bar, text, percentText, countText, cancelButton] = ui;
+  const [container, bar, text, percentText, countText, cancelButton, track] = ui;
   const status = state.operations[kind];
   const visible = operationBusy(kind) || status?.running || status?.phase === "cancelling";
   container.classList.toggle("hidden", !visible);
-  // The scan container is the global popup backdrop, not an in-page card.
-  if (kind === "scan") container.setAttribute("aria-hidden", String(!visible));
+  // Each operation container is a global popup backdrop, not an in-page card.
+  container.setAttribute("aria-hidden", String(!visible));
   if (!visible) return;
 
   const total = Number(status?.total || 0);
@@ -4589,9 +4594,7 @@ function renderOperationProgress(kind) {
   const roundedPercent = Math.round(percent);
 
   bar.style.width = `${percent}%`;
-  if (kind === "scan") {
-    el.scanProgressTrack?.setAttribute("aria-valuenow", String(roundedPercent));
-  }
+  track?.setAttribute("aria-valuenow", String(roundedPercent));
   percentText.textContent = `${roundedPercent}%`;
   countText.textContent = total > 0
     ? `${integerLabel(processed)} / ${integerLabel(total)}`

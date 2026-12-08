@@ -1931,17 +1931,18 @@ button:disabled {
   padding: 7px 14px;
 }
 
-/* Global scan popup: same layer as the busy modal, above every page. The
-   backdrop has no dismiss handler, so only Cancel (or finishing) closes it. */
-.scan-modal {
+/* Global operation popups (scan/duplicates/conflicts): same layer as the
+   busy modal, above every page. The backdrop has no dismiss handler, so
+   only Cancel (or finishing) closes them. */
+.operation-modal {
   z-index: 2000;
 }
 
-.scan-dialog {
+.operation-dialog {
   width: min(92vw, 520px);
 }
 
-.scan-progress-card {
+.operation-progress-card {
   box-sizing: border-box;
   width: 100%;
   margin: 18px 0 0;

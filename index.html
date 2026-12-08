@@ -283,16 +283,6 @@
               <div id="duplicates-state" class="scan-state"></div>
             </div>
 
-            <div id="duplicates-progress" class="operation-progress hidden">
-              <div class="operation-progress-topline">
-                <span id="duplicates-progress-text" class="operation-progress-text"></span>
-                <strong id="duplicates-progress-percent" class="operation-progress-percent">0%</strong>
-              </div>
-              <div class="operation-progress-track"><span id="duplicates-progress-bar"></span></div>
-              <div id="duplicates-progress-count" class="operation-progress-count">0 / 0</div>
-              <button id="duplicates-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="duplicates" data-i18n="cancelAnalysis">Cancel</button>
-            </div>
-
             <div class="duplicates-toolbar analysis-toolbar-grid">
               <div class="analysis-query-controls">
                 <button id="analyze-duplicates-btn" class="primary-btn duplicates-primary" type="button" disabled>
@@ -333,16 +323,6 @@
                 <p data-i18n="conflictsIntro">Compare shared TGIs by decompressed payload and classify the impact instead of treating every overlap as a conflict.</p>
               </div>
               <div id="conflicts-state" class="scan-state"></div>
-            </div>
-
-            <div id="conflicts-progress" class="operation-progress hidden">
-              <div class="operation-progress-topline">
-                <span id="conflicts-progress-text" class="operation-progress-text"></span>
-                <strong id="conflicts-progress-percent" class="operation-progress-percent">0%</strong>
-              </div>
-              <div class="operation-progress-track"><span id="conflicts-progress-bar"></span></div>
-              <div id="conflicts-progress-count" class="operation-progress-count">0 / 0</div>
-              <button id="conflicts-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="conflicts" data-i18n="cancelAnalysis">Cancel</button>
             </div>
 
             <div class="conflicts-toolbar analysis-toolbar-grid">
@@ -790,12 +770,12 @@
           
     </div>
 
-    <!-- Global scan popup: lives outside every page so the progress bar is
-         visible on whichever tab the scan was started from. -->
-    <div id="scan-progress" class="modal-backdrop scan-modal hidden" aria-hidden="true">
-      <div class="busy-dialog scan-dialog" role="alertdialog" aria-modal="true" aria-labelledby="scan-modal-title" aria-describedby="scan-progress-text">
+    <!-- Global operation popups: live outside every page so the progress
+         bar is visible on whichever tab the operation was started from. -->
+    <div id="scan-progress" class="modal-backdrop operation-modal hidden" aria-hidden="true">
+      <div class="busy-dialog operation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="scan-modal-title" aria-describedby="scan-progress-text">
         <div id="scan-modal-title" class="busy-title" data-i18n="scanning">Scanning packages…</div>
-        <div class="operation-progress scan-progress-card">
+        <div class="operation-progress operation-progress-card">
           <div class="operation-progress-topline">
             <span id="scan-progress-text" class="operation-progress-text" aria-live="polite"></span>
             <strong id="scan-progress-percent" class="operation-progress-percent">0%</strong>
@@ -803,6 +783,34 @@
           <div id="scan-progress-track" class="operation-progress-track" role="progressbar" aria-labelledby="scan-modal-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="scan-progress-bar"></span></div>
           <div id="scan-progress-count" class="operation-progress-count">0 / 0</div>
           <button id="scan-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="scan" data-i18n="cancelAnalysis">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div id="duplicates-progress" class="modal-backdrop operation-modal hidden" aria-hidden="true">
+      <div class="busy-dialog operation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="duplicates-modal-title" aria-describedby="duplicates-progress-text">
+        <div id="duplicates-modal-title" class="busy-title" data-i18n="analyzingDuplicates">Analyzing package fingerprints…</div>
+        <div class="operation-progress operation-progress-card">
+          <div class="operation-progress-topline">
+            <span id="duplicates-progress-text" class="operation-progress-text" aria-live="polite"></span>
+            <strong id="duplicates-progress-percent" class="operation-progress-percent">0%</strong>
+          </div>
+          <div id="duplicates-progress-track" class="operation-progress-track" role="progressbar" aria-labelledby="duplicates-modal-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="duplicates-progress-bar"></span></div>
+          <div id="duplicates-progress-count" class="operation-progress-count">0 / 0</div>
+          <button id="duplicates-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="duplicates" data-i18n="cancelAnalysis">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div id="conflicts-progress" class="modal-backdrop operation-modal hidden" aria-hidden="true">
+      <div class="busy-dialog operation-dialog" role="alertdialog" aria-modal="true" aria-labelledby="conflicts-modal-title" aria-describedby="conflicts-progress-text">
+        <div id="conflicts-modal-title" class="busy-title" data-i18n="analyzingConflicts">Analyzing shared resources…</div>
+        <div class="operation-progress operation-progress-card">
+          <div class="operation-progress-topline">
+            <span id="conflicts-progress-text" class="operation-progress-text" aria-live="polite"></span>
+            <strong id="conflicts-progress-percent" class="operation-progress-percent">0%</strong>
+          </div>
+          <div id="conflicts-progress-track" class="operation-progress-track" role="progressbar" aria-labelledby="conflicts-modal-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="conflicts-progress-bar"></span></div>
+          <div id="conflicts-progress-count" class="operation-progress-count">0 / 0</div>
+          <button id="conflicts-cancel-btn" class="secondary-btn operation-cancel" type="button" data-operation="conflicts" data-i18n="cancelAnalysis">Cancel</button>
         </div>
       </div>
     </div>
