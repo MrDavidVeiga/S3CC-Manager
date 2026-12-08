@@ -4202,15 +4202,15 @@ button:disabled {
   min-width: 0;
 }
 
-.maintenance-grid {
+.analysis-cache-grid {
   align-items: stretch;
 }
 
-.maintenance-card {
+.analysis-cache-card {
   min-height: 0;
 }
 
-.maintenance-card .sidebar-utility-summary {
+.analysis-cache-card .sidebar-utility-summary {
   font-size: .72rem;
   min-height: 38px;
 }

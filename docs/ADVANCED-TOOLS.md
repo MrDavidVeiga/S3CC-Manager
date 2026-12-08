@@ -93,11 +93,16 @@ Automated organization is reversed through the existing Restore system instead.
 
 ## Empty folders
 
-Health analysis reports empty folders.
+Health analysis reports recursively empty folder trees separately from
+Problems Found, grouped under their topmost folder. Empty folders are
+housekeeping and do not affect game loading.
 
-Removal is always an explicit user action and succeeds only when the folder is still empty at execution time.
-
-There is no automatic folder cleanup.
+Removal is always an explicit, confirmed user action (one tree or all
+unprotected trees) and succeeds only when the tree is still recursively empty
+except for OS junk files (`desktop.ini`, `Thumbs.db`, `.DS_Store`) at execution
+time. Protected folders are kept and enforced in the backend. Organizer
+cleanup removes only source folders emptied by its own moves, never unrelated
+or protected empty folders.
 
 ## Resource.cfg and Load Order
 
@@ -116,6 +121,15 @@ It displays:
 - the matching rule.
 
 Advanced traversal/conditional directives remain conservative and mark precedence as unreliable.
+
+Uncovered packages are grouped by top-level folder in Problems Found. For each
+group the user may explicitly choose to append the exact previewed
+`Priority`/`PackedFile` lines for the observed depths (Packages/custom 500,
+Overrides 1000; timestamped backup first, comments and newline style preserved)
+or, for a non-standard top-level folder, move it into `Packages\<Folder>` with
+collision blocking and no overwrites. Resource.cfg is never edited and folders
+are never moved automatically; advanced Scan/Select/End/StopScan directives,
+protected folders and read-only mode block the relevant fix.
 
 Conflict pair load-order evidence continues to use the existing Conflict analyzer.
 

@@ -1,5 +1,5 @@
 use crate::{
-    workspace::{ensure_writable, update_package_metadata_paths},
+    workspace::{active_profile, ensure_writable, is_protected, load_workspace_for_root, update_package_metadata_paths, OrganizationProfile},
     i18n::AppLanguage,
     manifest::{
         replace_manifest_atomic, sha256_file, write_manifest_atomic, RestoreEntry, RestoreManifest,
@@ -9,7 +9,7 @@ use crate::{
 use chrono::{Local, SecondsFormat};
 use serde::Serialize;
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -210,6 +210,43 @@ pub fn remove_if_effectively_empty(path: &Path) -> bool {
     fs::remove_dir(path).is_ok()
 }
 
+
+/// A folder tree is recursively empty when every descendant folder is empty
+/// except for OS junk files. Symlinks are real contents and never qualify.
+pub fn dir_is_recursively_empty(path: &Path) -> bool {
+    let Ok(meta) = fs::symlink_metadata(path) else { return false; };
+    if meta.file_type().is_symlink() || !meta.is_dir() { return false; }
+    let Ok(entries) = fs::read_dir(path) else { return false; };
+    for entry in entries {
+        let Ok(entry) = entry else { return false; };
+        let Ok(file_type) = entry.file_type() else { return false; };
+        if file_type.is_symlink() { return false; }
+        if file_type.is_dir() {
+            if !dir_is_recursively_empty(&entry.path()) { return false; }
+        } else if file_type.is_file() {
+            let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+            if !IGNORED_FOLDER_FILES.contains(&name.as_str()) { return false; }
+        } else {
+            return false;
+        }
+    }
+    true
+}
+
+/// Removes a recursively empty tree bottom-up, revalidating each folder
+/// immediately before its own removal.
+pub fn remove_recursively_empty(path: &Path) -> bool {
+    if !dir_is_recursively_empty(path) { return false; }
+    let Ok(entries) = fs::read_dir(path) else { return false; };
+    for entry in entries.filter_map(Result::ok) {
+        let Ok(file_type) = entry.file_type() else { return false; };
+        if file_type.is_dir() && !remove_recursively_empty(&entry.path()) {
+            return false;
+        }
+    }
+    remove_if_effectively_empty(path)
+}
+
 fn remove_empty_created_directories(root: &Path, directories: &[String]) {
     let mut ordered = directories
         .iter()
@@ -222,19 +259,57 @@ fn remove_empty_created_directories(root: &Path, directories: &[String]) {
     }
 }
 
-fn remove_empty_directories_below_root(root: &Path) {
-    let mut directories = WalkDir::new(root)
-        .min_depth(1)
+fn relative_text(root: &Path, path: &Path) -> String {
+    path.strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('/', "\\")
+}
+
+fn protected_tree(root: &Path, path: &Path, profile: &OrganizationProfile) -> bool {
+    if is_protected(&relative_text(root, path), profile) {
+        return true;
+    }
+    // An ancestor of a protected folder must also stay, even when the
+    // protected name only appears deeper in the tree.
+    WalkDir::new(path)
         .follow_links(false)
-        .contents_first(true)
+        .min_depth(1)
         .into_iter()
         .filter_map(Result::ok)
         .filter(|entry| entry.file_type().is_dir())
-        .map(|entry| entry.into_path())
-        .collect::<Vec<_>>();
+        .any(|entry| is_protected(&relative_text(root, entry.path()), profile))
+}
 
-    directories.sort_by_key(|path| std::cmp::Reverse(path.components().count()));
-    for directory in directories {
+/// After organizing, clean only the source folders emptied by moved packages
+/// and their now-empty ancestors. Unrelated or pre-existing empty folders,
+/// protected folders, and the root/Packages boundary are left alone.
+fn remove_emptied_source_directories(
+    root: &Path,
+    moved_pairs: &[(PathBuf, PathBuf, String, u64)],
+    profile: &OrganizationProfile,
+) {
+    let mut candidates = HashSet::<PathBuf>::new();
+    for (source, _, _, _) in moved_pairs {
+        let mut current = source.parent().map(Path::to_path_buf);
+        while let Some(directory) = current {
+            if directory == root {
+                break;
+            }
+            let relative = relative_text(root, &directory);
+            if relative.eq_ignore_ascii_case("Packages") {
+                break;
+            }
+            candidates.insert(directory.clone());
+            current = directory.parent().map(Path::to_path_buf);
+        }
+    }
+    let mut ordered = candidates.into_iter().collect::<Vec<_>>();
+    ordered.sort_by_key(|path| std::cmp::Reverse(path.components().count()));
+    for directory in ordered {
+        if protected_tree(root, &directory, profile) {
+            continue;
+        }
         remove_if_effectively_empty(&directory);
     }
 }
@@ -409,9 +484,10 @@ pub fn execute_organization(
         });
     }
 
-    // Old source folders are removed only when they are truly empty.
-    // Non-package companion files therefore remain untouched and keep their folders.
-    remove_empty_directories_below_root(&root);
+    // Only source folders emptied by these moves are cleaned. Companion
+    // files keep their folders; unrelated empty folders are not swept.
+    let profile = active_profile(&load_workspace_for_root(&root));
+    remove_emptied_source_directories(&root, &moved_pairs, &profile);
 
     manifest.status = "COMPLETE".to_string();
     replace_manifest_atomic(&manifest_path, &manifest)?;
@@ -460,6 +536,61 @@ mod tests {
         assert!(!remove_if_effectively_empty(&dir));
         assert!(dir.exists());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    fn test_root(label: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("s3cc-{label}-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        root
+    }
+
+    #[test]
+    fn recursively_empty_tree_removes_bottom_up_but_refuses_real_descendant() {
+        let root = test_root("recursive-empty");
+        let tree = root.join("A").join("B").join("C");
+        fs::create_dir_all(&tree).unwrap();
+        fs::write(root.join("A").join("desktop.ini"), b"x").unwrap();
+        fs::write(tree.join("Thumbs.db"), b"x").unwrap();
+        assert!(dir_is_recursively_empty(&root.join("A")));
+        assert!(remove_recursively_empty(&root.join("A")));
+        assert!(!root.join("A").exists());
+
+        let blocked = root.join("Blocked").join("Child");
+        fs::create_dir_all(&blocked).unwrap();
+        fs::write(blocked.join("keep.txt"), b"x").unwrap();
+        assert!(!dir_is_recursively_empty(&root.join("Blocked")));
+        assert!(!remove_recursively_empty(&root.join("Blocked")));
+        assert!(blocked.join("keep.txt").exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn organize_cleanup_only_removes_emptied_sources() {
+        let root = test_root("emptied-sources");
+        let source_dir = root.join("Packages").join("Creator").join("Hair");
+        let unrelated = root.join("PreExistingEmpty");
+        let protected = root.join("NRaas").join("Empty");
+        let companion = root.join("Packages").join("WithNotes");
+        fs::create_dir_all(&source_dir).unwrap();
+        fs::create_dir_all(&unrelated).unwrap();
+        fs::create_dir_all(&protected).unwrap();
+        fs::create_dir_all(&companion).unwrap();
+        fs::write(companion.join("readme.txt"), b"keep").unwrap();
+        let moved = vec![
+            (source_dir.join("a.package"), root.join("Packages").join("CAS").join("a.package"), "A".repeat(64), 1),
+            (companion.join("b.package"), root.join("Packages").join("CAS").join("b.package"), "B".repeat(64), 1),
+            (protected.join("c.package"), root.join("Packages").join("CAS").join("c.package"), "C".repeat(64), 1),
+        ];
+        let mut profile = OrganizationProfile::default();
+        profile.protected_folders = vec!["NRaas".to_string()];
+        remove_emptied_source_directories(&root, &moved, &profile);
+        assert!(!root.join("Packages").join("Creator").exists());
+        assert!(root.join("Packages").exists());
+        assert!(unrelated.exists(), "unrelated pre-existing empty folder must remain");
+        assert!(protected.exists(), "protected folder must remain");
+        assert!(companion.join("readme.txt").exists());
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

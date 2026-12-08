@@ -9,7 +9,7 @@ The Manager is designed around five views:
 - **Organize** — classify packages from their actual game resources, protect folders that must not move, and propose a folder structure. Scanning only reads files; nothing moves until a plan is reviewed and confirmed.
 - **Cleanup** — every package that needs attention (duplicates, conflicts, unreadable or encrypted Store files, packages Resource.cfg does not load), with a recommendation of what stays and what can leave, bulk selection and quarantine. Includes the Resource.cfg load order and health findings. Clicking a duplicate or conflict opens its side-by-side details.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
-- **Tools** — Organization (custom rules, read-only mode), Sims3Pack→Package conversion and the analysis cache.
+- **Tools** — Organization (custom rules, read-only mode and the analysis cache) and Sims3Pack→Package conversion.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.

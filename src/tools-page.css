@@ -205,20 +205,20 @@ html[data-theme-choice] body.release-v1 .tools-list-item.selected {
   background:var(--accent-low);
 }
 
-/* Maintenance cards share the same card rhythm. */
-html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-header strong {
+/* Analysis cache card shares the same card rhythm. */
+html[data-theme-choice] body.release-v1 .analysis-cache-card .sidebar-utility-header strong {
   font:600 14px/20px var(--fluent-body-font);
 }
-html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-summary {
+html[data-theme-choice] body.release-v1 .analysis-cache-card .sidebar-utility-summary {
   color:var(--winui-text-secondary);
   font:400 13px/19px var(--fluent-body-font);
 }
-html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-actions {
+html[data-theme-choice] body.release-v1 .analysis-cache-card .sidebar-utility-actions {
   display:flex;
   flex-wrap:wrap;
   gap:8px;
 }
-html[data-theme-choice] body.release-v1 .maintenance-card .sidebar-utility-actions > button { width:auto; }
+html[data-theme-choice] body.release-v1 .analysis-cache-card .sidebar-utility-actions > button { width:auto; }
 
 @media (max-width:900px) {
   html[data-theme-choice] body.release-v1 .tools-rule-form { grid-template-columns:1fr; }
@@ -264,7 +264,12 @@ html[data-theme-choice] body.release-v1 .tools-advanced[open] {
   flex-direction:column;
   gap:10px;
 }
-html[data-theme-choice] body.release-v1 .maintenance-card { max-width:640px; }
+html[data-theme-choice] body.release-v1 .analysis-cache-card {
+  width:100%;
+  max-width:none;
+  margin-top:12px;
+  box-sizing:border-box;
+}
 
 /* Package details: favorite and test status. */
 html[data-theme-choice] body.release-v1 .preview-notes {
@@ -625,3 +630,129 @@ html[data-theme-choice] body.release-v1 .rule-from-package-modal .rule-filter-ro
   min-width:0;
 }
 html[data-theme-choice] body.release-v1 .rule-from-package-modal .rule-filter-row .text-input { min-width:0; flex:1 1 auto; }
+
+
+/* Classification evidence: human summary first, raw reason collapsed. */
+html[data-theme-choice] body.release-v1 .preview-why {
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+  margin:8px 0;
+  padding:10px 12px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:var(--fluent-radius-control);
+  background:var(--winui-control-fill);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .preview-why-title {
+  color:var(--winui-text-primary);
+  font:600 13px/18px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .preview-why-summary,
+html[data-theme-choice] body.release-v1 .preview-why-candidates,
+html[data-theme-choice] body.release-v1 .preview-why-next {
+  margin:0;
+  color:var(--winui-text-secondary);
+  font:400 12px/17px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .preview-why-chips {
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .preview-why-chip {
+  max-width:100%;
+  padding:2px 8px;
+  border:1px solid var(--winui-control-stroke);
+  border-radius:999px;
+  background:var(--winui-card-fill);
+  color:var(--winui-text-secondary);
+  font:400 11px/16px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .preview-why-technical { min-width:0; }
+html[data-theme-choice] body.release-v1 .preview-why-technical > summary {
+  cursor:pointer;
+  color:var(--winui-text-secondary);
+  font:600 12px/17px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .preview-why-technical code {
+  display:block;
+  margin-top:5px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--winui-text-secondary);
+  font-size:11px;
+  line-height:15px;
+}
+
+/* Heavy repeated rows: skip off-screen layout/paint. */
+html[data-theme-choice] body.release-v1 .restore-history-item,
+html[data-theme-choice] body.release-v1 .tools-list-item,
+html[data-theme-choice] body.release-v1 .package-compare-row,
+html[data-theme-choice] body.release-v1 #restore-items > .plan-item {
+  content-visibility:auto;
+  contain-intrinsic-size:auto 56px;
+}
+
+/* Empty folders: separate housekeeping card below Problems Found. */
+html[data-theme-choice] body.release-v1 .health-empty-folders-card {
+  margin-top:12px;
+  min-width:0;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .health-empty-folders-head {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+html[data-theme-choice] body.release-v1 .health-empty-folders-head h3 { margin:0; }
+html[data-theme-choice] body.release-v1 .health-empty-folders-head button { width:auto; }
+html[data-theme-choice] body.release-v1 .health-empty-folders-hint,
+html[data-theme-choice] body.release-v1 .health-empty-folders-protected {
+  margin:6px 0 0;
+  color:var(--winui-text-secondary);
+  font:400 12px/17px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .health-empty-folders-protected:empty { display:none; }
+html[data-theme-choice] body.release-v1 .health-empty-folders-list {
+  max-height:clamp(160px,32vh,300px);
+  margin-top:10px;
+}
+
+/* Grouped uncovered folders with explicit fixes. */
+html[data-theme-choice] body.release-v1 .health-uncovered-group {
+  white-space:normal;
+  width:100%;
+  min-width:0;
+}
+html[data-theme-choice] body.release-v1 .health-uncovered-group details { min-width:0; }
+html[data-theme-choice] body.release-v1 .health-uncovered-group summary {
+  cursor:pointer;
+  color:var(--winui-text-secondary);
+  font:600 12px/17px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .health-uncovered-group ul {
+  margin:5px 0 0;
+  padding-left:18px;
+  overflow-wrap:anywhere;
+}
+html[data-theme-choice] body.release-v1 .health-uncovered-actions {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 8px;
+  margin-top:6px;
+}
+html[data-theme-choice] body.release-v1 .health-uncovered-actions > button { width:auto; }
+html[data-theme-choice] body.release-v1 .health-uncovered-actions > small {
+  flex:1 1 180px;
+  color:var(--winui-text-secondary);
+  font:400 11px/15px var(--fluent-body-font);
+  overflow-wrap:anywhere;
+}

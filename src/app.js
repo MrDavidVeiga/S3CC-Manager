@@ -57,7 +57,6 @@ const I18N = {
     conflicts: "Conflicts",
     catalog: "Catalog",
     converter: "Converter",
-    maintenance: "Maintenance",
     converterIntro: "Convert Sims3Pack files to .package safely, separately or combined.",
     restore: "Restore",
     language: "Language:",
@@ -95,7 +94,6 @@ const I18N = {
     species: "Species",
     usageCategories: "Catalog categories",
     suggestedDestination: "Suggested destination",
-    possibleDestinations: "Possible destinations",
     resources: "Resources",
     originalPath: "Current path",
     warnings: "Review notes",
@@ -175,6 +173,7 @@ const I18N = {
     manifestFiles: "files",
     differentRoot: "Different Mods root",
     cacheTitle: "Analysis Cache",
+    cacheHint: "The analysis cache makes the next scans faster. Clear it if results look outdated; it is rebuilt on the next scan.",
     cacheNoData: "No cache information.",
     openCacheFolder: "Open Cache",
     clearCache: "Clear Cache",
@@ -192,6 +191,28 @@ const I18N = {
     openPackageLocation: "Open Package Location",
     classificationReason: "Classification evidence",
     classificationConfidence: "Classification confidence",
+    whyCategory: "Why this category?",
+    whyTechnicalEvidence: "Technical evidence",
+    whyConfidence: "{confidence} confidence",
+    whySummaryClassified: "{source} identifies this package as {category}. Confidence is {confidence} based on that evidence.",
+    whySummaryClassifiedNoSource: "The scan classified this package as {category}. Confidence is {confidence} based on the evidence below.",
+    whySummaryManual: "This destination comes from your saved manual review, not from automatic classification.",
+    whySummaryMixed: "The evidence points to more than one possible category, so the Manager will not choose automatically.",
+    whySummaryReview: "The available evidence is not strong or specific enough for automatic organization.",
+    whySummaryUnknown: "The scan checked {checked}, but found no reliable category evidence.",
+    whySummaryInvalid: "This package could not be read reliably enough to classify it. The scan checked {checked}.",
+    whyCandidates: "Possible destinations: {destinations}",
+    whyNextReview: "Choose a destination in Manual Review or create a rule if this pattern repeats.",
+    whyNextInvalid: "Check the file outside the Manager or leave it out of automatic organization.",
+    whyCheckedResources: "{count} resources",
+    whyCheckedNothing: "the package contents",
+    whySourceManualReview: "Manual review",
+    whySourceInternalCreator: "Internal creator metadata",
+    whySourceInternalScriptIdentity: "Internal script identity",
+    whySourceModName: "Internal mod name",
+    whySourceModFolderCompanion: "Companion package in the same folder",
+    whySourceNRaasInternal: "NRaas internal identity",
+    whySourceStblSlider: "STBL slider evidence",
     creator: "Creator",
     modName: "Mod name",
     gameplayCategory: "Gameplay category",
@@ -261,7 +282,7 @@ const I18N = {
     reportGeneratedAt: "Generated at",
     reportDecision: "Review decision",
     confirmRemoveEmptyTitle: "Remove empty folder?",
-    confirmRemoveEmptyMessage: "Only this empty folder will be removed. No package file will be deleted.",
+    confirmRemoveEmptyMessage: "Only this empty folder tree will be removed. No package file will be deleted. OS junk files (desktop.ini, Thumbs.db, .DS_Store) inside it may also be removed.",
     removeEmptyFolderAction: "Remove Empty Folder",
     structure: "Structure",
     structureIntro: "Create folders, move files or folders, and rename folders inside the selected Mods root.",
@@ -331,7 +352,7 @@ const I18N = {
     busyRestoreMessage: "Putting files back where they were.",
     busyHealthTitle: "Checking Resource.cfg…",
     busyHealthMessage: "Reading which packages the game will load.",
-    healthIntro: "Shows how the game will load your Mods folder according to Resource.cfg. It only reports: nothing is changed here, except empty folders you choose to remove.",
+    healthIntro: "Shows how the game will load your Mods folder according to Resource.cfg. Problems found lists only load/read issues; empty folders are separate housekeeping below.",
     healthNoFindings: "No problems found. The game loads every package.",
     showFullLoadOrder: "Show every package in load order ({count})",
     healthLoading: "Checking…",
@@ -340,9 +361,37 @@ const I18N = {
     healthRulePackages: "{count} packages · line {line}",
     healthAdvancedCfg: "Resource.cfg uses advanced directives; the order shown may not be exact.",
     healthNotLoadedDetail: "The game will not load this package: no Resource.cfg line covers its folder.",
+    healthUncoveredGroup: "{count} package(s) in {folder} are not loaded: no Resource.cfg line covers this folder/depth.",
+    healthUncoveredRoot: "Mods root",
+    healthUncoveredExamples: "Example paths",
+    healthAddToResourceCfg: "Add to Resource.cfg",
+    healthMoveToPackages: "Move into Packages",
+    healthCfgFixUnavailable: "Resource.cfg edit unavailable: {reason}",
+    healthMoveUnavailable: "Move unavailable: {reason}",
+    healthFixReason_missing_cfg: "no Resource.cfg was found.",
+    healthFixReason_advanced_cfg: "Resource.cfg uses advanced Scan/Select/End/StopScan directives.",
+    healthFixReason_too_deep: "packages are nested deeper than 12 folder levels.",
+    healthFixReason_no_new_patterns: "the needed patterns already exist.",
+    healthFixReason_root_files: "packages are directly in the root.",
+    healthFixReason_standard_folder: "Packages/Overrides stay where they are; add deeper Resource.cfg lines instead.",
+    healthFixReason_outside_root: "the folder is outside the selected root.",
+    healthFixReason_protected: "the folder is protected.",
+    healthFixReason_collisions: "{count} collision(s) at the destination, for example {example}.",
+    healthFixReason_read_only: "the Manager is in read-only mode.",
+    confirmAddResourceCfgTitle: "Add folder to Resource.cfg?",
+    confirmAddResourceCfgMessage: "These exact lines will be appended to Resource.cfg. A timestamped backup will be created beside it first:\n\n{lines}",
+    confirmMoveUncoveredTitle: "Move folder into Packages?",
+    confirmMoveUncoveredMessage: "{count} package(s) in {folder} will move to {destination}. Nothing will be overwritten; collisions block the move.",
     healthUnreadableDetail: "Could not be read (damaged or encrypted EA Store file).",
     healthOutsideDetail: "Outside Mods\\Packages: the Manager will not move it.",
-    healthEmptyFolderDetail: "Empty folder",
+    healthEmptyFolderDetail: "Empty folder tree",
+    healthEmptyFolderProtected: "Protected folder — kept",
+    healthEmptyFoldersHint: "Housekeeping only: these folders do not affect game loading. Nested empty folders are grouped under their top folder.",
+    healthEmptyFoldersNone: "No empty folders.",
+    healthEmptyFoldersProtectedCount: "{count} protected empty folder(s) will be kept.",
+    removeAllEmptyFolders: "Remove all empty folders",
+    confirmRemoveEmptyFoldersTitle: "Remove all empty folders?",
+    confirmRemoveEmptyFoldersMessage: "{count} empty folder tree(s) will be removed. No package file will be deleted. OS junk files (desktop.ini, Thumbs.db, .DS_Store) inside them may also be removed. Protected folders are kept.",
     protectedPackage: "Stays in place: inside the protected folder {folder}.",
     ruleSendsTo: "Custom rule {rule} sends it to {destination}.",
     protectedStatus: "Protected",
@@ -378,9 +427,8 @@ const I18N = {
     testStatusNone: "Not set",
     allTestStatuses: "All test statuses",
     favorites: "Favorites",
-    toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories.",
+    toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories. The analysis cache is also here.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
-    toolsHelp_maintenance: "The analysis cache makes the next scans faster. Clear it if results look outdated; it is rebuilt on the next scan.",
     destinationPrefixExample: "e.g. CC\\2026",
     protectedFolderName: "Folder name",
     protectedFolderExample: "e.g. NRaas",
@@ -507,7 +555,6 @@ const I18N = {
     tracked: "Tracked",
     readyToRestore: "Ready",
     newFiles: "New Files",
-    chooseManifestToBegin: "Choose a restore record to begin.",
     restorePreviewing: "Analyzing restore record…",
     restoreReady: "Restore preview ready",
     restoreFailed: "Restore failed",
@@ -694,7 +741,6 @@ const I18N = {
     conflicts: "Conflitos",
     catalog: "Catálogo",
     converter: "Conversor",
-    maintenance: "Manutenção",
     converterIntro: "Converta arquivos Sims3Pack para .package com segurança, separadamente ou em conjunto.",
     restore: "Restaurar",
     language: "Idioma:",
@@ -732,7 +778,6 @@ const I18N = {
     species: "Espécie",
     usageCategories: "Categorias do catálogo",
     suggestedDestination: "Destino sugerido",
-    possibleDestinations: "Destinos possíveis",
     resources: "Resources",
     originalPath: "Caminho atual",
     warnings: "Notas para revisão",
@@ -812,6 +857,7 @@ const I18N = {
     manifestFiles: "arquivos",
     differentRoot: "Outra pasta de Mods",
     cacheTitle: "Cache de Análise",
+    cacheHint: "O cache de análise deixa as próximas análises mais rápidas. Limpe se os resultados parecerem desatualizados; ele é refeito na próxima análise.",
     cacheNoData: "Sem informações de cache.",
     openCacheFolder: "Abrir Cache",
     clearCache: "Limpar Cache",
@@ -829,6 +875,28 @@ const I18N = {
     openPackageLocation: "Abrir Localização do Package",
     classificationReason: "Evidência da classificação",
     classificationConfidence: "Confiança da classificação",
+    whyCategory: "Por que esta categoria?",
+    whyTechnicalEvidence: "Evidência técnica",
+    whyConfidence: "Confiança {confidence}",
+    whySummaryClassified: "{source} identifica este pacote como {category}. A confiança é {confidence} com base nessa evidência.",
+    whySummaryClassifiedNoSource: "A análise classificou este pacote como {category}. A confiança é {confidence} com base nas evidências abaixo.",
+    whySummaryManual: "Este destino vem da sua revisão manual salva, não da classificação automática.",
+    whySummaryMixed: "As evidências apontam para mais de uma categoria possível, então o Manager não vai escolher automaticamente.",
+    whySummaryReview: "As evidências disponíveis não são fortes ou específicas o bastante para organização automática.",
+    whySummaryUnknown: "A análise verificou {checked}, mas não encontrou evidência confiável de categoria.",
+    whySummaryInvalid: "Não foi possível ler este pacote com confiabilidade suficiente para classificá-lo. A análise verificou {checked}.",
+    whyCandidates: "Destinos possíveis: {destinations}",
+    whyNextReview: "Escolha um destino na Revisão Manual ou crie uma regra se esse padrão se repetir.",
+    whyNextInvalid: "Verifique o arquivo fora do Manager ou deixe-o fora da organização automática.",
+    whyCheckedResources: "{count} resources",
+    whyCheckedNothing: "o conteúdo do pacote",
+    whySourceManualReview: "Revisão manual",
+    whySourceInternalCreator: "Metadados internos do criador",
+    whySourceInternalScriptIdentity: "Identidade interna do script",
+    whySourceModName: "Nome interno do mod",
+    whySourceModFolderCompanion: "Pacote companheiro na mesma pasta",
+    whySourceNRaasInternal: "Identidade interna NRaas",
+    whySourceStblSlider: "Evidência de slider no STBL",
     creator: "Criador",
     modName: "Nome do mod",
     gameplayCategory: "Categoria de jogabilidade",
@@ -898,7 +966,7 @@ const I18N = {
     reportGeneratedAt: "Gerado em",
     reportDecision: "Decisão de revisão",
     confirmRemoveEmptyTitle: "Remover pasta vazia?",
-    confirmRemoveEmptyMessage: "Somente esta pasta vazia será removida. Nenhum arquivo package será apagado.",
+    confirmRemoveEmptyMessage: "Somente esta árvore de pastas vazias será removida. Nenhum arquivo package será apagado. Arquivos lixo do sistema (desktop.ini, Thumbs.db, .DS_Store) dentro dela também podem ser removidos.",
     removeEmptyFolderAction: "Remover Pasta Vazia",
     structure: "Estrutura",
     structureIntro: "Crie pastas, mova arquivos ou pastas e renomeie pastas dentro da raiz de Mods selecionada.",
@@ -968,7 +1036,7 @@ const I18N = {
     busyRestoreMessage: "Colocando os arquivos de volta onde estavam.",
     busyHealthTitle: "Verificando o Resource.cfg…",
     busyHealthMessage: "Lendo quais pacotes o jogo vai carregar.",
-    healthIntro: "Mostra como o jogo vai carregar sua pasta Mods de acordo com o Resource.cfg. Só informa: nada é alterado aqui, exceto pastas vazias que você escolher remover.",
+    healthIntro: "Mostra como o jogo vai carregar sua pasta Mods de acordo com o Resource.cfg. Problemas encontrados lista só problemas de carregamento/leitura; pastas vazias ficam separadas abaixo, como limpeza.",
     healthNoFindings: "Nenhum problema encontrado. O jogo carrega todos os pacotes.",
     showFullLoadOrder: "Ver todos os pacotes na ordem de carregamento ({count})",
     healthLoading: "Verificando…",
@@ -977,9 +1045,37 @@ const I18N = {
     healthRulePackages: "{count} pacotes · linha {line}",
     healthAdvancedCfg: "O Resource.cfg usa diretivas avançadas; a ordem mostrada pode não ser exata.",
     healthNotLoadedDetail: "O jogo não vai carregar este pacote: nenhuma linha do Resource.cfg cobre a pasta dele.",
+    healthUncoveredGroup: "{count} package(s) em {folder} não são carregados: nenhuma linha do Resource.cfg cobre esta pasta/profundidade.",
+    healthUncoveredRoot: "raiz da pasta Mods",
+    healthUncoveredExamples: "Caminhos de exemplo",
+    healthAddToResourceCfg: "Adicionar ao Resource.cfg",
+    healthMoveToPackages: "Mover para Packages",
+    healthCfgFixUnavailable: "Edição do Resource.cfg indisponível: {reason}",
+    healthMoveUnavailable: "Movimento indisponível: {reason}",
+    healthFixReason_missing_cfg: "nenhum Resource.cfg foi encontrado.",
+    healthFixReason_advanced_cfg: "o Resource.cfg usa diretivas avançadas Scan/Select/End/StopScan.",
+    healthFixReason_too_deep: "os packages estão aninhados além de 12 níveis de pasta.",
+    healthFixReason_no_new_patterns: "os padrões necessários já existem.",
+    healthFixReason_root_files: "os packages estão diretamente na raiz.",
+    healthFixReason_standard_folder: "Packages/Overrides ficam onde estão; adicione linhas mais profundas ao Resource.cfg.",
+    healthFixReason_outside_root: "a pasta está fora da raiz selecionada.",
+    healthFixReason_protected: "a pasta é protegida.",
+    healthFixReason_collisions: "{count} colisão(ões) no destino, por exemplo {example}.",
+    healthFixReason_read_only: "o Manager está em modo somente leitura.",
+    confirmAddResourceCfgTitle: "Adicionar pasta ao Resource.cfg?",
+    confirmAddResourceCfgMessage: "Estas linhas exatas serão acrescentadas ao Resource.cfg. Antes, será criado um backup com data/hora ao lado dele:\n\n{lines}",
+    confirmMoveUncoveredTitle: "Mover pasta para Packages?",
+    confirmMoveUncoveredMessage: "{count} package(s) em {folder} serão movidos para {destination}. Nada será sobrescrito; colisões bloqueiam o movimento.",
     healthUnreadableDetail: "Não pôde ser lido (arquivo danificado ou criptografado da EA Store).",
     healthOutsideDetail: "Fora de Mods\\Packages: o Manager não vai movê-lo.",
-    healthEmptyFolderDetail: "Pasta vazia",
+    healthEmptyFolderDetail: "Árvore de pastas vazias",
+    healthEmptyFolderProtected: "Pasta protegida — mantida",
+    healthEmptyFoldersHint: "Só limpeza: estas pastas não afetam o carregamento do jogo. Pastas vazias aninhadas são agrupadas na pasta principal.",
+    healthEmptyFoldersNone: "Nenhuma pasta vazia.",
+    healthEmptyFoldersProtectedCount: "{count} pasta(s) vazia(s) protegida(s) será(ão) mantida(s).",
+    removeAllEmptyFolders: "Remover todas as pastas vazias",
+    confirmRemoveEmptyFoldersTitle: "Remover todas as pastas vazias?",
+    confirmRemoveEmptyFoldersMessage: "{count} árvore(s) de pastas vazias será(ão) removida(s). Nenhum arquivo package será apagado. Arquivos lixo do sistema (desktop.ini, Thumbs.db, .DS_Store) dentro delas também podem ser removidos. Pastas protegidas são mantidas.",
     protectedPackage: "Fica onde está: dentro da pasta protegida {folder}.",
     ruleSendsTo: "A regra personalizada {rule} manda para {destination}.",
     protectedStatus: "Protegido",
@@ -1015,9 +1111,8 @@ const I18N = {
     testStatusNone: "Não definido",
     allTestStatuses: "Todos os status de teste",
     favorites: "Favoritos",
-    toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
+    toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas. O cache de análise também fica aqui.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
-    toolsHelp_maintenance: "O cache de análise deixa as próximas análises mais rápidas. Limpe se os resultados parecerem desatualizados; ele é refeito na próxima análise.",
     destinationPrefixExample: "ex.: CC\\2026",
     protectedFolderName: "Nome da pasta",
     protectedFolderExample: "ex.: NRaas",
@@ -1144,7 +1239,6 @@ const I18N = {
     tracked: "Rastreados",
     readyToRestore: "Prontos",
     newFiles: "Arquivos Novos",
-    chooseManifestToBegin: "Escolha um registro de restauração para começar.",
     restorePreviewing: "Analisando registro de restauração…",
     restoreReady: "Preview da restauração pronto",
     restoreFailed: "Falha na restauração",
@@ -1331,7 +1425,6 @@ const I18N = {
     conflicts: "Conflictos",
     catalog: "Catálogo",
     converter: "Conversor",
-    maintenance: "Mantenimiento",
     converterIntro: "Convierte archivos Sims3Pack a .package de forma segura, por separado o en conjunto.",
     restore: "Restaurar",
     language: "Idioma:",
@@ -1369,7 +1462,6 @@ const I18N = {
     species: "Especie",
     usageCategories: "Categorías del catálogo",
     suggestedDestination: "Destino sugerido",
-    possibleDestinations: "Destinos posibles",
     resources: "Resources",
     originalPath: "Ruta actual",
     warnings: "Notas para revisión",
@@ -1449,6 +1541,7 @@ const I18N = {
     manifestFiles: "archivos",
     differentRoot: "Otra carpeta de Mods",
     cacheTitle: "Caché de Análisis",
+    cacheHint: "La caché de análisis acelera los próximos análisis. Límpiala si los resultados parecen desactualizados; se vuelve a crear en el próximo análisis.",
     cacheNoData: "Sin información de caché.",
     openCacheFolder: "Abrir Caché",
     clearCache: "Limpiar Caché",
@@ -1466,6 +1559,28 @@ const I18N = {
     openPackageLocation: "Abrir Ubicación del Package",
     classificationReason: "Evidencia de clasificación",
     classificationConfidence: "Confianza de clasificación",
+    whyCategory: "¿Por qué esta categoría?",
+    whyTechnicalEvidence: "Evidencia técnica",
+    whyConfidence: "Confianza {confidence}",
+    whySummaryClassified: "{source} identifica este paquete como {category}. La confianza es {confidence} según esa evidencia.",
+    whySummaryClassifiedNoSource: "El análisis clasificó este paquete como {category}. La confianza es {confidence} según la evidencia siguiente.",
+    whySummaryManual: "Este destino viene de tu revisión manual guardada, no de la clasificación automática.",
+    whySummaryMixed: "La evidencia apunta a más de una categoría posible, así que Manager no elegirá automáticamente.",
+    whySummaryReview: "La evidencia disponible no es suficientemente sólida o específica para la organización automática.",
+    whySummaryUnknown: "El análisis comprobó {checked}, pero no encontró evidencia fiable de categoría.",
+    whySummaryInvalid: "Este paquete no se pudo leer con suficiente fiabilidad para clasificarlo. El análisis comprobó {checked}.",
+    whyCandidates: "Destinos posibles: {destinations}",
+    whyNextReview: "Elige un destino en Revisión Manual o crea una regla si este patrón se repite.",
+    whyNextInvalid: "Comprueba el archivo fuera de Manager o déjalo fuera de la organización automática.",
+    whyCheckedResources: "{count} resources",
+    whyCheckedNothing: "el contenido del paquete",
+    whySourceManualReview: "Revisión manual",
+    whySourceInternalCreator: "Metadatos internos del creador",
+    whySourceInternalScriptIdentity: "Identidad interna del script",
+    whySourceModName: "Nombre interno del mod",
+    whySourceModFolderCompanion: "Paquete compañero en la misma carpeta",
+    whySourceNRaasInternal: "Identidad interna NRaas",
+    whySourceStblSlider: "Evidencia de slider en STBL",
     creator: "Creador",
     modName: "Nombre del mod",
     gameplayCategory: "Categoría de jugabilidad",
@@ -1535,7 +1650,7 @@ const I18N = {
     reportGeneratedAt: "Generado en",
     reportDecision: "Decisión de revisión",
     confirmRemoveEmptyTitle: "¿Eliminar carpeta vacía?",
-    confirmRemoveEmptyMessage: "Solo se eliminará esta carpeta vacía. No se borrará ningún archivo package.",
+    confirmRemoveEmptyMessage: "Solo se eliminará este árbol de carpetas vacías. No se borrará ningún archivo package. Los archivos basura del sistema (desktop.ini, Thumbs.db, .DS_Store) que contenga también pueden eliminarse.",
     removeEmptyFolderAction: "Eliminar Carpeta Vacía",
     structure: "Estructura",
     structureIntro: "Crea carpetas, mueve archivos o carpetas y renombra carpetas dentro de la raíz de Mods seleccionada.",
@@ -1605,7 +1720,7 @@ const I18N = {
     busyRestoreMessage: "Devolviendo los archivos a donde estaban.",
     busyHealthTitle: "Revisando el Resource.cfg…",
     busyHealthMessage: "Leyendo qué paquetes cargará el juego.",
-    healthIntro: "Muestra cómo cargará el juego tu carpeta Mods según el Resource.cfg. Solo informa: aquí no se cambia nada, salvo las carpetas vacías que decidas quitar.",
+    healthIntro: "Muestra cómo cargará el juego tu carpeta Mods según el Resource.cfg. Problemas encontrados solo lista problemas de carga/lectura; las carpetas vacías están separadas abajo, como limpieza.",
     healthNoFindings: "No se encontraron problemas. El juego carga todos los paquetes.",
     showFullLoadOrder: "Ver todos los paquetes en orden de carga ({count})",
     healthLoading: "Revisando…",
@@ -1614,9 +1729,37 @@ const I18N = {
     healthRulePackages: "{count} paquetes · línea {line}",
     healthAdvancedCfg: "El Resource.cfg usa directivas avanzadas; el orden mostrado puede no ser exacto.",
     healthNotLoadedDetail: "El juego no cargará este paquete: ninguna línea del Resource.cfg cubre su carpeta.",
+    healthUncoveredGroup: "{count} package(s) en {folder} no se cargan: ninguna línea del Resource.cfg cubre esta carpeta/profundidad.",
+    healthUncoveredRoot: "raíz de la carpeta Mods",
+    healthUncoveredExamples: "Rutas de ejemplo",
+    healthAddToResourceCfg: "Añadir a Resource.cfg",
+    healthMoveToPackages: "Mover a Packages",
+    healthCfgFixUnavailable: "Edición de Resource.cfg no disponible: {reason}",
+    healthMoveUnavailable: "Movimiento no disponible: {reason}",
+    healthFixReason_missing_cfg: "no se encontró Resource.cfg.",
+    healthFixReason_advanced_cfg: "Resource.cfg usa directivas avanzadas Scan/Select/End/StopScan.",
+    healthFixReason_too_deep: "los packages están anidados más allá de 12 niveles de carpeta.",
+    healthFixReason_no_new_patterns: "los patrones necesarios ya existen.",
+    healthFixReason_root_files: "los packages están directamente en la raíz.",
+    healthFixReason_standard_folder: "Packages/Overrides se quedan donde están; añade líneas más profundas a Resource.cfg.",
+    healthFixReason_outside_root: "la carpeta está fuera de la raíz seleccionada.",
+    healthFixReason_protected: "la carpeta está protegida.",
+    healthFixReason_collisions: "{count} colisión(es) en el destino, por ejemplo {example}.",
+    healthFixReason_read_only: "el Manager está en modo de solo lectura.",
+    confirmAddResourceCfgTitle: "¿Añadir carpeta a Resource.cfg?",
+    confirmAddResourceCfgMessage: "Estas líneas exactas se añadirán a Resource.cfg. Antes se creará una copia de seguridad con fecha/hora junto a él:\n\n{lines}",
+    confirmMoveUncoveredTitle: "¿Mover carpeta a Packages?",
+    confirmMoveUncoveredMessage: "{count} package(s) en {folder} se moverán a {destination}. Nada se sobrescribirá; las colisiones bloquean el movimiento.",
     healthUnreadableDetail: "No se pudo leer (archivo dañado o cifrado de la EA Store).",
     healthOutsideDetail: "Fuera de Mods\\Packages: el Manager no lo moverá.",
-    healthEmptyFolderDetail: "Carpeta vacía",
+    healthEmptyFolderDetail: "Árbol de carpetas vacías",
+    healthEmptyFolderProtected: "Carpeta protegida — se conserva",
+    healthEmptyFoldersHint: "Solo limpieza: estas carpetas no afectan la carga del juego. Las carpetas vacías anidadas se agrupan bajo su carpeta principal.",
+    healthEmptyFoldersNone: "No hay carpetas vacías.",
+    healthEmptyFoldersProtectedCount: "Se conservarán {count} carpeta(s) vacía(s) protegida(s).",
+    removeAllEmptyFolders: "Eliminar todas las carpetas vacías",
+    confirmRemoveEmptyFoldersTitle: "¿Eliminar todas las carpetas vacías?",
+    confirmRemoveEmptyFoldersMessage: "Se eliminarán {count} árbol(es) de carpetas vacías. No se borrará ningún archivo package. Los archivos basura del sistema (desktop.ini, Thumbs.db, .DS_Store) que contengan también pueden eliminarse. Las carpetas protegidas se conservan.",
     protectedPackage: "Se queda donde está: dentro de la carpeta protegida {folder}.",
     ruleSendsTo: "La regla personalizada {rule} lo envía a {destination}.",
     protectedStatus: "Protegido",
@@ -1652,9 +1795,8 @@ const I18N = {
     testStatusNone: "Sin definir",
     allTestStatuses: "Todos los estados de prueba",
     favorites: "Favoritos",
-    toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
+    toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas. La caché de análisis también está aquí.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
-    toolsHelp_maintenance: "La caché de análisis acelera los próximos análisis. Límpiala si los resultados parecen desactualizados; se vuelve a crear en el próximo análisis.",
     destinationPrefixExample: "p. ej.: CC\\2026",
     protectedFolderName: "Nombre de la carpeta",
     protectedFolderExample: "p. ej.: NRaas",
@@ -1781,7 +1923,6 @@ const I18N = {
     tracked: "Rastreados",
     readyToRestore: "Listos",
     newFiles: "Archivos Nuevos",
-    chooseManifestToBegin: "Elige un registro de restauración para comenzar.",
     restorePreviewing: "Analizando registro de restauración…",
     restoreReady: "Vista previa de restauración lista",
     restoreFailed: "Error de restauración",
@@ -2045,6 +2186,8 @@ const state = {
   dependenciesAnalysis: null,
   operationHistory: [],
   pendingEmptyFolder: "",
+  pendingEmptyFolders: [],
+  pendingHealthFix: null,
   pendingHistoryItem: null,
   pendingRestoreHistoryItem: null,
   pendingQuarantineItem: null,
@@ -2226,7 +2369,6 @@ const el = {
   executeRestoreBtn: document.querySelector("#execute-restore-btn"),
   restoreManifestPath: document.querySelector("#restore-manifest-path"),
   restoreState: document.querySelector("#restore-state"),
-  restoreEmpty: document.querySelector("#restore-empty"),
   restoreResults: document.querySelector("#restore-results"),
   restoreItems: document.querySelector("#restore-items"),
   restoreStatTracked: document.querySelector("#restore-stat-tracked"),
@@ -2400,6 +2542,10 @@ const el = {
   toolsHealthSummary: document.querySelector("#tools-health-summary"),
   toolsResourcecfg: document.querySelector("#tools-resourcecfg"),
   toolsHealthFindings: document.querySelector("#tools-health-findings"),
+  toolsEmptyFolders: document.querySelector("#tools-empty-folders"),
+  toolsEmptyFoldersCount: document.querySelector("#tools-empty-folders-count"),
+  toolsEmptyFoldersProtected: document.querySelector("#tools-empty-folders-protected"),
+  removeAllEmptyFoldersBtn: document.querySelector("#remove-all-empty-folders-btn"),
   toolsTechQuery: document.querySelector("#tools-tech-query"),
   toolsTechSearch: document.querySelector("#tools-tech-search"),
   toolsExportTxt: document.querySelector("#tools-export-txt"),
@@ -2507,8 +2653,19 @@ async function clearAnalysisCache() {
   }
 }
 
+function sameRenderKey(a, b) {
+  return !!a && !!b && a.length === b.length &&
+    a.every((value, index) => value === b[index]);
+}
+
+let cachePanelRenderKey = null;
 function renderCachePanel() {
   if (!el.cacheSummary) return;
+  const key = [state.cacheInfo, state.cacheBusy, state.cacheError, state.language,
+    state.scanning, state.duplicatesBusy, state.conflictsBusy,
+    state.structureBusy, state.technicalDetailsLoading];
+  if (sameRenderKey(cachePanelRenderKey, key)) return;
+  cachePanelRenderKey = key;
   el.cacheStatusDot.className =
     "utility-dot " + (state.cacheBusy ? "busy" : state.cacheError ? "error" : state.cacheInfo?.entries ? "ready" : "");
   if (state.cacheBusy) {
@@ -2548,8 +2705,12 @@ function appendDiagnostic(label, value) {
   el.diagnosticsContent.appendChild(row);
 }
 
+let diagnosticsRenderKey = null;
 function renderDiagnostics() {
   if (!el.diagnosticsContent) return;
+  const key = [state.stats, state.duplicatesAnalysis, state.conflictsAnalysis, state.language];
+  if (sameRenderKey(diagnosticsRenderKey, key)) return;
+  diagnosticsRenderKey = key;
 
   const hasScanDiagnostics = !!state.stats;
   el.diagnosticsPanel?.classList.toggle("hidden", !hasScanDiagnostics);
@@ -3113,6 +3274,7 @@ function restoreStatusLabel(status) {
 }
 
 let renderedStaticLanguage = "";
+let renderedDynamicLanguageKey = null;
 
 function renderLanguage() {
   document.documentElement.lang = state.language;
@@ -3149,6 +3311,16 @@ function renderLanguage() {
     "aria-expanded",
     String(!el.languageMenu?.classList.contains("hidden"))
   );
+  // Filter menus/counts and the selection footer do not depend on which
+  // main tab is active. Rebuilding them on every tab switch scanned the
+  // item list and recreated menu DOM even when nothing had changed.
+  const dynamicKey = [state.language, state.items, state.status,
+    state.isStatusFilterOpen, state.testStatusFilter, state.workspaceStore,
+    state.technicalDetails, state.technicalDetailsVersion,
+    state.duplicatesFilter, state.conflictsFilter, state.selectedForPlan.size,
+    analysisReadsBusy(), state.planning, state.executing, state.structureBusy];
+  if (sameRenderKey(renderedDynamicLanguageKey, dynamicKey)) return;
+  renderedDynamicLanguageKey = dynamicKey;
   if (el.searchInput) el.searchInput.placeholder = t("search");
   if (el.duplicatesSearch) el.duplicatesSearch.placeholder = t("search");
   if (el.conflictsSearch) el.conflictsSearch.placeholder = t("search");
@@ -4660,8 +4832,16 @@ function restoreHistoryStatusLabel(status) {
   return status || "—";
 }
 
+let restoreHistoryRenderKey = null;
 function renderRestoreHistory() {
   if (!el.restoreHistoryList) return;
+  const key = [JSON.stringify(state.restoreHistory || []), state.restoreHistoryLoading,
+    state.restoreHistoryError, state.restoreManifest, state.language,
+    workspaceReadOnly(), state.restoreBusy, state.executing,
+    state.structureBusy, state.toolsBusy, state.quarantineBusy];
+  if (sameRenderKey(restoreHistoryRenderKey, key)) return;
+  restoreHistoryRenderKey = key;
+  const scrollTop = el.restoreHistoryList.scrollTop;
   el.restoreHistoryList.innerHTML = "";
 
   if (state.restoreHistoryLoading) {
@@ -4740,6 +4920,7 @@ function renderRestoreHistory() {
     row.append(main, badge, actions);
     el.restoreHistoryList.appendChild(row);
   }
+  el.restoreHistoryList.scrollTop = scrollTop;
 }
 
 const QUARANTINE_RECOVERABLE = ["PENDING", "ROLLBACK_INCOMPLETE", "RESTORE_PENDING", "RESTORE_INCOMPLETE"];
@@ -4753,10 +4934,16 @@ function quarantineStatusLabel(status) {
 }
 
 // Quarantine moves are listed in Restore, next to the restore manifests.
+let quarantineHistoryRenderKey = null;
 function renderQuarantineHistory() {
   if (!el.restoreQuarantineList) return;
-  el.restoreQuarantineList.innerHTML = "";
   const items = (state.operationHistory || []).filter((entry) => entry.kind === "quarantine");
+  const key = [JSON.stringify(items), state.language, workspaceReadOnly(),
+    state.toolsBusy, state.restoreBusy, state.quarantineBusy, state.executing];
+  if (sameRenderKey(quarantineHistoryRenderKey, key)) return;
+  quarantineHistoryRenderKey = key;
+  const scrollTop = el.restoreQuarantineList.scrollTop;
+  el.restoreQuarantineList.innerHTML = "";
   if (!items.length) {
     const line = document.createElement("div");
     line.className = "restore-history-empty";
@@ -4815,19 +5002,25 @@ function renderQuarantineHistory() {
     row.append(main, badge, actions);
     el.restoreQuarantineList.appendChild(row);
   }
+  el.restoreQuarantineList.scrollTop = scrollTop;
 }
 
+let restoreHistoryFolder = "";
 async function loadRestoreHistory() {
   if (!state.folder) {
     state.restoreHistory = [];
+    restoreHistoryFolder = "";
     renderRestoreHistory();
     return;
   }
-  state.restoreHistoryLoading = true;
+  // Background refresh on entering Restore: keep the existing rows visible
+  // instead of replacing them with a loading row and rebuilding twice.
+  state.restoreHistoryLoading = restoreHistoryFolder !== state.folder;
   state.restoreHistoryError = "";
   renderRestoreHistory();
   try {
     state.restoreHistory = await invoke("list_restore_history", { folder: state.folder });
+    restoreHistoryFolder = state.folder;
   } catch (error) {
     state.restoreHistory = [];
     state.restoreHistoryError = String(error);
@@ -5691,7 +5884,11 @@ function clearRuleForm() {
   renderRulePreview();
 }
 
+let protectedSummaryRenderKey = null;
 function renderProtectedFoldersSummary() {
+  const key = [state.items, state.workspaceStore, state.language, state.folder, state.toolsBusy];
+  if (sameRenderKey(protectedSummaryRenderKey, key)) return;
+  protectedSummaryRenderKey = key;
   const folders = activeWorkspaceProfile()?.protectedFolders || [];
   // protectedFolderFor returns the first matching entry, so each scanned
   // package counts once even when several protected entries match it.
@@ -5731,8 +5928,14 @@ function closeProtectedFoldersModal() {
   el.protectedFoldersManageBtn?.focus();
 }
 
+let profileToolsRenderKey = null;
 function renderProfileTools() {
   if (!el.toolsProtectedList) return;
+  const key = [state.folder, state.workspaceStore, state.items, state.language,
+    state.toolsBusy, state.editingRuleId, state.protectedDirectories,
+    el.toolsProtectedSearch?.value || ""];
+  if (sameRenderKey(profileToolsRenderKey, key)) return;
+  profileToolsRenderKey = key;
   const store = state.workspaceStore;
   const disabled = !state.folder || state.toolsBusy;
   el.toolsReadOnly.disabled = !state.folder || state.toolsBusy;
@@ -5981,7 +6184,7 @@ function renderHealthTools() {
   const report = state.healthReport;
   const open = !!el.dashboardLoading?.open;
   if (!open || !el.toolsHealthSummary) return;
-  const signature = [report, workspaceReadOnly(), state.toolsBusy, state.language].join("|");
+  const signature = [report, state.workspaceStore, workspaceReadOnly(), state.toolsBusy, state.language].join("|");
   if (el.toolsHealthSummary.__rendered === report && el.toolsHealthSummary.__signature === signature) return;
   el.toolsHealthSummary.__rendered = report;
   el.toolsHealthSummary.__signature = signature;
@@ -5989,6 +6192,7 @@ function renderHealthTools() {
   el.toolsHealthSummary.innerHTML = "";
   el.toolsResourcecfg.innerHTML = "";
   el.toolsHealthFindings.innerHTML = "";
+  if (el.toolsEmptyFolders) el.toolsEmptyFolders.innerHTML = "";
   el.toolsLoadOrderList.innerHTML = "";
   el.toolsLoadOrder.open = false;
   el.toolsLoadOrder.classList.toggle("hidden", !report?.coverage?.length || !report?.resourceCfg);
@@ -6042,8 +6246,66 @@ function renderHealthTools() {
 
   // Problems only: these are the files the game will not load or cannot read.
   const findings = document.createDocumentFragment();
-  for (const item of (report.coverage || []).filter((item) => !item.covered)) {
-    findings.appendChild(toolListItem(item.relativePath, t("healthNotLoadedDetail"), "tools-health-bad"));
+  const uncoveredGroups = report.uncoveredGroups || [];
+  if (uncoveredGroups.length) {
+    for (const group of uncoveredGroups) {
+      const folderLabel = group.folder || t("healthUncoveredRoot");
+      const row = toolListItem(folderLabel,
+        t("healthUncoveredGroup").replace("{count}", String(group.packageCount)).replace("{folder}", folderLabel),
+        "tools-health-bad");
+      row.classList.add("health-uncovered-group");
+      if (group.examples?.length) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = t("healthUncoveredExamples");
+        const list = document.createElement("ul");
+        for (const example of group.examples) {
+          const li = document.createElement("li"); li.textContent = example; list.appendChild(li);
+        }
+        details.append(summary, list); row.appendChild(details);
+      }
+      const actions = document.createElement("div");
+      actions.className = "health-uncovered-actions";
+      const reasonText = (reason) => t(`healthFixReason_${reason || "missing_cfg"}`)
+        .replace("{count}", String(group.moveCollisionCount || 0))
+        .replace("{example}", group.moveCollisionExamples?.[0] || "");
+      const cfgBtn = document.createElement("button");
+      cfgBtn.type = "button"; cfgBtn.className = "secondary-btn compact-btn";
+      cfgBtn.textContent = t("healthAddToResourceCfg");
+      cfgBtn.disabled = !group.cfgFixAvailable || workspaceReadOnly() || state.toolsBusy;
+      cfgBtn.addEventListener("click", () => {
+        state.pendingHealthFix = { type: "cfg", group };
+        openConfirm("add_resource_cfg_folder");
+      });
+      actions.appendChild(cfgBtn);
+      if (!group.cfgFixAvailable || workspaceReadOnly()) {
+        const note = document.createElement("small");
+        note.textContent = t("healthCfgFixUnavailable").replace("{reason}",
+          reasonText(workspaceReadOnly() ? "read_only" : group.cfgUnavailableReason));
+        actions.appendChild(note);
+      }
+      const moveBtn = document.createElement("button");
+      moveBtn.type = "button"; moveBtn.className = "secondary-btn compact-btn";
+      moveBtn.textContent = t("healthMoveToPackages");
+      moveBtn.disabled = !group.moveAvailable || workspaceReadOnly() || state.toolsBusy;
+      moveBtn.addEventListener("click", () => {
+        state.pendingHealthFix = { type: "move", group };
+        openConfirm("move_uncovered_folder");
+      });
+      actions.appendChild(moveBtn);
+      if (!group.moveAvailable || workspaceReadOnly()) {
+        const note = document.createElement("small");
+        note.textContent = t("healthMoveUnavailable").replace("{reason}",
+          reasonText(workspaceReadOnly() ? "read_only" : group.moveUnavailableReason));
+        actions.appendChild(note);
+      }
+      row.appendChild(actions);
+      findings.appendChild(row);
+    }
+  } else {
+    for (const item of (report.coverage || []).filter((item) => !item.covered)) {
+      findings.appendChild(toolListItem(item.relativePath, t("healthNotLoadedDetail"), "tools-health-bad"));
+    }
   }
   for (const path of report.unreadablePackages || []) {
     findings.appendChild(toolListItem(path, t("healthUnreadableDetail"), "tools-health-bad"));
@@ -6051,21 +6313,46 @@ function renderHealthTools() {
   for (const path of report.outsidePackages || []) {
     findings.appendChild(toolListItem(path, t("healthOutsideDetail"), "tools-health-bad"));
   }
-  for (const folder of report.emptyFolders || []) {
-    const row = toolListItem(folder, t("healthEmptyFolderDetail"));
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "secondary-btn compact-btn";
-    remove.textContent = t("removeEmptyFolder");
-    remove.disabled = workspaceReadOnly() || state.toolsBusy;
-    remove.addEventListener("click", () => {
-      state.pendingEmptyFolder = folder;
-      openConfirm("remove_empty_folder");
-    });
-    row.appendChild(remove);
-    findings.appendChild(row);
-  }
   el.toolsHealthFindings.appendChild(findings);
+
+  const emptyFolders = (report.emptyFolders || []).map((entry) =>
+    typeof entry === "string" ? { relativePath: entry, protected: false } : entry);
+  const isProtectedEntry = (entry) => !!entry.protected || !!protectedFolderFor({ relativePath: entry.relativePath });
+  const removable = emptyFolders.filter((entry) => !isProtectedEntry(entry));
+  const protectedCount = emptyFolders.length - removable.length;
+  if (el.toolsEmptyFoldersCount) el.toolsEmptyFoldersCount.textContent = `(${emptyFolders.length})`;
+  if (el.toolsEmptyFoldersProtected) {
+    el.toolsEmptyFoldersProtected.textContent = protectedCount
+      ? t("healthEmptyFoldersProtectedCount").replace("{count}", String(protectedCount)) : "";
+  }
+  if (el.removeAllEmptyFoldersBtn) {
+    el.removeAllEmptyFoldersBtn.disabled = !removable.length || workspaceReadOnly() || state.toolsBusy;
+    el.removeAllEmptyFoldersBtn.onclick = () => {
+      state.pendingEmptyFolders = removable.map((entry) => entry.relativePath);
+      openConfirm("remove_empty_folders");
+    };
+  }
+  if (el.toolsEmptyFolders) {
+    if (!emptyFolders.length) {
+      el.toolsEmptyFolders.appendChild(toolListItem(t("healthEmptyFoldersNone"), ""));
+    }
+    for (const entry of emptyFolders) {
+      const protectedEntry = isProtectedEntry(entry);
+      const row = toolListItem(entry.relativePath,
+        protectedEntry ? t("healthEmptyFolderProtected") : t("healthEmptyFolderDetail"));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "secondary-btn compact-btn";
+      remove.textContent = t("removeEmptyFolder");
+      remove.disabled = protectedEntry || workspaceReadOnly() || state.toolsBusy;
+      remove.addEventListener("click", () => {
+        state.pendingEmptyFolder = entry.relativePath;
+        openConfirm("remove_empty_folder");
+      });
+      row.appendChild(remove);
+      el.toolsEmptyFolders.appendChild(row);
+    }
+  }
 }
 
 // The complete load order can hold thousands of rows; build it on demand.
@@ -6089,7 +6376,13 @@ function renderLoadOrderList() {
 
 
 
+let technicalToolsRenderKey = null;
+let technicalCompareItems = null;
 function renderTechnicalTools() {
+  const key = [state.technicalResults, [...state.technicalSelected].join("\n"),
+    state.items, state.packageCompare, state.dependenciesAnalysis, state.language];
+  if (sameRenderKey(technicalToolsRenderKey, key)) return;
+  technicalToolsRenderKey = key;
   el.toolsTechResults.innerHTML = "";
   for (const hit of state.technicalResults || []) {
     const row = toolListItem(hit.relativePath,
@@ -6103,18 +6396,21 @@ function renderTechnicalTools() {
     el.toolsTechResults.appendChild(row);
   }
 
-  const currentLeft = el.toolsCompareLeft.value;
-  const currentRight = el.toolsCompareRight.value;
-  for (const select of [el.toolsCompareLeft, el.toolsCompareRight]) {
-    select.innerHTML = "";
-    for (const item of state.items || []) {
-      const option = document.createElement("option");
-      option.value = item.path; option.textContent = item.relativePath || item.name;
-      select.appendChild(option);
+  if (technicalCompareItems !== state.items) {
+    technicalCompareItems = state.items;
+    const currentLeft = el.toolsCompareLeft.value;
+    const currentRight = el.toolsCompareRight.value;
+    for (const select of [el.toolsCompareLeft, el.toolsCompareRight]) {
+      select.innerHTML = "";
+      for (const item of state.items || []) {
+        const option = document.createElement("option");
+        option.value = item.path; option.textContent = item.relativePath || item.name;
+        select.appendChild(option);
+      }
     }
+    if ([...el.toolsCompareLeft.options].some((o) => o.value === currentLeft)) el.toolsCompareLeft.value = currentLeft;
+    if ([...el.toolsCompareRight.options].some((o) => o.value === currentRight)) el.toolsCompareRight.value = currentRight;
   }
-  if ([...el.toolsCompareLeft.options].some((o) => o.value === currentLeft)) el.toolsCompareLeft.value = currentLeft;
-  if ([...el.toolsCompareRight.options].some((o) => o.value === currentRight)) el.toolsCompareRight.value = currentRight;
 
   el.toolsPackageCompare.innerHTML = "";
   if (state.packageCompare) {
@@ -6341,8 +6637,12 @@ async function loadProtectedDirectories() {
   }
 }
 
+let toolsContextKey = null;
 async function refreshToolsContext() {
   if (!state.folder) return;
+  const key = [state.folder, state.items, state.structureListing];
+  if (state.workspaceStore && sameRenderKey(toolsContextKey, key)) return;
+  toolsContextKey = key;
   await Promise.all([
     loadWorkspaceTools(),
     loadProtectedDirectories(),
@@ -6542,6 +6842,7 @@ async function undoManualOperation() {
 
 function renderTools() {
   if (!el.toolsState) return;
+  if (!["profiles", "technical", "converter"].includes(state.toolsTab)) state.toolsTab = "profiles";
   for (const button of el.toolsSubtabs) {
     const active = button.dataset.toolsTab === state.toolsTab;
     button.classList.toggle("active", active);
@@ -6566,9 +6867,14 @@ function renderTools() {
     el.toolsState.className = "scan-state";
   }
 
-  renderProfileTools();
-  renderHealthTools();
-  renderTechnicalTools();
+  // Only the visible Tools subpanel is rendered. Health belongs to Cleanup
+  // and is rendered there; the cache card lives in Organization.
+  if (state.toolsTab === "profiles") {
+    renderProfileTools();
+    renderCachePanel();
+  } else if (state.toolsTab === "technical") {
+    renderTechnicalTools();
+  }
 }
 
 function renderTabs() {
@@ -6583,7 +6889,10 @@ function renderTabs() {
   }
 }
 
+let statsRenderKey = null;
 function renderStats() {
+  if (statsRenderKey === state.stats) return;
+  statsRenderKey = state.stats;
   const stats = state.stats || {};
   el.statPackages.textContent = stats.packages ?? 0;
   el.statClassified.textContent = stats.classified ?? 0;
@@ -6948,8 +7257,129 @@ async function savePreviewMetadata(item, changes) {
   }
 }
 
+
+function evidenceSourceLabel(source) {
+  return {
+    ManualReview: t("whySourceManualReview"),
+    InternalCreator: t("whySourceInternalCreator"),
+    InternalScriptIdentity: t("whySourceInternalScriptIdentity"),
+    ModName: t("whySourceModName"),
+    ModFolderCompanion: t("whySourceModFolderCompanion"),
+    NRaasInternal: t("whySourceNRaasInternal"),
+    "STBL→Slider": t("whySourceStblSlider"),
+  }[source] || source;
+}
+
+function buildClassificationEvidence(item) {
+  const section = document.createElement("section");
+  section.className = "preview-why";
+  section.setAttribute("aria-label", t("whyCategory"));
+  const title = document.createElement("strong");
+  title.className = "preview-why-title";
+  title.textContent = t("whyCategory");
+
+  const categoryParts = [...new Set(
+    [item.category, item.subCategory, item.gender, item.age, item.species]
+      .filter(Boolean)
+  )];
+  const category = categoryParts.join(" › ") || statusLabel(item.status);
+  const sources = [...new Set((item.detectedFrom || []).filter(Boolean)
+    .map(evidenceSourceLabel))];
+  const confidence = confidenceLabel(item.classificationConfidence).toLocaleLowerCase();
+  const checked = sources.length
+    ? sources.join(", ")
+    : item.resourceCount
+      ? t("whyCheckedResources").replace("{count}", String(item.resourceCount))
+      : t("whyCheckedNothing");
+  const manual = item.classificationConfidence === "manual" ||
+    (item.detectedFrom || []).includes("ManualReview");
+
+  let summaryText;
+  if (manual) summaryText = t("whySummaryManual");
+  else if (item.status === "mixed") summaryText = t("whySummaryMixed");
+  else if (item.status === "needs_review") summaryText = t("whySummaryReview");
+  else if (item.status === "unknown") {
+    summaryText = t("whySummaryUnknown").replace("{checked}", checked);
+  } else if (item.status === "invalid") {
+    summaryText = t("whySummaryInvalid").replace("{checked}", checked);
+  } else if (sources.length) {
+    summaryText = t("whySummaryClassified")
+      .replace("{source}", sources.join(" + "))
+      .replace("{category}", category)
+      .replace("{confidence}", confidence);
+  } else {
+    summaryText = t("whySummaryClassifiedNoSource")
+      .replace("{category}", category)
+      .replace("{confidence}", confidence);
+  }
+  const summary = document.createElement("p");
+  summary.className = "preview-why-summary";
+  summary.textContent = summaryText;
+  section.append(title, summary);
+
+  const candidates = [...new Set((item.candidateDestinations || []).filter(Boolean))];
+  if (candidates.length && ["mixed", "needs_review", "unknown"].includes(item.status)) {
+    const line = document.createElement("p");
+    line.className = "preview-why-candidates";
+    line.textContent = t("whyCandidates")
+      .replace("{destinations}", candidates.join(" · "));
+    section.appendChild(line);
+  }
+  if (["mixed", "needs_review", "unknown"].includes(item.status)) {
+    const next = document.createElement("p");
+    next.className = "preview-why-next";
+    next.textContent = t("whyNextReview");
+    section.appendChild(next);
+  } else if (item.status === "invalid") {
+    const next = document.createElement("p");
+    next.className = "preview-why-next";
+    next.textContent = t("whyNextInvalid");
+    section.appendChild(next);
+  }
+
+  const chips = [...new Set([
+    ...sources,
+    ...categoryParts,
+    t("whyConfidence").replace("{confidence}", confidenceLabel(item.classificationConfidence)),
+  ])].slice(0, 8);
+  if (chips.length) {
+    const chipRow = document.createElement("div");
+    chipRow.className = "preview-why-chips";
+    for (const chipText of chips) {
+      const chip = document.createElement("span");
+      chip.className = "preview-why-chip";
+      chip.textContent = chipText;
+      chip.title = chipText;
+      chipRow.appendChild(chip);
+    }
+    section.appendChild(chipRow);
+  }
+
+  if (item.classificationReason) {
+    const details = document.createElement("details");
+    details.className = "preview-why-technical";
+    const disclosure = document.createElement("summary");
+    disclosure.textContent = t("whyTechnicalEvidence");
+    const raw = document.createElement("code");
+    raw.textContent = item.classificationReason;
+    details.append(disclosure, raw);
+    section.appendChild(details);
+  }
+  return section;
+}
+
+let previewRenderKey = null;
 function renderPreview() {
   const item = state.items.find((candidate) => candidate.id === state.selectedId);
+  const key = [item, state.language, state.folder, state.workspaceStore,
+    state.toolsBusy, state.reviewBusy, item && state.packagePreviews[item.path],
+    item && !!state.packagePreviewLoading[item.path],
+    item && state.packagePreviewErrors[item.path],
+    state.technicalDetailsVersion, item && state.technicalDetailsOpen.has(item.path),
+    state.scanning, state.duplicatesBusy, state.conflictsBusy];
+  if (sameRenderKey(previewRenderKey, key)) return;
+  previewRenderKey = key;
+  const previewScrollTop = el.previewCard.scrollTop;
   el.previewCard.innerHTML = "";
 
   if (!item) {
@@ -6971,8 +7401,6 @@ function renderPreview() {
 
   const meta = document.createElement("div");
   meta.className = "preview-meta";
-  appendMeta(meta, t("detectedFrom"), item.detectedFrom);
-  appendMeta(meta, t("classificationConfidence"), confidenceLabel(item.classificationConfidence));
   appendMeta(meta, t("creator"), item.creator);
   appendMeta(meta, t("modName"), item.modName);
   appendMeta(meta, t("gameplayCategory"), item.gameplayCategory);
@@ -6986,14 +7414,11 @@ function renderPreview() {
   appendMeta(meta, t("originalPath"), item.relativePath);
   const outsidePackages = isOutsidePackages(item);
   appendMeta(meta, t("suggestedDestination"), outsidePackages ? t("outsidePackages") : (item.destinationPath || t("noDestination")));
-  appendMeta(meta, t("classificationReason"), item.classificationReason);
+  meta.appendChild(buildClassificationEvidence(item));
   const localMetadata = metadataForItem(item);
   appendMeta(meta, t("tags"), localMetadata?.tags);
   const notes = buildPreviewNotes(item, localMetadata);
 
-  if (!outsidePackages && !item.destinationPath && item.candidateDestinations?.length) {
-    appendMeta(meta, t("possibleDestinations"), item.candidateDestinations);
-  }
   const protectedFolder = protectedFolderFor(item);
   const rule = customRuleFor(item);
   if (protectedFolder) {
@@ -7092,6 +7517,7 @@ function renderPreview() {
   technical.className = "technical-details";
   renderTechnicalDetails(technical, item);
   el.previewCard.appendChild(technical);
+  el.previewCard.scrollTop = previewScrollTop;
 }
 
 function setPlanSelection(item, checked, shiftKey = false) {
@@ -7442,6 +7868,7 @@ function renderPlan() {
   el.manifestPreviewText.textContent = plan.manifestPreview || "";
 }
 
+let restorePlanRenderKey = null;
 function renderRestore() {
   const plan = state.restorePlan;
   const hasManifest = !!state.restoreManifest;
@@ -7498,11 +7925,15 @@ function renderRestore() {
     el.restoreState.className = "scan-state";
   }
 
-  el.restoreEmpty.classList.toggle("hidden", !!plan);
   el.restoreResults.classList.toggle("hidden", !plan);
+  const planKey = [plan, state.language];
+  if (sameRenderKey(restorePlanRenderKey, planKey)) return;
+  restorePlanRenderKey = planKey;
+  const restoreScrollTop = el.restoreItems.scrollTop;
   el.restoreItems.innerHTML = "";
 
   if (!plan) return;
+  const restoreFragment = document.createDocumentFragment();
 
   for (const item of plan.items || []) {
     const card = document.createElement("article");
@@ -7550,8 +7981,10 @@ function renderRestore() {
       card.appendChild(note);
     }
 
-    el.restoreItems.appendChild(card);
+    restoreFragment.appendChild(card);
   }
+  el.restoreItems.appendChild(restoreFragment);
+  el.restoreItems.scrollTop = restoreScrollTop;
 }
 
 function openPlanModal() {
@@ -7579,6 +8012,24 @@ function openConfirm(action) {
     el.confirmTitle.textContent = t("confirmRemoveEmptyTitle");
     el.confirmMessage.textContent = `${t("confirmRemoveEmptyMessage")}\n${state.pendingEmptyFolder}`;
     el.confirmActionBtn.textContent = t("removeEmptyFolderAction");
+  } else if (action === "remove_empty_folders") {
+    el.confirmTitle.textContent = t("confirmRemoveEmptyFoldersTitle");
+    el.confirmMessage.textContent = t("confirmRemoveEmptyFoldersMessage")
+      .replace("{count}", String(state.pendingEmptyFolders?.length || 0));
+    el.confirmActionBtn.textContent = t("removeAllEmptyFolders");
+  } else if (action === "add_resource_cfg_folder") {
+    el.confirmTitle.textContent = t("confirmAddResourceCfgTitle");
+    el.confirmMessage.textContent = t("confirmAddResourceCfgMessage")
+      .replace("{lines}", (state.pendingHealthFix?.group?.cfgLines || []).join("\n"));
+    el.confirmActionBtn.textContent = t("healthAddToResourceCfg");
+  } else if (action === "move_uncovered_folder") {
+    const group = state.pendingHealthFix?.group || {};
+    el.confirmTitle.textContent = t("confirmMoveUncoveredTitle");
+    el.confirmMessage.textContent = t("confirmMoveUncoveredMessage")
+      .replace("{count}", String(group.packageCount || 0))
+      .replace("{folder}", group.folder || "")
+      .replace("{destination}", group.moveDestination || "");
+    el.confirmActionBtn.textContent = t("healthMoveToPackages");
   } else if (action === "restore_quarantine") {
     el.confirmTitle.textContent = t("confirmRestoreQuarantineTitle");
     el.confirmMessage.textContent = t("confirmRestoreQuarantineMessage");
@@ -7659,11 +8110,10 @@ function render() {
   if (state.tab === "conflicts") renderConflicts();
   if (state.tab === "tools") renderTools();
   renderAllOperationProgress();
-  renderCachePanel();
   renderDiagnostics();
-  renderAuditPanel();
+  if (state.tab === "dashboard") renderAuditPanel();
   if (state.tab === "structure") renderStructure();
-  renderOrganizationReview();
+  if (state.tab === "manager") renderOrganizationReview();
 
   el.folderPath.textContent = state.folder || t("noFolder");
   el.folderPath.title = state.folder;
@@ -8263,6 +8713,7 @@ function selectNoneVisible() {
 
 for (const button of el.tabs) {
   button.addEventListener("click", () => {
+    if (state.tab === button.dataset.tab) return;
     state.tab = button.dataset.tab || "manager";
     persistPreferences();
     render();
@@ -8378,6 +8829,7 @@ el.structureModal.addEventListener("click", (event) => {
 });
 for (const button of el.toolsSubtabs) {
   button.addEventListener("click", () => {
+    if (state.toolsTab === button.dataset.toolsTab) return;
     state.toolsTab = button.dataset.toolsTab || "profiles";
     renderTools();
   });
@@ -8563,6 +9015,53 @@ el.confirmActionBtn.addEventListener("click", async () => {
     } finally {
       state.toolsBusy = false;
       state.pendingEmptyFolder = "";
+      state.pendingAction = "";
+      el.confirmModal.classList.add("hidden");
+      render();
+    }
+  } else if (state.pendingAction === "remove_empty_folders") {
+    state.toolsBusy = true;
+    try {
+      await invoke("remove_empty_folders", {
+        folder: state.folder,
+        relativePaths: state.pendingEmptyFolders || [],
+      });
+      state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      state.toolsNotice = t("structureComplete");
+      await refreshOperationHistory();
+    } catch (error) {
+      state.toolsError = String(error);
+    } finally {
+      state.toolsBusy = false;
+      state.pendingEmptyFolders = [];
+      state.pendingAction = "";
+      el.confirmModal.classList.add("hidden");
+      render();
+    }
+  } else if (state.pendingAction === "add_resource_cfg_folder" || state.pendingAction === "move_uncovered_folder") {
+    const fix = state.pendingHealthFix;
+    const moved = state.pendingAction === "move_uncovered_folder";
+    state.toolsBusy = true;
+    try {
+      await invoke(moved ? "move_uncovered_folder" : "add_resource_cfg_folder", {
+        folder: state.folder,
+        topFolder: fix?.group?.folder || "",
+      });
+      state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      state.dashboardHealthFor = state.items;
+      if (state.conflictsAnalysis) {
+        try { state.conflictsAnalysis = await invoke("analyze_conflicts", { folder: state.folder }); }
+        catch { state.conflictsAnalysis = null; }
+      }
+      state.toolsNotice = t("structureComplete");
+      await refreshOperationHistory();
+      if (moved) { state.toolsBusy = false; await scanFolder(true, true); }
+    } catch (error) {
+      state.toolsError = String(error);
+      state.dashboardNotice = String(error);
+    } finally {
+      state.toolsBusy = false;
+      state.pendingHealthFix = null;
       state.pendingAction = "";
       el.confirmModal.classList.add("hidden");
       render();
@@ -9241,15 +9740,16 @@ async function organizeReviewItem() {
 // Show the version and the build it came from, so a test build is identifiable.
 (function stampBuild() {
   const version = "V1.0.0";
-  // "" (release) → just the version; "dev" (local) → dev; else a test build id.
+  // "" (final) → just the version; "Beta N" → pre-release channel; any
+  // other value is a test-build commit id injected by a workflow.
   const label = !BUILD_ID ? version
-    : BUILD_ID === "dev" ? `${version} · dev`
+    : /^Beta\s+\d+$/i.test(BUILD_ID) ? `${version} ${BUILD_ID}`
     : `${version} · build ${BUILD_ID}`;
   const title = document.querySelector(".winui-window-title");
   if (title) title.textContent = `Veiga's S3CC Manager ${label}`;
   const badge = document.querySelector("#build-id");
   if (badge) {
     badge.textContent = label;
-    badge.title = BUILD_ID && BUILD_ID !== "dev" ? `Build ${BUILD_ID}` : "Local development build";
+    badge.title = /^Beta\s+\d+$/i.test(BUILD_ID) ? `${BUILD_ID} pre-release build` : BUILD_ID ? `Build ${BUILD_ID}` : "Final release build";
   }
 })();

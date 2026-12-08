@@ -86,7 +86,7 @@ html[data-theme-choice] body.release-v1 .topbar .lang-menu-item {
   border-radius:var(--fluent-radius-control);
 }
 
-   EN/PT/ES and Theme. 16px Theme glyph, 14px captions, 12px flyout options. */
+/* EN/PT/ES and Theme. 16px Theme glyph, 14px captions, 12px flyout options. */
 html[data-theme-choice] body.release-v1 .topbar.winui-navview {
   column-gap:12px;
 }
@@ -346,4 +346,178 @@ html[data-theme-choice] body.release-v1 .build-id {
   font:400 11px/14px var(--fluent-body-font);
   letter-spacing:.01em;
   user-select:text;
+}
+
+/* Current Splitter parity (main a1502f4): final cascade values from
+   manager-layout-parity.css + winui-foundation/winui-splitter/winui3-strict. */
+html[data-theme-choice] body.release-v1 .topbar {
+  gap:12px;
+  padding:6px 10px 8px;
+  align-items:center;
+}
+html[data-theme-choice] body.release-v1 .topbar .language-switcher {
+  display:inline-flex;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-left:auto;
+  min-height:32px;
+  color:var(--winui-text-secondary);
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .topbar #lang-label {
+  display:inline-flex;
+  align-items:center;
+  margin:0;
+  padding:0;
+  font:400 12px/16px var(--fluent-body-font);
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .topbar .lang-dropdown { position:relative; flex:0 0 auto; }
+html[data-theme-choice] body.release-v1 .topbar #lang-toggle-btn {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:auto;
+  min-width:0;
+  height:32px;
+  min-height:32px;
+  padding:0 10px;
+  font:600 14px/20px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .topbar #lang-current-code { font:600 14px/20px var(--fluent-body-font); }
+html[data-theme-choice] body.release-v1 .topbar #lang-toggle-icon {
+  flex:0 0 auto;
+  width:auto;
+  height:auto;
+  font-size:14px;
+  line-height:1;
+  color:inherit;
+}
+html[data-theme-choice] body.release-v1 .topbar #lang-menu {
+  position:absolute;
+  left:0;
+  right:auto;
+  top:calc(100% + 8px);
+  width:76px;
+  min-width:76px;
+  padding:6px;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .topbar #lang-menu.hidden { display:none !important; }
+html[data-theme-choice] body.release-v1 .topbar .lang-menu-item {
+  box-sizing:border-box;
+  width:100%;
+  min-height:30px;
+  padding:10px 12px;
+  text-align:left;
+  font:400 12px/18px var(--fluent-body-font);
+  border-radius:var(--fluent-radius-control);
+}
+html[data-theme-choice] body.release-v1 .topbar .lang-menu-item:is(:hover,:focus-visible) {
+  background:var(--winui-control-fill-hover);
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-control {
+  display:inline-flex;
+  position:relative;
+  flex:0 0 auto;
+  align-items:center;
+  justify-content:center;
+  height:32px;
+  margin:0;
+  padding:0;
+}
+html[data-theme-choice] body.release-v1 .topbar #theme-button {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:max-content;
+  min-width:32px;
+  height:32px;
+  min-height:32px;
+  padding:0 10px;
+  font:600 14px/20px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .topbar #theme-button svg {
+  width:16px;
+  height:16px;
+  flex:0 0 16px;
+}
+html[data-theme-choice] body.release-v1 .topbar #theme-button-label {
+  display:inline;
+  height:20px;
+  font:600 14px/20px var(--fluent-body-font);
+  white-space:nowrap;
+}
+html[data-theme-choice] body.release-v1 .topbar #theme-flyout {
+  position:absolute;
+  right:0;
+  left:auto;
+  top:calc(100% + 7px);
+  width:250px;
+  padding:6px;
+  box-sizing:border-box;
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-flyout-title {
+  padding:7px 9px 8px;
+  font-size:13px;
+  font-weight:600;
+  line-height:18px;
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-option {
+  box-sizing:border-box;
+  width:100%;
+  min-height:36px;
+  padding:5px 8px;
+  display:grid;
+  grid-template-columns:16px minmax(0,1fr) 14px;
+  align-items:center;
+  gap:8px;
+  text-align:left;
+  font:600 13px/18px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-option-copy,
+html[data-theme-choice] body.release-v1 .topbar .theme-option-copy strong {
+  font:600 13px/18px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-check {
+  font-size:13px;
+  font-weight:700;
+  line-height:18px;
+  visibility:hidden;
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-option[aria-checked="true"] .theme-check { visibility:visible; }
+html[data-theme-choice] body.release-v1 .topbar .theme-swatch {
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  justify-self:center;
+}
+html[data-theme-choice] body.release-v1 .topbar .theme-flyout-divider { margin:5px 7px; }
+html[data-theme-choice] body.release-v1 .topbar .theme-flyout-footnote {
+  padding:7px 9px 5px;
+  font-size:11px;
+  line-height:15px;
+}
+@media (max-width:700px) {
+  html[data-theme-choice] body.release-v1 .topbar { gap:6px; padding-inline:6px; }
+  html[data-theme-choice] body.release-v1 .topbar #lang-label { display:none; }
+  html[data-theme-choice] body.release-v1 .topbar #theme-button-label { display:inline; }
+}
+@media (max-width:450px) {
+  html[data-theme-choice] body.release-v1 .topbar #theme-button {
+    width:32px;
+    min-width:32px;
+    height:32px;
+    padding:0;
+  }
+  html[data-theme-choice] body.release-v1 .topbar #theme-button-label { display:none; }
 }
