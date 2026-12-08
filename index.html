@@ -677,7 +677,7 @@
             <div class="hero">
               <div>
                 <h2 data-i18n="restore">Restore</h2>
-                <p data-i18n="restoreIntro">Choose a restore manifest to preview the exact rollback before changing files.</p>
+                <p data-i18n="restoreIntro">Choose a previous organization record to preview exactly what will be undone before changing files.</p>
               </div>
               <div id="restore-state" class="scan-state"></div>
             </div>
@@ -685,17 +685,17 @@
             <div class="restore-toolbar">
               <button id="choose-manifest-btn" class="primary-btn restore-primary" type="button">
                 <i class="fa-solid fa-file-lines" aria-hidden="true"></i>
-                <span data-i18n="chooseManifest">Choose Restore Manifest</span>
+                <span data-i18n="chooseManifest">Choose restore record</span>
               </button>
-              <div id="restore-manifest-path" class="restore-manifest-path" data-i18n="noManifest">No manifest selected.</div>
+              <div id="restore-manifest-path" class="restore-manifest-path" data-i18n="noManifest">No restore record selected.</div>
               <button id="preview-restore-btn" class="secondary-btn hidden" type="button" data-i18n="previewRestore">Preview Restore</button>
               <button id="execute-restore-btn" class="primary-btn restore-primary hidden" type="button" data-i18n="executeRestore">Restore Structure</button>
-              <button id="open-manifest-folder-btn" class="secondary-btn hidden" type="button" data-i18n="openManifestFolder">Open Manifest Folder</button>
+              <button id="open-manifest-folder-btn" class="secondary-btn hidden" type="button" data-i18n="openManifestFolder">Open Record Folder</button>
             </div>
 
             <div id="restore-root-check" class="restore-root-check hidden">
               <div>
-                <span data-i18n="manifestRoot">Manifest root</span>
+                <span data-i18n="manifestRoot">Record root</span>
                 <code id="restore-manifest-root"></code>
               </div>
               <div>
@@ -708,8 +708,8 @@
             <div class="restore-history-panel">
               <div class="restore-history-header">
                 <div>
-                  <strong data-i18n="restoreHistory">Restore History</strong>
-                  <span data-i18n="restoreHistoryHint">Manifests previously created for the selected Mods folder.</span>
+                  <strong data-i18n="restoreHistory">Previous organizations</strong>
+                  <span data-i18n="restoreHistoryHint">Records created when you organize. Choose one to preview undoing that organization.</span>
                 </div>
                 <button id="refresh-restore-history-btn" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
               </div>
@@ -719,8 +719,8 @@
             <div class="restore-history-panel">
               <div class="restore-history-header">
                 <div>
-                  <strong data-i18n="quarantineHistory">Quarantine</strong>
-                  <span data-i18n="quarantineHistoryHint">Packages sent to quarantine from Cleanup. Bring them back or finish an interrupted move.</span>
+                  <strong data-i18n="quarantineHistory">Packages in quarantine</strong>
+                  <span data-i18n="quarantineHistoryHint">Packages removed by Cleanup. Bring them back to their original place or finish an interrupted move.</span>
                 </div>
                 <button id="refresh-quarantine-history-btn" class="secondary-btn" type="button" data-i18n="refreshHistory">Refresh</button>
               </div>
@@ -736,7 +736,7 @@
             </div>
 
             <div id="restore-empty" class="empty">
-              <span data-i18n="chooseManifestToBegin">Choose a restore manifest to begin.</span>
+              <span data-i18n="chooseManifestToBegin">Choose a restore record to begin.</span>
             </div>
 
             <div id="restore-results" class="restore-results hidden">

@@ -746,6 +746,79 @@ pub fn recover_quarantine(folder: String, manifest_path: String) -> Result<Quara
     })
 }
 
+fn validated_quarantine_history_record(root: &Path, input: &str) -> Result<PathBuf, String> {
+    checked_workspace(root)?;
+    let supplied = PathBuf::from(input.trim());
+    let metadata = fs::symlink_metadata(&supplied)
+        .map_err(|error| format!("Could not inspect quarantine history record: {error}"))?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return Err("Quarantine history record is not a regular file.".into());
+    }
+    if !supplied
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.eq_ignore_ascii_case("json"))
+        .unwrap_or(false)
+    {
+        return Err("Quarantine history record must be a .json file.".into());
+    }
+    let canonical = supplied
+        .canonicalize()
+        .map_err(|error| format!("Could not resolve quarantine history record: {error}"))?;
+    let parent = canonical
+        .parent()
+        .ok_or_else(|| "Quarantine history record has no parent folder.".to_string())?;
+    let allowed = [
+        manifest_base(root),
+        crate::app_data::legacy_base_dir(root).join("Quarantine Manifests"),
+    ]
+    .into_iter()
+    .filter_map(|directory| directory.canonicalize().ok())
+    .any(|directory| directory == parent);
+    if !allowed {
+        return Err("Quarantine history record is outside its expected directory.".into());
+    }
+    Ok(canonical)
+}
+
+#[tauri::command]
+pub fn delete_quarantine_history_record(
+    folder: String,
+    manifest_path: String,
+) -> Result<(), String> {
+    let _guard = transaction_guard()?;
+    let root = canonical_root(&folder)?;
+    ensure_writable(&root)?;
+    let record = validated_quarantine_history_record(&root, &manifest_path)?;
+    if let Ok(text) = fs::read_to_string(&record) {
+        if let Ok(value) = serde_json::from_str::<serde_json::Value>(&text) {
+            let status = value.get("status").and_then(|value| value.as_str());
+            if matches!(
+                status,
+                Some(
+                    "PENDING"
+                        | "ROLLBACK_INCOMPLETE"
+                        | "RESTORE_PENDING"
+                        | "RESTORE_INCOMPLETE"
+                )
+            ) {
+                return Err(
+                    "This quarantine record is needed to recover an interrupted operation and cannot be deleted yet."
+                        .into(),
+                );
+            }
+        }
+    }
+    // Delete only the history JSON. Quarantined packages and session folders
+    // are deliberately left untouched.
+    fs::remove_file(&record).map_err(|error| {
+        format!(
+            "Could not delete quarantine history record {}: {error}",
+            record.display()
+        )
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -930,6 +1003,60 @@ mod tests {
         assert_eq!(fs::read(&first).unwrap(), b"first");
         assert_eq!(fs::read(&second).unwrap(), b"second");
         assert!(!dest.exists());
+        cleanup(&mods);
+    }
+
+    #[test]
+    fn deletes_only_quarantine_history_record_and_keeps_package() {
+        let mods = isolated_mods_root();
+        let source = test_package(&mods, "history.package", b"still-here");
+        let root_text = mods.to_string_lossy().to_string();
+        let result = execute_quarantine(
+            root_text.clone(),
+            vec![source.to_string_lossy().into_owned()],
+            None,
+        )
+        .unwrap();
+        let quarantined = PathBuf::from(&result.quarantine_root)
+            .join("CAS")
+            .join("history.package");
+
+        delete_quarantine_history_record(root_text, result.manifest_path.clone()).unwrap();
+
+        assert!(!Path::new(&result.manifest_path).exists());
+        assert_eq!(fs::read(&quarantined).unwrap(), b"still-here");
+        cleanup(&mods);
+    }
+
+    #[test]
+    fn rejects_quarantine_history_record_outside_manifest_directory() {
+        let mods = isolated_mods_root();
+        let outside = mods.join("outside.json");
+        fs::write(&outside, r#"{"status":"COMPLETE"}"#).unwrap();
+
+        assert!(delete_quarantine_history_record(
+            mods.to_string_lossy().into_owned(),
+            outside.to_string_lossy().into_owned(),
+        )
+        .is_err());
+        assert!(outside.is_file());
+        cleanup(&mods);
+    }
+
+    #[test]
+    fn refuses_to_delete_interrupted_quarantine_history_record() {
+        let mods = isolated_mods_root();
+        let directory = manifest_base(&mods);
+        fs::create_dir_all(&directory).unwrap();
+        let record = directory.join("Quarantine-pending.json");
+        fs::write(&record, r#"{"status":"RESTORE_INCOMPLETE"}"#).unwrap();
+
+        assert!(delete_quarantine_history_record(
+            mods.to_string_lossy().into_owned(),
+            record.to_string_lossy().into_owned(),
+        )
+        .is_err());
+        assert!(record.is_file());
         cleanup(&mods);
     }
 }

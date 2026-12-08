@@ -294,13 +294,13 @@ html[data-theme-choice] body.release-v1 .preview-test-status {
 
 /* Restore: quarantine entries carry their own actions. */
 html[data-theme-choice] body.release-v1 .quarantine-history-item { cursor:default; }
-html[data-theme-choice] body.release-v1 .quarantine-history-actions {
+html[data-theme-choice] body.release-v1 .history-record-actions {
   display:flex;
   flex-wrap:wrap;
   justify-content:flex-end;
   gap:6px;
 }
-html[data-theme-choice] body.release-v1 .quarantine-history-actions > button {
+html[data-theme-choice] body.release-v1 .history-record-actions > button {
   flex:0 0 auto;
   width:auto;
 }

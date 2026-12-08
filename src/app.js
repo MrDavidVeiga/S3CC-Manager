@@ -131,7 +131,7 @@ const I18N = {
     collisionToReview: "Collision · keep in place",
     blocked: "Blocked",
     foldersToCreate: "Folders",
-    manifestPreview: "Restore manifest preview",
+    manifestPreview: "Restore record preview",
     reviewBeforeMove: "Review every change before organizing.",
     close: "Close",
     cancel: "Cancel",
@@ -167,11 +167,11 @@ const I18N = {
     meshWarnings: "Mesh analysis notes",
     cacheReused: "Cache reused",
     cacheUpdated: "Cache updated",
-    restoreHistory: "Restore History",
-    restoreHistoryHint: "Manifests previously created for the selected Mods folder.",
+    restoreHistory: "Previous organizations",
+    restoreHistoryHint: "Records created when you organize. Choose one to preview undoing that organization.",
     refreshHistory: "Refresh",
-    noRestoreHistory: "No restore manifests were found for this Mods folder.",
-    invalidManifest: "Invalid manifest",
+    noRestoreHistory: "No previous organization records were found for this Mods folder.",
+    invalidManifest: "Invalid record",
     manifestFiles: "files",
     differentRoot: "Different Mods root",
     cacheTitle: "Analysis Cache",
@@ -179,7 +179,7 @@ const I18N = {
     openCacheFolder: "Open Cache",
     clearCache: "Clear Cache",
     confirmClearCacheTitle: "Clear analysis cache?",
-    confirmClearCacheMessage: "Only cached fingerprints will be deleted. Your packages and restore manifests will not be changed.",
+    confirmClearCacheMessage: "Only cached fingerprints will be deleted. Your packages and restore records will not be changed.",
     performanceDiagnostics: "Performance",
     scanTime: "Scan",
     totalTime: "Total",
@@ -200,8 +200,8 @@ const I18N = {
     confidenceLow: "Low",
     confidenceManual: "Manual",
     keptUncategorized: "Kept in place",
-    openManifestFolder: "Open Manifest Folder",
-    manifestRoot: "Manifest root",
+    openManifestFolder: "Open Record Folder",
+    manifestRoot: "Record root",
     selectedRoot: "Selected Mods root",
     rootMatch: "Roots match",
     rootMismatch: "Different Mods root — Restore blocked",
@@ -359,13 +359,27 @@ const I18N = {
     advancedOptions: "Advanced options",
     saveSettings: "Save",
     keepTogetherHint: "Packages in a group are only moved together, such as a set and its mesh.",
-    quarantineHistory: "Quarantine",
-    quarantineHistoryHint: "Packages sent to quarantine from Cleanup. Bring them back or finish an interrupted move.",
+    quarantineHistory: "Packages in quarantine",
+    quarantineHistoryHint: "Packages removed by Cleanup. Bring them back to their original place or finish an interrupted move.",
     noQuarantineHistory: "Nothing has been sent to quarantine yet.",
     quarantineStatusComplete: "In quarantine",
     quarantineStatusRestored: "Restored",
     quarantineStatusInterrupted: "Interrupted",
     quarantineStatusRolledBack: "Cancelled, nothing moved",
+    restoreRecordAction: "Restore",
+    deleteHistoryRecord: "Delete record",
+    confirmDeleteRestoreRecordTitle: "Delete this organization record?",
+    confirmDeleteRestoreRecordMessage: "Only this history record will be deleted. Your packages and files stay where they are, but this organization can no longer be undone through the Manager.",
+    confirmDeleteQuarantineRecordTitle: "Delete this quarantine record?",
+    confirmDeleteQuarantineRecordMessage: "Only this history record will be deleted. The packages will remain in the quarantine folder, but the Manager will no longer list or restore them from this screen.",
+    deleteRecordUnavailableInterrupted: "This record is needed to recover an interrupted operation.",
+    deletingHistoryRecord: "Deleting history record…",
+    historyRecordDeleted: "History record deleted",
+    restoreStatusComplete: "Completed",
+    restoreStatusRestored: "Restored",
+    restoreStatusRolledBack: "Rolled back",
+    restoreStatusPending: "Pending",
+    restoreStatusInterrupted: "Interrupted",
     testStatusNone: "Not set",
     toolsHelp_profiles: "Choose what Organize must never move and where specific packages should go. Rules are checked before the automatic categories.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
@@ -496,17 +510,17 @@ const I18N = {
     executionNoChanges: "Nothing needed to be moved",
     executionRolledBack: "Organization failed and was rolled back",
     confirmOrganizeTitle: "Organize selected packages?",
-    confirmOrganizeMessage: "A restore manifest will be written before any move. Files will never overwrite existing destinations.",
-    restoreIntro: "Choose a restore manifest to preview the exact rollback before changing files.",
-    chooseManifest: "Choose Restore Manifest",
-    noManifest: "No manifest selected.",
+    confirmOrganizeMessage: "A restore record will be saved before any move. Files will never overwrite existing destinations.",
+    restoreIntro: "Choose a previous organization record to preview exactly what will be undone before changing files.",
+    chooseManifest: "Choose restore record",
+    noManifest: "No restore record selected.",
     previewRestore: "Preview Restore",
     executeRestore: "Restore Structure",
     tracked: "Tracked",
     readyToRestore: "Ready",
     newFiles: "New Files",
-    chooseManifestToBegin: "Choose a restore manifest to begin.",
-    restorePreviewing: "Analyzing restore manifest…",
+    chooseManifestToBegin: "Choose a restore record to begin.",
+    restorePreviewing: "Analyzing restore record…",
     restoreReady: "Restore preview ready",
     restoreFailed: "Restore failed",
     restoring: "Restoring previous structure…",
@@ -766,7 +780,7 @@ const I18N = {
     collisionToReview: "Colisão · manter no lugar",
     blocked: "Bloqueados",
     foldersToCreate: "Pastas",
-    manifestPreview: "Preview do manifesto de restauração",
+    manifestPreview: "Prévia do registro de restauração",
     reviewBeforeMove: "Revise todas as alterações antes de organizar.",
     close: "Fechar",
     cancel: "Cancelar",
@@ -802,11 +816,11 @@ const I18N = {
     meshWarnings: "Notas da análise de mesh",
     cacheReused: "Cache reutilizado",
     cacheUpdated: "Cache atualizado",
-    restoreHistory: "Histórico de Restauração",
-    restoreHistoryHint: "Manifestos criados anteriormente para a pasta de Mods selecionada.",
+    restoreHistory: "Organizações anteriores",
+    restoreHistoryHint: "Registros criados ao organizar. Escolha um para ver como desfazer aquela organização.",
     refreshHistory: "Atualizar",
-    noRestoreHistory: "Nenhum manifesto de restauração foi encontrado para esta pasta de Mods.",
-    invalidManifest: "Manifesto inválido",
+    noRestoreHistory: "Nenhum registro de organização anterior foi encontrado para esta pasta de Mods.",
+    invalidManifest: "Registro inválido",
     manifestFiles: "arquivos",
     differentRoot: "Outra pasta de Mods",
     cacheTitle: "Cache de Análise",
@@ -814,7 +828,7 @@ const I18N = {
     openCacheFolder: "Abrir Cache",
     clearCache: "Limpar Cache",
     confirmClearCacheTitle: "Limpar o cache de análise?",
-    confirmClearCacheMessage: "Somente os fingerprints em cache serão apagados. Seus packages e manifestos de restauração não serão alterados.",
+    confirmClearCacheMessage: "Somente os fingerprints em cache serão apagados. Seus pacotes e registros de restauração não serão alterados.",
     performanceDiagnostics: "Desempenho",
     scanTime: "Análise",
     totalTime: "Total",
@@ -835,8 +849,8 @@ const I18N = {
     confidenceLow: "Baixa",
     confidenceManual: "Manual",
     keptUncategorized: "Mantidos no lugar",
-    openManifestFolder: "Abrir Pasta do Manifesto",
-    manifestRoot: "Raiz do manifesto",
+    openManifestFolder: "Abrir Pasta do Registro",
+    manifestRoot: "Raiz do registro",
     selectedRoot: "Raiz de Mods selecionada",
     rootMatch: "Raízes correspondem",
     rootMismatch: "Outra pasta de Mods — restauração bloqueada",
@@ -994,13 +1008,27 @@ const I18N = {
     advancedOptions: "Opções avançadas",
     saveSettings: "Salvar",
     keepTogetherHint: "Pacotes de um grupo só são movidos juntos, como um conjunto e sua malha.",
-    quarantineHistory: "Quarentena",
-    quarantineHistoryHint: "Pacotes mandados para a quarentena pela Limpeza. Traga de volta ou conclua uma movimentação interrompida.",
+    quarantineHistory: "Pacotes em quarentena",
+    quarantineHistoryHint: "Pacotes removidos pela Limpeza. Traga-os de volta ao lugar original ou conclua uma movimentação interrompida.",
     noQuarantineHistory: "Nada foi mandado para a quarentena ainda.",
     quarantineStatusComplete: "Na quarentena",
     quarantineStatusRestored: "Restaurado",
     quarantineStatusInterrupted: "Interrompido",
     quarantineStatusRolledBack: "Cancelado, nada foi movido",
+    restoreRecordAction: "Restaurar",
+    deleteHistoryRecord: "Excluir registro",
+    confirmDeleteRestoreRecordTitle: "Excluir este registro de organização?",
+    confirmDeleteRestoreRecordMessage: "Só este registro do histórico será excluído. Seus pacotes e arquivos ficam onde estão, mas esta organização não poderá mais ser desfeita pelo Manager.",
+    confirmDeleteQuarantineRecordTitle: "Excluir este registro de quarentena?",
+    confirmDeleteQuarantineRecordMessage: "Só este registro do histórico será excluído. Os pacotes continuarão na pasta de quarentena, mas o Manager não os listará nem restaurará a partir desta tela.",
+    deleteRecordUnavailableInterrupted: "Este registro é necessário para recuperar uma operação interrompida.",
+    deletingHistoryRecord: "Excluindo registro do histórico…",
+    historyRecordDeleted: "Registro do histórico excluído",
+    restoreStatusComplete: "Concluída",
+    restoreStatusRestored: "Restaurada",
+    restoreStatusRolledBack: "Revertida",
+    restoreStatusPending: "Pendente",
+    restoreStatusInterrupted: "Interrompida",
     testStatusNone: "Não definido",
     toolsHelp_profiles: "Escolha o que o Organizar nunca deve mover e para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
@@ -1131,17 +1159,17 @@ const I18N = {
     executionNoChanges: "Nenhum arquivo precisava ser movido",
     executionRolledBack: "A organização falhou e foi revertida",
     confirmOrganizeTitle: "Organizar os packages selecionados?",
-    confirmOrganizeMessage: "Um manifesto de restauração será salvo antes de qualquer movimento. Nenhum arquivo sobrescreverá um destino existente.",
-    restoreIntro: "Escolha um manifesto de restauração para visualizar exatamente o que será desfeito antes de alterar os arquivos.",
-    chooseManifest: "Escolher Manifesto de Restauração",
-    noManifest: "Nenhum manifesto selecionado.",
+    confirmOrganizeMessage: "Um registro de restauração será salvo antes de qualquer movimento. Nenhum arquivo sobrescreverá um destino existente.",
+    restoreIntro: "Escolha um registro de organização anterior para ver exatamente o que será desfeito antes de alterar os arquivos.",
+    chooseManifest: "Escolher registro de restauração",
+    noManifest: "Nenhum registro de restauração selecionado.",
     previewRestore: "Visualizar Restauração",
     executeRestore: "Restaurar Estrutura",
     tracked: "Rastreados",
     readyToRestore: "Prontos",
     newFiles: "Arquivos Novos",
-    chooseManifestToBegin: "Escolha um manifesto de restauração para começar.",
-    restorePreviewing: "Analisando manifesto de restauração…",
+    chooseManifestToBegin: "Escolha um registro de restauração para começar.",
+    restorePreviewing: "Analisando registro de restauração…",
     restoreReady: "Preview da restauração pronto",
     restoreFailed: "Falha na restauração",
     restoring: "Restaurando estrutura anterior…",
@@ -1270,6 +1298,7 @@ const I18N = {
     partialPriorityUnknown: "Apenas um package corresponde ao Resource.cfg. Esse par não provoca conflito de recursos no jogo sob essas regras de carregamento.",
     unmatchedPriorityUnknown: "Nenhum dos packages corresponde ao Resource.cfg. Eles podem estar na pasta analisada sem serem carregados pelo jogo.",
     missingResourceCfg: "Nenhum Resource.cfg foi encontrado na pasta selecionada nem na pasta pai.",
+    advancedCfgUnknown: "Este Resource.cfg usa diretivas avançadas de percurso ou condição. O Manager não inferirá um vencedor só pela Priority.",
     likelyHigherPriority: "Prioridade mais alta",
     conflictsNext: "A análise de conflitos por resource está implementada em modo somente leitura.",
   },
@@ -1400,7 +1429,7 @@ const I18N = {
     collisionToReview: "Colisión · mantener en su lugar",
     blocked: "Bloqueados",
     foldersToCreate: "Carpetas",
-    manifestPreview: "Vista previa del manifiesto de restauración",
+    manifestPreview: "Vista previa del registro de restauración",
     reviewBeforeMove: "Revisa todos los cambios antes de organizar.",
     close: "Cerrar",
     cancel: "Cancelar",
@@ -1436,11 +1465,11 @@ const I18N = {
     meshWarnings: "Notas del análisis de mesh",
     cacheReused: "Caché reutilizada",
     cacheUpdated: "Caché actualizada",
-    restoreHistory: "Historial de Restauración",
-    restoreHistoryHint: "Manifiestos creados anteriormente para la carpeta de Mods seleccionada.",
+    restoreHistory: "Organizaciones anteriores",
+    restoreHistoryHint: "Registros creados al organizar. Elige uno para ver cómo deshacer esa organización.",
     refreshHistory: "Actualizar",
-    noRestoreHistory: "No se encontraron manifiestos de restauración para esta carpeta de Mods.",
-    invalidManifest: "Manifiesto inválido",
+    noRestoreHistory: "No se encontraron registros de organizaciones anteriores para esta carpeta de Mods.",
+    invalidManifest: "Registro inválido",
     manifestFiles: "archivos",
     differentRoot: "Otra carpeta de Mods",
     cacheTitle: "Caché de Análisis",
@@ -1448,7 +1477,7 @@ const I18N = {
     openCacheFolder: "Abrir Caché",
     clearCache: "Limpiar Caché",
     confirmClearCacheTitle: "¿Limpiar la caché de análisis?",
-    confirmClearCacheMessage: "Solo se eliminarán los fingerprints en caché. Tus packages y manifiestos de restauración no se modificarán.",
+    confirmClearCacheMessage: "Solo se eliminarán los fingerprints en caché. Tus paquetes y registros de restauración no se modificarán.",
     performanceDiagnostics: "Rendimiento",
     scanTime: "Análisis",
     totalTime: "Total",
@@ -1469,8 +1498,8 @@ const I18N = {
     confidenceLow: "Baja",
     confidenceManual: "Manual",
     keptUncategorized: "Mantenidos en su lugar",
-    openManifestFolder: "Abrir Carpeta del Manifiesto",
-    manifestRoot: "Raíz del manifiesto",
+    openManifestFolder: "Abrir Carpeta del Registro",
+    manifestRoot: "Raíz del registro",
     selectedRoot: "Raíz de Mods seleccionada",
     rootMatch: "Las raíces coinciden",
     rootMismatch: "Otra carpeta de Mods — restauración bloqueada",
@@ -1628,13 +1657,27 @@ const I18N = {
     advancedOptions: "Opciones avanzadas",
     saveSettings: "Guardar",
     keepTogetherHint: "Los paquetes de un grupo solo se mueven juntos, como un conjunto y su malla.",
-    quarantineHistory: "Cuarentena",
-    quarantineHistoryHint: "Paquetes enviados a la cuarentena desde Limpieza. Recupéralos o termina un movimiento interrumpido.",
+    quarantineHistory: "Paquetes en cuarentena",
+    quarantineHistoryHint: "Paquetes retirados por Limpieza. Devuélvelos a su lugar original o termina un movimiento interrumpido.",
     noQuarantineHistory: "Aún no se envió nada a la cuarentena.",
     quarantineStatusComplete: "En cuarentena",
     quarantineStatusRestored: "Restaurado",
     quarantineStatusInterrupted: "Interrumpido",
     quarantineStatusRolledBack: "Cancelado, no se movió nada",
+    restoreRecordAction: "Restaurar",
+    deleteHistoryRecord: "Eliminar registro",
+    confirmDeleteRestoreRecordTitle: "¿Eliminar este registro de organización?",
+    confirmDeleteRestoreRecordMessage: "Solo se eliminará este registro del historial. Tus paquetes y archivos se quedan donde están, pero esta organización ya no podrá deshacerse desde el Manager.",
+    confirmDeleteQuarantineRecordTitle: "¿Eliminar este registro de cuarentena?",
+    confirmDeleteQuarantineRecordMessage: "Solo se eliminará este registro del historial. Los paquetes permanecerán en la carpeta de cuarentena, pero el Manager ya no los mostrará ni restaurará desde esta pantalla.",
+    deleteRecordUnavailableInterrupted: "Este registro es necesario para recuperar una operación interrumpida.",
+    deletingHistoryRecord: "Eliminando registro del historial…",
+    historyRecordDeleted: "Registro del historial eliminado",
+    restoreStatusComplete: "Completada",
+    restoreStatusRestored: "Restaurada",
+    restoreStatusRolledBack: "Revertida",
+    restoreStatusPending: "Pendiente",
+    restoreStatusInterrupted: "Interrumpida",
     testStatusNone: "Sin definir",
     toolsHelp_profiles: "Elige lo que Organizar nunca debe mover y adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
@@ -1765,17 +1808,17 @@ const I18N = {
     executionNoChanges: "No era necesario mover archivos",
     executionRolledBack: "La organización falló y fue revertida",
     confirmOrganizeTitle: "¿Organizar los packages seleccionados?",
-    confirmOrganizeMessage: "Se guardará un manifiesto de restauración antes de cualquier movimiento. Ningún archivo sobrescribirá un destino existente.",
-    restoreIntro: "Elige un manifiesto de restauración para ver exactamente lo que se deshará antes de modificar archivos.",
-    chooseManifest: "Elegir Manifiesto de Restauración",
-    noManifest: "Ningún manifiesto seleccionado.",
+    confirmOrganizeMessage: "Se guardará un registro de restauración antes de cualquier movimiento. Ningún archivo sobrescribirá un destino existente.",
+    restoreIntro: "Elige un registro de una organización anterior para ver exactamente lo que se deshará antes de modificar archivos.",
+    chooseManifest: "Elegir registro de restauración",
+    noManifest: "Ningún registro de restauración seleccionado.",
     previewRestore: "Ver Restauración",
     executeRestore: "Restaurar Estructura",
     tracked: "Rastreados",
     readyToRestore: "Listos",
     newFiles: "Archivos Nuevos",
-    chooseManifestToBegin: "Elige un manifiesto de restauración para comenzar.",
-    restorePreviewing: "Analizando manifiesto de restauración…",
+    chooseManifestToBegin: "Elige un registro de restauración para comenzar.",
+    restorePreviewing: "Analizando registro de restauración…",
     restoreReady: "Vista previa de restauración lista",
     restoreFailed: "Error de restauración",
     restoring: "Restaurando estructura anterior…",
@@ -2038,6 +2081,8 @@ const state = {
   operationHistory: [],
   pendingEmptyFolder: "",
   pendingHistoryItem: null,
+  pendingRestoreHistoryItem: null,
+  pendingQuarantineItem: null,
   pendingAction: "",
 };
 
@@ -4652,6 +4697,19 @@ function integerLabel(value) {
   return new Intl.NumberFormat(locale).format(Number(value || 0));
 }
 
+const RESTORE_DELETE_BLOCKED = ["PENDING", "RESTORE_ROLLBACK_INCOMPLETE"];
+
+function restoreHistoryStatusLabel(status) {
+  if (status === "COMPLETE") return t("restoreStatusComplete");
+  if (status === "RESTORED") return t("restoreStatusRestored");
+  if (status === "ROLLED_BACK") return t("restoreStatusRolledBack");
+  if (status === "PENDING") return t("restoreStatusPending");
+  if (status === "RESTORE_ROLLBACK_INCOMPLETE" || status === "ROLLBACK_INCOMPLETE") {
+    return t("restoreStatusInterrupted");
+  }
+  return status || "—";
+}
+
 function renderRestoreHistory() {
   if (!el.restoreHistoryList) return;
   el.restoreHistoryList.innerHTML = "";
@@ -4672,30 +4730,45 @@ function renderRestoreHistory() {
     return;
   }
 
+  const locked =
+    workspaceReadOnly() ||
+    state.restoreBusy ||
+    state.executing ||
+    state.structureBusy ||
+    state.toolsBusy ||
+    state.quarantineBusy;
   for (const item of state.restoreHistory) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className =
+    const row = document.createElement("div");
+    row.className =
       "restore-history-item" +
       (item.path === state.restoreManifest ? " active" : "") +
       (!item.valid || !item.matchesSelectedRoot ? " unavailable" : "");
-    button.disabled = !item.valid || !item.matchesSelectedRoot;
 
     const main = document.createElement("div");
     const name = document.createElement("strong");
     name.textContent = item.fileName;
+    name.title = item.fileName;
     const meta = document.createElement("span");
     meta.textContent = item.valid
-      ? `${item.status} · ${item.files} ${t("manifestFiles")}`
+      ? `${restoreHistoryStatusLabel(item.status)} · ${item.files} ${t("manifestFiles")}`
       : t("invalidManifest");
     main.append(name, meta);
 
     const badge = document.createElement("span");
     badge.className = "restore-history-status";
-    badge.textContent = item.matchesSelectedRoot ? item.status : t("differentRoot");
+    badge.textContent = item.matchesSelectedRoot
+      ? restoreHistoryStatusLabel(item.status)
+      : t("differentRoot");
 
-    button.append(main, badge);
-    button.addEventListener("click", async () => {
+    const actions = document.createElement("div");
+    actions.className = "history-record-actions";
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.className = "secondary-btn compact-btn";
+    restore.textContent = t("restoreRecordAction");
+    restore.disabled =
+      !item.valid || !item.matchesSelectedRoot || state.restoreBusy || state.structureBusy;
+    restore.addEventListener("click", async () => {
       state.restoreManifest = item.path;
       state.restorePlan = null;
       state.restoreError = "";
@@ -4703,7 +4776,19 @@ function renderRestoreHistory() {
       render();
       await previewRestore();
     });
-    el.restoreHistoryList.appendChild(button);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "danger-btn compact-btn";
+    remove.textContent = t("deleteHistoryRecord");
+    const deleteBlocked = RESTORE_DELETE_BLOCKED.includes(item.status);
+    remove.disabled = locked || deleteBlocked;
+    if (deleteBlocked) remove.title = t("deleteRecordUnavailableInterrupted");
+    remove.addEventListener("click", () => confirmDeleteRestoreHistory(item));
+
+    actions.append(restore, remove);
+    row.append(main, badge, actions);
+    el.restoreHistoryList.appendChild(row);
   }
 }
 
@@ -4729,7 +4814,12 @@ function renderQuarantineHistory() {
     el.restoreQuarantineList.appendChild(line);
     return;
   }
-  const locked = workspaceReadOnly() || state.toolsBusy;
+  const locked =
+    workspaceReadOnly() ||
+    state.toolsBusy ||
+    state.restoreBusy ||
+    state.quarantineBusy ||
+    state.executing;
   for (const item of items) {
     const row = document.createElement("div");
     row.className = "restore-history-item quarantine-history-item";
@@ -4740,7 +4830,7 @@ function renderQuarantineHistory() {
     meta.textContent = [item.timestamp, quarantineStatusLabel(item.status)].filter(Boolean).join(" · ");
     main.append(name, meta);
     const actions = document.createElement("div");
-    actions.className = "quarantine-history-actions";
+    actions.className = "history-record-actions quarantine-history-actions";
     if (item.destination) {
       const open = document.createElement("button");
       open.type = "button";
@@ -4765,6 +4855,15 @@ function renderQuarantineHistory() {
         restore.addEventListener("click", () => confirmQuarantineHistory("restore", item));
         actions.appendChild(restore);
       }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "danger-btn compact-btn";
+      remove.textContent = t("deleteHistoryRecord");
+      const deleteBlocked = QUARANTINE_RECOVERABLE.includes(item.status);
+      remove.disabled = locked || deleteBlocked;
+      if (deleteBlocked) remove.title = t("deleteRecordUnavailableInterrupted");
+      remove.addEventListener("click", () => confirmDeleteQuarantineHistory(item));
+      actions.appendChild(remove);
     }
     row.append(main, actions);
     el.restoreQuarantineList.appendChild(row);
@@ -6135,6 +6234,94 @@ function renderTechnicalTools() {
   }
 }
 
+function confirmDeleteRestoreHistory(item) {
+  if (
+    !item?.path ||
+    workspaceReadOnly() ||
+    state.restoreBusy ||
+    state.executing ||
+    state.structureBusy ||
+    state.toolsBusy ||
+    state.quarantineBusy ||
+    RESTORE_DELETE_BLOCKED.includes(item.status)
+  ) return;
+  state.pendingRestoreHistoryItem = item;
+  state.pendingAction = "delete_restore_history_record";
+  el.confirmTitle.textContent = t("confirmDeleteRestoreRecordTitle");
+  el.confirmMessage.textContent =
+    `${item.fileName || ""}\n${t("confirmDeleteRestoreRecordMessage")}`;
+  el.confirmActionBtn.textContent = t("deleteHistoryRecord");
+  el.confirmModal.classList.remove("hidden");
+  el.confirmModal.setAttribute("aria-hidden", "false");
+}
+
+async function deleteRestoreHistoryRecord(item) {
+  if (!state.folder || !item?.path || workspaceReadOnly() || state.restoreBusy) return;
+  state.restoreBusy = true;
+  state.restoreError = "";
+  state.restoreNotice = "";
+  render();
+  try {
+    await invoke("delete_restore_history_record", {
+      folder: state.folder,
+      path: item.path,
+    });
+    if (state.restoreManifest === item.path) {
+      state.restoreManifest = "";
+      state.restorePlan = null;
+    }
+    state.restoreError = "";
+    state.restoreNotice = t("historyRecordDeleted");
+    await Promise.all([loadRestoreHistory(), refreshOperationHistory()]);
+  } catch (error) {
+    state.restoreError = String(error);
+  } finally {
+    state.restoreBusy = false;
+    render();
+  }
+}
+
+function confirmDeleteQuarantineHistory(item) {
+  if (
+    !item?.destination ||
+    workspaceReadOnly() ||
+    state.toolsBusy ||
+    state.restoreBusy ||
+    state.quarantineBusy ||
+    state.executing ||
+    QUARANTINE_RECOVERABLE.includes(item.status)
+  ) return;
+  state.pendingQuarantineItem = item;
+  state.pendingAction = "delete_quarantine_history_record";
+  el.confirmTitle.textContent = t("confirmDeleteQuarantineRecordTitle");
+  el.confirmMessage.textContent =
+    `${item.title || ""}\n${t("confirmDeleteQuarantineRecordMessage")}`;
+  el.confirmActionBtn.textContent = t("deleteHistoryRecord");
+  el.confirmModal.classList.remove("hidden");
+  el.confirmModal.setAttribute("aria-hidden", "false");
+}
+
+async function deleteQuarantineHistoryRecord(item) {
+  if (!state.folder || !item?.destination || workspaceReadOnly() || state.toolsBusy) return;
+  state.toolsBusy = true;
+  state.restoreError = "";
+  state.restoreNotice = "";
+  render();
+  try {
+    await invoke("delete_quarantine_history_record", {
+      folder: state.folder,
+      manifestPath: item.destination,
+    });
+    state.restoreNotice = t("historyRecordDeleted");
+    await refreshOperationHistory();
+  } catch (error) {
+    state.restoreError = String(error);
+  } finally {
+    state.toolsBusy = false;
+    render();
+  }
+}
+
 // Asks before putting quarantined packages back or finishing an interrupted move.
 function confirmQuarantineHistory(kind, item) {
   if (!item?.destination || workspaceReadOnly() || state.toolsBusy) return;
@@ -7301,7 +7488,9 @@ function renderRestore() {
   if (state.restoreBusy) {
     el.restoreState.textContent = state.pendingAction === "restore"
       ? t("restoring")
-      : t("restorePreviewing");
+      : state.pendingAction === "delete_restore_history_record"
+        ? t("deletingHistoryRecord")
+        : t("restorePreviewing");
     el.restoreState.className = "scan-state busy";
   } else if (state.restoreError) {
     el.restoreState.textContent = `${t("restoreFailed")}: ${state.restoreError}`;
@@ -7432,6 +7621,7 @@ function openConfirm(action) {
 function closeConfirm() {
   if (state.executing || state.restoreBusy || state.quarantineBusy) return;
   state.pendingAction = "";
+  state.pendingRestoreHistoryItem = null;
   state.pendingQuarantineItem = null;
   state.pendingHistoryItem = null;
   state.pendingRuleItem = null;
@@ -7444,6 +7634,9 @@ function currentBusyTask() {
   if (state.executing) return ["busyOrganizingTitle", "busyOrganizingMessage"];
   if (state.planning || state.planRendering) return ["busyPlanTitle", "busyPlanMessage"];
   if (state.quarantineBusy || state.quarantinePlanning) return ["busyQuarantineTitle", "busyQuarantineMessage"];
+  if (state.restoreBusy && state.pendingAction === "delete_restore_history_record") {
+    return ["deletingHistoryRecord", "confirmDeleteRestoreRecordMessage"];
+  }
   if (state.restoreBusy) return ["busyRestoreTitle", "busyRestoreMessage"];
   if (state.healthBusy) return ["busyHealthTitle", "busyHealthMessage"];
   return null;
@@ -8329,6 +8522,22 @@ el.confirmActionBtn.addEventListener("click", async () => {
     el.confirmModal.classList.add("hidden");
     el.confirmModal.setAttribute("aria-hidden", "true");
     if (item) await recoverQuarantineFromHistory(item);
+  } else if (state.pendingAction === "delete_restore_history_record") {
+    const item = state.pendingRestoreHistoryItem;
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+    if (item) await deleteRestoreHistoryRecord(item);
+    state.pendingAction = "";
+    state.pendingRestoreHistoryItem = null;
+    render();
+  } else if (state.pendingAction === "delete_quarantine_history_record") {
+    const item = state.pendingQuarantineItem;
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+    if (item) await deleteQuarantineHistoryRecord(item);
+    state.pendingAction = "";
+    state.pendingQuarantineItem = null;
+    render();
   } else if (state.pendingAction === "delete_rule") {
     const item = state.pendingRuleItem;
     state.pendingAction = "";

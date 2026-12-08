@@ -2082,22 +2082,21 @@ button:disabled {
   color: var(--text);
   padding: 8px 9px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
   text-align: left;
-  cursor: pointer;
+  cursor: default;
 }
 
-.restore-history-item:hover:not(:disabled),
+.restore-history-item:hover,
 .restore-history-item.active {
   border-color: rgba(var(--accent-rgb),.42);
   background: rgba(var(--accent-rgb),.13);
 }
 
 .restore-history-item.unavailable {
-  opacity: .5;
-  cursor: not-allowed;
+  opacity: .72;
 }
 
 .restore-history-item > div {
@@ -2128,6 +2127,18 @@ button:disabled {
   border-radius: 999px;
   border: 1px solid rgba(255,255,255,.1);
   font-size: .6rem !important;
+}
+
+.history-record-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.history-record-actions > button {
+  flex: 0 0 auto;
+  width: auto;
 }
 
 .restore-history-empty {
