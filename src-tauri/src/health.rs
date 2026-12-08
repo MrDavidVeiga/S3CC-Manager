@@ -27,6 +27,7 @@ pub struct HealthStats {
     pub empty_folders:usize,
     pub resource_cfg_uncovered:usize,
     pub packages_outside_root:usize,
+    pub content_patch:usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -61,6 +62,7 @@ pub struct ModsHealthReport {
     pub outside_groups:Vec<PackagePathGroup>,
     pub coverage:Vec<CoverageEntry>,
     pub uncovered_groups:Vec<UncoveredGroup>,
+    pub content_patch:Vec<crate::content_patch::ContentPatchEntry>,
     pub resource_cfg:Option<ResourceCfgInfo>,
 }
 
@@ -163,6 +165,7 @@ fn remove_empty_folder_at(root:&Path,relative_path:&str,profile:&OrganizationPro
             destination_relative_path: None,
             sha256: None,
             size: None,
+            backup_path: None,
         },
     );
     Ok(EmptyRemoval::Removed)
@@ -414,6 +417,7 @@ pub fn add_resource_cfg_folder(folder:String,top_folder:String)->Result<Resource
         source_relative_path:Some(if top_folder.is_empty(){".".to_string()}else{top_folder}),
         destination_relative_path:Some("Resource.cfg".to_string()),
         sha256:None,size:None,
+            backup_path: None,
     });
     Ok(ResourceCfgFixResult{cfg_path:cfg_path.to_string_lossy().to_string(),backup_path,lines})
 }
@@ -486,6 +490,7 @@ pub fn move_uncovered_folder(folder:String,top_folder:String)->Result<MoveUncove
         source_relative_path:Some(top_folder.clone()),
         destination_relative_path:Some(destination_relative.clone()),
         sha256:None,size:None,
+            backup_path: None,
     });
     Ok(MoveUncoveredResult{source_relative_path:top_folder,destination_relative_path:destination_relative,package_count})
 }
@@ -506,6 +511,9 @@ pub fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
     let scanned=crate::scanner::cached_scan_readability(&root);
     for e in walkdir::WalkDir::new(&root).follow_links(false).into_iter().filter_map(Result::ok){
         if !e.file_type().is_file() || !is_package(e.path()){continue;}
+        // ContentPatch.package is surfaced separately below; it is not CC,
+        // so it stays out of coverage/load-order/uncovered accounting.
+        if crate::content_patch::is_content_patch_package(e.path()){continue;}
         stats.packages+=1;
         let key=crate::scanner::relative_key(&rel(&root,e.path()));
         let readable=match scanned.as_ref().and_then(|map|map.get(&key).copied()){
@@ -536,9 +544,11 @@ pub fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
     let outside_groups=outside_package_groups(&root);
     stats.packages_outside_root=outside_groups.iter().map(|g|g.package_count).sum();
     let unreadable_groups=group_package_paths(unreadable.iter().map(String::as_str));
+    let content_patch=crate::content_patch::content_patch_entries(&root);
+    stats.content_patch=content_patch.len();
     Ok(ModsHealthReport{
         root:display_path(&root),stats,empty_folders:empty,
-        unreadable_groups,outside_groups,coverage,uncovered_groups:groups,resource_cfg
+        unreadable_groups,outside_groups,coverage,uncovered_groups:groups,content_patch,resource_cfg
     })
 }
 

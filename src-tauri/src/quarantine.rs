@@ -463,6 +463,12 @@ pub fn build_quarantine_plan(folder: String, selected_paths: Vec<String>) -> Res
             stats.blocked += 1;
             continue;
         }
+        // ContentPatch.package has a dedicated move to the ContentPatch
+        // folder; quarantine is never the right destination for it.
+        if crate::content_patch::is_content_patch_package(&source) {
+            stats.blocked += 1;
+            continue;
+        }
         if !unique.insert(source.clone()) {
             continue;
         }

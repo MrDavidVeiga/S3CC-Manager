@@ -6,6 +6,7 @@ pub mod cc_catalog;
 pub mod cache;
 pub mod compression;
 pub mod conflict_correction;
+pub mod content_patch;
 pub mod conflicts;
 pub mod dbpf;
 pub mod duplicates;
@@ -81,6 +82,7 @@ pub fn run() {
             duplicates::analyze_duplicates,
             conflicts::analyze_conflicts,
             conflict_correction::move_conflict_package,
+            content_patch::move_content_patch,
             operation::get_operation_status,
             operation::cancel_operation,
             cache::get_cache_info,

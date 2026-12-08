@@ -444,6 +444,15 @@ const I18N = {
     healthUncoveredExamples: "Example paths",
     healthAddToResourceCfg: "Add to Resource.cfg",
     healthMoveToPackages: "Move into Packages",
+    healthContentPatchDetail: "EA Store content patch in the wrong place. It belongs in Documents\\Electronic Arts\\The Sims 3\\ContentPatch\\, not in Mods, so it is not counted as a conflict.",
+    healthMoveToContentPatch: "Move to ContentPatch folder",
+    healthContentPatchStat: "ContentPatch in Mods",
+    confirmContentPatchTitle: "Move ContentPatch.package?",
+    confirmContentPatchMessage: "{source} will move to {destination}. The ContentPatch folder will be created if it does not exist. Nothing will be overwritten.",
+    confirmContentPatchIdenticalMessage: "An identical ContentPatch.package ({size}) is already at {destination}. Only the copy in Mods ({source}) will be removed; the destination file stays.",
+    confirmContentPatchReplaceMessage: "A different ContentPatch.package already exists at {destination} ({destinationSize}, {destinationDate}). It will be backed up beside it first, then replaced by {source} ({sourceSize}, {sourceDate}).",
+    contentPatchMovedNotice: "ContentPatch.package moved to the ContentPatch folder.",
+    notEligibleContentPatch: "EA Store content patch: use Cleanup > Problems Found to move it to the ContentPatch folder.",
     healthCfgFixUnavailable: "Resource.cfg edit unavailable: {reason}",
     healthMoveUnavailable: "Move unavailable: {reason}",
     healthFixReason_missing_cfg: "no Resource.cfg was found.",
@@ -1226,6 +1235,15 @@ const I18N = {
     healthUncoveredExamples: "Caminhos de exemplo",
     healthAddToResourceCfg: "Adicionar ao Resource.cfg",
     healthMoveToPackages: "Mover para Packages",
+    healthContentPatchDetail: "Patch de conteúdo da Store da EA no lugar errado. Ele pertence a Documentos\\Electronic Arts\\The Sims 3\\ContentPatch\\, não à pasta Mods, então não é contado como conflito.",
+    healthMoveToContentPatch: "Mover para a pasta ContentPatch",
+    healthContentPatchStat: "ContentPatch em Mods",
+    confirmContentPatchTitle: "Mover ContentPatch.package?",
+    confirmContentPatchMessage: "{source} será movido para {destination}. A pasta ContentPatch será criada se não existir. Nada será sobrescrito.",
+    confirmContentPatchIdenticalMessage: "Um ContentPatch.package idêntico ({size}) já está em {destination}. Só a cópia em Mods ({source}) será removida; o arquivo de destino permanece.",
+    confirmContentPatchReplaceMessage: "Já existe um ContentPatch.package diferente em {destination} ({destinationSize}, {destinationDate}). Ele receberá um backup ao lado antes de ser substituído por {source} ({sourceSize}, {sourceDate}).",
+    contentPatchMovedNotice: "ContentPatch.package movido para a pasta ContentPatch.",
+    notEligibleContentPatch: "Patch de conteúdo da Store da EA: use Limpeza > Problemas Encontrados para movê-lo para a pasta ContentPatch.",
     healthCfgFixUnavailable: "Edição do Resource.cfg indisponível: {reason}",
     healthMoveUnavailable: "Movimento indisponível: {reason}",
     healthFixReason_missing_cfg: "nenhum Resource.cfg foi encontrado.",
@@ -2008,6 +2026,15 @@ const I18N = {
     healthUncoveredExamples: "Rutas de ejemplo",
     healthAddToResourceCfg: "Añadir a Resource.cfg",
     healthMoveToPackages: "Mover a Packages",
+    healthContentPatchDetail: "Parche de contenido de la Store de EA en el lugar equivocado. Pertenece a Documentos\\Electronic Arts\\The Sims 3\\ContentPatch\\, no a Mods, así que no se cuenta como conflicto.",
+    healthMoveToContentPatch: "Mover a la carpeta ContentPatch",
+    healthContentPatchStat: "ContentPatch en Mods",
+    confirmContentPatchTitle: "¿Mover ContentPatch.package?",
+    confirmContentPatchMessage: "{source} se moverá a {destination}. La carpeta ContentPatch se creará si no existe. Nada se sobrescribirá.",
+    confirmContentPatchIdenticalMessage: "Ya hay un ContentPatch.package idéntico ({size}) en {destination}. Solo se eliminará la copia en Mods ({source}); el archivo de destino permanece.",
+    confirmContentPatchReplaceMessage: "Ya existe un ContentPatch.package diferente en {destination} ({destinationSize}, {destinationDate}). Primero se hará una copia de seguridad junto a él y luego se reemplazará por {source} ({sourceSize}, {sourceDate}).",
+    contentPatchMovedNotice: "ContentPatch.package movido a la carpeta ContentPatch.",
+    notEligibleContentPatch: "Parche de contenido de la Store de EA: usa Limpieza > Problemas Encontrados para moverlo a la carpeta ContentPatch.",
     healthCfgFixUnavailable: "Edición de Resource.cfg no disponible: {reason}",
     healthMoveUnavailable: "Movimiento no disponible: {reason}",
     healthFixReason_missing_cfg: "no se encontró Resource.cfg.",
@@ -2499,6 +2526,7 @@ const state = {
   pendingEmptyFolder: "",
   pendingEmptyFolders: [],
   pendingHealthFix: null,
+  pendingContentPatch: null,
   pendingHistoryItem: null,
   pendingRestoreHistoryItem: null,
   pendingQuarantineItem: null,
@@ -2670,7 +2698,6 @@ const el = {
   statReview: document.querySelector("#stat-review"),
   statInvalid: document.querySelector("#stat-invalid"),
   planModal: document.querySelector("#plan-modal"),
-  planCloseBtn: document.querySelector("#plan-close-btn"),
   planCloseFooterBtn: document.querySelector("#plan-close-footer-btn"),
   planExecuteBtn: document.querySelector("#plan-execute-btn"),
   planItems: document.querySelector("#plan-items"),
@@ -2691,7 +2718,6 @@ const el = {
   reviewCollisionsBtn: document.querySelector("#review-collisions-btn"),
   collisionReviewModal: document.querySelector("#collision-review-modal"),
   collisionReviewList: document.querySelector("#collision-review-list"),
-  collisionReviewCloseBtn: document.querySelector("#collision-review-close-btn"),
   collisionReviewCloseFooterBtn: document.querySelector("#collision-review-close-footer-btn"),
   chooseManifestBtn: document.querySelector("#choose-manifest-btn"),
   previewRestoreBtn: document.querySelector("#preview-restore-btn"),
@@ -2722,7 +2748,6 @@ const el = {
   duplicatesList: document.querySelector("#duplicates-list"),
   duplicatesPreview: document.querySelector("#duplicate-details-content"),
   duplicateDetailsModal: document.querySelector("#duplicate-details-modal"),
-  duplicateDetailsCloseBtn: document.querySelector("#duplicate-details-close-btn"),
   duplicateDetailsCloseFooterBtn: document.querySelector("#duplicate-details-close-footer-btn"),
   dupStatPackages: document.querySelector("#dup-stat-packages"),
   dupStatExact: document.querySelector("#dup-stat-exact"),
@@ -2740,7 +2765,6 @@ const el = {
   conflictsList: document.querySelector("#conflicts-list"),
   conflictsPreview: document.querySelector("#conflicts-preview"),
   conflictDetailsModal: document.querySelector("#conflict-details-modal"),
-  conflictDetailsCloseBtn: document.querySelector("#conflict-details-close-btn"),
   conflictDetailsCloseFooterBtn: document.querySelector("#conflict-details-close-footer-btn"),
   confStatPairs: document.querySelector("#conf-stat-pairs"),
   confStatReal: document.querySelector("#conf-stat-real"),
@@ -2880,7 +2904,6 @@ const el = {
   loadOrderPriorityFilter: document.querySelector("#load-order-priority-filter"),
   loadOrderList: document.querySelector("#load-order-list"),
   loadOrderCount: document.querySelector("#load-order-count"),
-  loadOrderCloseBtn: document.querySelector("#load-order-close-btn"),
   loadOrderCloseFooterBtn: document.querySelector("#load-order-close-footer-btn"),
   toolsHealthSummary: document.querySelector("#tools-health-summary"),
   toolsResourcecfg: document.querySelector("#tools-resourcecfg"),
@@ -3521,8 +3544,16 @@ function customRuleFor(item) {
   return (activeWorkspaceProfile()?.rules || []).find((rule) => ruleMatches(rule, item)) || null;
 }
 
+// EA Store content patch: never normal CC, never a conflict. Health
+// surfaces it with a dedicated move to the ContentPatch folder.
+function isContentPatchPackage(item) {
+  const name = String(item?.name || item?.path || "").split(/[\\/]/).pop() || "";
+  return name.toLowerCase() === "contentpatch.package";
+}
+
 function eligibleForPlan(item) {
   if (!item?.path || item.alreadyOrganized || item.status === "invalid") return false;
+  if (isContentPatchPackage(item)) return false;
   if (isOutsidePackages(item) || protectedFolderFor(item)) return false;
   if (customRuleFor(item)) return true;
   if (item.status !== "classified" || !item.destinationPath) return false;
@@ -3533,6 +3564,7 @@ function eligibleForPlan(item) {
 // same order. A custom rule only bypasses the classification gates below
 // it, never already-organized/invalid/outside/protected.
 function ineligibleReason(item) {
+  if (isContentPatchPackage(item)) return t("notEligibleContentPatch");
   if (!item?.path || item.status === "invalid") return t("notEligibleInvalid");
   if (item.alreadyOrganized) return t("alreadyOrganized");
   if (isOutsidePackages(item)) return t("notEligibleOutside");
@@ -3551,6 +3583,7 @@ function ineligibleReason(item) {
 
 function needsCategorization(item) {
   if (!item?.path || item.alreadyOrganized || item.status === "invalid") return false;
+  if (isContentPatchPackage(item)) return false;
   if (isOutsidePackages(item) || protectedFolderFor(item) || customRuleFor(item)) return false;
   if (eligibleForPlan(item)) return false;
   return ["mixed", "needs_review", "unknown"].includes(item.status)
@@ -4734,7 +4767,7 @@ function openConflictDetails() {
   el.conflictDetailsModal.classList.remove("hidden");
   el.conflictDetailsModal.setAttribute("aria-hidden", "false");
   renderConflictsPreview();
-  el.conflictDetailsCloseBtn?.focus();
+  el.conflictDetailsCloseFooterBtn?.focus();
 }
 
 function closeConflictDetails() {
@@ -7541,6 +7574,7 @@ function renderHealthTools() {
     [t("invalid"), stats.unreadable, true],
     [t("outsidePackages"), stats.packagesOutsideRoot, true],
     [t("emptyFolders"), stats.emptyFolders],
+    ...(stats.contentPatch ? [[t("healthContentPatchStat"), stats.contentPatch, true]] : []),
   ]) {
     const card = document.createElement("article");
     if (bad && value) card.classList.add("health-stat-bad");
@@ -7575,6 +7609,23 @@ function renderHealthTools() {
 
   // Problems only: these are the files the game will not load or cannot read.
   const findings = document.createDocumentFragment();
+  for (const entry of report.contentPatch || []) {
+    const row = toolListItem(entry.relativePath, t("healthContentPatchDetail"), "tools-health-bad");
+    row.classList.add("health-content-patch");
+    const actions = document.createElement("div");
+    actions.className = "health-uncovered-actions";
+    const moveBtn = document.createElement("button");
+    moveBtn.type = "button"; moveBtn.className = "secondary-btn compact-btn";
+    moveBtn.textContent = t("healthMoveToContentPatch");
+    moveBtn.disabled = workspaceReadOnly() || state.toolsBusy;
+    moveBtn.addEventListener("click", () => {
+      state.pendingContentPatch = entry;
+      openConfirm("move_content_patch");
+    });
+    actions.appendChild(moveBtn);
+    row.appendChild(actions);
+    findings.appendChild(row);
+  }
   const uncoveredGroups = report.uncoveredGroups || [];
   if (uncoveredGroups.length) {
     for (const group of uncoveredGroups) {
@@ -9915,6 +9966,29 @@ function openConfirm(action) {
       .replace("{folder}", group.folder || "")
       .replace("{destination}", group.moveDestination || "");
     el.confirmActionBtn.textContent = t("healthMoveToPackages");
+  } else if (action === "move_content_patch") {
+    const entry = state.pendingContentPatch || {};
+    const dateLabel = (secs) => secs
+      ? new Date(secs * 1000).toLocaleDateString(state.language === "pt" ? "pt-BR" : state.language === "es" ? "es" : "en")
+      : "—";
+    el.confirmTitle.textContent = t("confirmContentPatchTitle");
+    el.confirmMessage.textContent = entry.destinationExists && entry.destinationIdentical
+      ? t("confirmContentPatchIdenticalMessage")
+        .replace("{size}", bytesLabel(entry.sourceSize || 0))
+        .replace("{source}", entry.relativePath || "")
+        .replace("{destination}", displayWindowsPath(entry.destinationPath || ""))
+      : entry.destinationExists
+        ? t("confirmContentPatchReplaceMessage")
+          .replace("{source}", entry.relativePath || "")
+          .replace("{destination}", displayWindowsPath(entry.destinationPath || ""))
+          .replace("{sourceSize}", bytesLabel(entry.sourceSize || 0))
+          .replace("{destinationSize}", bytesLabel(entry.destinationSize || 0))
+          .replace("{sourceDate}", dateLabel(entry.sourceModified))
+          .replace("{destinationDate}", dateLabel(entry.destinationModified))
+        : t("confirmContentPatchMessage")
+          .replace("{source}", entry.relativePath || "")
+          .replace("{destination}", displayWindowsPath(entry.destinationPath || ""));
+    el.confirmActionBtn.textContent = t("healthMoveToContentPatch");
   } else if (action === "restore_quarantine") {
     el.confirmTitle.textContent = t("confirmRestoreQuarantineTitle");
     el.confirmMessage.textContent = t("confirmRestoreQuarantineMessage");
@@ -10805,7 +10879,6 @@ for (const input of [el.ruleSubcategory, el.ruleDetected, el.ruleNameContains,
 el.toolsHealthRun.addEventListener("click", analyzeHealth);
 el.dashboardLoading?.addEventListener("toggle", () => renderHealthTools());
 el.toolsLoadOrderBtn?.addEventListener("click", openLoadOrderModal);
-el.loadOrderCloseBtn?.addEventListener("click", closeLoadOrderModal);
 el.loadOrderCloseFooterBtn?.addEventListener("click", closeLoadOrderModal);
 el.loadOrderModal?.addEventListener("click", (event) => {
   if (event.target === el.loadOrderModal) closeLoadOrderModal();
@@ -10909,7 +10982,6 @@ el.dashboardList?.addEventListener("scroll", () => {
 }, { passive: true });
 el.duplicatesList.addEventListener("scroll", scheduleDuplicateVirtualRows, { passive: true });
 el.conflictsList.addEventListener("scroll", scheduleConflictVirtualRows, { passive: true });
-el.planCloseBtn.addEventListener("click", closePlanModal);
 el.planCloseFooterBtn.addEventListener("click", closePlanModal);
 el.planExecuteBtn.addEventListener("click", () => openConfirm("organize"));
 el.reviewDuplicatesBtn.addEventListener("click", async () => {
@@ -10921,17 +10993,14 @@ el.reviewDuplicatesBtn.addEventListener("click", async () => {
   // The Manager pipeline has already populated this tab; navigation does not reanalyze.
 });
 el.reviewCollisionsBtn.addEventListener("click", openCollisionReview);
-el.duplicateDetailsCloseBtn.addEventListener("click", closeDuplicateDetails);
 el.duplicateDetailsCloseFooterBtn.addEventListener("click", closeDuplicateDetails);
 el.duplicateDetailsModal.addEventListener("click", (event) => {
   if (event.target === el.duplicateDetailsModal) closeDuplicateDetails();
 });
-el.conflictDetailsCloseBtn.addEventListener("click", closeConflictDetails);
 el.conflictDetailsCloseFooterBtn.addEventListener("click", closeConflictDetails);
 el.conflictDetailsModal.addEventListener("click", (event) => {
   if (event.target === el.conflictDetailsModal) closeConflictDetails();
 });
-el.collisionReviewCloseBtn.addEventListener("click", closeCollisionReview);
 el.collisionReviewCloseFooterBtn.addEventListener("click", closeCollisionReview);
 el.collisionReviewModal.addEventListener("click", (event) => {
   if (event.target === el.collisionReviewModal) closeCollisionReview();
@@ -11092,6 +11161,30 @@ el.confirmActionBtn.addEventListener("click", async () => {
     } finally {
       state.toolsBusy = false;
       state.pendingHealthFix = null;
+      state.pendingAction = "";
+      el.confirmModal.classList.add("hidden");
+      render();
+    }
+  } else if (state.pendingAction === "move_content_patch") {
+    const entry = state.pendingContentPatch;
+    state.toolsBusy = true;
+    try {
+      await invoke("move_content_patch", {
+        folder: state.folder,
+        sourcePath: entry?.path || "",
+        replaceExisting: !!entry?.destinationExists,
+      });
+      state.toolsNotice = t("contentPatchMovedNotice");
+      state.dashboardNotice = t("contentPatchMovedNotice");
+      await refreshOperationHistory();
+      state.toolsBusy = false;
+      await scanFolder(true, true);
+    } catch (error) {
+      state.toolsError = String(error);
+      state.dashboardNotice = String(error);
+    } finally {
+      state.toolsBusy = false;
+      state.pendingContentPatch = null;
       state.pendingAction = "";
       el.confirmModal.classList.add("hidden");
       render();
@@ -11655,7 +11748,7 @@ function dashboardRecommendations() {
     }
   }
   for (const item of state.items || []) {
-    if (item.status !== "invalid") continue;
+    if (item.status !== "invalid" || isContentPatchPackage(item)) continue;
     set(item.path, {
       action: "remove",
       reason: item.contentSource === "the_sims_3_store" ? t("recReasonStore") : t("recReasonUnreadable"),
@@ -11681,6 +11774,7 @@ function dashboardRecommendedRemovals() {
   const items = state.items || [];
   const recs = dashboardRecommendations();
   for (const item of items) {
+    if (isContentPatchPackage(item)) continue;
     if (recs.get(dashboardPathKey(item.path))?.action === "remove") removals.push(item.path);
   }
   return removals;

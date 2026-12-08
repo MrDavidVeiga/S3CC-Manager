@@ -490,6 +490,9 @@ pub fn analyze_conflicts_core(
             .map(|entry| entry.into_path())
             .collect::<Vec<_>>()
     });
+    // ContentPatch.package is EA's Store patch, not CC: it never takes
+    // part in conflict/duplicate analysis (health surfaces it separately).
+    all_paths.retain(|path| !crate::content_patch::is_content_patch_package(path));
     all_paths.sort_by_key(|path| path.to_string_lossy().to_ascii_lowercase());
 
     let mut paths = if let Some(selected_paths) = selected_paths {
@@ -886,6 +889,60 @@ pub async fn analyze_conflicts(folder: String, selected_paths: Option<Vec<String
 mod tests {
     use super::*;
 
+
+
+    #[test]
+    fn content_patch_never_appears_as_conflict() {
+        fn fixture_package(path: &std::path::Path, payload: &[u8]) {
+            let mut bytes = vec![0u8; 96];
+            bytes[0..4].copy_from_slice(b"DBPF");
+            bytes[4..8].copy_from_slice(&2u32.to_le_bytes());
+            let offset = bytes.len() as u32;
+            bytes.extend_from_slice(payload);
+            let index_position = bytes.len() as u32;
+            bytes.extend_from_slice(&0u32.to_le_bytes());
+            for value in [
+                TYPE_CASP,
+                0,
+                0,
+                1,
+                offset,
+                (payload.len() as u32) | 0x8000_0000,
+                payload.len() as u32,
+            ] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            bytes.extend_from_slice(&0u16.to_le_bytes());
+            bytes.extend_from_slice(&0u16.to_le_bytes());
+            bytes[36..40].copy_from_slice(&1u32.to_le_bytes());
+            bytes[44..48].copy_from_slice(&36u32.to_le_bytes());
+            bytes[60..64].copy_from_slice(&3u32.to_le_bytes());
+            bytes[64..68].copy_from_slice(&index_position.to_le_bytes());
+            std::fs::write(path, bytes).unwrap();
+        }
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("s3cc-conflicts-contentpatch-{nonce}"));
+        std::fs::create_dir_all(root.join("Overrides").join("ContentPatch")).unwrap();
+        std::fs::create_dir_all(root.join("Packages")).unwrap();
+        fixture_package(&root.join("Packages").join("store.package"), b"store-casp");
+        fixture_package(&root.join("Packages").join("other.package"), b"other-casp");
+        fixture_package(
+            &root.join("Overrides").join("ContentPatch").join("ContentPatch.package"),
+            b"patch-casp",
+        );
+        let analysis =
+            analyze_conflicts_core(root.to_string_lossy().into_owned(), None, None).unwrap();
+        assert_eq!(analysis.stats.packages_scanned, 2);
+        assert_eq!(analysis.findings.len(), 1);
+        assert!(!analysis.findings.iter().any(|finding| {
+            finding.left.name.eq_ignore_ascii_case("ContentPatch.package")
+                || finding.right.name.eq_ignore_ascii_case("ContentPatch.package")
+        }));
+        let _ = std::fs::remove_dir_all(&root);
+    }
 
     #[test]
     fn mixed_text_and_unknown_overlap_requires_review_not_high_warning() {

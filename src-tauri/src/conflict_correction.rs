@@ -229,6 +229,7 @@ pub fn move_conflict_package(
         destination_relative_path: Some(destination_record),
         sha256: Some(hash.clone()),
         size: Some(size),
+        backup_path: None,
     };
     if let Err(error) = append_log(&root, &record) {
         // Roll the move back rather than leave an unlogged relocation.
