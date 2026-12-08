@@ -447,6 +447,7 @@ pub fn save_package_group(
     name: String,
     keep_together: bool,
     package_paths: Vec<String>,
+    preserve_member_sha256: Vec<String>,
 ) -> Result<WorkspaceStore, String> {
     let root = canonical_root(&folder)?;
     let mut members = Vec::new();
@@ -461,6 +462,8 @@ pub fn save_package_group(
             .map_err(|error| format!("Could not hash group package: {error}"))?;
         members.push(hash);
     }
+    // Members missing from the current scan are kept when editing a group.
+    members.extend(preserve_member_sha256);
     members.sort();
     members.dedup();
     if members.is_empty() {

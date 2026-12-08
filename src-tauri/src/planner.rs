@@ -1335,6 +1335,7 @@ mod tests {
             destination_parts: vec!["Packages".into(), "Clothing".into()],
             destination_path: Some("Packages\\Clothing".into()),
             already_organized: false,
+            sha256: String::new(),
             candidate_destinations: Vec::new(),
             classifications: Vec::new(),
             classification_reason: None,

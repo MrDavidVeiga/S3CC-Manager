@@ -397,6 +397,12 @@ const I18N = {
     confirmDeleteProfileMessage: "Its custom rules and protected folders will be deleted with it. Packages are not changed.",
     confirmDeleteGroupTitle: "Remove this group?",
     confirmDeleteGroupMessage: "The Keep Together group will be removed. Packages are not changed.",
+    confirmDeleteRuleTitle: "Remove this rule?",
+    confirmDeleteRuleMessage: "The custom rule will be removed. Packages are not changed.",
+    deleteRule: "Remove Rule",
+    editGroup: "Edit",
+    saveGroup: "Save Group",
+    groupSelectedCount: "{count} selected",
     confirmImportTitle: "Import selected packages?",
     confirmImportMessage: "Selected packages will be imported according to the preview. Nothing is overwritten.",
     protectedFolders: "Protected Folders",
@@ -1026,6 +1032,12 @@ const I18N = {
     confirmDeleteProfileMessage: "As regras personalizadas e pastas protegidas dele serão excluídas junto. Os packages não são alterados.",
     confirmDeleteGroupTitle: "Remover este grupo?",
     confirmDeleteGroupMessage: "O grupo Keep Together será removido. Os packages não são alterados.",
+    confirmDeleteRuleTitle: "Remover esta regra?",
+    confirmDeleteRuleMessage: "A regra personalizada será removida. Os packages não são alterados.",
+    deleteRule: "Remover Regra",
+    editGroup: "Editar",
+    saveGroup: "Salvar Grupo",
+    groupSelectedCount: "{count} selecionados",
     confirmImportTitle: "Importar packages selecionados?",
     confirmImportMessage: "Os packages selecionados serão importados conforme o preview. Nada será sobrescrito.",
     protectedFolders: "Pastas Protegidas",
@@ -1654,6 +1666,12 @@ const I18N = {
     confirmDeleteProfileMessage: "Sus reglas personalizadas y carpetas protegidas se eliminarán con él. Los packages no se modifican.",
     confirmDeleteGroupTitle: "¿Eliminar este grupo?",
     confirmDeleteGroupMessage: "El grupo Keep Together se eliminará. Los packages no se modifican.",
+    confirmDeleteRuleTitle: "¿Eliminar esta regla?",
+    confirmDeleteRuleMessage: "La regla personalizada se eliminará. Los packages no se modifican.",
+    deleteRule: "Eliminar Regla",
+    editGroup: "Editar",
+    saveGroup: "Guardar Grupo",
+    groupSelectedCount: "{count} seleccionados",
     confirmImportTitle: "¿Importar packages seleccionados?",
     confirmImportMessage: "Los packages seleccionados se importarán según la vista previa. Nada será sobrescrito.",
     protectedFolders: "Carpetas Protegidas",
@@ -2011,6 +2029,8 @@ const state = {
   protectedDirectories: [],
   protectedSelectionAnchorPath: "",
   editingRuleId: "",
+  editingGroupId: "",
+  pendingRuleItem: null,
   technicalResults: [],
   technicalSelected: new Set(),
   packageCompare: null,
@@ -2363,6 +2383,9 @@ const el = {
   toolsGroupName: document.querySelector("#tools-group-name"),
   toolsGroupPackageList: document.querySelector("#tools-group-package-list"),
   toolsSaveGroup: document.querySelector("#tools-save-group"),
+  toolsCancelGroupEdit: document.querySelector("#tools-cancel-group-edit"),
+  toolsClearGroupSelection: document.querySelector("#tools-clear-group-selection"),
+  toolsGroupSelectedCount: document.querySelector("#tools-group-selected-count"),
   toolsGroupsList: document.querySelector("#tools-groups-list"),
   toolsTechQuery: document.querySelector("#tools-tech-query"),
   toolsTechSearch: document.querySelector("#tools-tech-search"),
@@ -5671,10 +5694,10 @@ function renderProfileTools() {
     remove.type = "button";
     remove.className = "secondary-btn compact-btn";
     remove.textContent = "×";
-    remove.addEventListener("click", async () => {
-      profile.rules = profile.rules.filter((item) => item.id !== rule.id);
-      if (state.editingRuleId === rule.id) clearRuleForm();
-      await persistWorkspaceStore();
+    remove.title = t("deleteRule");
+    remove.addEventListener("click", () => {
+      state.pendingRuleItem = rule;
+      openConfirm("delete_rule");
     });
     row.appendChild(remove);
     el.toolsRulesList.appendChild(row);
@@ -5962,9 +5985,30 @@ function renderMetadataTools() {
   }
   el.toolsGroupPackageList.scrollTop = groupScrollTop;
 
+  if (el.toolsGroupSelectedCount) {
+    el.toolsGroupSelectedCount.textContent =
+      t("groupSelectedCount").replace("{count}", String(state.metadataGroupSelected.size));
+    el.toolsClearGroupSelection.disabled = !state.metadataGroupSelected.size;
+    el.toolsCancelGroupEdit.classList.toggle("hidden", !state.editingGroupId);
+    el.toolsSaveGroup.textContent = state.editingGroupId ? t("saveGroup") : t("createGroup");
+  }
+
   el.toolsGroupsList.innerHTML = "";
   for (const group of state.workspaceStore?.groups || []) {
-    const row = toolListItem(group.name, `${group.memberSha256?.length || 0} packages · keep together`);
+    const members = group.memberSha256 || [];
+    const row = toolListItem(group.name, `${members.length} packages · keep together`);
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "secondary-btn compact-btn"; edit.textContent = t("editGroup");
+    edit.addEventListener("click", () => {
+      state.editingGroupId = group.id;
+      el.toolsGroupName.value = group.name || "";
+      const memberHashes = new Set(members.map((hash) => hash.toUpperCase()));
+      state.metadataGroupSelected = new Set((state.items || [])
+        .filter((item) => memberHashes.has((item.sha256 || "").toUpperCase()))
+        .map((item) => item.path));
+      renderMetadataTools();
+    });
+    row.appendChild(edit);
     const remove = document.createElement("button");
     remove.type = "button"; remove.className = "secondary-btn compact-btn"; remove.textContent = t("deleteGroup");
     remove.addEventListener("click", () => {
@@ -6277,18 +6321,34 @@ async function analyzeHealth() {
 
 
 
+function clearGroupForm() {
+  state.editingGroupId = "";
+  state.metadataGroupSelected.clear();
+  el.toolsGroupName.value = "";
+}
+
 async function saveGroupTool() {
   if (!state.folder || !state.metadataGroupSelected.size || toolsOperationLocked()) return;
+  // Members missing from the current scan stay in the group when editing:
+  // only the packages picked in the form are re-resolved by path.
+  const editing = (state.workspaceStore?.groups || [])
+    .find((group) => group.id === state.editingGroupId);
+  const scannedHashes = new Set((state.items || [])
+    .map((item) => (item.sha256 || "").toUpperCase()).filter(Boolean));
+  const preserveMemberSha256 = editing && scannedHashes.size
+    ? (editing.memberSha256 || []).filter((hash) => !scannedHashes.has(hash.toUpperCase()))
+    : [];
   state.toolsBusy = true; renderTools();
   try {
     state.workspaceStore = await invoke("save_package_group", {
       folder: state.folder,
-      id: "",
+      id: state.editingGroupId || "",
       name: el.toolsGroupName.value.trim() || `Group ${Date.now()}`,
       keepTogether: true,
       packagePaths: [...state.metadataGroupSelected],
+      preserveMemberSha256,
     });
-    state.metadataGroupSelected.clear(); el.toolsGroupName.value = "";
+    clearGroupForm();
     state.plan = null; state.toolsNotice = t("groupSaved");
   } catch (error) { state.toolsError = String(error); }
   finally { state.toolsBusy = false; renderTools(); }
@@ -7337,6 +7397,11 @@ function openConfirm(action) {
     el.confirmTitle.textContent = t("confirmRecoverQuarantineTitle");
     el.confirmMessage.textContent = t("confirmRecoverQuarantineMessage");
     el.confirmActionBtn.textContent = t("recoverQuarantine");
+  } else if (action === "delete_rule") {
+    el.confirmTitle.textContent = t("confirmDeleteRuleTitle");
+    el.confirmMessage.textContent =
+      `${state.pendingRuleItem?.name || state.pendingRuleItem?.id || ""}\n${t("confirmDeleteRuleMessage")}`;
+    el.confirmActionBtn.textContent = t("deleteRule");
   } else if (action === "delete_group") {
     el.confirmTitle.textContent = t("confirmDeleteGroupTitle");
     el.confirmMessage.textContent =
@@ -7360,6 +7425,7 @@ function closeConfirm() {
   state.pendingAction = "";
   state.pendingQuarantineItem = null;
   state.pendingHistoryItem = null;
+  state.pendingRuleItem = null;
   el.confirmModal.classList.add("hidden");
   el.confirmModal.setAttribute("aria-hidden", "true");
 }
@@ -8254,6 +8320,18 @@ el.confirmActionBtn.addEventListener("click", async () => {
     el.confirmModal.classList.add("hidden");
     el.confirmModal.setAttribute("aria-hidden", "true");
     if (item) await recoverQuarantineFromHistory(item);
+  } else if (state.pendingAction === "delete_rule") {
+    const item = state.pendingRuleItem;
+    state.pendingAction = "";
+    state.pendingRuleItem = null;
+    el.confirmModal.classList.add("hidden");
+    el.confirmModal.setAttribute("aria-hidden", "true");
+    const profile = activeWorkspaceProfile();
+    if (item && profile) {
+      profile.rules = profile.rules.filter((rule) => rule.id !== item.id);
+      if (state.editingRuleId === item.id) clearRuleForm();
+      await persistWorkspaceStore();
+    }
   } else if (state.pendingAction === "delete_group") {
     const item = state.pendingHistoryItem;
     state.pendingAction = "";
@@ -8681,6 +8759,11 @@ el.dashboardExportBtn?.addEventListener("click", exportAuditReport);
 el.reviewDetailsCancel?.addEventListener("click", closeReviewDetails);
 el.reviewDetailsOrganize?.addEventListener("click", organizeReviewItem);
 el.toolsProtectedSearch?.addEventListener("input", () => renderProfileTools());
+el.toolsCancelGroupEdit?.addEventListener("click", () => { clearGroupForm(); renderMetadataTools(); });
+el.toolsClearGroupSelection?.addEventListener("click", () => {
+  state.metadataGroupSelected.clear();
+  renderMetadataTools();
+});
 el.ruleFromPackageCancel?.addEventListener("click", closeRuleFromPackage);
 el.ruleFromPackageCreate?.addEventListener("click", createRuleFromPackage);
 
