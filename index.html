@@ -723,13 +723,16 @@
               <div id="restore-quarantine-list" class="restore-history-list scrollable-list"></div>
             </div>
 
-            <div class="restore-summary">
-              <article><b id="restore-stat-tracked">0</b><span data-i18n="tracked">Tracked</span></article>
-              <article><b id="restore-stat-ready">0</b><span data-i18n="readyToRestore">Ready</span></article>
-              <article><b id="restore-stat-new">0</b><span data-i18n="newFiles">New Files</span></article>
-              <article><b id="restore-stat-collisions">0</b><span data-i18n="collisions">Collisions</span></article>
-              <article><b id="restore-stat-blocked">0</b><span data-i18n="blocked">Blocked</span></article>
-            </div>
+            <section id="restore-preview-summary" class="restore-preview-summary hidden" aria-labelledby="restore-preview-summary-title">
+              <h3 id="restore-preview-summary-title" data-i18n="restorePreviewSummary">Restore preview</h3>
+              <div class="restore-summary">
+                <article><b id="restore-stat-tracked">0</b><span data-i18n="tracked">Tracked</span></article>
+                <article><b id="restore-stat-ready">0</b><span data-i18n="readyToRestore">Ready</span></article>
+                <article><b id="restore-stat-new">0</b><span data-i18n="newFiles">New Files</span></article>
+                <article><b id="restore-stat-collisions">0</b><span data-i18n="collisions">Collisions</span></article>
+                <article><b id="restore-stat-blocked">0</b><span data-i18n="blocked">Blocked</span></article>
+              </div>
+            </section>
 
             <div id="restore-results" class="restore-results hidden">
               <div id="restore-items" class="plan-items"></div>

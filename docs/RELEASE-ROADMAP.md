@@ -156,7 +156,6 @@ Primary new capability: control what changes in the user's library.
 Primary new capability: user-maintained organization that survives file moves/renames.
 
 - tags;
-- favorites;
 - test status;
 - SHA-256-stable manual classifications;
 - protected folder integration.

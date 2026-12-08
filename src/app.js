@@ -465,7 +465,6 @@ const I18N = {
     restoreStatusInterrupted: "Interrupted",
     testStatusNone: "Not set",
     allTestStatuses: "All test statuses",
-    favorites: "Favorites",
     toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories. The analysis cache is also here.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package files with readable names, ready for Mods\\Packages.",
     destinationPrefixExample: "e.g. CC\\2026",
@@ -539,7 +538,6 @@ const I18N = {
     working: "Working",
     problemStatus: "Problem",
     removedStatus: "Removed",
-    favorite: "Favorite",
     saveMetadata: "Save Metadata",
     advancedSearch: "Advanced Technical Search",
     searchAction: "Search",
@@ -597,6 +595,7 @@ const I18N = {
     chooseManifest: "Choose restore record",
     noManifest: "No restore record selected.",
     previewRestore: "Preview Restore",
+    restorePreviewSummary: "Restore preview",
     executeRestore: "Restore Structure",
     tracked: "Tracked",
     readyToRestore: "Ready",
@@ -1195,7 +1194,6 @@ const I18N = {
     restoreStatusInterrupted: "Interrompida",
     testStatusNone: "Não definido",
     allTestStatuses: "Todos os status de teste",
-    favorites: "Favoritos",
     toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas. O cache de análise também fica aqui.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package com nomes legíveis, prontos para Mods\\Packages.",
     destinationPrefixExample: "ex.: CC\\2026",
@@ -1269,7 +1267,6 @@ const I18N = {
     working: "Funcionando",
     problemStatus: "Com problema",
     removedStatus: "Removido",
-    favorite: "Favorito",
     saveMetadata: "Salvar Metadados",
     advancedSearch: "Busca Técnica Avançada",
     searchAction: "Pesquisar",
@@ -1327,6 +1324,7 @@ const I18N = {
     chooseManifest: "Escolher registro de restauração",
     noManifest: "Nenhum registro de restauração selecionado.",
     previewRestore: "Visualizar Restauração",
+    restorePreviewSummary: "Pré-visualização da restauração",
     executeRestore: "Restaurar Estrutura",
     tracked: "Rastreados",
     readyToRestore: "Prontos",
@@ -1925,7 +1923,6 @@ const I18N = {
     restoreStatusInterrupted: "Interrumpida",
     testStatusNone: "Sin definir",
     allTestStatuses: "Todos los estados de prueba",
-    favorites: "Favoritos",
     toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas. La caché de análisis también está aquí.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package con nombres legibles, listos para Mods\\Packages.",
     destinationPrefixExample: "p. ej.: CC\\2026",
@@ -1999,7 +1996,6 @@ const I18N = {
     working: "Funciona",
     problemStatus: "Con problema",
     removedStatus: "Eliminado",
-    favorite: "Favorito",
     saveMetadata: "Guardar Metadatos",
     advancedSearch: "Búsqueda Técnica Avanzada",
     searchAction: "Buscar",
@@ -2057,6 +2053,7 @@ const I18N = {
     chooseManifest: "Elegir registro de restauración",
     noManifest: "Ningún registro de restauración seleccionado.",
     previewRestore: "Ver Restauración",
+    restorePreviewSummary: "Vista previa de restauración",
     executeRestore: "Restaurar Estructura",
     tracked: "Rastreados",
     readyToRestore: "Listos",
@@ -2229,7 +2226,7 @@ const state = {
   managerSelectionAnchorId: "",
   search: typeof preferences.search === "string" ? preferences.search : "",
   status: typeof preferences.status === "string" ? preferences.status : "pending",
-  testStatusFilter: ["all", "favorites", "not_set", "untested", "working", "problem", "removed"].includes(preferences.testStatusFilter)
+  testStatusFilter: ["all", "not_set", "untested", "working", "problem", "removed"].includes(preferences.testStatusFilter)
     ? preferences.testStatusFilter
     : "all",
   isStatusFilterOpen: false,
@@ -2530,6 +2527,7 @@ const el = {
   executeRestoreBtn: document.querySelector("#execute-restore-btn"),
   restoreManifestPath: document.querySelector("#restore-manifest-path"),
   restoreState: document.querySelector("#restore-state"),
+  restorePreviewSummary: document.querySelector("#restore-preview-summary"),
   restoreResults: document.querySelector("#restore-results"),
   restoreItems: document.querySelector("#restore-items"),
   restoreStatTracked: document.querySelector("#restore-stat-tracked"),
@@ -7361,7 +7359,6 @@ function testStatusLabel(value) {
 
 function metadataMatchesTestFilter(meta) {
   switch (state.testStatusFilter) {
-    case "favorites": return !!meta?.favorite;
     case "not_set": return !meta?.testStatus;
     case "untested":
     case "working":
@@ -7374,7 +7371,6 @@ function metadataMatchesTestFilter(meta) {
 function metadataSearchText(meta) {
   if (!meta) return "";
   return [
-    meta.favorite ? `${t("favorite")} ${t("favorites")} favorite favorites favorito favoritos` : "",
     meta.testStatus ? `${testStatusLabel(meta.testStatus)} ${meta.testStatus}` : t("testStatusNone"),
     ...(meta.tags || []),
   ].filter(Boolean).join("\n").toLocaleLowerCase();
@@ -7390,11 +7386,10 @@ function renderTestStatusFilter() {
   ];
   if (!testStatusCountsCache.key ||
       key.some((value, index) => value !== testStatusCountsCache.key[index])) {
-    const counts = { all: state.items.length, favorites: 0, not_set: 0,
+    const counts = { all: state.items.length, not_set: 0,
       untested: 0, working: 0, problem: 0, removed: 0 };
     for (const item of state.items) {
       const meta = metadataForItem(item);
-      if (meta?.favorite) counts.favorites += 1;
       if (meta?.testStatus && meta.testStatus in counts) counts[meta.testStatus] += 1;
       else if (!meta?.testStatus) counts.not_set += 1;
     }
@@ -7403,7 +7398,6 @@ function renderTestStatusFilter() {
   const counts = testStatusCountsCache.counts;
   const options = [
     ["all", t("allTestStatuses")],
-    ["favorites", `★ ${t("favorites")}`],
     ["not_set", t("testStatusNone")],
     ["untested", t("untested")],
     ["working", t("working")],
@@ -7927,20 +7921,11 @@ const TEST_STATUS_OPTIONS = [
   ["removed", "removedStatus"],
 ];
 
-// Favorite and test status are edited right where the package is viewed.
+// Test status is edited right where the package is viewed.
 function buildPreviewNotes(item, localMetadata) {
   const notes = document.createElement("div");
   notes.className = "preview-notes";
   const disabled = !state.folder || !state.workspaceStore || state.toolsBusy || item.status === "invalid";
-
-  const favorite = document.createElement("button");
-  favorite.type = "button";
-  favorite.className = "secondary-btn compact-btn preview-favorite" + (localMetadata?.favorite ? " active" : "");
-  favorite.setAttribute("aria-pressed", String(!!localMetadata?.favorite));
-  favorite.textContent = `${localMetadata?.favorite ? "★" : "☆"} ${t("favorite")}`;
-  favorite.disabled = disabled;
-  favorite.addEventListener("click", () =>
-    savePreviewMetadata(item, { favorite: !localMetadata?.favorite }));
 
   const label = document.createElement("label");
   label.className = "preview-test-status";
@@ -7966,7 +7951,7 @@ function buildPreviewNotes(item, localMetadata) {
   makeRule.disabled = !state.workspaceStore || state.toolsBusy;
   makeRule.addEventListener("click", () => openRuleFromPackage(item));
 
-  notes.append(favorite, label, makeRule);
+  notes.append(label, makeRule);
   return notes;
 }
 
@@ -8064,7 +8049,6 @@ async function savePreviewMetadata(item, changes) {
       packagePath: item.path,
       tags: current?.tags || [],
       testStatus: changes.testStatus ?? current?.testStatus ?? "",
-      favorite: changes.favorite ?? !!current?.favorite,
     });
   } catch (error) {
     state.error = String(error);
@@ -8407,7 +8391,7 @@ function createPackageRow(item) {
   main.className = "package-main";
   const name = document.createElement("strong");
   const localMetadata = metadataForItem(item);
-  name.textContent = `${localMetadata?.favorite ? "★ " : ""}${item.name}`;
+  name.textContent = item.name;
   const details = document.createElement("span");
   const manual = item.classificationConfidence === "manual"
     || (item.detectedFrom || []).includes("ManualReview");
@@ -8792,6 +8776,7 @@ function renderRestore() {
     el.restoreState.className = "scan-state";
   }
 
+  el.restorePreviewSummary.classList.toggle("hidden", !plan);
   el.restoreResults.classList.toggle("hidden", !plan);
   const planKey = [plan, state.language];
   if (sameRenderKey(restorePlanRenderKey, planKey)) return;

@@ -65,7 +65,6 @@ Available fields:
 
 - tags;
 - test status: Untested / Working / Problem / Removed;
-- favorite.
 
 No free-form package notes are implemented in this phase.
 
@@ -251,7 +250,7 @@ Timestamps use a common RFC3339 representation where available.
 Audit JSON/Markdown now also captures the available state for:
 
 - workspace profiles/rules/protected folders;
-- tags/status/favorites;
+- tags/status;
 - Mods Health;
 - snapshots and current snapshot comparison;
 - conservative dependencies;

@@ -131,6 +131,17 @@ html[data-theme-choice] body.release-v1 .tools-rule-form > button:last-child {
   justify-self:start;
   width:auto;
 }
+/* Add Rule sits in the Destination row: match the Destination input and
+   Organizer Select All/Select None control height instead of stretching
+   to the full label+input grid row. */
+html[data-theme-choice] body.release-v1 .tools-rule-form > :is(#tools-add-rule,#tools-cancel-rule-edit) {
+  align-self:end;
+  height:var(--fluent-control-height);
+  min-height:var(--fluent-control-height);
+  padding:5px 12px;
+  font-size:var(--fluent-control-font-size);
+  line-height:20px;
+}
 
 /* Inbox: folder, then three numbered steps. */
 html[data-theme-choice] body.release-v1 .tools-path-box {
@@ -271,7 +282,7 @@ html[data-theme-choice] body.release-v1 .analysis-cache-card {
   box-sizing:border-box;
 }
 
-/* Package details: favorite and test status. */
+/* Package details: test status. */
 html[data-theme-choice] body.release-v1 .preview-notes {
   display:flex;
   flex-wrap:wrap;
@@ -279,7 +290,6 @@ html[data-theme-choice] body.release-v1 .preview-notes {
   gap:8px 12px;
   margin:8px 0 4px;
 }
-html[data-theme-choice] body.release-v1 .preview-favorite.active { color:var(--accent); }
 html[data-theme-choice] body.release-v1 .preview-test-status {
   display:flex;
   flex-direction:column;
@@ -290,10 +300,44 @@ html[data-theme-choice] body.release-v1 .preview-test-status {
   font:400 12px/16px var(--fluent-body-font);
 }
 
+/* Restore stacks in normal flow. History panels never shrink into each
+   other; if the window is short, the page scrolls and each history list
+   keeps its own internal scrollbar. */
+html[data-theme-choice] body.release-v1 #page-restore:not(.hidden) {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+html[data-theme-choice] body.release-v1 #page-restore > :not(.restore-results) {
+  flex:0 0 auto;
+}
+html[data-theme-choice] body.release-v1 .restore-preview-summary {
+  margin:12px 0 14px;
+}
+html[data-theme-choice] body.release-v1 .restore-preview-summary h3 {
+  margin:0 0 8px;
+  color:var(--winui-text-primary);
+  font:600 14px/20px var(--fluent-body-font);
+}
+html[data-theme-choice] body.release-v1 .restore-preview-summary .restore-summary {
+  margin:0;
+}
+html[data-theme-choice] body.release-v1 #page-restore .restore-results {
+  flex:1 0 220px;
+  min-height:220px;
+  overflow:hidden;
+}
+
 /* Restore history: same list-card surface, type ramp and row treatment
    as the Tools/Cleanup cards (tools-card / tools-list-item tokens).
    Histories refresh automatically, so there are no Refresh buttons. */
 html[data-theme-choice] body.release-v1 .restore-history-panel {
+  display:flex;
+  flex-direction:column;
+  flex:0 0 auto;
+  min-height:0;
   margin:12px 0;
   border:1px solid var(--winui-control-stroke);
   border-radius:var(--winui-overlay-radius,8px);
@@ -301,6 +345,7 @@ html[data-theme-choice] body.release-v1 .restore-history-panel {
   overflow:hidden;
 }
 html[data-theme-choice] body.release-v1 .restore-history-header {
+  flex:0 0 auto;
   padding:12px 16px;
   border-bottom:1px solid var(--winui-divider);
 }
@@ -313,10 +358,20 @@ html[data-theme-choice] body.release-v1 .restore-history-header span {
   font:400 12px/16px var(--fluent-body-font);
 }
 html[data-theme-choice] body.release-v1 .restore-history-list {
+  flex:0 1 auto;
+  min-height:0;
+  max-height:165px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  align-content:start;
+  grid-auto-rows:minmax(min-content,auto);
   gap:6px;
   padding:8px;
+  box-sizing:border-box;
 }
 html[data-theme-choice] body.release-v1 .restore-history-item {
+  min-height:0;
+  box-sizing:border-box;
   padding:8px 12px;
   border:1px solid var(--winui-control-stroke);
   border-radius:var(--fluent-radius-control);
