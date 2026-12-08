@@ -4950,7 +4950,8 @@ body.release-v1 .conflicts-results {
   cursor: pointer;
   font-size: .74rem;
 }
-.categorization-destination-label,
+.categorization-destination-field { display: grid; gap: 7px; min-width: 0; }
+.categorization-destination-head > span,
 .categorization-choices-title,
 .categorization-suggestions-wrap > strong { font-size: .78rem; font-weight: 700; }
 .categorization-destination-list {

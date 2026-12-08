@@ -145,6 +145,7 @@
             </div>
 
             <div id="results-state" class="results-state hidden">
+              <div class="organize-status-bars">
               <section class="protected-folders-bar" aria-labelledby="protected-folders-bar-title">
                 <div class="protected-folders-bar-copy">
                   <strong id="protected-folders-bar-title" data-i18n="protectedFoldersTitle">Don't move these folders</strong>
@@ -162,6 +163,7 @@
                   <button id="categorization-queue-btn" class="secondary-btn" type="button"></button>
                 </div>
               </section>
+              </div>
 
               <div class="results-actions">
                 <div class="results-query-controls">
@@ -951,11 +953,19 @@
             <strong data-i18n="destinationSuggestions">Suggestions from this package</strong>
             <div id="categorization-suggestions" class="categorization-suggestions"></div>
           </div>
-          <label class="categorization-destination-label" for="categorization-destination" data-i18n="manualDestination">Approved destination</label>
-          <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-haspopup="tree" aria-expanded="true" aria-controls="categorization-destination-list" />
-          <strong class="categorization-choices-title" data-i18n="destinationChoices">Existing destinations</strong>
-          <div id="categorization-destination-list" class="categorization-destination-list destination-tree scrollable-list" role="tree" aria-label="Existing destinations"></div>
-          <p class="categorization-create-hint" data-i18n="createNewFolderHint"></p>
+          <div class="categorization-destination-field">
+            <div class="rule-destination-head categorization-destination-head">
+              <span id="categorization-destination-label" data-i18n="manualDestination">Approved destination</span>
+              <div class="rule-destination-mode" role="group" aria-labelledby="categorization-destination-label">
+                <button id="categorization-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
+                <button id="categorization-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+              </div>
+            </div>
+            <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-labelledby="categorization-destination-label" aria-describedby="categorization-create-hint categorization-final-destination" aria-autocomplete="list" aria-haspopup="tree" aria-expanded="true" aria-controls="categorization-destination-list" />
+            <strong id="categorization-choices-title" class="categorization-choices-title" data-i18n="destinationChoices">Existing destinations</strong>
+            <div id="categorization-destination-list" class="categorization-destination-list destination-tree scrollable-list" role="tree" aria-label="Existing destinations"></div>
+            <p id="categorization-create-hint" class="categorization-create-hint hidden" data-i18n="createNewFolderHint"></p>
+          </div>
           <p id="categorization-final-destination" class="categorization-final-destination" aria-live="polite"></p>
           <div id="categorization-confirm-summary" class="categorization-confirm-summary hidden" aria-live="polite"></div>
           <p class="categorization-final-hint" data-i18n="finalDestinationHint"></p>

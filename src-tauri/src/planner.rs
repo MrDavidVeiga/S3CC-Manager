@@ -864,8 +864,7 @@ pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageIt
     }
 }
 
-#[tauri::command]
-pub fn build_organization_plan(
+pub fn build_organization_plan_blocking(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
@@ -875,7 +874,23 @@ pub fn build_organization_plan(
 }
 
 #[tauri::command]
-pub fn build_manual_organization_plan(
+pub async fn build_organization_plan(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    selected_only: Option<bool>,
+) -> Result<OrganizationPlan, String> {
+    // Planning canonicalizes/hashes packages and may fall back to a scan.
+    // A synchronous Tauri command would run that on the main thread and
+    // Windows would mark the window as not responding.
+    tauri::async_runtime::spawn_blocking(move || {
+        build_organization_plan_blocking(folder, language, selected_paths, selected_only)
+    })
+    .await
+    .map_err(|error| format!("Organization planner worker failed: {error}"))?
+}
+
+pub fn build_manual_organization_plan_blocking(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
@@ -892,6 +907,20 @@ pub fn build_manual_organization_plan(
         Some(true),
         Some(destination),
     )
+}
+
+#[tauri::command]
+pub async fn build_manual_organization_plan(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    destination: String,
+) -> Result<OrganizationPlan, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        build_manual_organization_plan_blocking(folder, language, selected_paths, destination)
+    })
+    .await
+    .map_err(|error| format!("Manual organization planner worker failed: {error}"))?
 }
 
 fn build_organization_plan_inner(

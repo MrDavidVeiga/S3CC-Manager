@@ -408,10 +408,17 @@ pub fn split_destination(value: &str) -> Vec<String> {
         .collect()
 }
 
-#[tauri::command]
-pub fn load_workspace(folder: String) -> Result<WorkspaceStore, String> {
+pub fn load_workspace_blocking(folder: String) -> Result<WorkspaceStore, String> {
     let root = canonical_root(&folder)?;
     Ok(load_from_root(&root))
+}
+
+#[tauri::command]
+pub async fn load_workspace(folder: String) -> Result<WorkspaceStore, String> {
+    // Reloaded right after a manual move; keep file IO off the main thread.
+    tauri::async_runtime::spawn_blocking(move || load_workspace_blocking(folder))
+        .await
+        .map_err(|error| format!("Workspace loader worker failed: {error}"))?
 }
 
 #[tauri::command]
@@ -664,8 +671,7 @@ pub(crate) fn set_manual_classifications_at_root(
     })
 }
 
-#[tauri::command]
-pub fn set_manual_classifications(
+pub fn set_manual_classifications_blocking(
     folder: String,
     package_paths: Vec<String>,
     destination: String,
@@ -675,12 +681,26 @@ pub fn set_manual_classifications(
 }
 
 #[tauri::command]
-pub fn set_manual_classification(
+pub async fn set_manual_classifications(
+    folder: String,
+    package_paths: Vec<String>,
+    destination: String,
+) -> Result<ManualClassificationBulkResult, String> {
+    // Hashes the selected packages; never block the main thread on it.
+    tauri::async_runtime::spawn_blocking(move || {
+        set_manual_classifications_blocking(folder, package_paths, destination)
+    })
+    .await
+    .map_err(|error| format!("Manual classification worker failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn set_manual_classification(
     folder: String,
     package_path: String,
     destination: String,
 ) -> Result<WorkspaceStore, String> {
-    let result = set_manual_classifications(folder, vec![package_path], destination)?;
+    let result = set_manual_classifications(folder, vec![package_path], destination).await?;
     if let Some(failure) = result.failures.into_iter().next() {
         return Err(failure.error);
     }

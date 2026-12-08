@@ -267,8 +267,9 @@ pub fn list_structure(folder: String, relative_path: String) -> Result<Structure
     })
 }
 
-#[tauri::command]
-pub fn list_structure_directories(folder: String) -> Result<Vec<StructureDirectory>, String> {
+pub fn list_structure_directories_blocking(
+    folder: String,
+) -> Result<Vec<StructureDirectory>, String> {
     let root = canonical_root(&folder)?;
     let mut directories = vec![StructureDirectory {
         name: "\\".to_string(),
@@ -295,6 +296,17 @@ pub fn list_structure_directories(folder: String) -> Result<Vec<StructureDirecto
 
     directories.sort_by_key(|item| item.relative_path.to_ascii_lowercase());
     Ok(directories)
+}
+
+#[tauri::command]
+pub async fn list_structure_directories(
+    folder: String,
+) -> Result<Vec<StructureDirectory>, String> {
+    // Walks every directory in the Mods root after moves; keep it off the
+    // main thread so the window never looks frozen.
+    tauri::async_runtime::spawn_blocking(move || list_structure_directories_blocking(folder))
+        .await
+        .map_err(|error| format!("Directory listing worker failed: {error}"))?
 }
 
 #[tauri::command]

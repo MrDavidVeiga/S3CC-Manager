@@ -1,24 +1,416 @@
 /*
  * Small screens and short windows (laptops at 125–150% scaling, 768p displays).
- * Keeps the package list usable and never leaves content unreachable:
- * if a window is still too short, the page scrolls instead of clipping.
+ * Pages fit the viewport: headers/toolbars/footers stay visible and only the
+ * lists/previews that actually overflow get the Splitter-style scrollbar.
+ * There is deliberately no giant outer page scrollbar.
  */
 
-/* Fallback scrolling: inner lists shrink first; the page scrolls only when even
-   the minimum sizes no longer fit. */
-html[data-theme-choice] body.release-v1 .tool-page,
+html[data-theme-choice] body.release-v1 .tool-page {
+  overflow: hidden;
+}
+
 html[data-theme-choice] body.release-v1 .left-panel {
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-/* The package list and preview always keep a usable height. */
-html[data-theme-choice] body.release-v1 #page-manager .results-state { min-height: 340px; }
-html[data-theme-choice] body.release-v1 #page-manager .results-layout { min-height: 220px; }
+html[data-theme-choice] body.release-v1 .tool-page:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .tool-page > * {
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .tool-page > .hero,
+html[data-theme-choice] body.release-v1 .tool-page > .stats {
+  flex: 0 0 auto;
+}
+
+/* Organize: protected folders + needs-categorization side by side. */
+html[data-theme-choice] body.release-v1 #page-manager .results-state {
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars > section {
+  margin: 0;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager :is(
+  .protected-folders-bar-copy,
+  .categorization-bar-copy
+) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager :is(
+  .protected-folders-bar-copy,
+  .categorization-bar-copy
+) strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .categorization-bar-copy span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .categorization-bar-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager :is(
+  .protected-folders-bar .secondary-btn,
+  .categorization-bar-actions button
+) {
+  max-width: 100%;
+  white-space: normal;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .results-layout {
+  min-height: 0;
+}
+
+@media (max-width: 1050px) {
+  html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 
 /* Five statistics always fit in one row; they are short numbers. */
 @media (max-width: 1100px) {
   html[data-theme-choice] body.release-v1 .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Cleanup: list and the Resource.cfg section share the remaining height. */
+html[data-theme-choice] body.release-v1 #page-dashboard > :not(
+  .dashboard-results,
+  .dashboard-loading,
+  .empty
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-results {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading[open] {
+  flex: 1 1 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading > summary {
+  position: sticky;
+  top: -8px;
+  z-index: 1;
+  padding-block: 8px;
+  background: var(--winui-layer-fill, var(--panel));
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .health-grid {
+  grid-auto-rows: clamp(260px, 42vh, 460px);
+}
+
+/* Duplicates / Conflicts (Cleanup analyses): internal lists only. */
+html[data-theme-choice] body.release-v1 :is(
+  #page-duplicates,
+  #page-conflicts
+) > :not(.duplicates-results, .conflicts-results, .empty) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicates-results,
+  .conflicts-results
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicates-list,
+  .conflicts-list,
+  .conflicts-preview
+) {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Structure: no forced 240px floor in a short window. */
+html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+    grid-template-rows: minmax(0, 1fr) minmax(0, auto);
+  }
+
+  html[data-theme-choice] body.release-v1 #page-structure .structure-preview {
+    min-height: 0;
+    max-height: min(240px, 38vh);
+  }
+}
+
+/* Tools: the panel owns the remaining height; the page never scrolls. */
+html[data-theme-choice] body.release-v1 #page-tools > :is(
+  .hero,
+  .tools-subtabs,
+  .tools-panel-help
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-tools .tools-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Organization is a form: one panel scrollbar, no page scrollbar. */
+html[data-theme-choice] body.release-v1 #tools-profiles:not(.hidden) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 #tools-profiles .tools-list {
+  max-height: min(300px, 38vh);
+}
+
+/* Converter / Compress fit exactly; results scroll inside the card. */
+html[data-theme-choice] body.release-v1 :is(
+  #tools-technical,
+  #tools-compress
+):not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-right: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-card,
+  .package-compressor-card
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-heading,
+  .sims3pack-converter-actions,
+  .sims3pack-converter-paths
+) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-actions :is(
+  .primary-btn,
+  .secondary-btn
+) {
+  flex: 1 1 160px;
+  width: auto;
+  min-width: min(190px, 100%);
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+  overflow: hidden;
+  margin-top: 0;
+  padding-right: 0;
+}
+
+/* Post-conversion summary and preview share what is left, each scrolling
+   on its own instead of pushing the whole Tools page taller. */
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results > section {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results > .tools-empty {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-group-header,
+  .sims3pack-conversion-summary-head
+) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--winui-card-fill, var(--surface));
+}
+
+html[data-theme-choice] body.release-v1 .package-compressor-results {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 700px) {
+  html[data-theme-choice] body.release-v1 .sims3pack-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme-choice] body.release-v1 .health-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  html[data-theme-choice] body.release-v1 .sims3pack-converter-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Restore: histories and preview shrink; their lists scroll internally. */
+html[data-theme-choice] body.release-v1 #page-restore:not(.hidden) {
+  overflow: hidden;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore > :not(
+  .restore-history-panel,
+  .restore-results
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-history-panel {
+  flex: 0 1 230px;
+  min-height: 0;
+  margin: 8px 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-history-list {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-results {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-preview-summary {
+  margin: 8px 0;
+}
+
+/* Modals fit the viewport; only their body/list scrolls. */
+html[data-theme-choice] body.release-v1 .modal-backdrop {
+  padding: clamp(10px, 2.5vw, 32px);
+  overflow: hidden;
+}
+
+html[data-theme-choice] body.release-v1 .modal-backdrop > section {
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 20px);
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html[data-theme-choice] body.release-v1 .planner-modal {
+  width: min(1380px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .load-order-modal,
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal,
+  .categorization-modal,
+  .protected-folders-modal
+) {
+  max-height: calc(100dvh - 20px);
+}
+
+html[data-theme-choice] body.release-v1 .load-order-modal {
+  height: min(760px, calc(100dvh - 20px));
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-content,
+  .conflict-details-content,
+  .collision-review-list,
+  .categorization-modal-body
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .confirm-modal {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 .protected-folders-modal-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 .protected-folders-modal .protected-tree {
+  min-height: 0;
+  max-height: none;
+}
+
+html[data-theme-choice] body.release-v1 .categorization-destination-list {
+  max-height: min(300px, 34dvh);
 }
 
 /* Short windows: compact header and statistics strip. */
@@ -39,12 +431,26 @@ html[data-theme-choice] body.release-v1 #page-manager .results-layout { min-heig
     text-overflow: ellipsis;
   }
   html[data-theme-choice] body.release-v1 .hero h2 { margin-bottom: 2px; font-size: 1.05rem; }
+  html[data-theme-choice] body.release-v1 .tools-panel-help { margin: 6px 0 8px; }
+  html[data-theme-choice] body.release-v1 :is(
+    .duplicates-summary,
+    .conflicts-summary,
+    .restore-summary
+  ) article { padding: 7px 10px; }
+  html[data-theme-choice] body.release-v1 .restore-toolbar { margin: 10px 0 8px; }
+}
+
+@media (max-height: 700px) {
+  html[data-theme-choice] body.release-v1 #page-restore .restore-history-panel {
+    flex-basis: 180px;
+  }
+  html[data-theme-choice] body.release-v1 .dashboard-actions-help { display: none; }
 }
 
 @media (max-height: 680px) {
   html[data-theme-choice] body.release-v1 .hero p { display: none; }
   html[data-theme-choice] body.release-v1 .sidebar-note { display: none; }
   html[data-theme-choice] body.release-v1 .left-panel .social-footer { margin-top: auto; }
+  html[data-theme-choice] body.release-v1 .tools-panel-help { display: none; }
+  html[data-theme-choice] body.release-v1 .sims3pack-converter-heading p { display: none; }
 }
-
-/* Tools sub-tab layout lives in tools-page.css. */

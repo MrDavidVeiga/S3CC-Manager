@@ -9,7 +9,10 @@ use crate::{
     manifest::{
         replace_manifest_atomic, sha256_file, write_manifest_atomic, RestoreEntry, RestoreManifest,
     },
-    planner::{build_manual_organization_plan, build_organization_plan, OrganizationPlan, PlanItem},
+    planner::{
+        build_manual_organization_plan_blocking, build_organization_plan_blocking,
+        OrganizationPlan, PlanItem,
+    },
 };
 use chrono::{Local, SecondsFormat};
 use serde::Serialize;
@@ -90,25 +93,30 @@ fn snapshot_entries(root: &Path, ready: &[&PlanItem]) -> Result<Vec<RestoreEntry
         planned.insert(source, (item, destination));
     }
 
-    let mut entries = Vec::new();
-
+    // Collect first, then resolve/hash in parallel. Even a one-package
+    // manual move snapshots the whole library for the restore manifest;
+    // doing 1,500+ canonicalize/hash lookups sequentially made the move
+    // look frozen. Unchanged files reuse hashes computed by the scan.
+    let mut package_paths = Vec::new();
     for entry in WalkDir::new(root).follow_links(false).into_iter() {
         let entry = entry.map_err(|error| format!("Could not snapshot package tree: {error}"))?;
-        if !entry.file_type().is_file() || !package_extension(entry.path()) {
-            continue;
+        if entry.file_type().is_file() && package_extension(entry.path()) {
+            package_paths.push(entry.into_path());
         }
+    }
+    let hashes = crate::cache::file_sha256_many(&package_paths);
 
-        let absolute = entry
-            .path()
+    let mut entries = Vec::with_capacity(package_paths.len());
+    for (path, hash) in package_paths.iter().zip(hashes) {
+        let absolute = path
             .canonicalize()
-            .map_err(|error| format!("Could not resolve {}: {error}", entry.path().display()))?;
+            .map_err(|error| format!("Could not resolve {}: {error}", path.display()))?;
         let original_relative = absolute
             .strip_prefix(root)
             .map_err(|_| format!("Snapshot file escaped root: {}", absolute.display()))?
             .to_path_buf();
 
-        // Unchanged files reuse the hash computed by the scan or the plan.
-        let sha256 = crate::cache::file_sha256(&absolute)
+        let sha256 = hash
             .map_err(|error| format!("Could not hash snapshot file {}: {error}", absolute.display()))?;
         let size = fs::metadata(&absolute)
             .map_err(|error| format!("Could not stat snapshot file {}: {error}", absolute.display()))?
@@ -323,19 +331,34 @@ fn remove_emptied_source_directories(
     }
 }
 
-#[tauri::command]
-pub fn execute_organization(
+pub fn execute_organization_blocking(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
     selected_only: Option<bool>,
 ) -> Result<ExecutionResult, String> {
-    let plan = build_organization_plan(folder, language, selected_paths, selected_only)?;
+    let plan = build_organization_plan_blocking(folder, language, selected_paths, selected_only)?;
     execute_plan(plan, language, None)
 }
 
 #[tauri::command]
-pub fn execute_manual_organization(
+pub async fn execute_organization(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    selected_only: Option<bool>,
+) -> Result<ExecutionResult, String> {
+    // Execution snapshots/hashes the whole library for the restore
+    // manifest before moving. It must never run as a synchronous Tauri
+    // command on the main thread (Windows "not responding").
+    tauri::async_runtime::spawn_blocking(move || {
+        execute_organization_blocking(folder, language, selected_paths, selected_only)
+    })
+    .await
+    .map_err(|error| format!("Organization worker failed: {error}"))?
+}
+
+pub fn execute_manual_organization_blocking(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
@@ -345,13 +368,27 @@ pub fn execute_manual_organization(
     if destination.is_empty() {
         return Err("Manual organization destination is empty.".to_string());
     }
-    let plan = build_manual_organization_plan(
+    let plan = build_manual_organization_plan_blocking(
         folder,
         language,
         selected_paths,
         destination.clone(),
     )?;
     execute_plan(plan, language, Some(destination))
+}
+
+#[tauri::command]
+pub async fn execute_manual_organization(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    destination: String,
+) -> Result<ExecutionResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        execute_manual_organization_blocking(folder, language, selected_paths, destination)
+    })
+    .await
+    .map_err(|error| format!("Manual organization worker failed: {error}"))?
 }
 
 fn save_manual_classifications_for_plan(
@@ -786,7 +823,7 @@ mod tests {
         write_valid_package(&existing, 3);
         let root_text = root.to_string_lossy().to_string();
 
-        let result = execute_manual_organization(
+        let result = execute_manual_organization_blocking(
             root_text.clone(),
             AppLanguage::En,
             vec![
@@ -831,7 +868,7 @@ mod tests {
 
         // The destination is now protected, so re-running manual organization
         // on the moved package is blocked and does not duplicate protection.
-        let again = execute_manual_organization(
+        let again = execute_manual_organization_blocking(
             root_text.clone(),
             AppLanguage::En,
             vec![moved.to_string_lossy().to_string()],
@@ -845,7 +882,7 @@ mod tests {
         // A blocked/invalid-only attempt must not protect its destination.
         let invalid = root.join("Packages").join("Inbox").join("bad.package");
         fs::write(&invalid, b"not dbpf").unwrap();
-        let blocked = execute_manual_organization(
+        let blocked = execute_manual_organization_blocking(
             root_text,
             AppLanguage::En,
             vec![invalid.to_string_lossy().to_string()],
@@ -897,7 +934,7 @@ mod tests {
             "saving the rule must not create the destination folder"
         );
 
-        let result = execute_organization(
+        let result = execute_organization_blocking(
             root_text.clone(),
             AppLanguage::En,
             vec![source.to_string_lossy().to_string()],
@@ -930,7 +967,7 @@ mod tests {
         write_valid_package(&colliding, 2);
         write_valid_package(&existing, 3);
         let existing_bytes = fs::read(&existing).unwrap();
-        let collision = execute_organization(
+        let collision = execute_organization_blocking(
             root_text,
             AppLanguage::En,
             vec![colliding.to_string_lossy().to_string()],

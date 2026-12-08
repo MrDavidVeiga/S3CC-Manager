@@ -306,8 +306,8 @@ const I18N = {
     categorizePackage: "Organize manually",
     selectForCategorization: "Select for manual categorization",
     manualCategorization: "Manual organization",
-    manualCategorizationHint: "Choose an existing destination or type a new relative folder to create it under Packages. Selected packages will be moved there after confirmation.",
-    destinationSearch: "Search or type a destination, e.g. Hair\\Female",
+    manualCategorizationHint: "Choose Existing folder or Create new folder. Suggestions are optional shortcuts. Selected packages will be moved after confirmation.",
+    destinationSearch: "Search existing destinations, e.g. Hair\\Female",
     destinationSuggestions: "Suggestions from this package",
     destinationChoices: "Existing destinations",
     finalDestination: "Final destination: {destination}",
@@ -321,7 +321,7 @@ const I18N = {
     categorizationCleared: "Manual categorization cleared for {count} package(s).",
     categorizationFailures: "{count} package(s) could not be updated: {details}",
     manualBadge: "Manual",
-    createNewFolderHint: "Type a new relative path to create a new folder under Packages.",
+    createNewFolderHint: "Type a relative path, e.g. Objects\\Vehicles\\Bicycles. The folder will be created under Packages when you move the selected packages, then protected automatically.",
     newFolderWillBeCreated: "New folder will be created: {destination}",
     manualMoveConfirmSummary: "{ready} ready to move · {already} already there · {collisions} collision(s) · {blocked} blocked. Destination: {destination}.",
     manualMoveProtected: "After a successful move, the exact destination folder will be added to protected folders.",
@@ -1090,8 +1090,8 @@ const I18N = {
     categorizePackage: "Organizar manualmente",
     selectForCategorization: "Selecionar para categorização manual",
     manualCategorization: "Organização manual",
-    manualCategorizationHint: "Escolha um destino existente ou digite uma nova pasta relativa para criá-la dentro de Packages. Os packages selecionados serão movidos para lá após a confirmação.",
-    destinationSearch: "Busque ou digite um destino, ex.: Cabelos\\Feminino",
+    manualCategorizationHint: "Escolha Pasta existente ou Criar nova pasta. As sugestões são atalhos opcionais. Os packages selecionados serão movidos após a confirmação.",
+    destinationSearch: "Busque destinos existentes, ex.: Cabelos\\Feminino",
     destinationSuggestions: "Sugestões deste package",
     destinationChoices: "Destinos existentes",
     finalDestination: "Destino final: {destination}",
@@ -1105,7 +1105,7 @@ const I18N = {
     categorizationCleared: "Categorização manual limpa de {count} package(s).",
     categorizationFailures: "{count} package(s) não puderam ser atualizados: {details}",
     manualBadge: "Manual",
-    createNewFolderHint: "Digite um novo caminho relativo para criar uma nova pasta dentro de Packages.",
+    createNewFolderHint: "Digite um caminho relativo, ex.: Objetos\\Veículos\\Bicicletas. A pasta será criada dentro de Packages ao mover os packages selecionados e depois protegida automaticamente.",
     newFolderWillBeCreated: "Nova pasta será criada: {destination}",
     manualMoveConfirmSummary: "{ready} prontos para mover · {already} já estão lá · {collisions} colisão(ões) · {blocked} bloqueados. Destino: {destination}.",
     manualMoveProtected: "Após mover com sucesso, a pasta exata de destino será adicionada às pastas protegidas.",
@@ -1874,8 +1874,8 @@ const I18N = {
     categorizePackage: "Organizar manualmente",
     selectForCategorization: "Seleccionar para categorización manual",
     manualCategorization: "Organización manual",
-    manualCategorizationHint: "Elige un destino existente o escribe una nueva carpeta relativa para crearla dentro de Packages. Los packages seleccionados se moverán allí tras la confirmación.",
-    destinationSearch: "Busca o escribe un destino, p. ej.: Cabello\\Femenino",
+    manualCategorizationHint: "Elige Carpeta existente o Crear carpeta nueva. Las sugerencias son atajos opcionales. Los packages seleccionados se moverán tras la confirmación.",
+    destinationSearch: "Busca destinos existentes, p. ej.: Cabello\\Femenino",
     destinationSuggestions: "Sugerencias de este package",
     destinationChoices: "Destinos existentes",
     finalDestination: "Destino final: {destination}",
@@ -1889,7 +1889,7 @@ const I18N = {
     categorizationCleared: "Categorización manual eliminada de {count} package(s).",
     categorizationFailures: "{count} package(s) no se pudieron actualizar: {details}",
     manualBadge: "Manual",
-    createNewFolderHint: "Escribe una nueva ruta relativa para crear una nueva carpeta dentro de Packages.",
+    createNewFolderHint: "Escribe una ruta relativa, p. ej.: Objetos\\Vehículos\\Bicicletas. La carpeta se creará dentro de Packages al mover los packages seleccionados y luego se protegerá automáticamente.",
     newFolderWillBeCreated: "Se creará una nueva carpeta: {destination}",
     manualMoveConfirmSummary: "{ready} listos para mover · {already} ya están allí · {collisions} colisión(es) · {blocked} bloqueados. Destino: {destination}.",
     manualMoveProtected: "Tras mover con éxito, la carpeta exacta de destino se añadirá a las carpetas protegidas.",
@@ -2658,6 +2658,10 @@ const el = {
   categorizationSuggestionsWrap: document.querySelector("#categorization-suggestions-wrap"),
   categorizationSuggestions: document.querySelector("#categorization-suggestions"),
   categorizationDestination: document.querySelector("#categorization-destination"),
+  categorizationDestinationExisting: document.querySelector("#categorization-destination-existing"),
+  categorizationDestinationNew: document.querySelector("#categorization-destination-new"),
+  categorizationChoicesTitle: document.querySelector("#categorization-choices-title"),
+  categorizationCreateHint: document.querySelector("#categorization-create-hint"),
   categorizationDestinationList: document.querySelector("#categorization-destination-list"),
   categorizationFinalDestination: document.querySelector("#categorization-final-destination"),
   categorizationError: document.querySelector("#categorization-error"),
@@ -6685,17 +6689,23 @@ function createDestinationPicker({ input, tree, alwaysVisible = false, onChange 
   };
   picker.setMode = (mode) => {
     picker.mode = mode;
-    if (mode !== "existing" && !alwaysVisible) picker.close();
-    else if (alwaysVisible) picker.render();
+    if (mode !== "existing") {
+      picker.open = false;
+      tree.classList.add("hidden");
+      input.setAttribute("aria-expanded", "false");
+    } else if (alwaysVisible) {
+      picker.open = true;
+      picker.render();
+    }
   };
   picker.openTree = () => {
-    if (picker.mode !== "existing" && !alwaysVisible) return;
+    if (picker.mode !== "existing") return;
     picker.open = true;
     picker.expandSelectedAncestors();
     picker.render();
   };
   picker.close = () => {
-    if (alwaysVisible) return;
+    if (alwaysVisible && picker.mode === "existing") return;
     picker.open = false;
     tree.classList.add("hidden");
     input.setAttribute("aria-expanded", "false");
@@ -6705,7 +6715,7 @@ function createDestinationPicker({ input, tree, alwaysVisible = false, onChange 
     picker.queryDirty = false;
     picker.activeKey = picker.selectedKey();
     picker.expandSelectedAncestors();
-    if (picker.open) picker.render();
+    if (picker.open && picker.mode === "existing") picker.render();
   };
   picker.select = (node, { focusInput = true } = {}) => {
     input.value = node.path;
@@ -6713,7 +6723,7 @@ function createDestinationPicker({ input, tree, alwaysVisible = false, onChange 
     picker.query = "";
     picker.queryDirty = false;
     picker.onChange?.();
-    if (!alwaysVisible) picker.close();
+    if (!alwaysVisible || picker.mode !== "existing") picker.close();
     else picker.render();
     if (focusInput) input.focus();
   };
@@ -6726,7 +6736,7 @@ function createDestinationPicker({ input, tree, alwaysVisible = false, onChange 
     });
   };
   picker.render = () => {
-    if (!alwaysVisible && !picker.open) {
+    if (picker.mode !== "existing" || (!alwaysVisible && !picker.open)) {
       tree.classList.add("hidden");
       input.setAttribute("aria-expanded", "false");
       return;
@@ -6873,7 +6883,7 @@ function createDestinationPicker({ input, tree, alwaysVisible = false, onChange 
   input.addEventListener("focus", () => picker.openTree());
   input.addEventListener("click", () => picker.openTree());
   input.addEventListener("input", () => {
-    if (picker.mode !== "existing" && !alwaysVisible) return;
+    if (picker.mode !== "existing") return;
     picker.query = input.value;
     picker.queryDirty = true;
     picker.open = true;
@@ -8506,6 +8516,7 @@ let categorizationDestinationChoices = [];
 let categorizationActiveChoice = -1;
 let categorizationPlan = null;
 let categorizationPlanDestination = "";
+let categorizationDestinationMode = "existing";
 const categorizationDestinationPicker = createDestinationPicker({
   input: el.categorizationDestination,
   tree: el.categorizationDestinationList,
@@ -8567,15 +8578,78 @@ function collectCategorizationDestinations(items) {
   return destinationChoicesWithAncestors([...choices.values()]);
 }
 
+function categorizationDestinationExists(destination) {
+  return !!destination && categorizationDestinationChoices
+    .some((choice) => choice.toLowerCase() === destination.toLowerCase());
+}
+
+function validatedCategorizationDestination() {
+  const raw = el.categorizationDestination?.value.trim() || "";
+  if (!raw) return { destination: "", error: "" };
+  const destination = normalizeManualDestination(raw);
+  if (!destination) {
+    return { destination: "", error: t("categorizationInvalidDestination") };
+  }
+  if (categorizationDestinationMode === "existing"
+      && !categorizationDestinationExists(destination)) {
+    return { destination: "", error: t("ruleDestinationChooseExisting") };
+  }
+  return { destination, error: "" };
+}
+
+function setCategorizationDestinationMode(mode, { focus = false } = {}) {
+  categorizationDestinationMode = mode === "new" ? "new" : "existing";
+  categorizationDestinationPicker?.setMode(categorizationDestinationMode);
+  if (categorizationDestinationMode === "existing") {
+    categorizationDestinationPicker?.syncSelection();
+  }
+  updateCategorizationPicker();
+  if (focus) {
+    el.categorizationDestination?.focus();
+    el.categorizationDestination?.select();
+  }
+}
+
 function renderCategorizationDestinationChoices() {
   if (!el.categorizationDestinationList) return;
+  const creating = categorizationDestinationMode === "new";
+  for (const [button, active] of [
+    [el.categorizationDestinationExisting, !creating],
+    [el.categorizationDestinationNew, creating],
+  ]) {
+    button?.classList.toggle("active", active);
+    button?.setAttribute("aria-pressed", String(active));
+    if (button) button.disabled = state.reviewBusy || state.planning || state.executing;
+  }
+  el.categorizationChoicesTitle?.classList.toggle("hidden", creating);
+  el.categorizationCreateHint?.classList.toggle("hidden", !creating);
+  if (el.categorizationCreateHint) {
+    el.categorizationCreateHint.textContent = t("createNewFolderHint");
+  }
+  el.categorizationDestination.placeholder = creating
+    ? t("ruleDestinationNewExample")
+    : t("destinationSearch");
+  el.categorizationDestination.setAttribute(
+    "role", creating ? "textbox" : "combobox");
+  if (creating) {
+    el.categorizationDestination.removeAttribute("aria-autocomplete");
+    el.categorizationDestination.removeAttribute("aria-haspopup");
+    el.categorizationDestination.setAttribute("aria-expanded", "false");
+  } else {
+    el.categorizationDestination.setAttribute("aria-autocomplete", "list");
+    el.categorizationDestination.setAttribute("aria-haspopup", "tree");
+  }
+  categorizationDestinationPicker?.setMode(categorizationDestinationMode);
   categorizationDestinationPicker?.setData(
     categorizationDestinationChoices, destinationCountPaths());
   categorizationDestinationPicker?.render();
-  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  el.categorizationDestinationList.classList.toggle("hidden", creating);
+  const { destination, error: destinationError } =
+    validatedCategorizationDestination();
+  el.categorizationDestination.setAttribute(
+    "aria-invalid", String(!!destinationError));
   const ruleCovered = state.categorizationItems.some((item) => customRuleFor(item));
-  const isNewFolder = destination && !categorizationDestinationChoices
-    .some((choice) => choice.toLowerCase() === destination.toLowerCase());
+  const isNewFolder = destination && !categorizationDestinationExists(destination);
   el.categorizationFinalDestination.textContent = destination
     ? [
         t("finalDestination").replace("{destination}", manualDestinationPreview(destination)),
@@ -8597,9 +8671,7 @@ function renderCategorizationDestinationChoices() {
     ? t("categorizationReadOnly")
     : ruleCovered
       ? t("categorizationRulePrecedence")
-      : el.categorizationDestination.value.trim() && !destination
-        ? t("categorizationInvalidDestination")
-        : "";
+      : destinationError;
   el.categorizationApplyBtn.disabled =
     !destination || ruleCovered || workspaceReadOnly() || state.reviewBusy;
   if (el.categorizationConfirmBtn) {
@@ -8639,7 +8711,9 @@ function openCategorizationModal(items) {
     chip.textContent = suggestion;
     chip.title = manualDestinationPreview(suggestion);
     chip.addEventListener("click", () => {
+      categorizationDestinationMode = "existing";
       el.categorizationDestination.value = suggestion;
+      categorizationDestinationPicker?.setMode("existing");
       categorizationDestinationPicker?.syncSelection();
       categorizationActiveChoice = -1;
       updateCategorizationPicker();
@@ -8651,8 +8725,13 @@ function openCategorizationModal(items) {
     ? destinationWithoutPackages(manualClassificationForItem(selected[0])?.destination)
     : "";
   el.categorizationDestination.value = existing || suggestions[0] || "";
+  categorizationDestinationMode = el.categorizationDestination.value
+      && !categorizationDestinationExists(
+        normalizeManualDestination(el.categorizationDestination.value))
+    ? "new"
+    : "existing";
+  categorizationDestinationPicker?.setMode(categorizationDestinationMode);
   categorizationDestinationPicker?.syncSelection();
-  el.categorizationDestination.placeholder = t("destinationSearch");
   categorizationActiveChoice = -1;
   el.categorizationModal.classList.remove("hidden");
   el.categorizationModal.setAttribute("aria-hidden", "false");
@@ -8693,7 +8772,11 @@ function categorizationNextPath(items) {
 }
 
 async function rescanAfterCategorization({ nextPath, scrollTop, focusPath }) {
-  await scanFolder(true, true);
+  // A manual move only changes paths. Rescan the Organizer list, but do not
+  // immediately rerun the full Duplicates + Conflicts pipeline: that made a
+  // one-package move feel like the app had frozen. Those analyses are
+  // marked not-run and can be reanalyzed from Cleanup when wanted.
+  await scanFolder(true, true, { automaticAnalyses: false });
   const byPath = new Map((state.items || []).map((item) => [item.path, item]));
   const next = byPath.get(nextPath);
   const focus = byPath.get(focusPath);
@@ -8716,10 +8799,13 @@ async function applyManualCategorization(items, destination) {
   const nextPath = categorizationNextPath(items);
   const scrollTop = el.packageList?.scrollTop || 0;
   state.reviewBusy = true;
+  state.planning = true;
   state.error = "";
   renderCategorizationBar();
   renderPreview();
+  renderBusyModal();
   try {
+    await nextPaint();
     const result = await invoke("set_manual_classifications", {
       folder: state.folder,
       packagePaths: paths,
@@ -8739,6 +8825,8 @@ async function applyManualCategorization(items, destination) {
     }
     closeCategorizationModal();
     state.reviewBusy = false;
+    state.planning = false;
+    renderBusyModal();
     const byPath = await rescanAfterCategorization({
       nextPath,
       scrollTop,
@@ -8758,18 +8846,28 @@ async function applyManualCategorization(items, destination) {
     }
   } finally {
     state.reviewBusy = false;
+    state.planning = false;
     render();
   }
 }
 
 async function reviewManualMove() {
-  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  const { destination, error: destinationError } =
+    validatedCategorizationDestination();
+  if (destinationError) {
+    el.categorizationError.textContent = destinationError;
+    updateCategorizationPicker();
+    return;
+  }
   if (!destination || !state.categorizationItems.length || state.reviewBusy
-      || workspaceReadOnly()) return;
+      || state.planning || state.executing || workspaceReadOnly()) return;
   state.reviewBusy = true;
+  state.planning = true;
   el.categorizationError.textContent = "";
   updateCategorizationPicker();
+  renderBusyModal();
   try {
+    await nextPaint();
     const plan = await invoke("build_manual_organization_plan", {
       folder: state.folder,
       language: state.language,
@@ -8812,6 +8910,8 @@ async function reviewManualMove() {
     el.categorizationError.textContent = String(error);
   } finally {
     state.reviewBusy = false;
+    state.planning = false;
+    renderBusyModal();
     updateCategorizationPicker();
     if (categorizationPlan) {
       el.categorizationApplyBtn.classList.add("hidden");
@@ -8823,17 +8923,30 @@ async function reviewManualMove() {
 }
 
 async function confirmManualMove() {
-  const destination = normalizeManualDestination(el.categorizationDestination.value);
+  const { destination, error: destinationError } =
+    validatedCategorizationDestination();
+  if (destinationError || categorizationPlanDestination !== destination) {
+    el.categorizationError.textContent =
+      destinationError || t("ruleDestinationChooseExisting");
+    updateCategorizationPicker();
+    return;
+  }
   const items = [...state.categorizationItems];
   if (!destination || !items.length || !categorizationPlan || state.reviewBusy
-      || workspaceReadOnly()) return;
+      || state.planning || state.executing || workspaceReadOnly()) return;
   const plan = categorizationPlan;
   const nextPath = categorizationNextPath(items);
   const scrollTop = el.packageList?.scrollTop || 0;
   state.reviewBusy = true;
+  state.executing = true;
   state.error = "";
   updateCategorizationPicker();
+  renderBusyModal();
   try {
+    // Paint the busy popup before starting the move. The backend command
+    // itself runs on a blocking worker, so Windows should not mark the
+    // window as not responding even while the restore manifest is built.
+    await nextPaint();
     const result = await invoke("execute_manual_organization", {
       folder: state.folder,
       language: state.language,
@@ -8861,10 +8974,12 @@ async function confirmManualMove() {
       ].filter(Boolean).join(" ");
     }
     closeCategorizationModal();
-    state.reviewBusy = false;
     try {
       state.workspaceStore = await invoke("load_workspace", { folder: state.folder });
     } catch (_) {}
+    state.reviewBusy = false;
+    state.executing = false;
+    renderBusyModal();
     const movedDestinationPaths = (plan.items || [])
       .filter((item) => item.planStatus.startsWith("ready")
         || item.planStatus === "already_organized")
@@ -8891,6 +9006,7 @@ async function confirmManualMove() {
     }
   } finally {
     state.reviewBusy = false;
+    state.executing = false;
     render();
   }
 }
@@ -10135,7 +10251,7 @@ async function chooseFolder() {
   await scanFolder(false);
 }
 
-async function scanFolder(preserveSelection = false, preserveNotice = false) {
+async function scanFolder(preserveSelection = false, preserveNotice = false, { automaticAnalyses = true } = {}) {
   if (!state.folder || analysisReadsBusy() || state.auditBusy ||
       state.planning || state.executing || state.restoreBusy ||
       state.quarantineBusy || state.structureBusy || state.toolsBusy) return;
@@ -10168,6 +10284,7 @@ async function scanFolder(preserveSelection = false, preserveNotice = false) {
 
   let scanSucceeded = false;
   try {
+    await nextPaint();
     const result = await invoke("scan_packages", { folder, language: state.language });
     if (!analysisSessionMatches(folder, runId)) return;
     state.items = result.items || [];
@@ -10206,8 +10323,8 @@ async function scanFolder(preserveSelection = false, preserveNotice = false) {
     state.quarantinePlan = null;
     closeDuplicateDetails();
     closeConflictDetails();
-    state.analysisStatus.duplicates = "queued";
-    state.analysisStatus.conflicts = "queued";
+    state.analysisStatus.duplicates = automaticAnalyses ? "queued" : "not_run";
+    state.analysisStatus.conflicts = automaticAnalyses ? "queued" : "not_run";
     scanSucceeded = true;
   } catch (error) {
     const message = String(error);
@@ -10236,7 +10353,7 @@ async function scanFolder(preserveSelection = false, preserveNotice = false) {
     state.scanning = false;
     render();
   }
-  if (scanSucceeded && analysisSessionMatches(folder, runId)) {
+  if (automaticAnalyses && scanSucceeded && analysisSessionMatches(folder, runId)) {
     void runAutomaticAnalyses(folder, runId);
   }
 }
@@ -10278,6 +10395,7 @@ async function buildPlan() {
   render();
 
   try {
+    await nextPaint();
     state.plan = await invoke("build_organization_plan", {
       folder: state.folder,
       language: state.language,
@@ -10322,6 +10440,7 @@ async function executeOrganization() {
   render();
 
   try {
+    await nextPaint();
     const result = await invoke("execute_organization", {
       folder: state.folder,
       language: state.language,
@@ -10808,6 +10927,12 @@ el.categorizationClearBtn?.addEventListener("click", () => {
 el.categorizationModal?.addEventListener("click", (event) => {
   if (event.target === el.categorizationModal) closeCategorizationModal();
 });
+el.categorizationDestinationExisting?.addEventListener("click", () => {
+  setCategorizationDestinationMode("existing", { focus: true });
+});
+el.categorizationDestinationNew?.addEventListener("click", () => {
+  setCategorizationDestinationMode("new", { focus: true });
+});
 el.categorizationDestination?.addEventListener("input", () => {
   categorizationActiveChoice = -1;
   updateCategorizationPicker();
@@ -10819,7 +10944,8 @@ el.categorizationDestination?.addEventListener("keydown", (event) => {
     const activeKey = categorizationDestinationPicker?.activeKey || "";
     const typedKey = normalizeDestinationPath(
       normalizeManualDestination(el.categorizationDestination.value) || "");
-    if (activeKey && activeKey !== typedKey
+    if (categorizationDestinationMode === "existing"
+        && activeKey && activeKey !== typedKey
         && categorizationDestinationPicker?.queryDirty) {
       event.preventDefault();
       const { visible } = categorizationDestinationPicker.visibleNodes();
