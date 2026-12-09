@@ -178,5 +178,5 @@ test("Cleanup filter has the Organize Filter label", () => {
 });
 
 test("Cleanup rows share Organize row height and padding", () => {
-  assert.match(styleCss, /\.dashboard-row \{\s*min-height: 56px;[\s\S]*?padding: 10px 9px;/);
+  assert.match(styleCss, /\.dashboard-row \{\s*min-height: 72px;[\s\S]*?padding: 12px 10px;/);
 });
