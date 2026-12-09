@@ -5122,3 +5122,30 @@ body.release-v1 .conflicts-results {
   padding: 2px 7px;
   font-size: .65rem;
 }
+
+/* Shared WinUI 3 list box: Organize and Cleanup use the same card stroke,
+   fill and 8px layer radius; the Cleanup header sits inside the box. */
+.package-list,
+.dashboard-results {
+  border: 1px solid var(--winui-control-stroke, rgba(255,255,255,.08));
+  border-radius: 8px;
+  background: var(--winui-card-fill-alt, var(--surface));
+}
+.dashboard-results {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 8px;
+}
+.dashboard-results.hidden { display: none; }
+.dashboard-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+}
+.dashboard-row {
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: rgba(255,255,255,.04);
+}
