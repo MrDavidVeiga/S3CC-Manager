@@ -172,3 +172,7 @@ test("filter dropdown comes before search in Cleanup toolbars", () => {
     assert.ok(html.indexOf(`id="${name}-filter"`) < html.indexOf(`id="${name}-search"`), name);
   }
 });
+
+test("Cleanup filter has the Organize Filter label", () => {
+  assert.match(html, /content-filter-label analysis-filter-label" data-i18n="filter"/);
+});

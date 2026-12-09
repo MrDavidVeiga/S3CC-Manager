@@ -4246,10 +4246,13 @@ button:disabled {
   flex-wrap: wrap;
 }
 
-.release-v1 #page-manager .content-filter-label {
+.release-v1 .content-filter-label {
   color: var(--muted);
   font-weight: 700;
   font-size: .9rem;
+}
+.release-v1 .analysis-filter-label::after {
+  content: ":";
 }
 
 .release-v1 #page-manager .content-filter-dropdown {
