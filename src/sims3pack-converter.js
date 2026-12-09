@@ -16,7 +16,7 @@ const TEXT = {
     converted:n=>`${n} file(s) converted`, skipped:n=>`${n} skipped`,
     noPackages:"No convertible .package or .world payloads were found.", openDestination:"Open Destination",
     warning:"Warning", source:"Name source", output:"Output", internal:"Internal file",
-    combined:"Combined Conversion", separateHint:"Unchecked: separate conversion",
+    combined:"Combined Conversion", combinedHint:"Merges every converted .package into a single file. Worlds always stay separate. Unchecked: one file per package.", separateHint:"Unchecked: separate conversion",
   },
   pt: {
     title:"Sims3Pack → .package / .world",
@@ -30,7 +30,7 @@ const TEXT = {
     converted:n=>`${n} arquivo(s) convertido(s)`, skipped:n=>`${n} ignorado(s)`,
     noPackages:"Nenhum payload .package ou .world convertível foi encontrado.", openDestination:"Abrir destino",
     warning:"Aviso", source:"Origem do nome", output:"Saída", internal:"Arquivo interno",
-    combined:"Conversão conjunta", separateHint:"Desmarcado: conversão separada",
+    combined:"Conversão conjunta", combinedHint:"Junta todos os .package convertidos em um único arquivo. Mundos sempre ficam separados. Desmarcado: um arquivo por package.", separateHint:"Desmarcado: conversão separada",
   },
   es: {
     title:"Sims3Pack → .package / .world",
@@ -44,7 +44,7 @@ const TEXT = {
     converted:n=>`${n} archivo(s) convertido(s)`, skipped:n=>`${n} omitido(s)`,
     noPackages:"No se encontraron payloads .package o .world convertibles.", openDestination:"Abrir destino",
     warning:"Aviso", source:"Origen del nombre", output:"Salida", internal:"Archivo interno",
-    combined:"Conversión conjunta", separateHint:"Desmarcado: conversión separada",
+    combined:"Conversión conjunta", combinedHint:"Une todos los .package convertidos en un solo archivo. Los mundos siempre quedan separados. Desmarcado: un archivo por package.", separateHint:"Desmarcado: conversión separada",
   }
 };
 
@@ -98,6 +98,7 @@ function setStaticText() {
   q("#sims3pack-files-label").textContent = tr("files");
   q("#sims3pack-destination-label").textContent = tr("destination");
   q("#sims3pack-combined-label").textContent = tr("combined");
+  q("#sims3pack-combined").closest("label").title = tr("combinedHint");
   const empty = q("#sims3pack-converter-empty");
   if (empty) empty.textContent = tr("empty");
   render();

@@ -7,7 +7,7 @@ const TEXT = {
     title: "Compress", intro: "Already-compressed resources keep their original bytes; originals are never overwritten unless you choose in-place.",
     chooseFiles: "Choose .package(s)", chooseFolder: "Choose Folder", chooseDestination: "Choose Destination",
     compress: "Compress", cancel: "Cancel", files: "Files", destination: "Destination",
-    sameFolder: "Same folder, with _compressed suffix", inPlace: "Replace originals in place", inPlaceHint: "Creates a .before-compression backup",
+    sameFolder: "Same folder, with _compressed suffix", inPlace: "Replace Originals in Place", inPlaceHint: "Creates a .before-compression backup",
     empty: "Choose one or more .package files, or a folder, to analyze compression.",
     analyzing: "Analyzing…", compressing: "Compressing…", ready: n => `${n} package(s) can be compressed`,
     nothing: "Nothing to compress in the selected package(s).",

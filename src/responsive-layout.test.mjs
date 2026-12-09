@@ -142,3 +142,8 @@ test("Tools spacing standardized and conflict popup fits non-maximized", () => {
   assert.match(css, /\.conflict-member-path\s*\) \{\s*white-space: nowrap;/);
   assert.match(app, /conflict-member-name/);
 });
+
+test("popups keep symmetric spacing when not maximized", () => {
+  assert.match(css, /\.modal-backdrop \{\s*padding: 18px;/);
+  assert.match(css, /height: min\(880px, calc\(100dvh - 36px\)\);/);
+});

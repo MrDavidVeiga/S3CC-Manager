@@ -721,3 +721,26 @@ html[data-theme-choice] body.release-v1 .conflict-details-modal :is(
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Popups keep the same breathing room top and bottom in a non-maximized
+   window: the backdrop padding and the dialog height agree. */
+html[data-theme-choice] body.release-v1 .modal-backdrop {
+  padding: 18px;
+}
+html[data-theme-choice] body.release-v1 :is(
+  .health-modal,
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  height: min(880px, calc(100dvh - 36px));
+  max-height: calc(100dvh - 36px);
+  width: min(1180px, calc(100vw - 36px));
+}
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  width: min(1080px, calc(100vw - 36px));
+}
