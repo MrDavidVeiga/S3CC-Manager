@@ -584,3 +584,12 @@ html[data-theme-choice] body.release-v1 #health-modal-message {
 html[data-theme-choice] body.release-v1 #health-modal-message.health-message-error {
   color: #f2b7b7;
 }
+
+/* Tools subtab intros stay on one line at the default window size. */
+html[data-theme-choice] body.release-v1 #tools-panel-help,
+html[data-theme-choice] body.release-v1 #package-compressor-intro {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(.68rem, .92vw, .86rem);
+}

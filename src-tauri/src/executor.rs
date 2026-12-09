@@ -221,6 +221,13 @@ pub fn remove_if_effectively_empty(path: &Path) -> bool {
     }
     if let Ok(entries) = fs::read_dir(path) {
         for entry in entries.filter_map(Result::ok) {
+            if let Ok(meta) = entry.metadata() {
+                let mut permissions = meta.permissions();
+                if permissions.readonly() {
+                    permissions.set_readonly(false);
+                    let _ = fs::set_permissions(entry.path(), permissions);
+                }
+            }
             let _ = fs::remove_file(entry.path());
         }
     }

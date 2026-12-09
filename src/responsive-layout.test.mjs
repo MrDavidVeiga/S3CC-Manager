@@ -124,3 +124,8 @@ test("Cleanup has no redundant state cards beside the filter dropdown", () => {
   assert.doesNotMatch(app, /dashboardSummary/);
   assert.match(html, /id="dashboard-select-visible"/);
 });
+
+test("Tools intros stay on one line", () => {
+  assert.match(css, /#tools-panel-help,[\s\S]*?white-space: nowrap;/);
+  assert.match(css, /#package-compressor-intro \{[\s\S]*?text-overflow: ellipsis;/);
+});

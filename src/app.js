@@ -8389,7 +8389,7 @@ function renderTools() {
     button.classList.toggle("active", active);
     button.setAttribute("aria-selected", String(active));
   }
-  if (el.toolsPanelHelp) el.toolsPanelHelp.textContent = t(`toolsHelp_${state.toolsTab}`);
+  if (el.toolsPanelHelp) { el.toolsPanelHelp.textContent = t(`toolsHelp_${state.toolsTab}`); el.toolsPanelHelp.title = el.toolsPanelHelp.textContent; }
   for (const panel of el.toolsPanels) {
     panel.classList.toggle("hidden", panel.id !== `tools-${state.toolsTab}`);
   }

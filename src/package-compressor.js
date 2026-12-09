@@ -87,6 +87,7 @@ function setStatus(message, error = false) {
 function render() {
   q("#package-compressor-title").textContent = tr("title");
   q("#package-compressor-intro").textContent = tr("intro");
+  q("#package-compressor-intro").title = tr("intro");
   q("#package-compressor-choose-files span").textContent = tr("chooseFiles");
   q("#package-compressor-choose-folder span").textContent = tr("chooseFolder");
   q("#package-compressor-choose-destination span").textContent = tr("chooseDestination");
