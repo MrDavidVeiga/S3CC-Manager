@@ -2686,11 +2686,6 @@ const el = {
   categorizationConfirmBtn: document.querySelector("#categorization-confirm-btn"),
   categorizationConfirmSummary: document.querySelector("#categorization-confirm-summary"),
   categorizationClearBtn: document.querySelector("#categorization-clear-btn"),
-  statPackages: document.querySelector("#stat-packages"),
-  statClassified: document.querySelector("#stat-classified"),
-  statMixed: document.querySelector("#stat-mixed"),
-  statReview: document.querySelector("#stat-review"),
-  statInvalid: document.querySelector("#stat-invalid"),
   planModal: document.querySelector("#plan-modal"),
   planCloseFooterBtn: document.querySelector("#plan-close-footer-btn"),
   planExecuteBtn: document.querySelector("#plan-execute-btn"),
@@ -8432,18 +8427,6 @@ function renderTabs() {
   for (const page of el.pages) {
     page.classList.toggle("hidden", page.id !== `page-${state.tab}`);
   }
-}
-
-let statsRenderKey = null;
-function renderStats() {
-  if (statsRenderKey === state.stats) return;
-  statsRenderKey = state.stats;
-  const stats = state.stats || {};
-  el.statPackages.textContent = stats.packages ?? 0;
-  el.statClassified.textContent = stats.classified ?? 0;
-  el.statMixed.textContent = stats.mixed ?? 0;
-  el.statReview.textContent = stats.needsReview ?? 0;
-  el.statInvalid.textContent = stats.invalid ?? 0;
 }
 
 let metadataIndexCache = { store: null, byPath: new Map() };

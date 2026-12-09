@@ -147,3 +147,8 @@ test("popups keep symmetric spacing when not maximized", () => {
   assert.match(css, /\.modal-backdrop \{\s*padding: 18px;/);
   assert.match(css, /height: min\(880px, calc\(100dvh - 36px\)\);/);
 });
+
+test("Organize has no redundant stat cards beside the filter dropdown", () => {
+  assert.doesNotMatch(html, /id="stat-packages"/);
+  assert.doesNotMatch(app, /statPackages/);
+});
