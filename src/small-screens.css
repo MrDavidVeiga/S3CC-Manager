@@ -293,15 +293,6 @@ html[data-theme-choice] body.release-v1 :is(
   background: var(--winui-card-fill, var(--surface));
 }
 
-html[data-theme-choice] body.release-v1 .package-compressor-results {
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-  max-height: none;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
 
 @media (max-width: 700px) {
   html[data-theme-choice] body.release-v1 .sims3pack-item {
@@ -684,14 +675,6 @@ html[data-theme-choice] body.release-v1 :is(
   .package-compressor-card
 ) {
   margin-top: 0;
-}
-/* Compress: the in-place checkbox sits beside Choose Destination. */
-html[data-theme-choice] body.release-v1 .package-compressor-card .sims3pack-converter-actions {
-  flex-wrap: nowrap;
-}
-html[data-theme-choice] body.release-v1 .package-compressor-card .tool-check {
-  white-space: nowrap;
-  flex: 0 0 auto;
 }
 
 /* Conflict Details in a non-maximized window: names and paths stay on one

@@ -1219,10 +1219,6 @@ html[data-theme-choice] body.release-v1 .protected-choose-row { margin-top:8px; 
 }
 
 /* Tools > Compress */
-html[data-theme-choice] body.release-v1 .package-compressor-results {
-  display:flex; flex-direction:column; gap:8px;
-  max-height:min(52vh,520px); overflow:auto; padding:4px;
-}
 html[data-theme-choice] body.release-v1 .package-compressor-summary { font-weight:700; padding:6px 8px; }
 html[data-theme-choice] body.release-v1 .package-compressor-item {
   display:grid; gap:3px; padding:9px 11px;

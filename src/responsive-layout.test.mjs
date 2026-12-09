@@ -25,7 +25,7 @@ test("Converter summary and preview share remaining height and scroll internally
   assert.match(css, /#tools-technical,[\s\S]*?overflow: hidden;/);
   assert.match(css, /\.sims3pack-converter-results \{[\s\S]*?flex: 1 1 0;[\s\S]*?max-height: none;[\s\S]*?overflow: hidden;/);
   assert.match(css, /\.sims3pack-converter-results > section \{[\s\S]*?flex: 1 1 0;[\s\S]*?min-height: 0;[\s\S]*?overflow-y: auto;/);
-  assert.match(css, /\.package-compressor-results \{[\s\S]*?flex: 1 1 0;[\s\S]*?max-height: none;/);
+  assert.match(css, /\.sims3pack-converter-results \{[\s\S]*?flex: 1 1 0;[\s\S]*?max-height: none;/);
 });
 
 test("Organize keeps one slim protected strip and Needs Categorization in the footer", () => {
@@ -138,7 +138,6 @@ test("Organize hero and scan state stay on one line with status pill", () => {
 
 test("Tools spacing standardized and conflict popup fits non-maximized", () => {
   assert.match(css, /\.tools-panel-help \{\s*margin: 10px 0 12px;/);
-  assert.match(css, /\.package-compressor-card \.tool-check \{\s*white-space: nowrap;/);
   assert.match(css, /\.conflict-member-path\s*\) \{\s*white-space: nowrap;/);
   assert.match(app, /conflict-member-name/);
 });
@@ -155,4 +154,10 @@ test("Organize has no redundant stat cards beside the filter dropdown", () => {
 
 test("render does not call removed stat renderer", () => {
   assert.doesNotMatch(app, /renderStats/);
+});
+
+test("Compress reuses the Converter layout classes exactly", () => {
+  assert.match(html, /tools-card sims3pack-converter-card package-compressor-card/);
+  assert.match(html, /sims3pack-converter-results package-compressor-results/);
+  assert.doesNotMatch(css, /package-compressor-card \.sims3pack-converter-actions/);
 });

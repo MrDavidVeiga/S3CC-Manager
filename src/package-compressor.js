@@ -128,12 +128,14 @@ function render() {
     root.appendChild(empty);
     return;
   }
+  const list = document.createElement("section");
+  list.className = "package-compressor-list";
   const summary = document.createElement("div");
   summary.className = "package-compressor-summary";
   summary.textContent = state.result
     ? `${tr("summary")(batch.compressed, batch.skipped, batch.failed)} · ${tr("savings")} ${formatSize(batch.totalSavings)}`
     : `${tr("current")} ${formatSize(batch.totalCurrentSize)} · ${tr("estimated")} ${formatSize(batch.totalOutputSize)} · ${tr("savings")} ${formatSize(batch.totalSavings)}`;
-  root.appendChild(summary);
+  list.appendChild(summary);
   for (const item of batch.items) {
     const row = document.createElement("article");
     row.className = `package-compressor-item status-${item.status}`;
@@ -165,8 +167,9 @@ function render() {
       message.textContent = item.message;
       row.appendChild(message);
     }
-    root.appendChild(row);
+    list.appendChild(row);
   }
+  root.appendChild(list);
 }
 
 function startProgress(label) {
