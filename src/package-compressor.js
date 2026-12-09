@@ -11,11 +11,11 @@ const TEXT = {
     empty: "Choose one or more .package files, or a folder, to analyze compression.",
     analyzing: "Analyzing…", compressing: "Compressing…", ready: n => `${n} package(s) can be compressed`,
     nothing: "Nothing to compress in the selected package(s).",
-    current: "Current", estimated: "After compression", savings: "Savings",
+    current: "Current", estimated: "After Compression", savings: "Savings",
     resources: (a, b, c) => `${a} resources · ${b} already compressed · ${c} to compress`,
     status: { ready: "Ready", compressed: "Compressed", skipped: "Skipped", failed: "Failed", cancelled: "Cancelled" },
     summary: (c, s, f) => `${c} compressed · ${s} skipped · ${f} failed`,
-    openOutput: "Open output folder", confirmInPlace: "Replace the original package(s) in place? A .before-compression backup will be created beside each original.",
+    openOutput: "Open Output Folder", confirmInPlace: "Replace the original package(s) in place? A .before-compression backup will be created beside each original.",
     progress: (done, total) => `${done} of ${total}`,
   },
   pt: {

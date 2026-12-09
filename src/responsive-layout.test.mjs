@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), "utf8");
 const html = read("../index.html");
 const css = read("./small-screens.css");
+const toolsCss = read("./tools-page.css");
 const app = read("./app.js");
 const planner = read("../src-tauri/src/planner.rs");
 const executor = read("../src-tauri/src/executor.rs");
@@ -26,14 +27,40 @@ test("Converter summary and preview share remaining height and scroll internally
   assert.match(css, /\.package-compressor-results \{[\s\S]*?flex: 1 1 0;[\s\S]*?max-height: none;/);
 });
 
-test("Organize status bars are side by side, then stack when narrow", () => {
-  const bars = html.slice(
-    html.indexOf('class="organize-status-bars"'),
-    html.indexOf('class="results-actions"'),
+test("Organize keeps one slim protected strip and Needs Categorization in the footer", () => {
+  assert.doesNotMatch(html, /organize-status-bars|categorization-bar/);
+  const footer = html.slice(
+    html.indexOf('class="manager-list-footer-actions"'),
+    html.indexOf('id="organization-review-panel"'),
   );
-  assert.ok(bars.indexOf("protected-folders-bar") < bars.indexOf("categorization-bar"));
-  assert.match(css, /\.organize-status-bars \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
-  assert.match(css, /@media \(max-width: 1050px\) \{[\s\S]*?\.organize-status-bars \{[\s\S]*?grid-template-columns: minmax\(0, 1fr\);/);
+  assert.ok(footer.indexOf('id="categorization-queue-btn"') < footer.indexOf('id="plan-btn"'));
+  assert.ok(footer.indexOf('id="plan-btn"') < footer.indexOf('id="clear-list-btn"'));
+  assert.match(css, /#page-manager \.protected-folders-bar \{[\s\S]*?padding: 7px 10px;/);
+});
+
+test("Tools Organization cards are not squeezed and Converter/Compress buttons stay narrow", () => {
+  assert.match(toolsCss, /\.tools-organization-panel > \* \{\s*flex:0 0 auto;/);
+  assert.match(css, /\.sims3pack-converter-actions :is\([\s\S]*?flex: 0 1 230px;[\s\S]*?width: 230px;/);
+});
+
+test("Game Loading and Resource.cfg is a popup, not a Cleanup section", () => {
+  const cleanup = html.slice(html.indexOf('id="page-dashboard"'), html.indexOf('id="page-duplicates"'));
+  assert.match(cleanup, /id="dashboard-loading-btn"/);
+  assert.doesNotMatch(cleanup, /id="tools-health-summary"|id="dashboard-loading"/);
+  assert.match(html, /id="health-modal"[\s\S]*?id="tools-health-summary"[\s\S]*?id="tools-health-findings"[\s\S]*?id="health-modal-close-btn"/);
+  assert.match(css, /\.health-modal \{[\s\S]*?height: min\(860px, calc\(100dvh - 20px\)\);/);
+  assert.match(app, /dashboardLoadingBtn\?\.addEventListener\("click", openHealthModal\)/);
+});
+
+test("plan with nothing movable explains itself and disabled primary looks disabled", () => {
+  assert.match(html, /id="plan-footer-message"/);
+  assert.match(app, /planNothingReadyCollisions/);
+  assert.match(css, /\.primary-btn:disabled \{[\s\S]*?background: var\(--winui-control-fill\);/);
+});
+
+test("popup with Cancel has no duplicate X", () => {
+  assert.doesNotMatch(html, /categorization-close-btn/);
+  assert.match(html, /id="categorization-cancel-btn"/);
 });
 
 test("Restore preview is a popup and histories share the full page height", () => {

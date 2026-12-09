@@ -14,9 +14,9 @@ const TEXT = {
     manifest:"Manifest name", sims3packManifest:"Sims3Pack localized name", casp:"CASP name",
     packaged:"Packaged file name", fallback:"Fallback name", invalid:"Invalid",
     converted:n=>`${n} file(s) converted`, skipped:n=>`${n} skipped`,
-    noPackages:"No convertible .package or .world payloads were found.", openDestination:"Open destination",
+    noPackages:"No convertible .package or .world payloads were found.", openDestination:"Open Destination",
     warning:"Warning", source:"Name source", output:"Output", internal:"Internal file",
-    combined:"Combined conversion", separateHint:"Unchecked: separate conversion",
+    combined:"Combined Conversion", separateHint:"Unchecked: separate conversion",
   },
   pt: {
     title:"Sims3Pack → .package / .world",

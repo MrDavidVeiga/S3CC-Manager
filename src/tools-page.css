@@ -677,7 +677,7 @@ html[data-theme-choice] body.release-v1 .protected-folders-modal .tools-card-not
   font:400 12px/16px var(--fluent-body-font);
 }
 html[data-theme-choice] body.release-v1 .tools-protected-manual { margin-top:4px; }
-html[data-theme-choice] body.release-v1 .preview-make-rule { align-self:flex-end; }
+html[data-theme-choice] body.release-v1 .preview-make-rule { align-self:center; margin-inline:auto; }
 
 /* Create-rule-from-package modal */
 html[data-theme-choice] body.release-v1 .rule-from-package-modal {
@@ -955,6 +955,11 @@ html[data-theme-choice] body.release-v1 .tools-organization-panel:not(.hidden) {
   display:flex;
   flex-direction:column;
   gap:12px;
+}
+/* Cards keep their natural height; the panel scrolls instead of
+   squeezing/clipping Custom Rules and Analysis Cache. */
+html[data-theme-choice] body.release-v1 .tools-organization-panel > * {
+  flex:0 0 auto;
 }
 html[data-theme-choice] body.release-v1 .workspace-settings-strip {
   flex-direction:row;

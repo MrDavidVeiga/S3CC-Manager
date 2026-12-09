@@ -145,25 +145,13 @@
             </div>
 
             <div id="results-state" class="results-state hidden">
-              <div class="organize-status-bars">
               <section class="protected-folders-bar" aria-labelledby="protected-folders-bar-title">
                 <div class="protected-folders-bar-copy">
-                  <strong id="protected-folders-bar-title" data-i18n="protectedFoldersTitle">Don't move these folders</strong>
+                  <strong id="protected-folders-bar-title" data-i18n="protectedFoldersTitle">Don't Move These Folders</strong>
                   <span id="protected-folders-summary" aria-live="polite"></span>
                 </div>
                 <button id="protected-folders-manage-btn" class="secondary-btn" type="button" data-i18n="protectedFoldersManage">Manage</button>
               </section>
-
-              <section class="categorization-bar" aria-labelledby="categorization-bar-title">
-                <div class="categorization-bar-copy">
-                  <strong id="categorization-bar-title"></strong>
-                  <span id="categorization-summary" aria-live="polite"></span>
-                </div>
-                <div class="categorization-bar-actions">
-                  <button id="categorization-queue-btn" class="secondary-btn" type="button"></button>
-                </div>
-              </section>
-              </div>
 
               <div class="results-actions">
                 <div class="results-query-controls">
@@ -201,6 +189,7 @@
                 <div class="manager-plan-actions">
                   <div id="selection-summary" class="selection-summary">0</div>
                   <div class="manager-list-footer-actions">
+                    <button id="categorization-queue-btn" class="secondary-btn hidden" type="button"></button>
                     <button id="plan-btn" class="primary primary-btn" type="button" disabled>
                       <span data-i18n="previewPlan">Preview Plan</span>
                     </button>
@@ -241,6 +230,7 @@
                 <input id="dashboard-search" class="text-input analysis-search-input" type="search" autocomplete="off" spellcheck="false" />
                 <select id="dashboard-filter" class="text-input analysis-filter-input"></select>
               </div>
+              <button id="dashboard-loading-btn" class="secondary-btn dashboard-loading-btn" type="button" data-i18n="dashboardLoadingTitle">Game Loading and Resource.cfg</button>
             </div>
 
             <div id="dashboard-summary" class="dashboard-summary"></div>
@@ -264,34 +254,6 @@
 
             <div id="dashboard-legend" class="dashboard-legend"></div>
 
-            <details id="dashboard-loading" class="dashboard-loading">
-              <summary data-i18n="dashboardLoadingTitle">Game loading and Resource.cfg</summary>
-              <div class="dashboard-loading-body">
-                <p class="health-intro" data-i18n="healthIntro">Shows how the game will load your Mods folder according to Resource.cfg. Problems found lists only load/read issues; empty folders are separate housekeeping below.</p>
-                <div class="tool-actions"><button id="tools-health-run" class="secondary-btn" type="button" data-i18n="analyzeHealth">Analyze Again</button></div>
-                <div id="tools-health-summary" class="stats tools-stats"></div>
-                <div class="tools-grid two health-grid">
-                  <section class="tools-card health-card health-card-findings">
-                    <h3 data-i18n="healthFindings">Problems found</h3>
-                    <div id="tools-health-findings" class="tools-list health-scroll" data-i18n-empty="healthNoFindings"></div>
-                  </section>
-                  <section class="tools-card health-card health-card-resource">
-                    <h3 data-i18n="resourceCfgViewer">Resource.cfg and load order</h3>
-                    <div id="tools-resourcecfg" class="health-cfg"></div>
-                    <button id="tools-load-order-btn" class="secondary-btn health-load-order-btn" type="button">Show every package in load order</button>
-                  </section>
-                </div>
-                <section class="tools-card health-card health-empty-folders-card">
-                  <div class="health-empty-folders-head">
-                    <h3><span data-i18n="emptyFolders">Empty folders</span> <span id="tools-empty-folders-count"></span></h3>
-                    <button id="remove-all-empty-folders-btn" class="secondary-btn compact-btn" type="button" data-i18n="removeAllEmptyFolders">Remove all empty folders</button>
-                  </div>
-                  <p class="health-empty-folders-hint" data-i18n="healthEmptyFoldersHint">Housekeeping only: these folders do not affect game loading. Nested empty folders are grouped under their top folder.</p>
-                  <p id="tools-empty-folders-protected" class="health-empty-folders-protected"></p>
-                  <div id="tools-empty-folders" class="tools-list health-scroll health-empty-folders-list"></div>
-                </section>
-              </div>
-            </details>
 
             <div class="analysis-footer-actions dashboard-actions">
               <span id="dashboard-selection" class="dashboard-selection"></span>
@@ -463,12 +425,12 @@
                 <section class="tools-card workspace-settings-strip">
                   <div class="workspace-settings-main">
                     <h3 data-i18n="workspaceSettings">Workspace Settings</h3>
-                    <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-only mode</span></label>
+                    <label class="tool-check"><input id="tools-readonly" type="checkbox" /><span data-i18n="readOnlyMode">Read-Only Mode</span></label>
                   </div>
                   <details class="tools-advanced workspace-settings-advanced">
-                    <summary data-i18n="advancedOptions">Advanced options</summary>
+                    <summary data-i18n="advancedOptions">Advanced Options</summary>
                     <div class="workspace-advanced-fields">
-                      <label><span data-i18n="destinationPrefix">Destination prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
+                      <label><span data-i18n="destinationPrefix">Destination Prefix</span><input id="tools-profile-prefix" class="text-input" type="text" data-i18n-placeholder="destinationPrefixExample" /></label>
                       <div class="tool-actions"><button id="tools-save-profile" class="primary-btn" type="button" data-i18n="saveSettings">Save</button></div>
                     </div>
                   </details>
@@ -477,18 +439,18 @@
                   <h3 data-i18n="customRules">Custom Rules</h3>
                   <p class="tools-card-note" data-i18n="customRulesHint">Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination.</p>
                   <div class="tools-rule-form">
-                    <label><span data-i18n="ruleName">Rule name</span><input id="rule-name" class="text-input" type="text" data-i18n-placeholder="ruleNameExample" /></label>
+                    <label><span data-i18n="ruleName">Rule Name</span><input id="rule-name" class="text-input" type="text" data-i18n-placeholder="ruleNameExample" /></label>
                     <label><span data-i18n="category">Category</span><select id="rule-category" class="text-input"></select></label>
                     <label><span data-i18n="subCategory">Subcategory</span><select id="rule-subcategory" class="text-input"></select></label>
-                    <label><span data-i18n="ruleDetected">Detected resource</span><select id="rule-detected" class="text-input"></select></label>
-                    <label><span data-i18n="nameContains">Name contains</span><input id="rule-name-contains" class="text-input" type="text" /></label>
-                    <label><span data-i18n="pathContains">Path contains</span><input id="rule-path-contains" class="text-input" type="text" /></label>
+                    <label><span data-i18n="ruleDetected">Detected Resource</span><select id="rule-detected" class="text-input"></select></label>
+                    <label><span data-i18n="nameContains">Name Contains</span><input id="rule-name-contains" class="text-input" type="text" /></label>
+                    <label><span data-i18n="pathContains">Path Contains</span><input id="rule-path-contains" class="text-input" type="text" /></label>
                     <div class="rule-destination-field">
                       <div class="rule-destination-head">
                         <span id="rule-destination-label" data-i18n="destination">Destination</span>
                         <div class="rule-destination-mode" role="group" aria-labelledby="rule-destination-label">
-                          <button id="rule-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
-                          <button id="rule-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+                          <button id="rule-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing Folder</button>
+                          <button id="rule-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create New Folder</button>
                         </div>
                       </div>
                       <div class="rule-destination-row">
@@ -562,7 +524,7 @@
                   </button>
                   <label class="tool-check sims3pack-conversion-mode">
                     <input id="sims3pack-combined" type="checkbox" />
-                    <span id="sims3pack-combined-label">Combined conversion</span>
+                    <span id="sims3pack-combined-label">Combined Conversion</span>
                   </label>
                 </div>
 
@@ -837,6 +799,47 @@
         <div class="busy-track" role="progressbar" aria-labelledby="busy-modal-title"><div class="busy-fill"></div></div>
       </div>
     </div>
+    <div id="health-modal" class="modal-backdrop hidden" aria-hidden="true">
+      <section class="health-modal card" role="dialog" aria-modal="true" aria-labelledby="health-modal-title">
+        <header class="planner-modal-header">
+          <div>
+            <h2 id="health-modal-title" data-i18n="dashboardLoadingTitle">Game Loading and Resource.cfg</h2>
+          </div>
+        </header>
+        <div class="health-modal-body">
+              <p class="health-intro" data-i18n="healthIntro">Shows how the game will load your Mods folder according to Resource.cfg. Problems found lists only load/read issues; empty folders are separate housekeeping below.</p>
+              <div class="tool-actions"><button id="tools-health-run" class="secondary-btn" type="button" data-i18n="analyzeHealth">Analyze Again</button></div>
+              <div id="tools-health-summary" class="stats tools-stats"></div>
+              <div class="tools-grid two health-grid">
+                <section class="tools-card health-card health-card-findings">
+                  <h3 data-i18n="healthFindings">Problems Found</h3>
+                  <div id="tools-health-findings" class="tools-list health-scroll" data-i18n-empty="healthNoFindings"></div>
+                </section>
+                <section class="tools-card health-card health-card-resource">
+                  <h3 data-i18n="resourceCfgViewer">Resource.cfg and Load Order</h3>
+                  <div id="tools-resourcecfg" class="health-cfg"></div>
+                  <button id="tools-load-order-btn" class="secondary-btn health-load-order-btn" type="button">Show Every Package in Load Order</button>
+                </section>
+              </div>
+              <section class="tools-card health-card health-empty-folders-card">
+                <div class="health-empty-folders-head">
+                  <h3><span data-i18n="emptyFolders">Empty Folders</span> <span id="tools-empty-folders-count"></span></h3>
+                  <button id="remove-all-empty-folders-btn" class="secondary-btn compact-btn" type="button" data-i18n="removeAllEmptyFolders">Remove All Empty Folders</button>
+                </div>
+                <p class="health-empty-folders-hint" data-i18n="healthEmptyFoldersHint">Housekeeping only: these folders do not affect game loading. Nested empty folders are grouped under their top folder.</p>
+                <p id="tools-empty-folders-protected" class="health-empty-folders-protected"></p>
+                <div id="tools-empty-folders" class="tools-list health-scroll health-empty-folders-list"></div>
+              </section>
+        </div>
+        <footer class="planner-footer">
+          <span></span>
+          <div class="planner-footer-actions">
+            <button id="health-modal-close-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
+          </div>
+        </footer>
+      </section>
+    </div>
+
     <div id="plan-modal" class="modal-backdrop hidden" aria-hidden="true">
       <section class="planner-modal card" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
         <header class="planner-modal-header">
@@ -878,7 +881,7 @@
         </div>
 
         <footer class="planner-footer">
-          <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span data-i18n="reviewBeforeMove">Review every change before organizing.</span></span>
+          <span><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span id="plan-footer-message" data-i18n="reviewBeforeMove">Review every change before organizing.</span></span>
           <div class="planner-footer-actions">
             <button id="plan-close-footer-btn" class="secondary-btn" type="button" data-i18n="close">Close</button>
             <button id="plan-execute-btn" class="primary-btn planner-execute-btn" type="button" disabled data-i18n="organizeSelected">Organize Selected</button>
@@ -957,29 +960,26 @@
       <section class="categorization-modal card" role="dialog" aria-modal="true" aria-labelledby="categorization-title" aria-describedby="categorization-hint">
         <header class="planner-modal-header">
           <div>
-            <h2 id="categorization-title" data-i18n="manualCategorization">Manual categorization</h2>
+            <h2 id="categorization-title" data-i18n="manualCategorization">Manual Organization</h2>
             <p id="categorization-hint" data-i18n="manualCategorizationHint"></p>
           </div>
-          <button id="categorization-close-btn" class="icon-btn" type="button" aria-label="Close">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
         </header>
         <div class="categorization-modal-body">
           <p id="categorization-selected-summary" class="categorization-selected-summary"></p>
           <div id="categorization-suggestions-wrap" class="categorization-suggestions-wrap hidden">
-            <strong data-i18n="destinationSuggestions">Suggestions from this package</strong>
+            <strong data-i18n="destinationSuggestions">Suggestions from This Package</strong>
             <div id="categorization-suggestions" class="categorization-suggestions"></div>
           </div>
           <div class="categorization-destination-field">
             <div class="rule-destination-head categorization-destination-head">
               <span id="categorization-destination-label" data-i18n="manualDestination">Approved destination</span>
               <div class="rule-destination-mode" role="group" aria-labelledby="categorization-destination-label">
-                <button id="categorization-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
-                <button id="categorization-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+                <button id="categorization-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing Folder</button>
+                <button id="categorization-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create New Folder</button>
               </div>
             </div>
             <input id="categorization-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-labelledby="categorization-destination-label" aria-describedby="categorization-create-hint categorization-final-destination" aria-autocomplete="list" aria-haspopup="tree" aria-expanded="true" aria-controls="categorization-destination-list" />
-            <strong id="categorization-choices-title" class="categorization-choices-title" data-i18n="destinationChoices">Existing destinations</strong>
+            <strong id="categorization-choices-title" class="categorization-choices-title" data-i18n="destinationChoices">Existing Destinations</strong>
             <div id="categorization-destination-list" class="categorization-destination-list destination-tree scrollable-list" role="tree" aria-label="Existing destinations"></div>
             <p id="categorization-create-hint" class="categorization-create-hint hidden" data-i18n="createNewFolderHint"></p>
           </div>
@@ -989,10 +989,10 @@
           <p id="categorization-error" class="categorization-error" role="alert"></p>
         </div>
         <footer class="planner-footer categorization-footer">
-          <button id="categorization-clear-btn" class="secondary-btn hidden" type="button" data-i18n="clearManualCategorization">Clear manual categorization</button>
+          <button id="categorization-clear-btn" class="secondary-btn hidden" type="button" data-i18n="clearManualCategorization">Clear Manual Categorization</button>
           <span class="categorization-footer-spacer"></span>
           <button id="categorization-cancel-btn" class="secondary-btn" type="button" data-i18n="cancel">Cancel</button>
-          <button id="categorization-apply-btn" class="primary-btn" type="button" data-i18n="applyCategorization">Review manual move</button>
+          <button id="categorization-apply-btn" class="primary-btn" type="button" data-i18n="applyCategorization">Review Manual Move</button>
           <button id="categorization-confirm-btn" class="primary-btn hidden" type="button" data-i18n="confirmManualMove">Move selected packages</button>
         </footer>
       </section>
@@ -1069,23 +1069,23 @@
 
     <div id="rule-from-package-modal" class="modal-backdrop hidden" aria-hidden="true">
       <section class="confirm-modal rule-from-package-modal card" role="dialog" aria-modal="true" aria-labelledby="rule-from-package-title">
-        <h2 id="rule-from-package-title" data-i18n="ruleFromPackageTitle">Create a rule from this package</h2>
+        <h2 id="rule-from-package-title" data-i18n="ruleFromPackageTitle">Create a Rule from This Package</h2>
         <p id="rule-from-package-name" class="review-details-name"></p>
         <div class="rule-destination-field rule-from-package-destination-field">
           <div class="rule-destination-head">
-            <span id="rule-from-package-destination-label" data-i18n="ruleSendMatchingTo">Send packages like this to</span>
+            <span id="rule-from-package-destination-label" data-i18n="ruleSendMatchingTo">Send Packages Like This To</span>
             <div class="rule-destination-mode" role="group" aria-labelledby="rule-from-package-destination-label">
-              <button id="rule-from-package-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing folder</button>
-              <button id="rule-from-package-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create new folder</button>
+              <button id="rule-from-package-destination-existing" class="rule-destination-mode-btn active" type="button" aria-pressed="true" data-i18n="existingFolder">Existing Folder</button>
+              <button id="rule-from-package-destination-new" class="rule-destination-mode-btn" type="button" aria-pressed="false" data-i18n="createNewFolder">Create New Folder</button>
             </div>
           </div>
           <input id="rule-from-package-destination" class="text-input" type="text" autocomplete="off" spellcheck="false" aria-labelledby="rule-from-package-destination-label" aria-describedby="rule-from-package-destination-preview" aria-haspopup="tree" aria-expanded="false" aria-controls="rule-from-package-destination-tree" />
           <div id="rule-from-package-destination-tree" class="destination-tree scrollable-list hidden" role="tree" aria-labelledby="rule-from-package-destination-label"></div>
           <p id="rule-from-package-destination-preview" class="rule-destination-preview" aria-live="polite"></p>
         </div>
-        <p class="tools-field-caption" data-i18n="ruleWhenMatches">Apply to packages that have:</p>
+        <p class="tools-field-caption" data-i18n="ruleWhenMatches">Apply to Packages That Have:</p>
         <div id="rule-from-package-filters" class="rule-from-package-filters"></div>
-        <label><span data-i18n="ruleName">Rule name</span>
+        <label><span data-i18n="ruleName">Rule Name</span>
           <input id="rule-from-package-rulename" class="text-input" type="text" />
         </label>
         <div class="confirm-actions">
@@ -1097,7 +1097,7 @@
 
     <div id="review-details-modal" class="modal-backdrop hidden" aria-hidden="true">
       <section class="confirm-modal review-details-modal card" role="dialog" aria-modal="true" aria-labelledby="review-details-title">
-        <h2 id="review-details-title" data-i18n="reviewDetailsTitle">Needs review</h2>
+        <h2 id="review-details-title" data-i18n="reviewDetailsTitle">Needs Review</h2>
         <p id="review-details-name" class="review-details-name"></p>
         <p id="review-details-intro" class="review-details-intro" data-i18n="reviewDetailsIntro"></p>
         <ul id="review-details-reasons" class="review-details-reasons"></ul>

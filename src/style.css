@@ -4911,39 +4911,6 @@ body.release-v1 .conflicts-results {
   .dashboard-list-head,
   .dashboard-row { grid-template-columns: 28px minmax(130px, 2fr) minmax(90px, 1.2fr) 60px minmax(100px, 1fr) minmax(130px, 1.5fr) 30px; }
 }
-/* Cleanup: game loading / Resource.cfg section */
-.dashboard-loading {
-  margin-top: 10px;
-  border: 1px solid rgba(255,255,255,.07);
-  border-radius: 11px;
-  padding: 8px 12px;
-}
-.dashboard-loading > summary {
-  cursor: pointer;
-  font-size: .8rem;
-  font-weight: 600;
-}
-.dashboard-loading-body { margin-top: 10px; }
-
-/* Guided manual organization queue */
-.categorization-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 8px;
-  padding: 7px 10px;
-  border: 1px solid rgba(181,138,67,.35);
-  border-radius: 10px;
-  background: rgba(181,138,67,.08);
-  flex: 0 0 auto;
-}
-.categorization-bar-copy { display: grid; gap: 2px; min-width: 0; }
-.categorization-bar-copy strong { font-size: .82rem; }
-.categorization-bar-copy span { color: var(--muted); font-size: .74rem; }
-.categorization-bar-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.categorization-bar-actions button { width: auto; flex: 0 0 auto; }
-.categorization-bar-actions button.active { border-color: var(--accent-outline); background: var(--accent-low); }
 .package-row.categorization-selected { box-shadow: inset 3px 0 0 rgba(181,138,67,.9); }
 .manual-badge, .categorization-badge {
   flex: 0 0 auto;
@@ -5029,11 +4996,6 @@ body.release-v1 .conflicts-results {
 .categorization-error:empty { display: none; }
 .categorization-footer { display: flex; align-items: center; gap: 8px; }
 .categorization-footer-spacer { flex: 1 1 auto; }
-@media (max-width: 760px) {
-  .categorization-bar { align-items: stretch; flex-direction: column; }
-  .categorization-bar-actions { justify-content: flex-start; }
-}
-
 .conflict-mark-help { display:grid; gap:2px; margin-top:8px; }
 .conflict-mark-help p { margin:0; color:var(--muted); font-size:.74rem; line-height:1.4; }
 

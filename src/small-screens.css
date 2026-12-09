@@ -31,60 +31,36 @@ html[data-theme-choice] body.release-v1 .tool-page > .stats {
   flex: 0 0 auto;
 }
 
-/* Organize: protected folders + needs-categorization side by side. */
+/* Organize: one slim protected-folders strip; Needs Categorization lives
+   in the footer with Preview Plan/Clear List, so the list stays tall. */
 html[data-theme-choice] body.release-v1 #page-manager .results-state {
   min-height: 0;
 }
 
-html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar {
   flex: 0 0 auto;
   min-width: 0;
+  margin-top: 10px;
+  padding: 7px 10px;
 }
 
-html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars > section {
-  margin: 0;
-  min-width: 0;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-html[data-theme-choice] body.release-v1 #page-manager :is(
-  .protected-folders-bar-copy,
-  .categorization-bar-copy
-) {
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar-copy {
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
 }
 
-html[data-theme-choice] body.release-v1 #page-manager :is(
-  .protected-folders-bar-copy,
-  .categorization-bar-copy
-) strong {
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar-copy :is(strong, span) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-html[data-theme-choice] body.release-v1 #page-manager .categorization-bar-copy span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-html[data-theme-choice] body.release-v1 #page-manager .categorization-bar-actions {
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-
-html[data-theme-choice] body.release-v1 #page-manager :is(
-  .protected-folders-bar .secondary-btn,
-  .categorization-bar-actions button
-) {
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar .secondary-btn {
   max-width: 100%;
   white-space: normal;
 }
@@ -93,21 +69,15 @@ html[data-theme-choice] body.release-v1 #page-manager .results-layout {
   min-height: 0;
 }
 
-@media (max-width: 1050px) {
-  html[data-theme-choice] body.release-v1 #page-manager .organize-status-bars {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* Five statistics always fit in one row; they are short numbers. */
 @media (max-width: 1100px) {
   html[data-theme-choice] body.release-v1 .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
-/* Cleanup: list and the Resource.cfg section share the remaining height. */
+/* Cleanup: the list keeps the remaining height; Game Loading and
+   Resource.cfg opens as a popup from the toolbar. */
 html[data-theme-choice] body.release-v1 #page-dashboard > :not(
   .dashboard-results,
-  .dashboard-loading,
   .empty
 ) {
   flex: 0 0 auto;
@@ -118,28 +88,62 @@ html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-results {
   min-height: 0;
 }
 
-html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading {
-  flex: 0 1 auto;
+html[data-theme-choice] body.release-v1 .dashboard-loading-btn {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal {
+  width: min(1180px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--winui-control-stroke);
+  border-radius: var(--winui-overlay-radius, 8px);
+  background: var(--winui-popup);
+  color: var(--winui-text-primary);
+  box-shadow: 0 22px 56px var(--winui-shadow);
+  box-sizing: border-box;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal-body {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
 }
 
-html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading[open] {
-  flex: 1 1 0;
+html[data-theme-choice] body.release-v1 .health-modal-body > * {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
-html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-loading > summary {
-  position: sticky;
-  top: -8px;
-  z-index: 1;
-  padding-block: 8px;
-  background: var(--winui-layer-fill, var(--panel));
+html[data-theme-choice] body.release-v1 .health-modal .health-grid {
+  grid-auto-rows: clamp(260px, 42vh, 420px);
 }
 
-html[data-theme-choice] body.release-v1 #page-dashboard .health-grid {
-  grid-auto-rows: clamp(260px, 42vh, 460px);
+html[data-theme-choice] body.release-v1 .health-modal .health-empty-folders-list {
+  max-height: 220px;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .health-empty-folders-card {
+  margin-top: 0;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .tools-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0;
 }
 
 /* Duplicates / Conflicts (Cleanup analyses): internal lists only. */
@@ -244,8 +248,9 @@ html[data-theme-choice] body.release-v1 .sims3pack-converter-actions :is(
   .primary-btn,
   .secondary-btn
 ) {
-  flex: 1 1 160px;
-  width: auto;
+  flex: 0 1 230px;
+  width: 230px;
+  max-width: 100%;
   min-width: min(190px, 100%);
 }
 
@@ -453,4 +458,13 @@ html[data-theme-choice] body.release-v1 .categorization-destination-list {
   html[data-theme-choice] body.release-v1 .left-panel .social-footer { margin-top: auto; }
   html[data-theme-choice] body.release-v1 .tools-panel-help { display: none; }
   html[data-theme-choice] body.release-v1 .sims3pack-converter-heading p { display: none; }
+}
+
+/* Disabled primary actions must read as disabled, not as bright accent. */
+html[data-theme-choice] body.release-v1 .primary-btn:disabled {
+  background: var(--winui-control-fill);
+  border-color: var(--winui-control-stroke);
+  color: var(--winui-text-secondary);
+  opacity: .65;
+  box-shadow: none;
 }
