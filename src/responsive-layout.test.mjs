@@ -166,3 +166,9 @@ test("Organization cards share Converter title and padding rhythm", () => {
   assert.match(html, /<h3 data-i18n="cacheTitle">/);
   assert.match(toolsCss, /tools-organization-panel \.tools-card > h3 \+ \.tools-card-note \{\s*margin-top:-8px;/);
 });
+
+test("filter dropdown comes before search in Cleanup toolbars", () => {
+  for (const name of ["dashboard", "duplicates", "conflicts"]) {
+    assert.ok(html.indexOf(`id="${name}-filter"`) < html.indexOf(`id="${name}-search"`), name);
+  }
+});
