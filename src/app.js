@@ -515,10 +515,10 @@ const I18N = {
     restoreStatusRolledBack: "Rolled back",
     restoreStatusPending: "Pending",
     restoreStatusInterrupted: "Interrupted",
-    toolsHelp_profiles: "Choose where specific packages should go. Rules are checked before the automatic categories. The analysis cache is also here.",
+    toolsHelp_profiles: "Choose where specific packages should go. Rules come before automatic categories.",
     toolsHelp_technical: "Turns .Sims3Pack files into .package or .world files with readable names.",
     compressTools: "Compress",
-    toolsHelp_compress: "Compress stored package resources with the same RefPack compression as s3pe and the Splitter, without overwriting originals by default.",
+    toolsHelp_compress: "Compress stored resources with RefPack, like s3pe and the Splitter.",
     destinationPrefixExample: "e.g. CC\\2026",
     customRulesHint: "Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination \u2014 for example, hair whose name contains a creator's name, sent to Hair\\Favorites. A package must match every filled field; empty fields are ignored. Rules also work for packages the scan could not classify. Rule name is only an optional label to identify the rule.",
     ruleDetected: "Detected Resource",
@@ -1304,10 +1304,10 @@ const I18N = {
     restoreStatusRolledBack: "Revertida",
     restoreStatusPending: "Pendente",
     restoreStatusInterrupted: "Interrompida",
-    toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras são verificadas antes das categorias automáticas. O cache de análise também fica aqui.",
+    toolsHelp_profiles: "Escolha para onde certos pacotes devem ir. As regras vêm antes das categorias automáticas.",
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package ou .world com nomes legíveis.",
     compressTools: "Comprimir",
-    toolsHelp_compress: "Comprima resources armazenados com a mesma compressão RefPack do s3pe e do Splitter, sem sobrescrever originais por padrão.",
+    toolsHelp_compress: "Comprima resources armazenados com RefPack, como o s3pe e o Splitter.",
     destinationPrefixExample: "ex.: CC\\2026",
     customRulesHint: "Opcional. Use uma regra só quando quiser que certos pacotes vão para um destino diferente do automático \u2014 por exemplo, cabelos cujo nome contém o nome de um criador, enviados para Cabelos\\Favoritos. O pacote precisa combinar com todos os campos preenchidos; campos vazios são ignorados. As regras também valem para pacotes que a análise não conseguiu classificar. O nome da regra é só um rótulo opcional para identificar a regra.",
     ruleDetected: "Recurso detectado",
@@ -2093,10 +2093,10 @@ const I18N = {
     restoreStatusRolledBack: "Revertida",
     restoreStatusPending: "Pendiente",
     restoreStatusInterrupted: "Interrumpida",
-    toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas se revisan antes de las categorías automáticas. La caché de análisis también está aquí.",
+    toolsHelp_profiles: "Elige adónde deben ir ciertos paquetes. Las reglas van antes que las categorías automáticas.",
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package o .world con nombres legibles.",
     compressTools: "Comprimir",
-    toolsHelp_compress: "Comprime resources almacenados con la misma compresión RefPack de s3pe y del Splitter, sin sobrescribir originales por defecto.",
+    toolsHelp_compress: "Comprime resources almacenados con RefPack, como s3pe y el Splitter.",
     destinationPrefixExample: "p. ej.: CC\\2026",
     customRulesHint: "Opcional. Usa una regla solo cuando quieras que ciertos paquetes vayan a un destino distinto del automático \u2014 por ejemplo, cabellos cuyo nombre contiene el nombre de un creador, enviados a Cabello\\Favoritos. El paquete debe coincidir con todos los campos llenos; los campos vacíos se ignoran. Las reglas también sirven para paquetes que el análisis no pudo clasificar. El nombre de la regla es solo una etiqueta opcional para identificarla.",
     ruleDetected: "Recurso detectado",
@@ -5161,9 +5161,13 @@ function renderConflictsPreview() {
       }
     }
     const name = document.createElement("strong");
+    name.className = "conflict-member-name";
     name.textContent = member?.name || "—";
+    name.title = name.textContent;
     const path = document.createElement("code");
+    path.className = "conflict-member-path";
     path.textContent = member?.relativePath || "";
+    path.title = path.textContent;
 
     const priority = document.createElement("small");
     priority.textContent =

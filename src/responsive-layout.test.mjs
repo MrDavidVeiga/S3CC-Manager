@@ -135,3 +135,10 @@ test("Organize hero and scan state stay on one line with status pill", () => {
   assert.match(css, /\.scan-state \{[\s\S]*?white-space: nowrap;/);
   assert.match(css, /scan-complete-pop/);
 });
+
+test("Tools spacing standardized and conflict popup fits non-maximized", () => {
+  assert.match(css, /\.tools-panel-help \{\s*margin: 10px 0 12px;/);
+  assert.match(css, /\.package-compressor-card \.tool-check \{\s*white-space: nowrap;/);
+  assert.match(css, /\.conflict-member-path\s*\) \{\s*white-space: nowrap;/);
+  assert.match(app, /conflict-member-name/);
+});

@@ -674,3 +674,50 @@ html[data-theme-choice] body.release-v1 .scan-state.error {
 @keyframes scan-state-spin {
   to { transform: rotate(360deg); }
 }
+
+/* Tools subtabs share one spacing rhythm: intro line, then the card. */
+html[data-theme-choice] body.release-v1 .tools-panel-help {
+  margin: 10px 0 12px;
+}
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-card,
+  .package-compressor-card
+) {
+  margin-top: 0;
+}
+/* Compress: the in-place checkbox sits beside Choose Destination. */
+html[data-theme-choice] body.release-v1 .package-compressor-card .sims3pack-converter-actions {
+  flex-wrap: nowrap;
+}
+html[data-theme-choice] body.release-v1 .package-compressor-card .sims3pack-converter-actions :is(
+  .primary-btn,
+  .secondary-btn
+) {
+  flex: 0 1 205px;
+  width: 205px;
+  min-width: min(170px, 100%);
+}
+html[data-theme-choice] body.release-v1 .package-compressor-card .tool-check {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* Conflict Details in a non-maximized window: names and paths stay on one
+   line, previews shrink, and the whole dialog fits the viewport height. */
+html[data-theme-choice] body.release-v1 .conflict-details-modal {
+  padding: 18px;
+}
+html[data-theme-choice] body.release-v1 .conflict-details-content {
+  margin: 10px 0;
+}
+html[data-theme-choice] body.release-v1 .conflict-details-modal .conflict-member-thumb {
+  height: clamp(96px, 15vh, 140px);
+}
+html[data-theme-choice] body.release-v1 .conflict-details-modal :is(
+  .conflict-member-name,
+  .conflict-member-path
+) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

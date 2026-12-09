@@ -4,10 +4,10 @@ import { open } from "@tauri-apps/plugin-dialog";
 const PREFS_KEY = "s3cc-manager-preferences-v1";
 const TEXT = {
   en: {
-    title: "Compress", intro: "Compress stored resources with the same RefPack compression s3pe and the Splitter use. Already-compressed resources keep their original bytes; originals are never overwritten unless you choose in-place with backup.",
+    title: "Compress", intro: "Already-compressed resources keep their original bytes; originals are never overwritten unless you choose in-place.",
     chooseFiles: "Choose .package(s)", chooseFolder: "Choose Folder", chooseDestination: "Choose Destination",
     compress: "Compress", cancel: "Cancel", files: "Files", destination: "Destination",
-    sameFolder: "Same folder, with _compressed suffix", inPlace: "Replace originals in place (creates a .before-compression backup)",
+    sameFolder: "Same folder, with _compressed suffix", inPlace: "Replace originals in place", inPlaceHint: "Creates a .before-compression backup",
     empty: "Choose one or more .package files, or a folder, to analyze compression.",
     analyzing: "Analyzing…", compressing: "Compressing…", ready: n => `${n} package(s) can be compressed`,
     nothing: "Nothing to compress in the selected package(s).",
@@ -19,10 +19,10 @@ const TEXT = {
     progress: (done, total) => `${done} of ${total}`,
   },
   pt: {
-    title: "Comprimir", intro: "Comprima resources armazenados com a mesma compressão RefPack do s3pe e do Splitter. Resources já comprimidos mantêm os bytes originais; originais nunca são sobrescritos, salvo se você escolher substituir no local com backup.",
+    title: "Comprimir", intro: "Resources já comprimidos mantêm os bytes originais; originais nunca são sobrescritos, salvo ao substituir no local.",
     chooseFiles: "Escolher .package(s)", chooseFolder: "Escolher pasta", chooseDestination: "Escolher destino",
     compress: "Comprimir", cancel: "Cancelar", files: "Arquivos", destination: "Destino",
-    sameFolder: "Mesma pasta, com sufixo _compressed", inPlace: "Substituir originais no local (cria backup .before-compression)",
+    sameFolder: "Mesma pasta, com sufixo _compressed", inPlace: "Substituir originais no local", inPlaceHint: "Cria backup .before-compression",
     empty: "Escolha um ou mais arquivos .package, ou uma pasta, para analisar a compressão.",
     analyzing: "Analisando…", compressing: "Comprimindo…", ready: n => `${n} package(s) podem ser comprimidos`,
     nothing: "Nada para comprimir no(s) package(s) selecionado(s).",
@@ -34,10 +34,10 @@ const TEXT = {
     progress: (done, total) => `${done} de ${total}`,
   },
   es: {
-    title: "Comprimir", intro: "Comprime resources almacenados con la misma compresión RefPack de s3pe y del Splitter. Los resources ya comprimidos conservan sus bytes originales; los originales nunca se sobrescriben salvo que elijas reemplazar en el lugar con copia de seguridad.",
+    title: "Comprimir", intro: "Los resources ya comprimidos conservan sus bytes originales; los originales nunca se sobrescriben salvo al reemplazar en el lugar.",
     chooseFiles: "Elegir .package(s)", chooseFolder: "Elegir carpeta", chooseDestination: "Elegir destino",
     compress: "Comprimir", cancel: "Cancelar", files: "Archivos", destination: "Destino",
-    sameFolder: "Misma carpeta, con sufijo _compressed", inPlace: "Reemplazar originales en el lugar (crea copia .before-compression)",
+    sameFolder: "Misma carpeta, con sufijo _compressed", inPlace: "Reemplazar originales en el lugar", inPlaceHint: "Crea copia .before-compression",
     empty: "Elige uno o más archivos .package, o una carpeta, para analizar la compresión.",
     analyzing: "Analizando…", compressing: "Comprimiendo…", ready: n => `${n} package(s) pueden comprimirse`,
     nothing: "Nada que comprimir en el/los package(s) seleccionado(s).",
@@ -96,6 +96,7 @@ function render() {
   q("#package-compressor-files-label").textContent = tr("files");
   q("#package-compressor-destination-label").textContent = tr("destination");
   q("#package-compressor-inplace-label").textContent = tr("inPlace");
+  q("#package-compressor-inplace").closest("label").title = tr("inPlaceHint");
   q("#package-compressor-files-path").textContent = state.paths.length
     ? state.paths.map((path) => path.split(/[\\/]/).pop()).join(" · ") : "—";
   q("#package-compressor-files-path").title = state.paths.join("\n");
