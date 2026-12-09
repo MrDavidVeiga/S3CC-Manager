@@ -2808,7 +2808,6 @@ const el = {
   dashboardState: document.querySelector("#dashboard-state"),
   dashboardSearch: document.querySelector("#dashboard-search"),
   dashboardFilter: document.querySelector("#dashboard-filter"),
-  dashboardSummary: document.querySelector("#dashboard-summary"),
   dashboardEmpty: document.querySelector("#dashboard-empty"),
   dashboardResults: document.querySelector("#dashboard-results"),
   dashboardList: document.querySelector("#dashboard-list"),
@@ -11550,36 +11549,6 @@ function renderDashboard() {
     option.textContent = label;
     option.selected = value === state.dashboardFilter;
     return option;
-  }));
-
-  // Summary chips double as quick filters and "select all of this state".
-  el.dashboardSummary.replaceChildren(...DASHBOARD_STATES.map(([id, key]) => {
-    const chip = document.createElement("article");
-    chip.className = `dashboard-chip dashboard-state-${id}` + (state.dashboardFilter === id ? " active" : "");
-    const value = document.createElement("b");
-    value.textContent = String(counts[id]);
-    const label = document.createElement("span");
-    label.textContent = t(key);
-    const select = document.createElement("button");
-    select.type = "button";
-    select.className = "dashboard-chip-select";
-    select.textContent = id === "duplicate" ? t("dashboardSelectExtraCopies") : t("dashboardSelectState");
-    select.disabled = !counts[id];
-    select.addEventListener("click", (event) => {
-      event.stopPropagation();
-      if (id === "duplicate") {
-        for (const path of dashboardExtraCopies()) state.dashboardSelected.add(path);
-      } else {
-        for (const entry of entries) if (entry.states.includes(id)) state.dashboardSelected.add(entry.item.path);
-      }
-      renderDashboard();
-    });
-    chip.append(value, label, select);
-    chip.addEventListener("click", () => {
-      state.dashboardFilter = state.dashboardFilter === id ? "problems" : id;
-      renderDashboard();
-    });
-    return chip;
   }));
 
   const visible = visibleDashboardEntries();

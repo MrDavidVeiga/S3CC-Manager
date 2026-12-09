@@ -118,3 +118,9 @@ test("details popups do not collapse their content", () => {
   assert.match(app, /dropEmptyFoldersFromReport\(removedPaths\)/);
   assert.match(html, /id="health-modal-message"/);
 });
+
+test("Cleanup has no redundant state cards beside the filter dropdown", () => {
+  assert.doesNotMatch(html, /id="dashboard-summary"/);
+  assert.doesNotMatch(app, /dashboardSummary/);
+  assert.match(html, /id="dashboard-select-visible"/);
+});
