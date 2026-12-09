@@ -176,3 +176,7 @@ test("filter dropdown comes before search in Cleanup toolbars", () => {
 test("Cleanup filter has the Organize Filter label", () => {
   assert.match(html, /content-filter-label analysis-filter-label" data-i18n="filter"/);
 });
+
+test("Cleanup rows share Organize row height and padding", () => {
+  assert.match(styleCss, /\.dashboard-row \{\s*min-height: 56px;[\s\S]*?padding: 10px 9px;/);
+});

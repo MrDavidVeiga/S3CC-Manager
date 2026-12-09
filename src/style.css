@@ -5104,3 +5104,21 @@ body.release-v1 .conflicts-results {
 @media (max-width: 720px) {
   .conflict-correction-options { grid-template-columns: 1fr; }
 }
+
+/* Cleanup rows share the Organize row rhythm: same height, padding,
+   checkbox size and badge geometry; columns and preview stay as they are. */
+.dashboard-row {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 10px 9px;
+  contain-intrinsic-size: auto 56px;
+}
+.dashboard-check input {
+  width: 16px;
+  height: 16px;
+}
+.dashboard-tag,
+.dashboard-rec {
+  padding: 2px 7px;
+  font-size: .65rem;
+}
