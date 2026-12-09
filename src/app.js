@@ -9726,6 +9726,15 @@ function renderPlan() {
 
   el.planItems.innerHTML = "";
   const itemsFragment = document.createDocumentFragment();
+  // Destination collisions inside the plan: one copy stays ready, the others
+  // are skipped. Group them so the user can swap which copy is kept.
+  const planDestinationGroups = new Map();
+  for (const item of plan.items || []) {
+    if (!item.destinationRelativePath) continue;
+    const key = item.destinationRelativePath.replaceAll("/", "\\").toLowerCase();
+    if (!planDestinationGroups.has(key)) planDestinationGroups.set(key, []);
+    planDestinationGroups.get(key).push(item);
+  }
   for (const item of plan.items || []) {
     const card = document.createElement("article");
     card.className = `plan-item plan-${item.planStatus}`;
@@ -9772,6 +9781,37 @@ function renderPlan() {
       note.className = "plan-warning";
       note.textContent = item.warnings.join(" ");
       card.appendChild(note);
+    }
+
+    const destinationGroup = item.destinationRelativePath
+      ? planDestinationGroups.get(
+          item.destinationRelativePath.replaceAll("/", "\\").toLowerCase()) || []
+      : [];
+    const keptCopy = destinationGroup.find((other) => other.planStatus === "ready");
+    const isCollisionCopy = destinationGroup.length > 1
+      && keptCopy
+      && (item.planStatus === "ready"
+        || item.planStatus === "collision_different_content");
+    if (isCollisionCopy) {
+      const actions = document.createElement("div");
+      actions.className = "plan-item-actions";
+      const keepBtn = document.createElement("button");
+      keepBtn.type = "button";
+      keepBtn.className = "secondary-btn compact-btn plan-keep-btn";
+      const isKept = item.planStatus === "ready";
+      keepBtn.textContent = isKept ? `✓ ${t("keptThisOne")}` : t("keepThisOne");
+      keepBtn.disabled = isKept || state.executing || state.planning;
+      keepBtn.addEventListener("click", () => {
+        // Swap the kept copy: drop the current winner from the selection
+        // and rebuild the plan with this copy instead.
+        state.selectedForPlan.delete(keptCopy.id);
+        state.selectedForPlan.add(item.id);
+        state.plan = null;
+        el.planModal.__renderedPlan = null;
+        void buildPlan();
+      });
+      actions.appendChild(keepBtn);
+      card.appendChild(actions);
     }
     itemsFragment.appendChild(card);
   }

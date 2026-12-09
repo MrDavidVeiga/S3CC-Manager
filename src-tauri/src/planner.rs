@@ -486,12 +486,20 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
                 );
             }
         } else {
-            for index in indices {
+            // Keep the first copy ready so the plan can still move one package
+            // to this destination; the preview shows which copy was kept and
+            // lets the user swap it for another copy before organizing. The
+            // other copies stay in place and are never overwritten.
+            items[first_index].warnings.push(
+                "Another selected package with different data resolves to this same destination. This copy is the one kept in the plan; use \"Keep This One\" on the other copy to swap."
+                    .to_string(),
+            );
+            for index in indices.iter().skip(1) {
                 let item = &mut items[*index];
                 item.plan_status = "collision_different_content".to_string();
                 stats.collision_different_content += 1;
                 item.warnings.push(
-                    "Multiple selected packages resolve to the same destination but contain different data. These files will be left in place and skipped during organization."
+                    "Another selected package with different data resolves to this same destination and is kept in the plan instead. This copy will be left in place; use \"Keep This One\" to swap."
                         .to_string(),
                 );
             }
@@ -1533,7 +1541,7 @@ mod tests {
     }
 
     #[test]
-    fn planned_destination_collision_is_detected_before_execution() {
+    fn planned_destination_collision_keeps_first_copy_ready() {
         let mut items = vec![
             PlanItem {
                 id: "1".into(),
@@ -1568,10 +1576,9 @@ mod tests {
 
         mark_intra_plan_destination_collisions(&mut items, &mut stats);
 
-        assert_eq!(stats.collision_different_content, 2);
-        assert!(items
-            .iter()
-            .all(|item| item.plan_status == "collision_different_content"));
+        assert_eq!(stats.collision_different_content, 1);
+        assert_eq!(items[0].plan_status, "ready");
+        assert_eq!(items[1].plan_status, "collision_different_content");
     }
 
     #[test]

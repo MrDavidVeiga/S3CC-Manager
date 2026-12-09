@@ -730,12 +730,13 @@ button:disabled {
 
 .planner-summary {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .planner-summary article {
-  padding: 10px 12px;
+  min-width: 0;
+  padding: 8px 10px;
   border-radius: 13px;
   border: 1px solid rgba(255,255,255,.08);
   background: rgba(0,0,0,.16);
@@ -743,12 +744,16 @@ button:disabled {
 
 .planner-summary b {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  line-height: 1.15;
 }
 
 .planner-summary span {
+  display: block;
   color: var(--muted);
-  font-size: .72rem;
+  font-size: .68rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .planner-body {
@@ -868,6 +873,16 @@ button:disabled {
   line-height: 1.4;
 }
 
+.plan-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 9px;
+}
+
+.plan-keep-btn {
+  min-width: 118px;
+}
+
 .planner-side {
   display: flex;
   flex-direction: column;
@@ -958,6 +973,10 @@ button:disabled {
     grid-template-columns: minmax(220px, 1fr) 170px;
   }
 
+  .planner-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .planner-body {
     grid-template-columns: minmax(0, 1fr) 300px;
   }
@@ -965,7 +984,7 @@ button:disabled {
 
 @media (max-width: 980px) {
   .planner-summary {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .planner-body {

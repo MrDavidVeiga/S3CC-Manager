@@ -460,6 +460,18 @@ html[data-theme-choice] body.release-v1 .categorization-destination-list {
   html[data-theme-choice] body.release-v1 .sims3pack-converter-heading p { display: none; }
 }
 
+/* Organization Plan in a non-maximized window: one compact stats row and
+   tighter spacing so the item list keeps the remaining height. */
+@media (max-height: 900px) {
+  html[data-theme-choice] body.release-v1 .planner-modal {
+    padding: 14px;
+    gap: 10px;
+  }
+  html[data-theme-choice] body.release-v1 .planner-summary article {
+    padding: 6px 9px;
+  }
+}
+
 /* Disabled primary actions must read as disabled, not as bright accent. */
 html[data-theme-choice] body.release-v1 .primary-btn:disabled {
   background: var(--winui-control-fill);

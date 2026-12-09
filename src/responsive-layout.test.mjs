@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), "utf8");
 const html = read("../index.html");
 const css = read("./small-screens.css");
+const styleCss = read("./style.css");
 const toolsCss = read("./tools-page.css");
 const app = read("./app.js");
 const planner = read("../src-tauri/src/planner.rs");
@@ -95,4 +96,12 @@ test("manual move paints busy progress and skips automatic reanalysis", () => {
   assert.match(confirm, /state\.executing = true;[\s\S]*?renderBusyModal\(\);[\s\S]*?await nextPaint\(\);[\s\S]*?invoke\("execute_manual_organization"/);
   assert.match(app, /scanFolder\(true, true, \{ automaticAnalyses: false \}\)/);
   assert.match(app, /automaticAnalyses \? "queued" : "not_run"/);
+});
+
+test("plan destination collisions keep one copy movable and can swap it", () => {
+  assert.match(planner, /planned_destination_collision_keeps_first_copy_ready/);
+  assert.match(planner, /items\[first_index\]\.warnings\.push/);
+  assert.match(app, /planDestinationGroups/);
+  assert.match(app, /state\.selectedForPlan\.delete\(keptCopy\.id\)/);
+  assert.match(styleCss, /\.planner-summary \{\s*display: grid;\s*grid-template-columns: repeat\(8, minmax\(0, 1fr\)\);/);
 });
