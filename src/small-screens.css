@@ -558,3 +558,29 @@ html[data-theme-choice] body.release-v1 :is(
   text-overflow: ellipsis;
   overflow-wrap: normal;
 }
+
+/* Details popups size to their content: a flex-basis of 0 collapsed the
+   Conflict/Duplicate Details body to zero height in an auto-height modal. */
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  height: min(880px, calc(100dvh - 20px));
+}
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-content,
+  .conflict-details-content,
+  .collision-review-list
+) {
+  flex: 1 1 auto;
+}
+html[data-theme-choice] body.release-v1 #health-modal-message {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme-choice] body.release-v1 #health-modal-message.health-message-error {
+  color: #f2b7b7;
+}

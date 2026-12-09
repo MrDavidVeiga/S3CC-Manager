@@ -479,6 +479,8 @@ const I18N = {
     healthEmptyFoldersNone: "No empty folders.",
     healthEmptyFoldersProtectedCount: "{count} protected empty folder(s) will be kept.",
     removeAllEmptyFolders: "Remove All Empty Folders",
+    healthEmptyRemoved: "{count} empty folder(s) removed.",
+    healthEmptyNoneRemoved: "No empty folder was removed. Protected or no longer empty folders were kept.",
     confirmRemoveEmptyFoldersTitle: "Remove all empty folders?",
     confirmRemoveEmptyFoldersMessage: "{count} empty folder tree(s) will be removed. No package file will be deleted. OS junk files (desktop.ini, Thumbs.db, .DS_Store) inside them may also be removed. Protected folders are kept.",
     protectedPackage: "Stays in place: inside the protected folder {folder}.",
@@ -1266,6 +1268,8 @@ const I18N = {
     healthEmptyFoldersNone: "Nenhuma pasta vazia.",
     healthEmptyFoldersProtectedCount: "{count} pasta(s) vazia(s) protegida(s) será(ão) mantida(s).",
     removeAllEmptyFolders: "Remover todas as pastas vazias",
+    healthEmptyRemoved: "{count} pasta(s) vazia(s) removida(s).",
+    healthEmptyNoneRemoved: "Nenhuma pasta vazia foi removida. Pastas protegidas ou que não estão mais vazias foram mantidas.",
     confirmRemoveEmptyFoldersTitle: "Remover todas as pastas vazias?",
     confirmRemoveEmptyFoldersMessage: "{count} árvore(s) de pastas vazias será(ão) removida(s). Nenhum arquivo package será apagado. Arquivos lixo do sistema (desktop.ini, Thumbs.db, .DS_Store) dentro delas também podem ser removidos. Pastas protegidas são mantidas.",
     protectedPackage: "Fica onde está: dentro da pasta protegida {folder}.",
@@ -2053,6 +2057,8 @@ const I18N = {
     healthEmptyFoldersNone: "No hay carpetas vacías.",
     healthEmptyFoldersProtectedCount: "Se conservarán {count} carpeta(s) vacía(s) protegida(s).",
     removeAllEmptyFolders: "Eliminar todas las carpetas vacías",
+    healthEmptyRemoved: "{count} carpeta(s) vacía(s) eliminada(s).",
+    healthEmptyNoneRemoved: "No se eliminó ninguna carpeta vacía. Se conservaron las protegidas o las que ya no están vacías.",
     confirmRemoveEmptyFoldersTitle: "¿Eliminar todas las carpetas vacías?",
     confirmRemoveEmptyFoldersMessage: "Se eliminarán {count} árbol(es) de carpetas vacías. No se borrará ningún archivo package. Los archivos basura del sistema (desktop.ini, Thumbs.db, .DS_Store) que contengan también pueden eliminarse. Las carpetas protegidas se conservan.",
     protectedPackage: "Se queda donde está: dentro de la carpeta protegida {folder}.",
@@ -2511,6 +2517,8 @@ const state = {
   operationHistory: [],
   pendingEmptyFolder: "",
   pendingEmptyFolders: [],
+  healthMessage: "",
+  healthMessageError: false,
   pendingHealthFix: null,
   pendingContentPatch: null,
   pendingHistoryItem: null,
@@ -2904,6 +2912,7 @@ const el = {
   toolsEmptyFoldersCount: document.querySelector("#tools-empty-folders-count"),
   toolsEmptyFoldersProtected: document.querySelector("#tools-empty-folders-protected"),
   removeAllEmptyFoldersBtn: document.querySelector("#remove-all-empty-folders-btn"),
+  healthModalMessage: document.querySelector("#health-modal-message"),
   toolsTechQuery: document.querySelector("#tools-tech-query"),
   toolsTechSearch: document.querySelector("#tools-tech-search"),
   toolsExportTxt: document.querySelector("#tools-export-txt"),
@@ -7547,10 +7556,32 @@ function closeHealthModal() {
   el.healthModal.setAttribute("aria-hidden", "true");
 }
 
+function dropEmptyFoldersFromReport(paths) {
+  const removed = new Set((paths || []).map((path) => String(path).replaceAll("/", "\\").toLowerCase()));
+  if (!removed.size || !state.healthReport) return;
+  state.healthReport = {
+    ...state.healthReport,
+    emptyFolders: (state.healthReport.emptyFolders || []).filter((entry) => {
+      const relativePath = typeof entry === "string" ? entry : entry.relativePath;
+      return !removed.has(String(relativePath || "").replaceAll("/", "\\").toLowerCase());
+    }),
+  };
+  if (state.healthReport.stats) {
+    state.healthReport.stats = {
+      ...state.healthReport.stats,
+      emptyFolders: state.healthReport.emptyFolders.length,
+    };
+  }
+}
+
 // The popup is only built while it is open, and only again when the report changes.
 function renderHealthTools() {
   const report = state.healthReport;
   const open = !!el.healthModal && !el.healthModal.classList.contains("hidden");
+  if (el.healthModalMessage) {
+    el.healthModalMessage.textContent = state.healthMessage || "";
+    el.healthModalMessage.classList.toggle("health-message-error", !!state.healthMessageError);
+  }
   if (!open || !el.toolsHealthSummary) return;
   const signature = [report, state.workspaceStore, workspaceReadOnly(), state.toolsBusy, state.language].join("|");
   if (el.toolsHealthSummary.__rendered === report && el.toolsHealthSummary.__signature === signature) return;
@@ -11194,16 +11225,24 @@ el.confirmActionBtn.addEventListener("click", async () => {
     render();
   } else if (state.pendingAction === "remove_empty_folder") {
     state.toolsBusy = true;
+    state.healthMessage = "";
+    state.healthMessageError = false;
     try {
       await invoke("remove_empty_folder", {
         folder: state.folder,
         relativePath: state.pendingEmptyFolder,
       });
-      state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      dropEmptyFoldersFromReport([state.pendingEmptyFolder]);
+      state.healthMessage = t("healthEmptyRemoved").replace("{count}", "1");
+      try {
+        state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      } catch { /* keep the local update; the folder is already gone */ }
       state.toolsNotice = t("structureComplete");
       await refreshOperationHistory();
     } catch (error) {
       state.toolsError = String(error);
+      state.healthMessage = String(error);
+      state.healthMessageError = true;
     } finally {
       state.toolsBusy = false;
       state.pendingEmptyFolder = "";
@@ -11213,16 +11252,30 @@ el.confirmActionBtn.addEventListener("click", async () => {
     }
   } else if (state.pendingAction === "remove_empty_folders") {
     state.toolsBusy = true;
+    state.healthMessage = "";
+    state.healthMessageError = false;
     try {
-      await invoke("remove_empty_folders", {
+      const result = await invoke("remove_empty_folders", {
         folder: state.folder,
         relativePaths: state.pendingEmptyFolders || [],
       });
-      state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      const removedPaths = result?.removedPaths?.length
+        ? result.removedPaths
+        : (result?.removed ? state.pendingEmptyFolders : []);
+      dropEmptyFoldersFromReport(removedPaths);
+      state.healthMessage = result?.removed
+        ? t("healthEmptyRemoved").replace("{count}", String(result.removed))
+        : t("healthEmptyNoneRemoved");
+      state.healthMessageError = !result?.removed;
+      try {
+        state.healthReport = await invoke("analyze_mods_health", { folder: state.folder });
+      } catch { /* keep the local update; removed folders are already gone */ }
       state.toolsNotice = t("structureComplete");
       await refreshOperationHistory();
     } catch (error) {
       state.toolsError = String(error);
+      state.healthMessage = String(error);
+      state.healthMessageError = true;
     } finally {
       state.toolsBusy = false;
       state.pendingEmptyFolders = [];

@@ -48,6 +48,7 @@ pub struct PackagePathGroup {
 #[serde(rename_all="camelCase")]
 pub struct EmptyFolderRemovalResult {
     pub removed:usize,
+    pub removed_paths:Vec<String>,
     pub skipped_protected:usize,
     pub skipped_not_empty:usize,
 }
@@ -189,7 +190,7 @@ pub fn remove_empty_folders(folder:String,relative_paths:Vec<String>)->Result<Em
     let mut result=EmptyFolderRemovalResult::default();
     for relative_path in relative_paths{
         match remove_empty_folder_at(&root,&relative_path,&profile)?{
-            EmptyRemoval::Removed=>result.removed+=1,
+            EmptyRemoval::Removed=>{result.removed+=1;result.removed_paths.push(relative_path);}
             EmptyRemoval::Protected=>result.skipped_protected+=1,
             EmptyRemoval::NotEmpty=>result.skipped_not_empty+=1,
         }

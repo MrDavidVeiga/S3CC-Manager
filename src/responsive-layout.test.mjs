@@ -111,3 +111,10 @@ test("default window keeps plan paths and labels on one line", () => {
   assert.match(css, /@media \(max-width: 1400px\) \{[\s\S]*?\.planner-body \{\s*grid-template-columns: minmax\(0, 1fr\) 300px;/);
   assert.match(app, /code\.title = path;/);
 });
+
+test("details popups do not collapse their content", () => {
+  assert.match(css, /\.conflict-details-modal,[\s\S]*?height: min\(880px, calc\(100dvh - 20px\)\);/);
+  assert.match(css, /\.conflict-details-content,[\s\S]*?flex: 1 1 auto;/);
+  assert.match(app, /dropEmptyFoldersFromReport\(removedPaths\)/);
+  assert.match(html, /id="health-modal-message"/);
+});
