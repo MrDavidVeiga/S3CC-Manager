@@ -105,3 +105,9 @@ test("plan destination collisions keep one copy movable and can swap it", () => 
   assert.match(app, /state\.selectedForPlan\.delete\(keptCopy\.id\)/);
   assert.match(styleCss, /\.planner-summary \{\s*display: grid;\s*grid-template-columns: repeat\(8, minmax\(0, 1fr\)\);/);
 });
+
+test("default window keeps plan paths and labels on one line", () => {
+  assert.match(css, /\.plan-paths code,[\s\S]*?white-space: nowrap;[\s\S]*?text-overflow: ellipsis;/);
+  assert.match(css, /@media \(max-width: 1400px\) \{[\s\S]*?\.planner-body \{\s*grid-template-columns: minmax\(0, 1fr\) 300px;/);
+  assert.match(app, /code\.title = path;/);
+});

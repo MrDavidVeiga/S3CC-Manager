@@ -9673,6 +9673,7 @@ function renderCollisionReview() {
       const note = document.createElement("div");
       note.className = "collision-review-warning";
       note.textContent = item.warnings.join(" ");
+      note.title = note.textContent;
       card.appendChild(note);
     }
 
@@ -9743,6 +9744,7 @@ function renderPlan() {
     top.className = "plan-item-top";
     const name = document.createElement("strong");
     name.textContent = item.name;
+    name.title = item.name;
     const badge = document.createElement("span");
     badge.className = `plan-status plan-status-${item.planStatus}`;
     badge.textContent = planStatusLabel(item.planStatus);
@@ -9759,6 +9761,7 @@ function renderPlan() {
       span.textContent = label;
       const code = document.createElement("code");
       code.textContent = path;
+      code.title = path;
       line.append(span, code);
       paths.appendChild(line);
     }
@@ -9772,6 +9775,7 @@ function renderPlan() {
       label.textContent = t("classificationReason");
       const code = document.createElement("code");
       code.textContent = item.classificationReason;
+      code.title = item.classificationReason;
       reason.append(label, code);
       card.appendChild(reason);
     }
@@ -9838,10 +9842,12 @@ function renderPlan() {
     row.className = "plan-tree-row";
     const before = document.createElement("code");
     before.textContent = item.sourceRelativePath || "—";
+    before.title = before.textContent;
     const arrow = document.createElement("span");
     arrow.textContent = "→";
     const after = document.createElement("code");
     after.textContent = item.destinationRelativePath || "—";
+    after.title = after.textContent;
     row.append(before, arrow, after);
     treeFragment.appendChild(row);
   }

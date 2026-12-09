@@ -491,7 +491,7 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
             // lets the user swap it for another copy before organizing. The
             // other copies stay in place and are never overwritten.
             items[first_index].warnings.push(
-                "Another selected package with different data resolves to this same destination. This copy is the one kept in the plan; use \"Keep This One\" on the other copy to swap."
+                "Another copy with different data targets this destination. This copy is kept."
                     .to_string(),
             );
             for index in indices.iter().skip(1) {
@@ -499,7 +499,7 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
                 item.plan_status = "collision_different_content".to_string();
                 stats.collision_different_content += 1;
                 item.warnings.push(
-                    "Another selected package with different data resolves to this same destination and is kept in the plan instead. This copy will be left in place; use \"Keep This One\" to swap."
+                    "Another copy is kept for this destination instead. This copy stays in place."
                         .to_string(),
                 );
             }

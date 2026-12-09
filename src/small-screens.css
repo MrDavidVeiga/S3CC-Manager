@@ -480,3 +480,81 @@ html[data-theme-choice] body.release-v1 .primary-btn:disabled {
   opacity: .65;
   box-shadow: none;
 }
+
+/* Responsive text at the default 1280x800 window: paths, file names, labels
+   and buttons stay on one line (ellipsis + tooltip) instead of wrapping,
+   and plan text scales with the viewport. */
+html[data-theme-choice] body.release-v1 :is(
+  .planner-modal-header p,
+  .planner-summary span,
+  .plan-item-top strong,
+  .plan-paths code,
+  .plan-reason code,
+  .plan-warning,
+  .planner-scroll-list code,
+  .plan-tree-row code,
+  .planner-footer > span,
+  .catalog-path,
+  .collision-review-paths code,
+  .restore-manifest-path,
+  .sims3pack-converter-paths code,
+  .tools-path-box code,
+  #folder-path
+) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html[data-theme-choice] body.release-v1 :is(button, .plan-status, .badge) {
+  white-space: nowrap;
+}
+html[data-theme-choice] body.release-v1 .plan-paths code,
+html[data-theme-choice] body.release-v1 .plan-reason code {
+  display: block;
+  font-size: clamp(.58rem, .62vw, .69rem);
+}
+html[data-theme-choice] body.release-v1 .plan-warning {
+  font-size: clamp(.6rem, .66vw, .72rem);
+}
+html[data-theme-choice] body.release-v1 .plan-tree-row code,
+html[data-theme-choice] body.release-v1 .planner-scroll-list code {
+  display: block;
+  font-size: clamp(.54rem, .58vw, .67rem);
+}
+html[data-theme-choice] body.release-v1 .planner-summary span {
+  font-size: clamp(.58rem, .62vw, .68rem);
+}
+@media (max-width: 1400px) {
+  html[data-theme-choice] body.release-v1 .planner-modal {
+    padding: 14px;
+    gap: 10px;
+  }
+  html[data-theme-choice] body.release-v1 .planner-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  html[data-theme-choice] body.release-v1 .plan-item {
+    padding: 9px 11px;
+  }
+  html[data-theme-choice] body.release-v1 .plan-reason {
+    padding: 6px 8px;
+  }
+}
+html[data-theme-choice] body.release-v1 :is(
+  .preview-header h3,
+  .meta-row strong,
+  .duplicate-member strong,
+  .duplicate-pair strong,
+  .conflict-pair strong,
+  .conflict-evidence-details strong,
+  .technical-summary strong
+) {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
