@@ -161,3 +161,8 @@ test("Compress reuses the Converter layout classes exactly", () => {
   assert.match(html, /sims3pack-converter-results package-compressor-results/);
   assert.doesNotMatch(css, /package-compressor-card \.sims3pack-converter-actions/);
 });
+
+test("Organization cards share Converter title and padding rhythm", () => {
+  assert.match(html, /<h3 data-i18n="cacheTitle">/);
+  assert.match(toolsCss, /tools-organization-panel \.tools-card > h3 \+ \.tools-card-note \{\s*margin-top:-8px;/);
+});
