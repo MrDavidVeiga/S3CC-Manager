@@ -52,7 +52,7 @@ body:not(.release-v1) .right-panel {
    use WinUI 3 ControlCornerRadius, not legacy 18px+ rounded rectangles. */
 body :is(
   .list-card, .manager-list-card, .preview-card, .package-card,
-  .resource-row, .package-row, .merger-source-row, .list-row,
+  .resource-row, .package-row, .merger-source-row, .list-row, .dashboard-row,
   .sidebar-note, .sidebar-utility, .sidebar-diagnostics,
   .results-card, .progress-card, .stats article, .resource-item,
   .package-list-item, .preview-thumb-wrap, .thumbnail-card,
@@ -65,9 +65,26 @@ body :is(.list-card, .manager-list-card, .preview-card) {
   border-color: var(--winui-control-stroke, var(--fluent-control-stroke, rgba(128,128,128,.2)));
 }
 /* The listheader is joined to its list backplate. No doubled corner shape. */
-body :is(.manager-list-card, .list-card) > :is(.list-header, .list-toolbar),
-body :is(.package-list, .resource-list) {
+body :is(.manager-list-card, .list-card) > :is(.list-header, .list-toolbar) {
   border-radius: var(--veiga-winui-joined-radius) !important;
+}
+/* ListView backplate: WinUI layer/card surface, 8px radius, control stroke.
+   Items stay transparent until hover/selection, like native ListView. */
+body :is(.package-list, .resource-list, .dashboard-results) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: var(--veiga-winui-overlay-radius) !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+}
+body :is(.package-row, .dashboard-row) {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+body :is(.package-row, .dashboard-row):hover {
+  background: var(--winui-control-fill, rgba(255,255,255,.06)) !important;
+}
+body :is(.package-row, .dashboard-row).active {
+  background: var(--winui-control-fill-hover, rgba(255,255,255,.08)) !important;
+  box-shadow: inset 3px 0 0 var(--accent) !important;
 }
 body :is(.package-list, .resource-list) {
   min-height: 0;
