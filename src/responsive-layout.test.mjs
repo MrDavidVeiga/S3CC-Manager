@@ -129,3 +129,9 @@ test("Tools intros stay on one line", () => {
   assert.match(css, /#tools-panel-help,[\s\S]*?white-space: nowrap;/);
   assert.match(css, /#package-compressor-intro \{[\s\S]*?text-overflow: ellipsis;/);
 });
+
+test("Organize hero and scan state stay on one line with status pill", () => {
+  assert.match(css, /\.hero p \{[\s\S]*?white-space: nowrap;/);
+  assert.match(css, /\.scan-state \{[\s\S]*?white-space: nowrap;/);
+  assert.match(css, /scan-complete-pop/);
+});

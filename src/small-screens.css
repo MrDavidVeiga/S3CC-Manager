@@ -593,3 +593,84 @@ html[data-theme-choice] body.release-v1 #package-compressor-intro {
   text-overflow: ellipsis;
   font-size: clamp(.68rem, .92vw, .86rem);
 }
+
+/* Organize hero: description and scan state each stay on one line, and the
+   scan state gets its status pill back. */
+html[data-theme-choice] body.release-v1 .hero > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+html[data-theme-choice] body.release-v1 .hero p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(.68rem, .92vw, .86rem);
+}
+html[data-theme-choice] body.release-v1 .scan-state {
+  flex: 0 0 auto;
+  max-width: none;
+  white-space: nowrap;
+  word-break: normal;
+  align-self: center;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success,
+html[data-theme-choice] body.release-v1 .scan-state.busy,
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success {
+  color: #b7e4a8;
+  background: rgba(84, 160, 72, .16);
+  border-color: rgba(120, 200, 100, .45);
+  animation: scan-complete-pop .45s ease-out;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(120, 200, 100, .85);
+  color: #10240c;
+  font-size: .68rem;
+  font-weight: 800;
+  animation: scan-complete-check .45s ease-out;
+}
+html[data-theme-choice] body.release-v1 .scan-state.busy {
+  color: #a8cdf0;
+  background: rgba(64, 120, 190, .16);
+  border-color: rgba(100, 160, 230, .45);
+}
+html[data-theme-choice] body.release-v1 .scan-state.busy::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(140, 190, 245, .35);
+  border-top-color: #a8cdf0;
+  animation: scan-state-spin .8s linear infinite;
+}
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  background: rgba(190, 64, 64, .16);
+  border-color: rgba(230, 110, 110, .45);
+}
+@keyframes scan-complete-pop {
+  0% { transform: scale(.85); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes scan-complete-check {
+  0% { transform: scale(0) rotate(-30deg); }
+  70% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes scan-state-spin {
+  to { transform: rotate(360deg); }
+}
