@@ -152,3 +152,7 @@ test("Organize has no redundant stat cards beside the filter dropdown", () => {
   assert.doesNotMatch(html, /id="stat-packages"/);
   assert.doesNotMatch(app, /statPackages/);
 });
+
+test("render does not call removed stat renderer", () => {
+  assert.doesNotMatch(app, /renderStats/);
+});

@@ -10158,7 +10158,6 @@ function render() {
   renderLanguage();
   renderTabs();
   renderBusyModal();
-  if (state.tab === "manager") renderStats();
   if (state.tab === "restore") {
     renderRestore();
     renderRestoreHistory();
