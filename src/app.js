@@ -11058,8 +11058,6 @@ el.toolsDependencies.addEventListener("click", analyzeDependenciesTool);
 el.scanBtn.addEventListener("click", () => scanFolder(false));
 el.clearListBtn.addEventListener("click", clearLoadedLibrary);
 el.planBtn.addEventListener("click", buildPlan);
-el.selectAllBtn.addEventListener("click", selectAllVisible);
-el.selectNoneBtn.addEventListener("click", selectNoneVisible);
 el.categorizationQueueBtn?.addEventListener("click", () => {
   state.status = "needs_categorization";
   persistPreferences();
