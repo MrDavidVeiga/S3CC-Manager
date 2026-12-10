@@ -10180,7 +10180,12 @@ function render() {
     renderRestoreHistory();
     renderQuarantineHistory();
   }
-  if (state.tab === "dashboard") renderDashboard();
+  if (state.tab === "dashboard") {
+    try { renderDashboard(); } catch (error) {
+      state.dashboardNotice = String(error);
+      if (el.dashboardState) el.dashboardState.textContent = state.dashboardNotice;
+    }
+  }
   if (state.tab === "duplicates") renderDuplicates();
   if (state.tab === "conflicts") renderConflicts();
   if (state.tab === "tools") renderTools();
@@ -10475,7 +10480,7 @@ async function scanFolder(preserveSelection = false, preserveNotice = false, { a
     state.scanning = false;
     state.operations.scan = null;
     renderOperationProgress("scan");
-    render();
+    try { render(); } catch (_) {}
   }
   if (automaticAnalyses && scanSucceeded && analysisSessionMatches(folder, runId)) {
     void runAutomaticAnalyses(folder, runId);
@@ -10487,7 +10492,12 @@ async function scanFolder(preserveSelection = false, preserveNotice = false, { a
 
 // Both analyses persist the same DBPF fingerprint cache. Never run them in parallel.
 async function runAutomaticAnalyses(folder, runId) {
-  if (!analysisSessionMatches(folder, runId) || state.analysisPipelineBusy) return;
+  if (!analysisSessionMatches(folder, runId)) return;
+  if (state.analysisPipelineBusy && !state.duplicatesBusy &&
+      !state.conflictsBusy && !state.scanning) {
+    state.analysisPipelineBusy = false;
+  }
+  if (state.analysisPipelineBusy) return;
   state.analysisPipelineBusy = true;
   try {
     await analyzeDuplicates({ automated: true, folder, runId });
@@ -10818,13 +10828,12 @@ for (const button of el.tabs) {
     if (state.tab === button.dataset.tab) return;
     state.tab = button.dataset.tab || "manager";
     persistPreferences();
-    render();
     if (state.tab === "dashboard" && state.folder && state.stats &&
-        !analysisReadsBusy() &&
         (state.analysisStatus.duplicates !== "completed" ||
          state.analysisStatus.conflicts !== "completed")) {
       void runAutomaticAnalyses(state.folder, state.analysisRunId);
     }
+    try { render(); } catch (_) {}
     if (state.tab === "restore" && state.folder) void refreshRestoreHistories();
     if (state.tab === "structure" && state.folder && !state.structureListing) {
       void loadStructure(state.structureCurrent || "");
