@@ -527,3 +527,28 @@ body .preview-card {
   padding: 12px !important;
 }
 body .package-preview-thumb-wrap { border-radius: 4px !important; }
+
+/* Organize back to its original columns inside the same Cleanup list box. */
+body .manager-list-card .organize-list-head.dashboard-list-head,
+body .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto !important;
+}
+body .organize-head-detected { text-align: right; }
+/* Scan state as a WinUI InfoBar-style status: 4px radius, centered icon. */
+html[data-theme-choice] body.release-v1 .scan-state.success,
+html[data-theme-choice] body.release-v1 .scan-state.busy,
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  border-radius: 4px !important;
+  min-height: 32px;
+  box-sizing: border-box;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success::before {
+  content: "" !important;
+  width: 16px; height: 16px; flex: 0 0 16px;
+  border-radius: 50%;
+  background-color: rgba(120, 200, 100, .9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310240c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5L17.5 8.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 11px 11px;
+}

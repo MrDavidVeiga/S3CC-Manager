@@ -9540,25 +9540,7 @@ function createPackageRow(item) {
     side.appendChild(queueBadge);
   }
 
-  const folder = document.createElement("span");
-  folder.className = "organize-col";
-  folder.textContent = String(item.relativePath || "").replace(/\\[^\\]*$/, "") || "—";
-  folder.title = item.relativePath || "";
-  const type = document.createElement("span");
-  type.className = "organize-col";
-  type.textContent = [item.category, item.subCategory].filter(Boolean).join(" · ") || "—";
-  type.title = type.textContent;
-  const size = document.createElement("span");
-  size.className = "organize-col";
-  size.textContent = bytesLabel(item.fileSize || 0);
-  const stateCol = document.createElement("span");
-  stateCol.className = "organize-col";
-  stateCol.textContent = statusLabel(item.status);
-  const recommendation = document.createElement("span");
-  recommendation.className = "organize-col";
-  recommendation.textContent = item.alreadyOrganized ? t("alreadyOrganized") : (item.destinationPath || ineligibleReason(item) || "—");
-  recommendation.title = recommendation.textContent;
-  row.append(selection, main, folder, type, size, stateCol, recommendation);
+  row.append(selection, main, side);
 
   const choose = () => {
     if (state.selectedId === item.id) return;
