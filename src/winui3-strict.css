@@ -675,3 +675,13 @@ body .protected-folders-modal :is(.protected-folders-modal-body, .protected-tree
 body .protected-tree-toolbar { flex-wrap: wrap; }
 body .protected-tree-toolbar .text-input { flex: 1 1 220px; min-width: 0; }
 body .protected-folders-modal p { overflow-wrap: anywhere; }
+
+/* Tools boxes use the same WinUI layer box as Organize and Cleanup. */
+body.release-v1 #page-manager :is(.tools-card, .tools-list, .health-card) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  box-sizing: border-box;
+}
+body.release-v1 #page-manager .tools-card { padding: 12px !important; }
+body.release-v1 #page-manager .tools-list { padding: 8px !important; }
