@@ -799,3 +799,5 @@ body .protected-folders-modal :is(p, span) { overflow-wrap: anywhere; }
 body .protected-tree-row { width: 100% !important; }
 body .protected-tree-name { flex: 1 1 auto; min-width: 0 !important; }
 body .protected-tree-count { flex: 0 0 auto; margin-left: auto; }
+/* While analyzing, no status card; only the green Scan complete. */
+body .scan-state.busy { display: none !important; }
