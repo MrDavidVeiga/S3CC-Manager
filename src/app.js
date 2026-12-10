@@ -5556,7 +5556,8 @@ function renderOperationProgress(kind) {
   if (!ui) return;
   const [container, bar, text, percentText, countText, cancelButton, track] = ui;
   const status = state.operations[kind];
-  const visible = operationBusy(kind) || status?.running || status?.phase === "cancelling";
+  const terminal = ["complete", "error", "cancelled"].includes(status?.phase);
+  const visible = !terminal && (operationBusy(kind) || status?.running || status?.phase === "cancelling");
   container.classList.toggle("hidden", !visible);
   // Each operation container is a global popup backdrop, not an in-page card.
   container.setAttribute("aria-hidden", String(!visible));
@@ -5610,8 +5611,18 @@ async function monitorOperation(kind) {
 
 async function cancelAnalysis(kind) {
   try {
-    await invoke("cancel_operation", { kind });
+    const changed = await invoke("cancel_operation", { kind });
     state.operations[kind] = await invoke("get_operation_status", { kind });
+    if (!changed && !state.operations[kind]?.running) {
+      // Backend already finished but the popup stayed up: clear the local
+      // busy flag so Cancel always dismisses it and the user can retry.
+      if (kind === "scan") state.scanning = false;
+      if (kind === "duplicates") state.duplicatesBusy = false;
+      if (kind === "conflicts") state.conflictsBusy = false;
+      state.analysisPipelineBusy = false;
+      state.operations[kind] = null;
+      render();
+    }
     renderOperationProgress(kind);
   } catch (_) {}
 }
@@ -10463,12 +10474,14 @@ async function scanFolder(preserveSelection = false, preserveNotice = false, { a
   } finally {
     state.scanning = false;
     state.operations.scan = null;
-    render();
     renderOperationProgress("scan");
+    render();
   }
-  if (scanSucceeded) renderDashboard();
   if (automaticAnalyses && scanSucceeded && analysisSessionMatches(folder, runId)) {
     void runAutomaticAnalyses(folder, runId);
+  }
+  if (scanSucceeded) {
+    try { renderDashboard(); } catch (_) {}
   }
 }
 

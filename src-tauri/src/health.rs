@@ -497,7 +497,15 @@ pub fn move_uncovered_folder(folder:String,top_folder:String)->Result<MoveUncove
 }
 
 #[tauri::command]
-pub fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
+pub async fn analyze_mods_health(folder:String)->Result<ModsHealthReport,String>{
+    // Walking/opening packages must not block the main thread (it froze the
+    // window and the Cancel button with the scan popup at 100%).
+    tauri::async_runtime::spawn_blocking(move || analyze_mods_health_blocking(folder))
+        .await
+        .map_err(|error| format!("Health worker failed: {error}"))?
+}
+
+fn analyze_mods_health_blocking(folder:String)->Result<ModsHealthReport,String>{
     let root=canonical_root(&folder)?;
     let cfg_path=find_resource_cfg(&root);
     let resource_cfg=cfg_path.as_ref().map(|p|parse_resource_cfg(p)).transpose()?;

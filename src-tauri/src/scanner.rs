@@ -1897,7 +1897,9 @@ pub fn scan_packages_core(
         items.push(item);
     }
 
-    if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
+    if cancelled.load(std::sync::atomic::Ordering::Relaxed)
+        || operation_kind.is_some_and(operation::is_cancelled)
+    {
         if fill_fingerprints {
             let _ = crate::cache::save_cache(&root, &fingerprint_cache);
         }
@@ -1909,6 +1911,9 @@ pub fn scan_packages_core(
         let _ = crate::cache::save_cache(&root, &fingerprint_cache);
     }
 
+    if operation_kind.is_some_and(operation::is_cancelled) {
+        return Err(CANCELLED_ERROR.to_string());
+    }
     apply_slider_companion_classification(&package_paths, &mut items, &slider_instances);
     apply_named_mod_companions(&mut items);
     apply_manual_classifications(&root, &mut items);
