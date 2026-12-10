@@ -10462,7 +10462,9 @@ async function scanFolder(preserveSelection = false, preserveNotice = false, { a
     }
   } finally {
     state.scanning = false;
+    state.operations.scan = null;
     render();
+    renderOperationProgress("scan");
   }
   if (automaticAnalyses && scanSucceeded && analysisSessionMatches(folder, runId)) {
     void runAutomaticAnalyses(folder, runId);
@@ -10720,7 +10722,9 @@ async function analyzeDuplicates({ automated = false, folder = state.folder, run
   } finally {
     if (analysisSessionMatches(folder, runId)) {
       state.duplicatesBusy = false;
+      state.operations.duplicates = null;
       render();
+      renderOperationProgress("duplicates");
       await refreshCacheInfo();
     }
   }
@@ -10764,7 +10768,9 @@ async function analyzeConflicts({ automated = false, folder = state.folder, runI
   } finally {
     if (analysisSessionMatches(folder, runId)) {
       state.conflictsBusy = false;
+      state.operations.conflicts = null;
       render();
+      renderOperationProgress("conflicts");
       await refreshCacheInfo();
     }
   }
