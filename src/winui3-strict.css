@@ -499,7 +499,7 @@ body .manager-list-card.dashboard-results {
 }
 body .manager-list-card .organize-list-head.dashboard-list-head,
 body .manager-list-card .package-row {
-  grid-template-columns: 28px minmax(130px, 2fr) minmax(90px, 1.2fr) minmax(80px, 1fr) 64px minmax(90px, 1fr) minmax(110px, 1.3fr) !important;
+  grid-template-columns: 28px minmax(110px, 1.8fr) minmax(80px, 1.1fr) minmax(70px, .9fr) 64px minmax(80px, .9fr) minmax(150px, 1.5fr) !important;
   gap: 8px !important;
   padding: 6px 10px !important;
 }
