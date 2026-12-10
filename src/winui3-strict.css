@@ -627,3 +627,8 @@ body .package-preview-thumb {
   object-fit: cover !important; object-position: center !important;
   display: block;
 }
+/* List box and preview sidebar share the exact same 8px layer radius. */
+body :is(.manager-list-card, .preview-card, .duplicates-list, .conflicts-list,
+  .duplicates-preview, .conflicts-preview, #preview-card) {
+  border-radius: 8px !important;
+}
