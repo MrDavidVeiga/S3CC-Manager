@@ -552,3 +552,62 @@ html[data-theme-choice] body.release-v1 .scan-state.success::before {
   background-position: center;
   background-size: 11px 11px;
 }
+
+/* WinUI 3 level-9 adaptation: material, motion, navigation, caption buttons,
+   spacing rhythm and icon sizing. Native material/controls remain native-only. */
+body :is(.topbar, .winui-navview, .titlebar) {
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+body :is(.left-panel, .sidebar) {
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+body :is(button, .nav-item, .menu-item, .package-row, .dashboard-row,
+  .resource-row, .merger-source-row, input, select, textarea) {
+  transition: background-color .1s ease, border-color .1s ease, color .1s ease;
+}
+@keyframes veiga-winui-flyout-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body :is(.lang-menu, .theme-flyout, .content-filter-menu, .menu-flyout,
+  .dropdown-menu, .context-menu, .popover, .flyout) {
+  animation: veiga-winui-flyout-in .14s ease-out;
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(.lang-menu, .theme-flyout, .content-filter-menu, .menu-flyout,
+    .dropdown-menu, .context-menu, .popover, .flyout) { animation: none; }
+}
+/* NavigationView selected indicator. */
+body :is(.nav-item, .navigation-item, .sidebar-nav button) { position: relative; }
+body :is(.nav-item, .navigation-item, .sidebar-nav button).active::before,
+body :is(.nav-item, .navigation-item, .sidebar-nav button)[aria-selected="true"]::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 3px; height: 16px; border-radius: 2px;
+  background: var(--veiga-winui-accent, var(--accent, var(--green, #618422)));
+  transform: translateY(-50%);
+}
+/* Caption buttons: 46x32, close hover is Windows red. */
+body :is(.winui-caption-buttons button, .caption-btn, .window-control-btn) {
+  width: 46px; min-width: 46px; height: 32px; min-height: 32px;
+  padding: 0; border-radius: 0 !important;
+  display: inline-grid; place-items: center;
+}
+body :is(.winui-caption-close, .caption-close, .window-close-btn):hover {
+  background: #c42b1c !important; color: #fff !important;
+}
+/* ComboBox states closer to WinUI; the flyout itself is the native select list. */
+body select { min-height: 32px; }
+body select:focus { background-color: var(--veiga-winui-fill-hover, rgba(128,128,128,.16)); }
+body select option { font-size: 14px; line-height: 20px; padding: 6px 10px; }
+/* Icon sizing rhythm. */
+body :is(button, .nav-item, .menu-item) :is(i, svg) {
+  width: 16px; height: 16px; flex: 0 0 16px;
+}
+/* Card and section spacing on the 4px grid. */
+body :is(.card, .list-card, .manager-list-card, .preview-card, .dashboard-results) {
+  box-sizing: border-box;
+}
+body :is(h1, h2, h3) { margin-top: 0; }
