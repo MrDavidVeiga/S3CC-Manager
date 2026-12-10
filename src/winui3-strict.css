@@ -269,3 +269,10 @@ body.release-v1 #page-manager .organize-list-head {
   font-weight: 400 !important;
   white-space: nowrap !important;
 }
+
+body .dashboard-results, body .manager-list-card {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 8px !important;
+}
