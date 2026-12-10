@@ -5175,3 +5175,13 @@ body.release-v1 .conflicts-results {
   font-size: .74rem;
 }
 .organize-head-resources { text-align: right; }
+
+/* Organize uses the Cleanup table columns. */
+.organize-list-head, .package-row {
+  display: grid;
+  grid-template-columns: 28px minmax(150px, 2fr) minmax(100px, 1.4fr) minmax(90px, 1.1fr) 64px minmax(90px, 1fr) minmax(120px, 1.4fr);
+  gap: 8px;
+  align-items: center;
+}
+.organize-col { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .74rem; }
+.package-main { min-width: 0; }
