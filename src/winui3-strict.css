@@ -518,3 +518,12 @@ body .manager-list-card .package-row {
   min-height: 72px; height: 72px; box-sizing: border-box;
   padding: 12px 10px !important; border-radius: 4px !important;
 }
+
+/* Preview sidebar: same WinUI layer surface as the list box. */
+body .preview-card {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 12px !important;
+}
+body .package-preview-thumb-wrap { border-radius: 4px !important; }
