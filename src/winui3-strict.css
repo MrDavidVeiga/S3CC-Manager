@@ -258,3 +258,6 @@ input[type="text"], input[type="search"], select, textarea {
   border-bottom: 1px solid rgba(128,128,128,.55) !important;
 }
 input[type="checkbox"], input[type="radio"] { accent-color: #618422; width: 16px; height: 16px; }
+
+body .manager-list-card .package-list { border: 0 !important; background: transparent !important; border-radius: 0 !important; }
+body .manager-list-card { border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important; border-radius: 8px !important; background: var(--winui-card-fill-alt, var(--surface, transparent)) !important; }

@@ -5149,3 +5149,29 @@ body.release-v1 .conflicts-results {
   border-radius: 12px;
   background: rgba(255,255,255,.04);
 }
+
+/* Organize header matches Cleanup: same labels row inside the same box. */
+.manager-list-card {
+  border: 1px solid var(--winui-control-stroke, rgba(255,255,255,.08));
+  border-radius: 8px;
+  background: var(--winui-card-fill-alt, var(--surface));
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.manager-list-card .package-list {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.organize-list-head {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: .74rem;
+}
+.organize-head-resources { text-align: right; }
