@@ -261,3 +261,11 @@ input[type="checkbox"], input[type="radio"] { accent-color: #618422; width: 16px
 
 body .manager-list-card .package-list { border: 0 !important; background: transparent !important; border-radius: 0 !important; }
 body .manager-list-card { border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important; border-radius: 8px !important; background: var(--winui-card-fill-alt, var(--surface, transparent)) !important; }
+
+body.release-v1 #page-manager .organize-list-head {
+  grid-template-columns: 28px minmax(150px, 2fr) minmax(100px, 1.4fr) minmax(90px, 1.1fr) 64px minmax(90px, 1fr) minmax(120px, 1.4fr) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+}
