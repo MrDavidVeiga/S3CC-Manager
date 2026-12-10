@@ -534,7 +534,7 @@ const I18N = {
     ruleSubcategoryExample: "e.g. Facial Hair",
     protectedFoldersTitle: "Don't Move These Folders",
     protectedFoldersManage: "Manage",
-    protectedFoldersButton: "Protected Folders",
+    protectedFoldersButton: "Manage Protected Folders",
     protectedFoldersNone: "No folders protected yet",
     protectedFoldersMore: "+{count} more",
     expandAll: "Expand All",
@@ -1325,7 +1325,7 @@ const I18N = {
     ruleSubcategoryExample: "ex.: Pelos Faciais",
     protectedFoldersTitle: "Não mexer nestas pastas",
     protectedFoldersManage: "Gerenciar",
-    protectedFoldersButton: "Pastas Protegidas",
+    protectedFoldersButton: "Gerenciar Pastas Protegidas",
     protectedFoldersNone: "Nenhuma pasta protegida ainda",
     protectedFoldersMore: "+{count} outras",
     expandAll: "Expandir tudo",
@@ -2116,7 +2116,7 @@ const I18N = {
     ruleSubcategoryExample: "p. ej.: Vello Facial",
     protectedFoldersTitle: "No mover estas carpetas",
     protectedFoldersManage: "Gestionar",
-    protectedFoldersButton: "Carpetas Protegidas",
+    protectedFoldersButton: "Gestionar Carpetas Protegidas",
     protectedFoldersNone: "Aún no hay carpetas protegidas",
     protectedFoldersMore: "+{count} más",
     expandAll: "Expandir todo",
@@ -10466,6 +10466,7 @@ async function scanFolder(preserveSelection = false, preserveNotice = false, { a
     render();
     renderOperationProgress("scan");
   }
+  if (scanSucceeded) renderDashboard();
   if (automaticAnalyses && scanSucceeded && analysisSessionMatches(folder, runId)) {
     void runAutomaticAnalyses(folder, runId);
   }
@@ -10481,10 +10482,8 @@ async function runAutomaticAnalyses(folder, runId) {
       await analyzeConflicts({ automated: true, folder, runId });
     }
   } finally {
-    if (analysisSessionMatches(folder, runId)) {
-      state.analysisPipelineBusy = false;
-      render();
-    }
+    state.analysisPipelineBusy = false;
+    if (analysisSessionMatches(folder, runId)) render();
   }
 }
 
@@ -10720,9 +10719,9 @@ async function analyzeDuplicates({ automated = false, folder = state.folder, run
       state.analysisStatus.duplicates = "failed";
     }
   } finally {
+    state.duplicatesBusy = false;
+    state.operations.duplicates = null;
     if (analysisSessionMatches(folder, runId)) {
-      state.duplicatesBusy = false;
-      state.operations.duplicates = null;
       render();
       renderOperationProgress("duplicates");
       await refreshCacheInfo();
@@ -10766,9 +10765,9 @@ async function analyzeConflicts({ automated = false, folder = state.folder, runI
       state.analysisStatus.conflicts = "failed";
     }
   } finally {
+    state.conflictsBusy = false;
+    state.operations.conflicts = null;
     if (analysisSessionMatches(folder, runId)) {
-      state.conflictsBusy = false;
-      state.operations.conflicts = null;
       render();
       renderOperationProgress("conflicts");
       await refreshCacheInfo();
@@ -10807,6 +10806,12 @@ for (const button of el.tabs) {
     state.tab = button.dataset.tab || "manager";
     persistPreferences();
     render();
+    if (state.tab === "dashboard" && state.folder && state.stats &&
+        !analysisReadsBusy() &&
+        (state.analysisStatus.duplicates !== "completed" ||
+         state.analysisStatus.conflicts !== "completed")) {
+      void runAutomaticAnalyses(state.folder, state.analysisRunId);
+    }
     if (state.tab === "restore" && state.folder) void refreshRestoreHistories();
     if (state.tab === "structure" && state.folder && !state.structureListing) {
       void loadStructure(state.structureCurrent || "");

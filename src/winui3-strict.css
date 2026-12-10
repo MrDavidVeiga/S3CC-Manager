@@ -776,3 +776,26 @@ body :is(.topbar-mode-switcher, .mode-switcher, .tab-bar, .tabs, .nav-tabs) {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Manage Protected Folders spans the preview sidebar width. */
+body #page-manager .results-selection-controls {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body #protected-folders-manage-btn { width: 100% !important; min-width: 0; }
+/* Protected folders popup: Cleanup popup size, everything visible. */
+body .protected-folders-modal {
+  width: min(1180px, calc(100vw - 36px)) !important;
+  max-width: calc(100vw - 36px) !important;
+  height: min(880px, calc(100dvh - 36px)) !important;
+  max-height: calc(100dvh - 36px) !important;
+  box-sizing: border-box !important;
+}
+body .protected-folders-modal :is(header, .protected-folders-modal-body,
+  .protected-tree-toolbar, .protected-checklist, .protected-tree,
+  .protected-tree-row, footer) {
+  min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+}
+body .protected-folders-modal :is(p, span) { overflow-wrap: anywhere; }
+body .protected-tree-row { width: 100% !important; }
+body .protected-tree-name { flex: 1 1 auto; min-width: 0 !important; }
+body .protected-tree-count { flex: 0 0 auto; margin-left: auto; }
