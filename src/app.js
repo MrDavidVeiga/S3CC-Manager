@@ -10358,9 +10358,8 @@ async function chooseFolder() {
     ...(state.tab === "structure" ? [loadStructure("")] : []),
     refreshToolsContext(),
   ]);
-  // Choosing a folder is the start of the workflow, not a separate step:
-  // scan it right away so the pending list is ready.
-  await scanFolder(false);
+  // Choosing a folder only selects it. Analysis starts from Scan CCs,
+  // which analyzes everything at once.
 }
 
 async function scanFolder(preserveSelection = false, preserveNotice = false, { automaticAnalyses = true } = {}) {
