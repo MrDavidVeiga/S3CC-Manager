@@ -641,3 +641,19 @@ body.release-v1 #page-manager .manager-list-card .package-row {
 body.release-v1 #page-manager .organize-head-detected {
   justify-self: end; text-align: right;
 }
+
+/* One list-box standard: Organize and Cleanup share the exact same box. */
+body.release-v1 #page-manager :is(.manager-list-card, .duplicates-list, .conflicts-list) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 8px !important;
+  box-sizing: border-box;
+}
+body.release-v1 #page-manager :is(.organize-list-head, .duplicates-list-head, .conflicts-list-head) {
+  min-height: 32px;
+  padding: 6px 10px !important;
+  color: var(--muted);
+  font-size: .74rem;
+  border-bottom: 1px solid rgba(128,128,128,.14);
+}
