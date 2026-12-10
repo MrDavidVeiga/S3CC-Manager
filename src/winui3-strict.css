@@ -685,3 +685,14 @@ body.release-v1 #page-manager :is(.tools-card, .tools-list, .health-card) {
 }
 body.release-v1 #page-manager .tools-card { padding: 12px !important; }
 body.release-v1 #page-manager .tools-list { padding: 8px !important; }
+
+/* Restore record path: WinUI control box aligned with boxes below. */
+body .restore-manifest-path {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  min-height: 32px;
+  display: flex; align-items: center;
+  padding: 6px 10px !important;
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 4px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+}
