@@ -611,3 +611,19 @@ body :is(.card, .list-card, .manager-list-card, .preview-card, .dashboard-result
   box-sizing: border-box;
 }
 body :is(h1, h2, h3) { margin-top: 0; }
+
+/* Organize header aligns with row values; thumb fills its frame. */
+body .manager-list-card .organize-list-head.dashboard-list-head,
+body .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body .organize-head-detected { justify-self: end; text-align: right; }
+body .package-side { justify-self: end; }
+body .package-preview-thumb-wrap {
+  padding: 0 !important; overflow: hidden;
+}
+body .package-preview-thumb {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center !important;
+  display: block;
+}
