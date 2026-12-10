@@ -657,3 +657,6 @@ body.release-v1 #page-manager :is(.organize-list-head, .duplicates-list-head, .c
   font-size: .74rem;
   border-bottom: 1px solid rgba(128,128,128,.14);
 }
+body .package-preview-llama { width: 100%; height: 100%; object-fit: cover; display: block; }
+body .package-preview-thumb-empty { padding: 0 !important; }
+body .package-preview-thumb-empty small { display: none; }

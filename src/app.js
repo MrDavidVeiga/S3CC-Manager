@@ -2670,7 +2670,7 @@ const el = {
   statusFilterCurrent: document.querySelector("#status-filter-current"),
   statusFilterToggleIcon: document.querySelector("#status-filter-toggle-icon"),
   statusFilterMenu: document.querySelector("#status-filter-menu"),
-  selectAllBtn: document.querySelector("#select-all-btn"),
+  organizeSelectVisible: document.querySelector("#organize-select-visible"),
   selectNoneBtn: document.querySelector("#select-none-btn"),
   categorizationQueueBtn: document.querySelector("#categorization-queue-btn"),
   categorizeSelectedBtn: document.querySelector("#categorize-selected-btn"),
@@ -9356,7 +9356,7 @@ function renderPreview() {
   } else {
     const empty = document.createElement("span");
     empty.className = "package-preview-thumb-empty";
-    empty.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
+    empty.innerHTML = '<img class="package-preview-llama" src="/no-preview-llama.svg" alt="" aria-hidden="true" />';
     const label = document.createElement("small");
     label.textContent = state.packagePreviewLoading[item.path]
       ? t("previewLoading")
@@ -10939,6 +10939,9 @@ for (const button of el.toolsSubtabs) {
 el.toolsReadOnly.addEventListener("change", toggleReadOnly);
 el.toolsSaveProfile.addEventListener("click", saveActiveProfile);
 el.protectedFoldersManageBtn?.addEventListener("click", openProtectedFoldersModal);
+el.organizeSelectVisible?.addEventListener("change", () => {
+  if (el.organizeSelectVisible.checked) selectAllVisible(); else selectNoneVisible();
+});
 el.protectedFoldersCloseFooterBtn?.addEventListener("click", closeProtectedFoldersModal);
 el.protectedFoldersModal?.addEventListener("click", (event) => {
   if (event.target === el.protectedFoldersModal) closeProtectedFoldersModal();
