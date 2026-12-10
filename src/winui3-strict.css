@@ -660,3 +660,18 @@ body.release-v1 #page-manager :is(.organize-list-head, .duplicates-list-head, .c
 body .package-preview-llama { width: 100%; height: 100%; object-fit: cover; display: block; }
 body .package-preview-thumb-empty { padding: 0 !important; }
 body .package-preview-thumb-empty small { display: none; }
+
+/* Protected folders popup never clips its content. */
+body .protected-folders-modal {
+  width: min(700px, calc(100vw - 48px)) !important;
+  max-width: calc(100vw - 48px) !important;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+body .protected-folders-modal :is(.protected-folders-modal-body, .protected-tree-toolbar,
+  .protected-checklist, .protected-tree) {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+body .protected-tree-toolbar { flex-wrap: wrap; }
+body .protected-tree-toolbar .text-input { flex: 1 1 220px; min-width: 0; }
+body .protected-folders-modal p { overflow-wrap: anywhere; }
