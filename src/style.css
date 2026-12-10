@@ -5185,3 +5185,12 @@ body.release-v1 .conflicts-results {
 }
 .organize-col { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: .74rem; }
 .package-main { min-width: 0; }
+
+.organize-list-head {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.organize-list-head > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
