@@ -632,3 +632,12 @@ body :is(.manager-list-card, .preview-card, .duplicates-list, .conflicts-list,
   .duplicates-preview, .conflicts-preview, #preview-card) {
   border-radius: 8px !important;
 }
+
+/* Organize header: Package over file names, Resources over right-side values. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: end; text-align: right;
+}
