@@ -801,3 +801,21 @@ body .protected-tree-name { flex: 1 1 auto; min-width: 0 !important; }
 body .protected-tree-count { flex: 0 0 auto; margin-left: auto; }
 /* While analyzing, no status card; only the green Scan complete. */
 body .scan-state.busy { display: none !important; }
+
+/* Every popup centered in the window, maximized or not: the backdrop is a
+   full-viewport grid and the panel can never exceed the padded area. */
+body .modal-backdrop {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+body .modal-backdrop > * {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+}
+body .planner-modal {
+  width: min(1380px, 100%) !important;
+  height: min(860px, 100%) !important;
+}

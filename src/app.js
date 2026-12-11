@@ -31,6 +31,7 @@ const I18N = {
     dashboardFilterAll: "All Packages",
     dashboardStateDuplicate: "Duplicate",
     dashboardStateCollision: "Destination Collision",
+    reviewCollisionsInCleanup: "Review Collisions in Cleanup",
     dashboardStateConflict: "Conflict",
     dashboardStateUnreadable: "Unreadable",
     dashboardStateStore: "Encrypted Store",
@@ -824,6 +825,7 @@ const I18N = {
     dashboardFilterAll: "Todos os packages",
     dashboardStateDuplicate: "Duplicado",
     dashboardStateCollision: "Colisão de Destino",
+    reviewCollisionsInCleanup: "Revisar Colisões no Cleanup",
     dashboardStateConflict: "Conflito",
     dashboardStateUnreadable: "Ilegível",
     dashboardStateStore: "Store criptografado",
@@ -1617,6 +1619,7 @@ const I18N = {
     dashboardFilterAll: "Todos los packages",
     dashboardStateDuplicate: "Duplicado",
     dashboardStateCollision: "Colisão de Destino",
+    reviewCollisionsInCleanup: "Revisar Colisões no Cleanup",
     dashboardStateConflict: "Conflicto",
     dashboardStateUnreadable: "Ilegible",
     dashboardStateStore: "Store cifrado",
@@ -2700,6 +2703,7 @@ const el = {
   categorizationClearBtn: document.querySelector("#categorization-clear-btn"),
   planModal: document.querySelector("#plan-modal"),
   planCloseFooterBtn: document.querySelector("#plan-close-footer-btn"),
+  planReviewCleanupBtn: document.querySelector("#plan-review-cleanup-btn"),
   planExecuteBtn: document.querySelector("#plan-execute-btn"),
   planFooterMessage: document.querySelector("#plan-footer-message"),
   planItems: document.querySelector("#plan-items"),
@@ -9759,6 +9763,8 @@ function renderPlan() {
         : t("planNothingReady");
   }
   el.planExecuteBtn.title = movable > 0 ? "" : el.planFooterMessage?.textContent || "";
+  // Collisions are reviewed in Cleanup, under their own state filter.
+  el.planReviewCleanupBtn?.classList.toggle("hidden", collisions === 0);
 
   // Keep the rendered preview in memory while the plan object is unchanged.
   // Closing and reopening the modal must not rebuild thousands of DOM nodes.
@@ -11133,6 +11139,13 @@ el.dashboardList?.addEventListener("scroll", () => {
 el.duplicatesList.addEventListener("scroll", scheduleDuplicateVirtualRows, { passive: true });
 el.conflictsList.addEventListener("scroll", scheduleConflictVirtualRows, { passive: true });
 el.planCloseFooterBtn.addEventListener("click", closePlanModal);
+el.planReviewCleanupBtn?.addEventListener("click", () => {
+  closePlanModal();
+  state.tab = "dashboard";
+  state.dashboardFilter = "collision";
+  persistPreferences();
+  render();
+});
 el.planExecuteBtn.addEventListener("click", () => openConfirm("organize"));
 el.reviewDuplicatesBtn.addEventListener("click", async () => {
   // Duplicates are reviewed in the Dashboard (the old tab was merged into it).
