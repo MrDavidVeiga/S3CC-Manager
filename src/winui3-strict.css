@@ -820,3 +820,6 @@ body .planner-modal {
   height: min(860px, 100%) !important;
 }
 body .modal-backdrop.hidden { display: none !important; }
+/* Palette theme icon: outline with watercolor dots, like Cloud UI. */
+body #theme-button svg { fill: none !important; }
+body #theme-button svg circle { fill: currentColor !important; stroke: none !important; }
