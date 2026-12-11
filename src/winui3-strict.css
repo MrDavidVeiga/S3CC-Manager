@@ -851,3 +851,13 @@ html[data-resolved-mode="dark"] body .plan-warning { color: #e8c38a !important; 
 body .plan-status-collision_same_content,
 body .plan-status-collision_different_content { color: #9a5b00 !important; }
 html[data-resolved-mode="dark"] body :is(.plan-status-collision_same_content, .plan-status-collision_different_content) { color: #f0d3a3 !important; }
+/* EA App search field states, like the EA app: white static, subtle hover,
+   white with accent border when selected/focused. */
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):hover {
+  background: #f2f2f5 !important;
+}
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):focus {
+  background: #ffffff !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent) !important;
+}
