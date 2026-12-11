@@ -902,3 +902,31 @@ body.release-v1 #page-manager .package-side {
   justify-self: start !important;
   width: 100%;
 }
+/* Resources values keep their original position; only the header name moves
+   to start where the values start. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body.release-v1 #page-manager .package-side {
+  justify-self: end !important;
+  width: auto;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: start !important;
+  text-align: left !important;
+}
+/* Scan complete: just a strong check, no circle, visible in every theme. */
+body .scan-state.success::before {
+  content: "✓" !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  color: #57a83e !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success::before {
+  color: #2e7d1e !important;
+}
