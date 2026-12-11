@@ -70,7 +70,7 @@ test("Restore preview is a popup and histories share the full page height", () =
     html.indexOf('id="restore-preview-modal"'),
   );
   assert.doesNotMatch(restorePage, /id="restore-preview-summary"|id="restore-results"|id="execute-restore-btn"/);
-  assert.match(html, /id="restore-preview-modal"[\s\S]*?id="restore-preview-summary"[\s\S]*?id="restore-results"[\s\S]*?id="restore-preview-close-footer-btn"[\s\S]*?id="execute-restore-btn"/);
+  assert.match(html, /id="restore-preview-modal"[\s\S]*?id="restore-preview-summary"[\s\S]*?id="restore-results"[\s\S]*?id="execute-restore-btn"[\s\S]*?id="restore-preview-close-footer-btn"/);
   assert.match(css, /#page-restore \.restore-history-panel \{\s*flex: 1 1 0;/);
   assert.match(css, /\.restore-preview-modal \{[\s\S]*?height: min\(860px, calc\(100dvh - 20px\)\);/);
   assert.match(app, /previewRestore\(\{ openPreview: true \}\)/);
