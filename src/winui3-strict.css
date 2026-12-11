@@ -823,3 +823,31 @@ body .modal-backdrop.hidden { display: none !important; }
 /* Palette theme icon: outline with watercolor dots, like Cloud UI. */
 body #theme-button svg { fill: none !important; }
 body #theme-button svg circle { fill: currentColor !important; stroke: none !important; }
+
+/* Scan complete: strong green, readable in light mode too. */
+body .scan-state.success {
+  color: #d9f2c8 !important;
+  background: rgba(84, 160, 72, .38) !important;
+  border-color: rgba(120, 200, 100, .8) !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success {
+  color: #174d0e !important;
+  background: rgba(84, 160, 72, .32) !important;
+  border-color: #3f8a2e !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success::before {
+  background: #3f8a2e !important;
+  color: #ffffff !important;
+}
+/* Card text follows the theme instead of hardcoded dark-mode colors. */
+body .plan-paths code,
+body .plan-item code,
+body .classification-evidence,
+body .classification-evidence * {
+  color: var(--winui-text-secondary) !important;
+}
+body .plan-warning { color: #b26a00 !important; }
+html[data-resolved-mode="dark"] body .plan-warning { color: #e8c38a !important; }
+body .plan-status-collision_same_content,
+body .plan-status-collision_different_content { color: #9a5b00 !important; }
+html[data-resolved-mode="dark"] body :is(.plan-status-collision_same_content, .plan-status-collision_different_content) { color: #f0d3a3 !important; }
