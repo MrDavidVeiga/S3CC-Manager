@@ -851,3 +851,16 @@ html[data-resolved-mode="dark"] body .plan-warning { color: #e8c38a !important; 
 body .plan-status-collision_same_content,
 body .plan-status-collision_different_content { color: #9a5b00 !important; }
 html[data-resolved-mode="dark"] body :is(.plan-status-collision_same_content, .plan-status-collision_different_content) { color: #f0d3a3 !important; }
+/* EA App text fields follow the dark theme surface, not white. */
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input, input[type="search"], input[type="text"]) {
+  background: #232738 !important;
+  color: #ffffff !important;
+  border-color: #6e7080 !important;
+}
+html[data-theme-choice="ea-app"] body :is(.text-input, input[type="search"], input[type="text"])::placeholder {
+  color: #a7a9b5 !important;
+}
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):hover,
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):focus {
+  background: #2b2f45 !important;
+}
