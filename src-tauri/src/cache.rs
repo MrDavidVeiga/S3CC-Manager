@@ -440,9 +440,14 @@ pub fn lookup_or_build(
         Ok(package) => {
             let mut resources = Vec::with_capacity(package.entries.len());
             let mut parse_error = None;
+            let mut reader = package.open_reader().ok();
 
             for entry in &package.entries {
-                match package.data(entry) {
+                let data_result = match reader.as_mut() {
+                    Some(file) => package.data_from(file, entry),
+                    None => package.data(entry),
+                };
+                match data_result {
                     Ok(data) => resources.push(CachedResource {
                         type_id: entry.type_id,
                         group: entry.group,

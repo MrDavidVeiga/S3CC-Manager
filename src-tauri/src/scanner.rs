@@ -1829,7 +1829,7 @@ pub fn scan_packages_core(
     let workers = std::thread::available_parallelism()
         .map(|count| count.get())
         .unwrap_or(4)
-        .clamp(1, 6)
+        .clamp(1, 8)
         .min(package_paths.len().max(1));
     let next = std::sync::atomic::AtomicUsize::new(0);
     let processed = std::sync::atomic::AtomicUsize::new(0);

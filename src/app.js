@@ -30,6 +30,7 @@ const I18N = {
     dashboardFilterProblems: "Needs Attention",
     dashboardFilterAll: "All Packages",
     dashboardStateDuplicate: "Duplicate",
+    dashboardStateCollision: "Destination Collision",
     dashboardStateConflict: "Conflict",
     dashboardStateUnreadable: "Unreadable",
     dashboardStateStore: "Encrypted Store",
@@ -52,6 +53,7 @@ const I18N = {
     recReasonStore: "Encrypted Store package. The game does not load it from Mods.",
     recReasonOverridden: "Fully covered by {name}, which loads with higher priority. The game never uses this file.",
     recReasonExtraCopy: "Extra copy. The copy in {folder} stays.",
+    recReasonCollision: "A different file with this name already exists at the destination. Review which one stays.",
     recReasonKeepOne: "Kept so at least one copy of this package stays.",
     applyRecommendations: "Apply Recommendations",
     recommended: "Recommended",
@@ -821,6 +823,7 @@ const I18N = {
     dashboardFilterProblems: "Precisam de atenção",
     dashboardFilterAll: "Todos os packages",
     dashboardStateDuplicate: "Duplicado",
+    dashboardStateCollision: "Colisão de Destino",
     dashboardStateConflict: "Conflito",
     dashboardStateUnreadable: "Ilegível",
     dashboardStateStore: "Store criptografado",
@@ -843,6 +846,7 @@ const I18N = {
     recReasonStore: "Package criptografado da Store. O jogo não o carrega da pasta Mods.",
     recReasonOverridden: "Totalmente coberto por {name}, que carrega com prioridade maior. O jogo nunca usa este arquivo.",
     recReasonExtraCopy: "Cópia extra. Fica a cópia em {folder}.",
+    recReasonCollision: "Já existe um arquivo diferente com este nome no destino. Revise qual fica.",
     recReasonKeepOne: "Mantido para que ao menos uma cópia deste pacote fique.",
     applyRecommendations: "Aplicar Recomendações",
     recommended: "Recomendado",
@@ -1612,6 +1616,7 @@ const I18N = {
     dashboardFilterProblems: "Necesitan atención",
     dashboardFilterAll: "Todos los packages",
     dashboardStateDuplicate: "Duplicado",
+    dashboardStateCollision: "Colisão de Destino",
     dashboardStateConflict: "Conflicto",
     dashboardStateUnreadable: "Ilegible",
     dashboardStateStore: "Store cifrado",
@@ -1634,6 +1639,7 @@ const I18N = {
     recReasonStore: "Package cifrado de la Store. El juego no lo carga desde Mods.",
     recReasonOverridden: "Totalmente cubierto por {name}, que carga con mayor prioridad. El juego nunca usa este archivo.",
     recReasonExtraCopy: "Copia extra. Se queda la copia en {folder}.",
+    recReasonCollision: "Ya existe un archivo diferente con este nombre en el destino. Revisa cuál se queda.",
     recReasonKeepOne: "Se mantiene para que al menos una copia de este paquete quede.",
     applyRecommendations: "Aplicar Recomendaciones",
     recommended: "Recomendado",
@@ -11404,6 +11410,7 @@ if (state.folder) {
 const DASHBOARD_STATES = [
   ["conflict", "dashboardStateConflict"],
   ["duplicate", "dashboardStateDuplicate"],
+  ["collision", "dashboardStateCollision"],
   ["unreadable", "dashboardStateUnreadable"],
   ["store", "dashboardStateStore"],
   ["not_loaded", "dashboardStateNotLoaded"],
@@ -11413,6 +11420,28 @@ let dashboardMemo = { key: null, entries: [] };
 
 function dashboardPathKey(path) {
   return String(path || "").replace(/\\/g, "/").toLocaleLowerCase();
+}
+
+// Destination name collisions: a classified package whose destination folder
+// already holds a different file with the same name. Not a content duplicate,
+// so Duplicates never shows it; Cleanup surfaces it as its own state.
+function destinationCollisionPaths() {
+  const byRelative = new Map();
+  for (const item of state.items || []) {
+    byRelative.set(dashboardPathKey(item.relativePath), item);
+  }
+  const paths = new Set();
+  for (const item of state.items || []) {
+    if (!item.destinationPath || item.alreadyOrganized) continue;
+    const target = dashboardPathKey(`${item.destinationPath}\\${item.name}`);
+    if (target === dashboardPathKey(item.relativePath)) continue;
+    const occupant = byRelative.get(target);
+    if (occupant && occupant.path !== item.path) {
+      paths.add(dashboardPathKey(item.path));
+      paths.add(dashboardPathKey(occupant.path));
+    }
+  }
+  return paths;
 }
 
 function dashboardEntries() {
@@ -11444,6 +11473,7 @@ function dashboardEntries() {
   for (const entry of state.healthReport?.coverage || []) {
     if (!entry.covered) add(entry.path, "not_loaded");
   }
+  for (const path of destinationCollisionPaths()) add(path, "collision");
   const entries = (state.items || []).map((item) => {
     const states = new Set(marks.get(dashboardPathKey(item.path)) || []);
     if (item.status === "invalid") {
@@ -11887,6 +11917,12 @@ function dashboardRecommendations() {
       action: "remove",
       reason: item.contentSource === "the_sims_3_store" ? t("recReasonStore") : t("recReasonUnreadable"),
     });
+  }
+  const collisionPaths = destinationCollisionPaths();
+  for (const item of state.items || []) {
+    if (collisionPaths.has(dashboardPathKey(item.path))) {
+      set(item.path, { action: "review", reason: t("recReasonCollision") });
+    }
   }
   // Safety net: a package can be a duplicate keeper and a conflict loser at the
   // same time, which would mark every copy of a group for removal. Keep one.

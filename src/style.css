@@ -4736,6 +4736,7 @@ body.release-v1 .conflicts-results {
 .dashboard-page { display: flex; flex-direction: column; min-height: 0; }
 .dashboard-state-conflict   { --state-color: #b83232; }
 .dashboard-state-duplicate  { --state-color: #c47745; }
+.dashboard-state-collision  { --state-color: #d9a441; }
 .dashboard-state-unreadable { --state-color: #8a5cc2; }
 .dashboard-state-store      { --state-color: #2d9cad; }
 .dashboard-state-not_loaded { --state-color: #6b7a99; }

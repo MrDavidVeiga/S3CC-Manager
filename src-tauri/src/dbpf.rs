@@ -220,16 +220,27 @@ impl Package {
         })
     }
 
-    pub fn raw_data(&self, entry: &ResourceEntry) -> Result<Vec<u8>> {
-        let mut file = File::open(&self.path)?;
+    /// Open the package file once for reading many resources. The first
+    /// analysis fingerprints every resource; reopening the file per resource
+    /// dominated that cold-cache pass.
+    pub fn open_reader(&self) -> Result<File> {
+        Ok(File::open(&self.path)?)
+    }
+
+    pub fn raw_data_from(&self, file: &mut File, entry: &ResourceEntry) -> Result<Vec<u8>> {
         file.seek(SeekFrom::Start(entry.chunk_offset as u64))?;
         let mut data = vec![0u8; entry.file_size as usize];
         file.read_exact(&mut data)?;
         Ok(data)
     }
 
-    pub fn data(&self, entry: &ResourceEntry) -> Result<Vec<u8>> {
-        let raw = self.raw_data(entry)?;
+    pub fn raw_data(&self, entry: &ResourceEntry) -> Result<Vec<u8>> {
+        let mut file = self.open_reader()?;
+        self.raw_data_from(&mut file, entry)
+    }
+
+    pub fn data_from(&self, file: &mut File, entry: &ResourceEntry) -> Result<Vec<u8>> {
+        let raw = self.raw_data_from(file, entry)?;
         match entry.compressed {
             0x0000 => {
                 if entry.file_size != entry.mem_size {
@@ -253,6 +264,11 @@ impl Package {
                 entry.key_string()
             ),
         }
+    }
+
+    pub fn data(&self, entry: &ResourceEntry) -> Result<Vec<u8>> {
+        let mut file = self.open_reader()?;
+        self.data_from(&mut file, entry)
     }
 }
 
