@@ -10170,7 +10170,10 @@ function currentBusyTask() {
 
 function renderBusyModal() {
   if (!el.busyModal) return;
-  const task = currentBusyTask();
+  // Never stack the generic Working popup over an operation progress popup
+  // (scan/duplicates/conflicts already explain what is happening).
+  const operationVisible = ["scan", "duplicates", "conflicts"].some((kind) => operationBusy(kind));
+  const task = operationVisible ? null : currentBusyTask();
   el.busyModal.classList.toggle("hidden", !task);
   el.busyModal.setAttribute("aria-hidden", String(!task));
   if (!task) return;
