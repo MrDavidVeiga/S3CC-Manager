@@ -946,3 +946,17 @@ body :is(.content-filter-menu, .menu-flyout, .dropdown-menu, .context-menu,
   -webkit-backdrop-filter: none !important;
   z-index: 3000 !important;
 }
+/* Popups cover the top menu; only the title bar stays usable above them. */
+body .topbar { z-index: 1 !important; }
+body :is(.theme-flyout, .lang-menu, .content-filter-menu, .menu-flyout,
+  .dropdown-menu, .context-menu, .popover, .flyout, .tooltip-panel) {
+  z-index: 1500 !important;
+}
+body .modal-backdrop {
+  top: var(--winui-titlebar-height, 32px) !important;
+  z-index: 2000 !important;
+}
+body .winui-titlebar {
+  position: relative !important;
+  z-index: 3000 !important;
+}
