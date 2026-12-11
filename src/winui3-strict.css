@@ -875,3 +875,17 @@ html[data-theme-choice="ea-app"] body :is(input[type="text"], input[type="search
   border-color: var(--accent) !important;
   box-shadow: 0 0 0 1px var(--accent) !important;
 }
+/* EA App dropdown list follows the same field states. */
+html[data-theme-choice="ea-app"] body select option,
+html[data-theme-choice="ea-app"] body select optgroup {
+  background: #ffffff !important;
+  color: #282936 !important;
+}
+html[data-theme-choice="ea-app"] body select option:hover,
+html[data-theme-choice="ea-app"] body select option:focus {
+  background: #f2f2f5 !important;
+}
+html[data-theme-choice="ea-app"] body select option:checked {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
