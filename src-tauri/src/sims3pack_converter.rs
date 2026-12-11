@@ -1241,6 +1241,125 @@ fn write_item_no_replace(
     }
 }
 
+
+/// Strip a trailing variant suffix ("_01", "_1", " (1)") from an internal
+/// title so variants of one item share a base name.
+fn variant_base_name(name: &str) -> String {
+    let mut base = name.trim().to_ascii_lowercase();
+    if base.ends_with(')') {
+        if let Some(open) = base.rfind('(') {
+            if base[open + 1..base.len() - 1].trim().chars().all(|c| c.is_ascii_digit()) {
+                base.truncate(open);
+            }
+        }
+    }
+    let trimmed = base.trim_end().trim_end_matches(|c: char| c.is_ascii_digit());
+    if trimmed.len() < base.trim_end().len() && trimmed.ends_with('_') {
+        base = trimmed.trim_end_matches('_').to_string();
+    }
+    base.trim().to_string()
+}
+
+/// Universal variant rule (like the Splitter skin grouping): packages that
+/// would convert to the same file name are kept together in one .package
+/// only with real evidence they are variants of one item — internal titles
+/// equal modulo a numeric suffix, a strong share of identical resources,
+/// and distinct catalog instances so every variant keeps its catalog entry.
+/// Same display name alone never merges unrelated CC.
+fn items_are_variants(
+    source: &Path,
+    pack: &Sims3Pack,
+    items: &[&Sims3PackConversionItem],
+) -> bool {
+    if items.len() < 2 {
+        return false;
+    }
+    let mut staged_paths = Vec::<PathBuf>::new();
+    let mut packages = Vec::<Package>::new();
+    for item in items {
+        let Some(packaged) = pack.packaged_files.get(item.index) else {
+            for path in staged_paths { let _ = fs::remove_file(path); }
+            return false;
+        };
+        let Ok(payload) = read_packaged_payload(source, pack, packaged) else {
+            for path in staged_paths { let _ = fs::remove_file(path); }
+            return false;
+        };
+        let Ok(temp) = temporary_package_path(item.index) else {
+            for path in staged_paths { let _ = fs::remove_file(path); }
+            return false;
+        };
+        if fs::write(&temp, &payload).is_err() {
+            for path in staged_paths { let _ = fs::remove_file(path); }
+            return false;
+        }
+        staged_paths.push(temp.clone());
+        match Package::load(&temp) {
+            Ok(package) => packages.push(package),
+            Err(_) => {
+                for path in staged_paths { let _ = fs::remove_file(path); }
+                return false;
+            }
+        }
+    }
+    let result = packages_are_variants(&packages);
+    for path in staged_paths {
+        let _ = fs::remove_file(path);
+    }
+    result
+}
+
+fn packages_are_variants(packages: &[Package]) -> bool {
+    // Internal titles equal modulo numeric suffix.
+    let mut bases = HashSet::new();
+    for package in packages {
+        for name in key_names(package).values() {
+            let base = variant_base_name(name);
+            if !base.is_empty() {
+                bases.insert(base);
+            }
+        }
+    }
+    if bases.len() != 1 {
+        return false;
+    }
+    // Distinct catalog instances (OBJD/CASP): merging must not drop an entry.
+    let mut catalog = HashSet::new();
+    for package in packages {
+        for entry in package.entries.iter()
+            .filter(|e| matches!(e.type_id, TYPE_OBJD | TYPE_CASP))
+        {
+            if !catalog.insert((entry.type_id, entry.instance)) {
+                return false;
+            }
+        }
+    }
+    if catalog.is_empty() {
+        return false;
+    }
+    // Strong share of identical resources between every pair.
+    for (i, left) in packages.iter().enumerate() {
+        for right in packages.iter().skip(i + 1) {
+            let right_raw: std::collections::HashMap<(u32, u32, u64), Vec<u8>> = right.entries.iter()
+                .filter_map(|e| right.raw_data(e).ok().map(|raw| ((e.type_id, e.group, e.instance), raw)))
+                .collect();
+            let mut identical = 0usize;
+            for entry in &left.entries {
+                if let Some(raw) = right_raw.get(&(entry.type_id, entry.group, entry.instance)) {
+                    if left.raw_data(entry).map(|own| &own == raw).unwrap_or(false) {
+                        identical += 1;
+                    }
+                }
+            }
+            let smaller = left.entries.len().min(right.entries.len()).max(1);
+            if identical * 10 < smaller * 3 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
 #[tauri::command]
 pub fn inspect_sims3packs(paths: Vec<String>, language: AppLanguage) -> Result<Vec<Sims3PackInspection>, String> {
     let mut results = Vec::new();
@@ -1373,7 +1492,56 @@ pub fn convert_sims3packs(
             destination.clone()
         };
 
-        for item in inspection.items.iter().filter(|item| item.convertible) {
+        // Variant grouping: same proposed name + variant evidence converts
+        // as one merged .package instead of name / name (1) / name (2).
+        let convertible_items: Vec<&Sims3PackConversionItem> = inspection.items.iter()
+            .filter(|item| item.convertible).collect();
+        let mut handled_indices = HashSet::new();
+        for item in &convertible_items {
+            if handled_indices.contains(&item.index) {
+                continue;
+            }
+            if item.output_kind != "world" {
+                let group: Vec<&Sims3PackConversionItem> = convertible_items.iter()
+                    .filter(|other| other.output_kind != "world"
+                        && other.proposed_file_name == item.proposed_file_name)
+                    .copied().collect();
+                if group.len() > 1 && items_are_variants(&source, &pack, &group) {
+                    for member in &group {
+                        handled_indices.insert(member.index);
+                    }
+                    let mut target = unique_output_path(&output_root, &item.proposed_file_name);
+                    loop {
+                        match merge_sims3pack_payloads(&source, &pack, &group, &target) {
+                            Ok(_) => break,
+                            Err(_error) if target.exists() => {
+                                target = unique_output_path(&output_root, &item.proposed_file_name);
+                            }
+                            Err(error) => {
+                                result.skipped += group.len();
+                                result.errors.push(format!("{}: {error}", source.display()));
+                                target = PathBuf::new();
+                                break;
+                            }
+                        }
+                    }
+                    if !target.as_os_str().is_empty() {
+                        let _ = restore_cached_thumbnails(&target);
+                        result.converted += 1;
+                        result.items.push(Sims3PackConvertedItem {
+                            source_path: source.to_string_lossy().to_string(),
+                            packaged_name: group.iter().map(|m| m.packaged_name.clone())
+                                .collect::<Vec<_>>().join(" + "),
+                            output_path: target.to_string_lossy().to_string(),
+                            output_file_name: target.file_name().map(|v| v.to_string_lossy().to_string()).unwrap_or_default(),
+                            name_source: item.name_source.clone(),
+                        });
+                    }
+                    continue;
+                }
+            }
+            handled_indices.insert(item.index);
+            let item = *item;
             let Some(packaged) = pack.packaged_files.get(item.index) else {
                 result.skipped += 1;
                 result.errors.push(format!(
