@@ -889,3 +889,16 @@ html[data-theme-choice="ea-app"] body select option:checked {
   background: var(--accent) !important;
   color: #ffffff !important;
 }
+/* Resources header starts exactly where the resource values (OBJD, BGEO…) start. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) 250px !important;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: start !important;
+  text-align: left !important;
+}
+body.release-v1 #page-manager .package-side {
+  justify-self: start !important;
+  width: 100%;
+}
