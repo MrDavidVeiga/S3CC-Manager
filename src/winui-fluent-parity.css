@@ -63,3 +63,62 @@ html[data-theme-choice] body.release-v1 :is(.primary-btn, .secondary-btn, .dange
   opacity: 1 !important;
   box-shadow: none !important;
 }
+
+/* ===== Cross-app WinUI 3 canonical values (parity with S3CC Packer/Splitter) ===== */
+/* A — base typography: Fluent Body (14/20) and the full Segoe UI Variable stack. */
+html[data-theme-choice] body.release-v1 {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+}
+/* C — button weights (secondary/danger/mode = Regular; the accent button keeps
+ * SemiBold), the shared control transition, and mode-btn geometry. */
+html[data-theme-choice] body.release-v1 :is(.secondary-btn, .danger-btn, .mode-btn) {
+  font-weight: 400 !important;
+}
+html[data-theme-choice] body.release-v1 :is(.primary-btn, .secondary-btn, .danger-btn, .mode-btn) {
+  transition: background-color 0.1s, border-color 0.1s, color 0.1s !important;
+}
+html[data-theme-choice] body.release-v1 .mode-btn {
+  min-height: 32px !important;
+  padding: 5px 12px 6px !important;
+}
+/* B — accent button: 14px Body, flat (no inner highlight shadow). */
+html[data-theme-choice] body.release-v1 .primary-btn {
+  font-size: 14px !important;
+  line-height: 20px !important;
+  box-shadow: none !important;
+}
+/* E — list surface radius = OverlayCornerRadius 8px. */
+html[data-theme-choice] body.release-v1 .list-card {
+  border-radius: 8px !important;
+}
+/* F — text fields: Fluent control stroke and transition. */
+html[data-theme-choice] body.release-v1 .text-input {
+  border-bottom-color: rgba(128, 128, 128, 0.65) !important;
+  transition: background-color 0.1s, border-color 0.1s, color 0.1s !important;
+}
+/* G — caption buttons share the UI font and control transition. */
+html[data-theme-choice] body.release-v1 :is(.winui-caption-close, [id^="titlebar-"]) {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+  transition: background-color 0.1s, border-color 0.1s, color 0.1s !important;
+}
+
+/* Preview surface: 8px overlay radius + the shared Fluent control stroke. */
+html[data-theme-choice] body.release-v1 .preview-card {
+  border-radius: 8px !important;
+  border-color: rgba(128, 128, 128, 0.25) !important;
+}
+/* Font stack parity (include system-ui) on controls, inputs and headers. */
+html[data-theme-choice] body.release-v1 :is(button, input, select, textarea, a, .list-header) {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+}
+
+/* Caption buttons: 14px like the other tools (glyphs are SVG, so this only
+ * aligns the computed metric), and the theme chooser shares the control transition. */
+html[data-theme-choice] body.release-v1 :is(.winui-caption-close, [id^="titlebar-"]) {
+  font-size: 14px !important;
+}
+html[data-theme-choice] body.release-v1 #theme-button {
+  transition: background-color 0.1s, border-color 0.1s, color 0.1s !important;
+}
