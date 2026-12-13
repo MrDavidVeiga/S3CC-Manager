@@ -289,6 +289,17 @@ button:disabled {
 .scan-state.error { color: #ffb4b4; }
 .scan-state.success { color: #c7e1b5; }
 
+/* WinUI 3 success state: a filled check-circle glyph before the label
+ * (the closest Fluent equivalent to the InfoBar success CheckmarkCircle). */
+.scan-state.success::before {
+  content: "\f058";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  margin-right: 6px;
+  color: #6ccb5f;
+  vertical-align: -0.05em;
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
@@ -637,7 +648,10 @@ button:disabled {
 
 .modal-backdrop {
   position: fixed;
-  inset: 0;
+  /* Start below the custom title bar so modals centre within the usable area,
+   * not the whole window — otherwise a tall modal (non-maximized) sits flush
+   * against the title bar at the top while leaving a gap at the bottom. */
+  inset: var(--winui-titlebar-height, 32px) 0 0 0;
   z-index: 1000;
   padding: clamp(16px, 3vw, 42px);
   background: rgba(0,0,0,.68);
@@ -2651,24 +2665,25 @@ button:disabled {
 
 .structure-row-main {
   min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-
-.structure-row-main strong,
-.structure-row-main span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .structure-row-main strong {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: .72rem;
 }
 
-.structure-row-main span {
+.structure-row-main .structure-row-size {
+  flex: 0 0 auto;
   color: var(--muted);
   font-size: .62rem;
+  white-space: nowrap;
 }
 
 .structure-action-modal {

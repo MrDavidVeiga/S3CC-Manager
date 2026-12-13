@@ -1,4 +1,5 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
+import noPreviewImage from "./assets/no-preview.png";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 
@@ -7381,11 +7382,15 @@ function renderStructure() {
       main.className = "structure-row-main";
       const name = document.createElement("strong");
       name.textContent = entry.name;
-      const meta = document.createElement("span");
-      meta.textContent = entry.isDirectory
-        ? t("folderType")
-        : `${t("fileType")} · ${bytesLabel(entry.size)}`;
-      main.append(name, meta);
+      main.appendChild(name);
+      // The icon already conveys folder vs file, so drop the type word; for a
+      // file, keep only its size, on the same line as the title.
+      if (!entry.isDirectory) {
+        const size = document.createElement("span");
+        size.className = "structure-row-size";
+        size.textContent = bytesLabel(entry.size);
+        main.appendChild(size);
+      }
 
       row.append(icon, main);
       row.addEventListener("click", () => {
@@ -8906,16 +8911,19 @@ function renderPreview() {
     image.alt = item.name;
     image.src = `data:${preview.mimeType || "image/png"};base64,${preview.thumbnailBase64}`;
     thumbWrap.appendChild(image);
-  } else {
+  } else if (state.packagePreviewLoading[item.path]) {
     const empty = document.createElement("span");
     empty.className = "package-preview-thumb-empty";
-    empty.innerHTML = '<i class="fa-regular fa-image" aria-hidden="true"></i>';
     const label = document.createElement("small");
-    label.textContent = state.packagePreviewLoading[item.path]
-      ? t("previewLoading")
-      : t("previewUnavailable");
+    label.textContent = t("previewLoading");
     empty.appendChild(label);
     thumbWrap.appendChild(empty);
+  } else {
+    const image = document.createElement("img");
+    image.className = "package-preview-thumb";
+    image.alt = item.name;
+    image.src = noPreviewImage;
+    thumbWrap.appendChild(image);
   }
 
   el.previewCard.append(thumbWrap, header, meta);
