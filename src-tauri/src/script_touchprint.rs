@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-pub const ANALYZER_VERSION: u32 = 3;
+pub const ANALYZER_VERSION: u32 = 4;
 const MAX_DLL_BYTES: usize = 64 * 1024 * 1024;
 const MAX_TABLE_ROWS: u32 = 2_000_000;
 /// Touch cap per package (and per assembly). Core mods redefine whole
@@ -32,7 +32,8 @@ pub struct ScriptTouch {
     /// defines_type | writes_static | reads_static | writes_field |
     /// calls_method | constructs | references_type | adds_interaction |
     /// removes_interaction | subscribes_event | defines_interaction |
-    /// defines_logical | assembly_identity
+    /// defines_logical | assembly_identity | modifies_vanilla_method |
+    /// adds_vanilla_method | removes_vanilla_method | overrides_method
     pub operation: String,
     pub source_assembly: String,
     pub source: String,
@@ -55,6 +56,16 @@ pub struct ScriptTouchprint {
     pub touches: Vec<ScriptTouch>,
     pub parse_status: String, // ok | partial | unparseable
     pub warnings: Vec<String>,
+    /// Core-mod comparison against the embedded vanilla reference:
+    /// methods of a redefined vanilla assembly whose normalized IL
+    /// differs from vanilla, methods added to vanilla types, and
+    /// vanilla methods missing from the redefined assembly.
+    #[serde(default)]
+    pub vanilla_methods_modified: u32,
+    #[serde(default)]
+    pub vanilla_methods_added: u32,
+    #[serde(default)]
+    pub vanilla_methods_removed: u32,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -375,6 +386,7 @@ struct Metadata<'a> {
     data: &'a [u8],
     strings: (usize, usize),
     blobs: (usize, usize),
+    user_strings: (usize, usize),
     heap_sizes: u8,
     rows: [u32; 45],
     table_offsets: [usize; 45],
@@ -396,6 +408,7 @@ impl<'a> Metadata<'a> {
         let mut tables_stream = None;
         let mut strings = (0, 0);
         let mut blobs = (0, 0);
+        let mut user_strings = (0, 0);
         for _ in 0..stream_count.min(32) {
             let offset = u32le(data, cursor)? as usize;
             let size = u32le(data, cursor + 4)? as usize;
@@ -418,6 +431,7 @@ impl<'a> Metadata<'a> {
                 "#~" | "#-" => tables_stream = Some((absolute, size)),
                 "#Strings" => strings = (absolute, size),
                 "#Blob" => blobs = (absolute, size),
+                "#US" => user_strings = (absolute, size),
                 _ => {}
             }
         }
@@ -439,6 +453,7 @@ impl<'a> Metadata<'a> {
             data,
             strings,
             blobs,
+            user_strings,
             heap_sizes,
             rows,
             table_offsets: [0; 45],
@@ -560,6 +575,40 @@ impl<'a> Metadata<'a> {
     }
 }
 
+impl<'a> Metadata<'a> {
+    /// #US heap entry: compressed length, UTF-16LE text, terminal byte.
+    fn user_string(&self, offset: u32) -> String {
+        let (base, size) = self.user_strings;
+        if offset as usize >= size {
+            return String::new();
+        }
+        let start = base + offset as usize;
+        let first = self.data[start];
+        let (len, header) = if first & 0x80 == 0 {
+            (first as usize, 1)
+        } else if first & 0xC0 == 0x80 {
+            (
+                (((first & 0x3F) as usize) << 8)
+                    | self.data.get(start + 1).copied().unwrap_or(0) as usize,
+                2,
+            )
+        } else {
+            let v = u32le(self.data, start).unwrap_or(0);
+            ((v & 0x1FFF_FFFF) as usize, 4)
+        };
+        let from = start + header;
+        let to = (from + len.saturating_sub(1)).min(base + size);
+        if from >= to {
+            return String::new();
+        }
+        let units: Vec<u16> = self.data[from..to]
+            .chunks_exact(2)
+            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .collect();
+        String::from_utf16_lossy(&units)
+    }
+}
+
 fn coded(value: u32, bits: u32) -> (usize, u32) {
     ((value & ((1 << bits) - 1)) as usize, value >> bits)
 }
@@ -572,9 +621,488 @@ fn full_type_name(namespace: &str, name: &str) -> String {
     }
 }
 
+// ---------- normalized IL fingerprints (vanilla comparison) ----------
+//
+// A core mod is usually recompiled from decompiled vanilla source, so raw
+// IL bytes differ everywhere: metadata tokens, string heap offsets, short
+// vs long instruction forms and branch distances all change. The
+// fingerprint therefore hashes a canonical rendering of the method:
+// opcode names with short/long forms unified, branch and switch targets
+// as instruction ordinals, every metadata token resolved to the type or
+// member name plus its normalized signature, string literals by value,
+// and exception-handler ranges as instruction ordinals. Max-stack and
+// the locals signature are excluded (compiler choices, not behavior).
+
+fn read_compressed(blob: &[u8], cursor: &mut usize) -> Option<u32> {
+    let first = *blob.get(*cursor)?;
+    *cursor += 1;
+    if first & 0x80 == 0 {
+        Some(first as u32)
+    } else if first & 0xC0 == 0x80 {
+        let second = *blob.get(*cursor)?;
+        *cursor += 1;
+        Some((((first & 0x3F) as u32) << 8) | second as u32)
+    } else if first & 0xE0 == 0xC0 {
+        let rest = blob.get(*cursor..*cursor + 3)?;
+        *cursor += 3;
+        Some(
+            (((first & 0x1F) as u32) << 24)
+                | ((rest[0] as u32) << 16)
+                | ((rest[1] as u32) << 8)
+                | rest[2] as u32,
+        )
+    } else {
+        None
+    }
+}
+
+/// Canonical rendering of a signature blob. `resolve_coded` turns a
+/// TypeDefOrRef coded index (as stored in CLASS/VALUETYPE/CMOD operands)
+/// into a type name.
+fn normalize_signature(blob: &[u8], resolve_coded: &dyn Fn(u32) -> String) -> String {
+    fn parse_type(
+        blob: &[u8],
+        cursor: &mut usize,
+        resolve_coded: &dyn Fn(u32) -> String,
+        depth: usize,
+    ) -> Option<String> {
+        if depth > 32 {
+            return None;
+        }
+        let element = *blob.get(*cursor)?;
+        *cursor += 1;
+        let simple = |name: &str| Some(name.to_string());
+        match element {
+            0x01 => simple("void"),
+            0x02 => simple("bool"),
+            0x03 => simple("char"),
+            0x04 => simple("int8"),
+            0x05 => simple("uint8"),
+            0x06 => simple("int16"),
+            0x07 => simple("uint16"),
+            0x08 => simple("int32"),
+            0x09 => simple("uint32"),
+            0x0A => simple("int64"),
+            0x0B => simple("uint64"),
+            0x0C => simple("float32"),
+            0x0D => simple("float64"),
+            0x0E => simple("string"),
+            0x0F => Some(format!(
+                "{}*",
+                parse_type(blob, cursor, resolve_coded, depth + 1)?
+            )),
+            0x10 => Some(format!(
+                "{}&",
+                parse_type(blob, cursor, resolve_coded, depth + 1)?
+            )),
+            0x11 | 0x12 => {
+                let coded_index = read_compressed(blob, cursor)?;
+                Some(resolve_coded(coded_index))
+            }
+            0x13 => Some(format!("!{}", read_compressed(blob, cursor)?)),
+            0x14 => {
+                // ARRAY type rank numSizes sizes numLoBounds loBounds
+                let inner = parse_type(blob, cursor, resolve_coded, depth + 1)?;
+                let rank = read_compressed(blob, cursor)?;
+                let sizes = read_compressed(blob, cursor)?;
+                let mut shape = Vec::new();
+                for _ in 0..sizes.min(32) {
+                    shape.push(read_compressed(blob, cursor)?.to_string());
+                }
+                let bounds = read_compressed(blob, cursor)?;
+                let mut lowers = Vec::new();
+                for _ in 0..bounds.min(32) {
+                    lowers.push(read_compressed(blob, cursor)?.to_string());
+                }
+                Some(format!(
+                    "{inner}[rank{rank};{};{}]",
+                    shape.join(","),
+                    lowers.join(",")
+                ))
+            }
+            0x15 => {
+                let inner = parse_type(blob, cursor, resolve_coded, depth + 1)?;
+                let count = read_compressed(blob, cursor)?;
+                let mut args = Vec::new();
+                for _ in 0..count.min(64) {
+                    args.push(parse_type(blob, cursor, resolve_coded, depth + 1)?);
+                }
+                Some(format!("{inner}<{}>", args.join(",")))
+            }
+            0x16 => simple("typedref"),
+            0x18 => simple("nativeint"),
+            0x19 => simple("nativeuint"),
+            0x1B => {
+                // FNPTR followed by a full method signature.
+                let rest = &blob[*cursor..];
+                let rendered = normalize_signature(rest, resolve_coded);
+                *cursor = blob.len();
+                Some(format!("fnptr({rendered})"))
+            }
+            0x1C => simple("object"),
+            0x1D => Some(format!(
+                "{}[]",
+                parse_type(blob, cursor, resolve_coded, depth + 1)?
+            )),
+            0x1E => Some(format!("!!{}", read_compressed(blob, cursor)?)),
+            0x1F | 0x20 => {
+                let modifier = read_compressed(blob, cursor)?;
+                let inner = parse_type(blob, cursor, resolve_coded, depth + 1)?;
+                Some(format!(
+                    "{}({}){inner}",
+                    if element == 0x1F { "modreq" } else { "modopt" },
+                    resolve_coded(modifier)
+                ))
+            }
+            0x45 => Some(format!(
+                "pinned {}",
+                parse_type(blob, cursor, resolve_coded, depth + 1)?
+            )),
+            _ => None,
+        }
+    }
+
+    let mut cursor = 0usize;
+    let rendered = (|| -> Option<String> {
+        let first = *blob.get(cursor)?;
+        match first {
+            0x06 => {
+                // FIELD
+                cursor += 1;
+                Some(format!(
+                    "field {}",
+                    parse_type(blob, &mut cursor, resolve_coded, 0)?
+                ))
+            }
+            0x07 => {
+                // LOCAL_SIG
+                cursor += 1;
+                let count = read_compressed(blob, &mut cursor)?;
+                let mut locals = Vec::new();
+                for _ in 0..count.min(512) {
+                    locals.push(parse_type(blob, &mut cursor, resolve_coded, 0)?);
+                }
+                Some(format!("locals({})", locals.join(",")))
+            }
+            0x0A => {
+                // GENERICINST (MethodSpec instantiation): count + types.
+                cursor += 1;
+                let count = read_compressed(blob, &mut cursor)?;
+                let mut args = Vec::new();
+                for _ in 0..count.min(64) {
+                    args.push(parse_type(blob, &mut cursor, resolve_coded, 0)?);
+                }
+                Some(format!("<{}>", args.join(",")))
+            }
+            0x08 => {
+                // PROPERTY
+                cursor += 1;
+                let count = read_compressed(blob, &mut cursor)?;
+                let mut parts = vec![parse_type(blob, &mut cursor, resolve_coded, 0)?];
+                for _ in 0..count.min(64) {
+                    parts.push(parse_type(blob, &mut cursor, resolve_coded, 0)?);
+                }
+                Some(format!("property({})", parts.join(",")))
+            }
+            _ => {
+                // Method signature: calling convention, [generic count],
+                // parameter count, return type, parameter types.
+                let convention = first;
+                cursor += 1;
+                let generic = if convention & 0x10 != 0 {
+                    read_compressed(blob, &mut cursor)?
+                } else {
+                    0
+                };
+                let count = read_compressed(blob, &mut cursor)?;
+                let mut parts = vec![parse_type(blob, &mut cursor, resolve_coded, 0)?];
+                for _ in 0..count.min(256) {
+                    if blob.get(cursor) == Some(&0x41) {
+                        cursor += 1; // SENTINEL (varargs)
+                        parts.push("...".to_string());
+                    }
+                    parts.push(parse_type(blob, &mut cursor, resolve_coded, 0)?);
+                }
+                Some(format!(
+                    "method conv{:02x} gen{generic} ({})",
+                    convention & 0x0F,
+                    parts.join(",")
+                ))
+            }
+        }
+    })();
+    match rendered {
+        Some(text) => text,
+        None => format!(
+            "raw:{}",
+            blob.iter().map(|b| format!("{b:02x}")).collect::<String>()
+        ),
+    }
+}
+
+fn opcode_name(op: u8) -> &'static str {
+    match op {
+        0x00 => "nop", 0x01 => "break", 0x14 => "ldnull",
+        0x25 => "dup", 0x26 => "pop", 0x27 => "jmp", 0x28 => "call",
+        0x29 => "calli", 0x2A => "ret",
+        0x46 => "ldind.i1", 0x47 => "ldind.u1", 0x48 => "ldind.i2",
+        0x49 => "ldind.u2", 0x4A => "ldind.i4", 0x4B => "ldind.u4",
+        0x4C => "ldind.i8", 0x4D => "ldind.i", 0x4E => "ldind.r4",
+        0x4F => "ldind.r8", 0x50 => "ldind.ref",
+        0x51 => "stind.ref", 0x52 => "stind.i1", 0x53 => "stind.i2",
+        0x54 => "stind.i4", 0x55 => "stind.i8", 0x56 => "stind.r4",
+        0x57 => "stind.r8",
+        0x58 => "add", 0x59 => "sub", 0x5A => "mul", 0x5B => "div",
+        0x5C => "div.un", 0x5D => "rem", 0x5E => "rem.un", 0x5F => "and",
+        0x60 => "or", 0x61 => "xor", 0x62 => "shl", 0x63 => "shr",
+        0x64 => "shr.un", 0x65 => "neg", 0x66 => "not",
+        0x67 => "conv.i1", 0x68 => "conv.i2", 0x69 => "conv.i4",
+        0x6A => "conv.i8", 0x6B => "conv.r4", 0x6C => "conv.r8",
+        0x6D => "conv.u4", 0x6E => "conv.u8", 0x6F => "callvirt",
+        0x70 => "cpobj", 0x71 => "ldobj", 0x72 => "ldstr",
+        0x73 => "newobj", 0x74 => "castclass", 0x75 => "isinst",
+        0x76 => "conv.r.un", 0x79 => "unbox", 0x7A => "throw",
+        0x7B => "ldfld", 0x7C => "ldflda", 0x7D => "stfld",
+        0x7E => "ldsfld", 0x7F => "ldsflda", 0x80 => "stsfld",
+        0x81 => "stobj", 0x82 => "conv.ovf.i1.un", 0x83 => "conv.ovf.i2.un",
+        0x84 => "conv.ovf.i4.un", 0x85 => "conv.ovf.i8.un",
+        0x86 => "conv.ovf.u1.un", 0x87 => "conv.ovf.u2.un",
+        0x88 => "conv.ovf.u4.un", 0x89 => "conv.ovf.u8.un",
+        0x8A => "conv.ovf.i.un", 0x8B => "conv.ovf.u.un",
+        0x8C => "box", 0x8D => "newarr", 0x8E => "ldlen",
+        0x8F => "ldelema", 0x90 => "ldelem.i1", 0x91 => "ldelem.u1",
+        0x92 => "ldelem.i2", 0x93 => "ldelem.u2", 0x94 => "ldelem.i4",
+        0x95 => "ldelem.u4", 0x96 => "ldelem.i8", 0x97 => "ldelem.i",
+        0x98 => "ldelem.r4", 0x99 => "ldelem.r8", 0x9A => "ldelem.ref",
+        0x9B => "stelem.i", 0x9C => "stelem.i1", 0x9D => "stelem.i2",
+        0x9E => "stelem.i4", 0x9F => "stelem.i8", 0xA0 => "stelem.r4",
+        0xA1 => "stelem.r8", 0xA2 => "stelem.ref", 0xA3 => "stelem",
+        0xA4 => "ldelem", 0xB3 => "conv.ovf.i1", 0xB4 => "unbox.any",
+        0xB5 => "conv.ovf.u1", 0xB6 => "conv.ovf.i2", 0xB7 => "conv.ovf.u2",
+        0xB8 => "conv.ovf.i4", 0xB9 => "conv.ovf.u4", 0xBA => "conv.ovf.i8",
+        0xBB => "conv.ovf.u8", 0xC2 => "refanyval", 0xC3 => "ckfinite",
+        0xC6 => "mkrefany", 0xD0 => "ldtoken", 0xD1 => "conv.u2",
+        0xD2 => "conv.u1", 0xD3 => "conv.i", 0xD4 => "conv.ovf.i",
+        0xD5 => "conv.ovf.u", 0xD6 => "add.ovf", 0xD7 => "add.ovf.un",
+        0xD8 => "mul.ovf", 0xD9 => "mul.ovf.un", 0xDA => "sub.ovf",
+        0xDB => "sub.ovf.un", 0xDC => "endfinally", 0xDD => "leave",
+        0xDF => "stind.i", 0xE0 => "conv.u",
+        _ => "op",
+    }
+}
+
+fn branch_name(op: u8) -> Option<&'static str> {
+    Some(match op {
+        0x2B | 0x38 => "br",
+        0x2C | 0x39 => "brfalse",
+        0x2D | 0x3A => "brtrue",
+        0x2E | 0x3B => "beq",
+        0x2F | 0x3C => "bge",
+        0x30 | 0x3D => "bgt",
+        0x31 | 0x3E => "ble",
+        0x32 | 0x3F => "blt",
+        0x33 | 0x40 => "bne.un",
+        0x34 | 0x41 => "bge.un",
+        0x35 | 0x42 => "bgt.un",
+        0x36 | 0x43 => "ble.un",
+        0x37 | 0x44 => "blt.un",
+        0xDD | 0xDE => "leave",
+        _ => return None,
+    })
+}
+
+/// Canonical IL rendering. `resolve_token` turns a metadata token into a
+/// stable name (type/member/signature/string value).
+fn normalize_il(code: &[u8], resolve_token: &dyn Fn(u32) -> String) -> String {
+    // First pass: instruction offsets, so branch targets can be rendered
+    // as instruction ordinals instead of byte distances.
+    let mut offsets: Vec<usize> = Vec::new();
+    let mut i = 0usize;
+    while i < code.len() {
+        offsets.push(i);
+        let op = code[i];
+        i += 1;
+        if op == 0xFE {
+            let Some(&second) = code.get(i) else { break };
+            i += 1 + fe_operand_len(second);
+            continue;
+        }
+        if op == 0x45 {
+            let count = u32le(code, i).unwrap_or(0) as usize;
+            i += 4 + count.saturating_mul(4);
+            continue;
+        }
+        let Some(len) = operand_len(op) else { break };
+        i += len;
+    }
+    let ordinal = |target: usize| -> usize {
+        match offsets.binary_search(&target) {
+            Ok(index) => index,
+            Err(_) => offsets.len(),
+        }
+    };
+
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < code.len() {
+        let start = i;
+        let op = code[i];
+        i += 1;
+        if op == 0xFE {
+            let Some(&second) = code.get(i) else { break };
+            i += 1;
+            let len = fe_operand_len(second);
+            let operand = code.get(i..i + len).unwrap_or(&[]);
+            let rendered = match second {
+                0x00 => "ceq".to_string(),
+                0x01 => "cgt".to_string(),
+                0x02 => "cgt.un".to_string(),
+                0x03 => "clt".to_string(),
+                0x04 => "clt.un".to_string(),
+                0x06 => format!("ldftn {}", resolve_token(u32le(operand, 0).unwrap_or(0))),
+                0x07 => format!("ldvirtftn {}", resolve_token(u32le(operand, 0).unwrap_or(0))),
+                0x09 => format!("ldarg {}", u16le(operand, 0).unwrap_or(0)),
+                0x0A => format!("ldarga {}", u16le(operand, 0).unwrap_or(0)),
+                0x0B => format!("starg {}", u16le(operand, 0).unwrap_or(0)),
+                0x0C => format!("ldloc {}", u16le(operand, 0).unwrap_or(0)),
+                0x0D => format!("ldloca {}", u16le(operand, 0).unwrap_or(0)),
+                0x0E => format!("stloc {}", u16le(operand, 0).unwrap_or(0)),
+                0x0F => "localloc".to_string(),
+                0x11 => "endfilter".to_string(),
+                0x12 => format!("unaligned. {}", operand.first().copied().unwrap_or(0)),
+                0x13 => "volatile.".to_string(),
+                0x14 => "tail.".to_string(),
+                0x15 => format!("initobj {}", resolve_token(u32le(operand, 0).unwrap_or(0))),
+                0x16 => format!("constrained. {}", resolve_token(u32le(operand, 0).unwrap_or(0))),
+                0x17 => "cpblk".to_string(),
+                0x18 => "initblk".to_string(),
+                0x1A => "rethrow".to_string(),
+                0x1C => format!("sizeof {}", resolve_token(u32le(operand, 0).unwrap_or(0))),
+                0x1D => "refanytype".to_string(),
+                0x1E => "readonly.".to_string(),
+                _ => format!("fe{second:02x}"),
+            };
+            out.push_str(&rendered);
+            out.push('\n');
+            i += len;
+            continue;
+        }
+        if op == 0x45 {
+            let count = u32le(code, i).unwrap_or(0) as usize;
+            let mut targets = Vec::new();
+            for index in 0..count.min(4096) {
+                let delta = u32le(code, i + 4 + index * 4).unwrap_or(0) as i32;
+                let target = (i + 4 + count * 4) as i64 + delta as i64;
+                targets.push(ordinal(target.max(0) as usize).to_string());
+            }
+            out.push_str(&format!("switch ({})\n", targets.join(",")));
+            i += 4 + count.saturating_mul(4);
+            continue;
+        }
+        let Some(len) = operand_len(op) else { break };
+        let operand = code.get(i..i + len).unwrap_or(&[]);
+        let rendered = if let Some(name) = branch_name(op) {
+            let delta = if len == 1 {
+                operand.first().copied().unwrap_or(0) as i8 as i64
+            } else {
+                u32le(operand, 0).unwrap_or(0) as i32 as i64
+            };
+            let target = (start + 1 + len) as i64 + delta;
+            format!("{name} #{}", ordinal(target.max(0) as usize))
+        } else {
+            match op {
+                0x02..=0x05 => format!("ldarg {}", op - 0x02),
+                0x06..=0x09 => format!("ldloc {}", op - 0x06),
+                0x0A..=0x0D => format!("stloc {}", op - 0x0A),
+                0x0E => format!("ldarg {}", operand.first().copied().unwrap_or(0)),
+                0x0F => format!("ldarga {}", operand.first().copied().unwrap_or(0)),
+                0x10 => format!("starg {}", operand.first().copied().unwrap_or(0)),
+                0x11 => format!("ldloc {}", operand.first().copied().unwrap_or(0)),
+                0x12 => format!("ldloca {}", operand.first().copied().unwrap_or(0)),
+                0x13 => format!("stloc {}", operand.first().copied().unwrap_or(0)),
+                0x15 => "ldc.i4 -1".to_string(),
+                0x16..=0x1E => format!("ldc.i4 {}", op - 0x16),
+                0x1F => format!(
+                    "ldc.i4 {}",
+                    operand.first().copied().unwrap_or(0) as i8
+                ),
+                0x20 => format!("ldc.i4 {}", u32le(operand, 0).unwrap_or(0) as i32),
+                0x21 => format!("ldc.i8 {}", u64le(operand, 0).unwrap_or(0) as i64),
+                0x22 => format!("ldc.r4 {:08x}", u32le(operand, 0).unwrap_or(0)),
+                0x23 => format!("ldc.r8 {:016x}", u64le(operand, 0).unwrap_or(0)),
+                0xC2 | 0xC6 => format!(
+                    "{} {}",
+                    opcode_name(op),
+                    resolve_token(u32le(operand, 0).unwrap_or(0))
+                ),
+                _ if len == 4 => format!(
+                    "{} {}",
+                    opcode_name(op),
+                    resolve_token(u32le(operand, 0).unwrap_or(0))
+                ),
+                _ if len > 0 => format!(
+                    "{} {}",
+                    opcode_name(op),
+                    operand
+                        .iter()
+                        .map(|b| format!("{b:02x}"))
+                        .collect::<String>()
+                ),
+                _ => opcode_name(op).to_string(),
+            }
+        };
+        out.push_str(&rendered);
+        out.push('\n');
+        i += len;
+    }
+    out
+}
+
+fn fe_operand_len(second: u8) -> usize {
+    match second {
+        0x06 | 0x07 | 0x15 | 0x16 | 0x1C => 4,
+        0x09..=0x0E => 2,
+        0x12 => 1,
+        _ => 0,
+    }
+}
+
+/// Canonical rendering of a type signature blob (TypeSpec). A type blob
+/// is not a method signature, so it goes through the FIELD entry point
+/// of the signature parser, which parses exactly one type.
+fn normalize_type_signature(blob: &[u8], resolve_coded: &dyn Fn(u32) -> String) -> String {
+    let mut prefixed = Vec::with_capacity(blob.len() + 1);
+    prefixed.push(0x06);
+    prefixed.extend_from_slice(blob);
+    let rendered = normalize_signature(&prefixed, resolve_coded);
+    rendered
+        .strip_prefix("field ")
+        .map(|rest| rest.to_string())
+        .unwrap_or(rendered)
+}
+
+fn short_hash(text: &str, hex_len: usize) -> String {
+    format!("{:x}", Sha256::digest(text.as_bytes()))
+        .chars()
+        .take(hex_len)
+        .collect()
+}
+
+
+/// One method defined by an assembly, with its normalized-IL fingerprint
+/// (only computed for redefined vanilla assemblies, where the vanilla
+/// comparison needs it).
+struct DefinedMethod {
+    type_name: String,
+    name: String,
+    signature_hash: String,
+    fingerprint: String,
+}
+
 struct AssemblyInfo {
     identity: ScriptAssemblyIdentity,
     touches: Vec<ScriptTouch>,
+    methods: Vec<DefinedMethod>,
 }
 
 fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
@@ -622,6 +1150,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
     let mut type_defs: Vec<String> = vec![String::new()];
     let mut type_bases: Vec<String> = vec![String::new()];
     let mut method_lists: Vec<u32> = vec![0];
+    let mut field_lists: Vec<u32> = vec![0];
     for row in 1..=meta.rows[2] {
         let values = meta.row(2, row)?;
         type_defs.push(full_type_name(
@@ -638,6 +1167,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
             _ => String::new(),
         };
         type_bases.push(base);
+        field_lists.push(values[4]);
         method_lists.push(values[5]);
     }
     // Nested class display names: Outer+Inner.
@@ -741,7 +1271,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
         }
     }
 
-    // MemberRef resolution cache: row -> (declaring type, member name, external)
+    // MemberRef resolution: row -> (declaring type, member name, external)
     let member_ref = |row: u32| -> Option<(String, String, bool)> {
         let values = meta.row(10, row)?;
         let (tag, parent_row) = coded(values[0], 3);
@@ -765,6 +1295,64 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
         Some((declaring, meta.string(values[1]), external))
     };
 
+    // FieldDef owners, for token resolution in fingerprints.
+    let total_fields = meta.rows[4];
+    let mut field_owner: Vec<String> = vec![String::new(); total_fields as usize + 2];
+    for index in 1..type_defs.len() {
+        let start = field_lists[index];
+        let end = if index + 1 < field_lists.len() {
+            field_lists[index + 1]
+        } else {
+            total_fields + 1
+        };
+        for field in start..end.min(total_fields + 1) {
+            if (field as usize) < field_owner.len() {
+                field_owner[field as usize] = type_defs[index].clone();
+            }
+        }
+    }
+
+    // Token/signature resolution for normalized fingerprints. Recursive
+    // through TypeSpec/MethodSpec signatures, depth-capped by the
+    // signature parser itself.
+    fn resolve_coded_type(
+        meta: &Metadata,
+        type_defs: &[String],
+        type_refs: &[(String, String)],
+        coded_index: u32,
+    ) -> String {
+        let (tag, row) = coded(coded_index, 2);
+        match tag {
+            0 => type_defs
+                .get(row as usize)
+                .cloned()
+                .unwrap_or_else(|| format!("typedef:{row}")),
+            1 => type_refs
+                .get(row as usize)
+                .map(|(name, _)| name.clone())
+                .unwrap_or_else(|| format!("typeref:{row}")),
+            2 => meta
+                .row(27, row)
+                .map(|values| {
+                    normalize_type_signature(meta.blob(values[0]), &|inner| {
+                        resolve_coded_type(meta, type_defs, type_refs, inner)
+                    })
+                })
+                .unwrap_or_else(|| format!("typespec:{row}")),
+            _ => format!("coded:{coded_index}"),
+        }
+    }
+    let normalize_blob = |blob: &[u8]| -> String {
+        normalize_signature(blob, &|coded_index| {
+            resolve_coded_type(&meta, &type_defs, &type_refs, coded_index)
+        })
+    };
+    let normalize_type_blob = |blob: &[u8]| -> String {
+        normalize_type_signature(blob, &|coded_index| {
+            resolve_coded_type(&meta, &type_defs, &type_refs, coded_index)
+        })
+    };
+
     // MethodDef names + owner type.
     let total_methods = meta.rows[6];
     let mut method_owner: Vec<String> = vec![String::new(); total_methods as usize + 2];
@@ -782,15 +1370,175 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
         }
     }
 
+    // Owner type index per method, for base-type (override) checks.
+    let mut method_owner_index: Vec<usize> = vec![0; total_methods as usize + 2];
+    for index in 1..type_defs.len() {
+        let start = method_lists[index];
+        let end = if index + 1 < method_lists.len() {
+            method_lists[index + 1]
+        } else {
+            total_methods + 1
+        };
+        for method in start..end.min(total_methods + 1) {
+            if (method as usize) < method_owner_index.len() {
+                method_owner_index[method as usize] = index;
+            }
+        }
+    }
+
+    let identity_probe = ScriptAssemblyIdentity {
+        name: assembly_name.clone(),
+        dll_sha256: String::new(),
+        defined_types: defined.iter().cloned().collect(),
+    };
+    let is_core_assembly = is_redefined_vanilla_assembly(&identity_probe);
+    let mut defined_methods: Vec<DefinedMethod> = Vec::new();
+
+    // Metadata token -> stable name, for normalized fingerprints.
+    let resolve_token = |token: u32| -> String {
+        let table = token >> 24;
+        let row = token & 0x00FF_FFFF;
+        match table {
+            0x01 => type_refs
+                .get(row as usize)
+                .map(|(name, _)| name.clone())
+                .unwrap_or_else(|| format!("typeref:{row}")),
+            0x02 => type_defs
+                .get(row as usize)
+                .cloned()
+                .unwrap_or_else(|| format!("typedef:{row}")),
+            0x04 => meta
+                .row(4, row)
+                .map(|values| {
+                    format!(
+                        "{}::{}:{}",
+                        field_owner.get(row as usize).cloned().unwrap_or_default(),
+                        meta.string(values[1]),
+                        normalize_blob(meta.blob(values[2]))
+                    )
+                })
+                .unwrap_or_else(|| format!("field:{row}")),
+            0x06 => meta
+                .row(6, row)
+                .map(|values| {
+                    format!(
+                        "{}::{}:{}",
+                        method_owner.get(row as usize).cloned().unwrap_or_default(),
+                        meta.string(values[3]),
+                        normalize_blob(meta.blob(values[4]))
+                    )
+                })
+                .unwrap_or_else(|| format!("method:{row}")),
+            0x0A => meta
+                .row(10, row)
+                .map(|values| {
+                    let (tag, parent_row) = coded(values[0], 3);
+                    let declaring = match tag {
+                        0 => type_defs
+                            .get(parent_row as usize)
+                            .cloned()
+                            .unwrap_or_default(),
+                        1 => type_refs
+                            .get(parent_row as usize)
+                            .map(|(name, _)| name.clone())
+                            .unwrap_or_default(),
+                        4 => meta
+                            .row(27, parent_row)
+                            .map(|spec| normalize_type_blob(meta.blob(spec[0])))
+                            .unwrap_or_default(),
+                        _ => format!("parent{tag}:{parent_row}"),
+                    };
+                    format!(
+                        "{}::{}:{}",
+                        declaring,
+                        meta.string(values[1]),
+                        normalize_blob(meta.blob(values[2]))
+                    )
+                })
+                .unwrap_or_else(|| format!("memberref:{row}")),
+            0x11 => meta
+                .row(17, row)
+                .map(|values| normalize_blob(meta.blob(values[0])))
+                .unwrap_or_else(|| format!("sig:{row}")),
+            0x1B => meta
+                .row(27, row)
+                .map(|values| normalize_type_blob(meta.blob(values[0])))
+                .unwrap_or_else(|| format!("typespec:{row}")),
+            0x2B => meta
+                .row(43, row)
+                .map(|values| {
+                    let (tag, method_row) = coded(values[0], 1);
+                    let declaration = if tag == 0 {
+                        meta.row(6, method_row)
+                            .map(|method| {
+                                format!(
+                                    "{}::{}",
+                                    method_owner
+                                        .get(method_row as usize)
+                                        .cloned()
+                                        .unwrap_or_default(),
+                                    meta.string(method[3])
+                                )
+                            })
+                            .unwrap_or_default()
+                    } else {
+                        member_ref(method_row)
+                            .map(|(declaring, name, _)| format!("{declaring}::{name}"))
+                            .unwrap_or_default()
+                    };
+                    format!(
+                        "{}<{}>",
+                        declaration,
+                        normalize_blob(meta.blob(values[1]))
+                    )
+                })
+                .unwrap_or_else(|| format!("methodspec:{row}")),
+            0x70 => format!("{:?}", meta.user_string(row)),
+            _ => format!("tok{table:02x}:{row}"),
+        }
+    };
+
+    // Virtual overrides of vanilla methods: a defined method that is
+    // virtual without newslot, in a type whose direct base is an external
+    // Sims3.* type. Generic lifecycle/interaction slots are excluded:
+    // every interaction subclass overrides Run, and that is not
+    // interference. Explicit MethodImpl overrides are added below.
+    const GENERIC_OVERRIDE_NAMES: &[&str] = &[
+        "Run", "OnLoad", "OnStartup", "OnShutdown", "Dispose", "ToString",
+        "Equals", "GetHashCode", "Clone", "Finalize", "GetType",
+        "AddInteractions", "AddInteraction", "RemoveInteraction", "Simulate",
+        "GetInteractionName", "Test", "RunFromInventory",
+    ];
+    let mut override_touch = |touches: &mut Vec<ScriptTouch>,
+                              base: &str,
+                              method_name: &str,
+                              source: &str| {
+        if !base.starts_with("Sims3.")
+            || base.contains("Interaction")
+            || GENERIC_OVERRIDE_NAMES.contains(&method_name)
+            || method_name.starts_with("get_")
+            || method_name.starts_with("set_")
+        {
+            return;
+        }
+        push(
+            touches,
+            ScriptTouch {
+                target_key: format!("member:{base}::{method_name}"),
+                target_label: format!("{base}::{method_name}"),
+                operation: "overrides_method".into(),
+                source_assembly: assembly_name.clone(),
+                source: source.to_string(),
+            },
+        );
+    };
+
     for row in 1..=total_methods {
         let values = match meta.row(6, row) {
             Some(values) => values,
             None => continue,
         };
         let rva = values[0];
-        if rva == 0 {
-            continue;
-        }
         let method_name = meta.string(values[3]);
         let owner = method_owner
             .get(row as usize)
@@ -801,6 +1549,33 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
         } else {
             format!("{owner}.{method_name}")
         };
+        // Override of a vanilla virtual method (flags: virtual 0x40,
+        // newslot 0x100; an override reuses the base slot).
+        let method_flags = values[2];
+        if method_flags & 0x40 != 0 && method_flags & 0x100 == 0 {
+            let owner_index = method_owner_index
+                .get(row as usize)
+                .copied()
+                .unwrap_or(0);
+            if let Some(base) = type_bases.get(owner_index) {
+                let base = base.clone();
+                override_touch(&mut touches, &base, &method_name, &source);
+            }
+        }
+        if rva == 0 {
+            if is_core_assembly {
+                defined_methods.push(DefinedMethod {
+                    type_name: owner.clone(),
+                    name: method_name.clone(),
+                    signature_hash: short_hash(
+                        &normalize_blob(meta.blob(values[4])),
+                        12,
+                    ),
+                    fingerprint: short_hash("no-body", 16),
+                });
+            }
+            continue;
+        }
         let offset = match image.rva_to_offset(rva) {
             Some(offset) => offset,
             None => continue,
@@ -827,6 +1602,111 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
             Some(code) => code,
             None => continue,
         };
+        if is_core_assembly {
+            // Normalized-IL fingerprint plus exception-handler clauses
+            // (ranges as instruction ordinals, catch types by name).
+            let mut canonical = normalize_il(code, &resolve_token);
+            let header_flags = if header_size > 1 {
+                u16le(dll, offset).unwrap_or(0)
+            } else {
+                0
+            };
+            if header_flags & 0x08 != 0 {
+                // MoreSects: data sections follow the code, 4-aligned.
+                let mut section = code_start + code_size;
+                section = (section + 3) & !3;
+                if let Some(&kind) = dll.get(section) {
+                    if kind & 0x3F == 0x01 {
+                        let fat = kind & 0x40 != 0;
+                        let data_size = if fat {
+                            (u32le(dll, section).unwrap_or(0) >> 8) as usize
+                        } else {
+                            dll.get(section + 1).copied().unwrap_or(0) as usize
+                        };
+                        let clause_size = if fat { 24 } else { 12 };
+                        let header_bytes = if fat { 4 } else { 4 };
+                        if data_size > header_bytes && clause_size > 0 {
+                            let count = (data_size - header_bytes) / clause_size;
+                            // Instruction ordinals for EH ranges: rebuild
+                            // the offset table the same way normalize_il
+                            // does.
+                            let mut offsets: Vec<usize> = Vec::new();
+                            let mut cursor = 0usize;
+                            while cursor < code.len() {
+                                offsets.push(cursor);
+                                let op = code[cursor];
+                                cursor += 1;
+                                if op == 0xFE {
+                                    let Some(&second) = code.get(cursor) else {
+                                        break;
+                                    };
+                                    cursor += 1 + fe_operand_len(second);
+                                } else if op == 0x45 {
+                                    let n =
+                                        u32le(code, cursor).unwrap_or(0) as usize;
+                                    cursor += 4 + n.saturating_mul(4);
+                                } else if let Some(len) = operand_len(op) {
+                                    cursor += len;
+                                } else {
+                                    break;
+                                }
+                            }
+                            let ordinal = |target: usize| -> usize {
+                                match offsets.binary_search(&target) {
+                                    Ok(index) => index,
+                                    Err(index) => index,
+                                }
+                            };
+                            for index in 0..count.min(1024) {
+                                let at = section + header_bytes + index * clause_size;
+                                let (flags, try_off, try_len, handler_off, handler_len, extra) =
+                                    if fat {
+                                        (
+                                            u32le(dll, at).unwrap_or(0),
+                                            u32le(dll, at + 4).unwrap_or(0) as usize,
+                                            u32le(dll, at + 8).unwrap_or(0) as usize,
+                                            u32le(dll, at + 12).unwrap_or(0) as usize,
+                                            u32le(dll, at + 16).unwrap_or(0) as usize,
+                                            u32le(dll, at + 20).unwrap_or(0),
+                                        )
+                                    } else {
+                                        (
+                                            u16le(dll, at).unwrap_or(0) as u32,
+                                            u16le(dll, at + 2).unwrap_or(0) as usize,
+                                            dll.get(at + 4).copied().unwrap_or(0)
+                                                as usize,
+                                            u16le(dll, at + 5).unwrap_or(0) as usize,
+                                            dll.get(at + 7).copied().unwrap_or(0)
+                                                as usize,
+                                            u32le(dll, at + 8).unwrap_or(0),
+                                        )
+                                    };
+                                let catch = if flags == 0 {
+                                    resolve_token(extra)
+                                } else if flags == 1 {
+                                    format!("filter#{}", ordinal(extra as usize))
+                                } else {
+                                    String::new()
+                                };
+                                canonical.push_str(&format!(
+                                    "eh flags{flags} try#{}..#{} handler#{}..#{} {catch}\n",
+                                    ordinal(try_off),
+                                    ordinal(try_off + try_len),
+                                    ordinal(handler_off),
+                                    ordinal(handler_off + handler_len),
+                                ));
+                            }
+                        }
+                    }
+                }
+            }
+            defined_methods.push(DefinedMethod {
+                type_name: owner.clone(),
+                name: method_name.clone(),
+                signature_hash: short_hash(&normalize_blob(meta.blob(values[4])), 12),
+                fingerprint: short_hash(&canonical, 16),
+            });
+        }
         scan_il(code, &mut |opcode, token| {
             let table = (token >> 24) as usize;
             let token_row = token & 0x00FF_FFFF;
@@ -952,6 +1832,31 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
         });
     }
 
+    // Explicit interface/virtual overrides (MethodImpl table): the
+    // declaration side names the vanilla method being overridden.
+    for row in 1..=meta.rows[25] {
+        let Some(values) = meta.row(25, row) else {
+            continue;
+        };
+        let class_name = type_defs
+            .get(values[0] as usize)
+            .cloned()
+            .unwrap_or_default();
+        let (tag, declaration_row) = coded(values[2], 1);
+        if tag == 1 {
+            if let Some((declaring, name, external)) = member_ref(declaration_row) {
+                if external {
+                    override_touch(
+                        &mut touches,
+                        &declaring,
+                        &name,
+                        &format!("{class_name}.{name}"),
+                    );
+                }
+            }
+        }
+    }
+
     // Deduplicate by target + operation, keeping first provenance.
     let mut seen = BTreeSet::new();
     touches.retain(|touch| {
@@ -965,6 +1870,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
             defined_types: defined.into_iter().collect(),
         },
         touches,
+        methods: defined_methods,
     })
 }
 
@@ -1179,7 +2085,10 @@ fn attribute_value(element: &str, attribute: &str) -> Option<String> {
 /// assembly named "UI", full of Sims3.UI.* types).
 fn is_redefined_vanilla_assembly(identity: &ScriptAssemblyIdentity) -> bool {
     let name = identity.name.to_ascii_lowercase();
-    if name.starts_with("sims3") || name.eq_ignore_ascii_case("ScriptCore") {
+    if name.starts_with("sims3")
+        || name.eq_ignore_ascii_case("ScriptCore")
+        || name.eq_ignore_ascii_case("SimIFace")
+    {
         return true;
     }
     let total = identity.defined_types.len();
@@ -1197,6 +2106,282 @@ fn is_redefined_vanilla_assembly(identity: &ScriptAssemblyIdentity) -> bool {
         .filter(|t| t.starts_with("Sims3."))
         .count();
     vanilla * 2 > total
+}
+
+// ---------- embedded vanilla method reference ----------
+//
+// Fingerprints of every method in the vanilla assemblies, generated from
+// the unprotected Simlogical DLLs (access flags differ, method IL is
+// vanilla) by the ignored test `generate_vanilla_reference` below. Only
+// hashes and type/method names are embedded; no DLL is redistributed.
+// Format: A<tab>assembly / T<tab>assembly-index<tab>type /
+// M<tab>type-index<tab>name<tab>signature-hash<tab>fingerprint.
+
+// Split in parts: a single 9.5 MB table exceeds the push size limit of
+// the tooling used to publish this repository.
+const VANILLA_METHODS_TSV: &str = concat!(
+    include_str!("vanilla_methods_1.tsv"),
+    include_str!("vanilla_methods_2.tsv"),
+    include_str!("vanilla_methods_3.tsv"),
+    include_str!("vanilla_methods_4.tsv"),
+    include_str!("vanilla_methods_5.tsv"),
+);
+
+struct VanillaMethod {
+    assembly: String,
+    type_name: String,
+    name: String,
+    signature_hash: String,
+    fingerprint: String,
+}
+
+struct VanillaReference {
+    methods: Vec<VanillaMethod>,
+    /// (assembly-lower, type, name, signature-hash) -> method index
+    by_key: HashMap<(String, String, String, String), usize>,
+    /// (type, name, signature-hash) -> method indexes (renamed-assembly
+    /// fallback; only used when unique)
+    by_type_method: HashMap<(String, String, String), Vec<usize>>,
+    by_assembly: HashMap<String, Vec<usize>>,
+}
+
+fn vanilla_reference() -> &'static VanillaReference {
+    use std::sync::OnceLock;
+    static REFERENCE: OnceLock<VanillaReference> = OnceLock::new();
+    REFERENCE.get_or_init(|| {
+        let mut assemblies: Vec<String> = Vec::new();
+        let mut types: Vec<(String, String)> = Vec::new();
+        let mut methods: Vec<VanillaMethod> = Vec::new();
+        for line in VANILLA_METHODS_TSV.lines() {
+            let mut fields = line.split('\t');
+            match fields.next() {
+                Some("A") => {
+                    if let Some(name) = fields.next() {
+                        assemblies.push(name.to_string());
+                    }
+                }
+                Some("T") => {
+                    let assembly = fields
+                        .next()
+                        .and_then(|index| index.parse::<usize>().ok())
+                        .and_then(|index| assemblies.get(index).cloned())
+                        .unwrap_or_default();
+                    let type_name = fields.next().unwrap_or_default().to_string();
+                    types.push((assembly, type_name));
+                }
+                Some("M") => {
+                    let Some((assembly, type_name)) = fields
+                        .next()
+                        .and_then(|index| index.parse::<usize>().ok())
+                        .and_then(|index| types.get(index).cloned())
+                    else {
+                        continue;
+                    };
+                    methods.push(VanillaMethod {
+                        assembly,
+                        type_name,
+                        name: fields.next().unwrap_or_default().to_string(),
+                        signature_hash: fields.next().unwrap_or_default().to_string(),
+                        fingerprint: fields.next().unwrap_or_default().to_string(),
+                    });
+                }
+                _ => {}
+            }
+        }
+        let mut by_key = HashMap::new();
+        let mut by_type_method: HashMap<(String, String, String), Vec<usize>> =
+            HashMap::new();
+        let mut by_assembly: HashMap<String, Vec<usize>> = HashMap::new();
+        for (index, method) in methods.iter().enumerate() {
+            by_key.insert(
+                (
+                    method.assembly.to_ascii_lowercase(),
+                    method.type_name.clone(),
+                    method.name.clone(),
+                    method.signature_hash.clone(),
+                ),
+                index,
+            );
+            by_type_method
+                .entry((
+                    method.type_name.clone(),
+                    method.name.clone(),
+                    method.signature_hash.clone(),
+                ))
+                .or_default()
+                .push(index);
+            by_assembly
+                .entry(method.assembly.to_ascii_lowercase())
+                .or_default()
+                .push(index);
+        }
+        VanillaReference {
+            methods,
+            by_key,
+            by_type_method,
+            by_assembly,
+        }
+    })
+}
+
+struct VanillaComparison {
+    touches: Vec<ScriptTouch>,
+    modified: u32,
+    added: u32,
+    removed: u32,
+    warning: Option<String>,
+}
+
+/// Compare a redefined vanilla assembly's methods against the embedded
+/// reference. Compiler-generated types/methods (`<...>`) are excluded on
+/// both sides: their names are not stable across recompilation.
+fn compare_to_vanilla(
+    assembly_name: &str,
+    methods: &[DefinedMethod],
+) -> VanillaComparison {
+    let reference = vanilla_reference();
+    let assembly_key = assembly_name.to_ascii_lowercase();
+    let reference_indexes = reference.by_assembly.get(&assembly_key);
+    let mut touches = Vec::new();
+    let (mut modified, mut added, mut removed) = (0u32, 0u32, 0u32);
+    let mut matched = 0u32;
+    let mut present: BTreeSet<usize> = BTreeSet::new();
+    let mut pending: Vec<ScriptTouch> = Vec::new();
+
+    for method in methods {
+        if method.type_name.contains('<') || method.name.contains('<') {
+            continue;
+        }
+        let key = (
+            assembly_key.clone(),
+            method.type_name.clone(),
+            method.name.clone(),
+            method.signature_hash.clone(),
+        );
+        let found = reference.by_key.get(&key).copied().or_else(|| {
+            // Renamed core assembly: fall back to a unique type+method
+            // match anywhere in the reference.
+            if reference_indexes.is_some() {
+                return None;
+            }
+            match reference.by_type_method.get(&(
+                method.type_name.clone(),
+                method.name.clone(),
+                method.signature_hash.clone(),
+            )) {
+                Some(indexes) if indexes.len() == 1 => Some(indexes[0]),
+                _ => None,
+            }
+        });
+        match found {
+            Some(index) => {
+                present.insert(index);
+                matched += 1;
+                if reference.methods[index].fingerprint != method.fingerprint {
+                    modified += 1;
+                    pending.push(ScriptTouch {
+                        target_key: format!(
+                            "member:{}::{}",
+                            method.type_name, method.name
+                        ),
+                        target_label: format!(
+                            "{}::{}",
+                            method.type_name, method.name
+                        ),
+                        operation: "modifies_vanilla_method".into(),
+                        source_assembly: assembly_name.to_string(),
+                        source: format!("{}.{}", method.type_name, method.name),
+                    });
+                    if method.name.contains("Interaction") {
+                        pending.push(ScriptTouch {
+                            target_key: format!("interaction:{}", method.type_name),
+                            target_label: method.type_name.clone(),
+                            operation: "modifies_vanilla_method".into(),
+                            source_assembly: assembly_name.to_string(),
+                            source: format!(
+                                "{}.{}",
+                                method.type_name, method.name
+                            ),
+                        });
+                    }
+                }
+            }
+            None => {
+                if method.type_name.starts_with("Sims3.")
+                    || reference_indexes.is_some()
+                {
+                    added += 1;
+                    pending.push(ScriptTouch {
+                        target_key: format!(
+                            "member:{}::{}",
+                            method.type_name, method.name
+                        ),
+                        target_label: format!(
+                            "{}::{}",
+                            method.type_name, method.name
+                        ),
+                        operation: "adds_vanilla_method".into(),
+                        source_assembly: assembly_name.to_string(),
+                        source: format!("{}.{}", method.type_name, method.name),
+                    });
+                }
+            }
+        }
+    }
+
+    // Version guard: if a large share of matched methods differs, the
+    // core mod was built against another game version (or the
+    // normalization cannot read its compiler's output) and naming
+    // thousands of "altered" methods would be false evidence. Real core
+    // mods alter a small fraction of the assembly.
+    if matched > 100 && modified * 4 > matched {
+        return VanillaComparison {
+            touches: Vec::new(),
+            modified: 0,
+            added: 0,
+            removed: 0,
+            warning: Some(format!(
+                "{assembly_name}: {modified} of {matched} matched vanilla methods differ; \
+                 treated as a different game version, vanilla comparison skipped"
+            )),
+        };
+    }
+
+    if let Some(indexes) = reference_indexes {
+        let coverage_ok =
+            !indexes.is_empty() && (matched as usize) * 2 >= indexes.len();
+        if coverage_ok {
+            for &index in indexes {
+                if present.contains(&index) {
+                    continue;
+                }
+                let method = &reference.methods[index];
+                removed += 1;
+                pending.push(ScriptTouch {
+                    target_key: format!(
+                        "member:{}::{}",
+                        method.type_name, method.name
+                    ),
+                    target_label: format!(
+                        "{}::{}",
+                        method.type_name, method.name
+                    ),
+                    operation: "removes_vanilla_method".into(),
+                    source_assembly: assembly_name.to_string(),
+                    source: format!("{}.{}", method.type_name, method.name),
+                });
+            }
+        }
+    }
+
+    touches.extend(pending);
+    VanillaComparison {
+        touches,
+        modified,
+        added,
+        removed,
+        warning: None,
+    }
 }
 
 /// Build the touchprint for one package from its S3SA payloads and XML/ITUN
@@ -1230,15 +2415,27 @@ pub fn build_touchprint(
             // A redefined vanilla assembly is mostly EA code: its calls,
             // field writes and interaction removals are vanilla behavior,
             // not mod interference, and would flag a core mod against
-            // nearly every script mod. Keep only identity evidence: the
-            // assembly name and the types it defines (which is what
-            // collides with another core mod redefining the same types).
+            // nearly every script mod. Keep identity evidence (assembly
+            // name, defined types) plus the precise vanilla comparison:
+            // which vanilla methods this core mod actually altered,
+            // added or removed, by normalized-IL fingerprint.
             info.touches.retain(|touch| {
                 matches!(
                     touch.operation.as_str(),
                     "assembly_identity" | "defines_type"
                 )
             });
+            let comparison =
+                compare_to_vanilla(&info.identity.name, &info.methods);
+            print.vanilla_methods_modified += comparison.modified;
+            print.vanilla_methods_added += comparison.added;
+            print.vanilla_methods_removed += comparison.removed;
+            if let Some(warning) = comparison.warning {
+                print.warnings.push(warning);
+            }
+            // Vanilla-method touches first, so the touch cap and dedup
+            // can never crowd them out behind thousands of defined types.
+            print.touches.extend(comparison.touches);
         }
         print.assemblies.push(info.identity);
         print.touches.extend(info.touches);
@@ -1293,6 +2490,64 @@ fn evidence_for_pair(
     }
     if both("defines_logical") {
         return Some(("same_logical_identity", 85));
+    }
+    // Vanilla-method comparison (core mods): direct method-level
+    // collisions name the exact vanilla method both sides fight over.
+    if both("modifies_vanilla_method") {
+        return Some(("vanilla_method_both_modified", 100));
+    }
+    if either("modifies_vanilla_method", "removes_vanilla_method") {
+        return Some(("vanilla_method_removed_modified", 95));
+    }
+    if both("removes_vanilla_method") {
+        return Some(("vanilla_method_both_removed", 90));
+    }
+    if both("adds_vanilla_method") {
+        return Some(("vanilla_method_both_added", 85));
+    }
+    if either("modifies_vanilla_method", "overrides_method") {
+        return Some(("vanilla_method_modified_overridden", 90));
+    }
+    if either("removes_vanilla_method", "overrides_method") {
+        return Some(("vanilla_method_removed_overridden", 90));
+    }
+    if either("modifies_vanilla_method", "removes_interaction")
+        || either("modifies_vanilla_method", "adds_interaction")
+    {
+        return Some(("vanilla_method_modified_interaction", 85));
+    }
+    if either("modifies_vanilla_method", "calls_method")
+        || either("modifies_vanilla_method", "constructs")
+        || either("modifies_vanilla_method", "subscribes_event")
+    {
+        return Some(("vanilla_method_modified_called", 85));
+    }
+    if either("removes_vanilla_method", "calls_method")
+        || either("removes_vanilla_method", "constructs")
+        || either("removes_vanilla_method", "subscribes_event")
+    {
+        return Some(("vanilla_method_removed_called", 85));
+    }
+    if either("adds_vanilla_method", "calls_method")
+        || either("adds_vanilla_method", "constructs")
+    {
+        // Compiled against a method only this core mod provides.
+        return Some(("vanilla_method_added_called", 60));
+    }
+    if both("overrides_method") {
+        return Some(("same_virtual_override", 70));
+    }
+    if either("overrides_method", "calls_method") {
+        return Some(("virtual_override_called", 55));
+    }
+    // A modified/removed/added/overridden method never pairs with a
+    // field touch that merely shares the member name.
+    if pair.0.ends_with("_vanilla_method")
+        || pair.1.ends_with("_vanilla_method")
+        || pair.0 == "overrides_method"
+        || pair.1 == "overrides_method"
+    {
+        return None;
     }
     if both("writes_static") {
         return Some(("shared_static_write", 90));
@@ -1535,7 +2790,13 @@ pub fn cross_reference(
                                 score = score.min(35);
                             } else if !matches!(
                                 kind,
-                                "same_defined_type" | "same_assembly" | "same_logical_identity"
+                                "same_defined_type"
+                                    | "same_assembly"
+                                    | "same_logical_identity"
+                                    | "vanilla_method_both_modified"
+                                    | "vanilla_method_removed_modified"
+                                    | "vanilla_method_both_removed"
+                                    | "vanilla_method_both_added"
                             ) {
                                 if source_in_library(&left_touch.source, library)
                                     || source_in_library(&right_touch.source, library)
@@ -1710,6 +2971,10 @@ pub fn cross_reference(
                     | "same_assembly"
                     | "same_logical_identity"
                     | "core_mod_collision"
+                    | "vanilla_method_both_modified"
+                    | "vanilla_method_removed_modified"
+                    | "vanilla_method_both_removed"
+                    | "vanilla_method_both_added"
             )
         });
         let coexistence =
@@ -2143,5 +3408,262 @@ mod tests {
         });
         assert!(!is_redefined_vanilla_assembly(&regular.assemblies[0]));
         assert!(cross_reference(&[(0, &a), (1, &regular)]).is_empty());
+    }
+    #[test]
+    fn vanilla_method_evidence_names_the_method() {
+        let key = "member:Sims3.Gameplay.Actors.Sim::DoThing";
+        let label = "Sims3.Gameplay.Actors.Sim::DoThing";
+        let core = print_with(vec![(key, label, "modifies_vanilla_method")]);
+        let caller = print_with(vec![(key, label, "calls_method")]);
+        let results = cross_reference(&[(0, &core), (1, &caller)]);
+        assert_eq!(results[0].score, 85);
+        assert_eq!(results[0].evidence[0].kind, "vanilla_method_modified_called");
+        assert_eq!(results[0].evidence[0].target, label);
+
+        let other_core = print_with(vec![(key, label, "modifies_vanilla_method")]);
+        let both = cross_reference(&[(0, &core), (1, &other_core)]);
+        assert_eq!(both[0].score, 100);
+        assert_eq!(both[0].evidence[0].kind, "vanilla_method_both_modified");
+
+        let overrider = print_with(vec![(key, label, "overrides_method")]);
+        let overridden = cross_reference(&[(0, &core), (1, &overrider)]);
+        assert_eq!(overridden[0].score, 90);
+        assert_eq!(
+            overridden[0].evidence[0].kind,
+            "vanilla_method_modified_overridden"
+        );
+
+        let overrider_b = print_with(vec![(key, label, "overrides_method")]);
+        let both_override = cross_reference(&[(0, &overrider), (1, &overrider_b)]);
+        assert_eq!(both_override[0].score, 70);
+        assert_eq!(both_override[0].evidence[0].kind, "same_virtual_override");
+
+        // A field touch sharing the member name is not method evidence.
+        let field = print_with(vec![(key, label, "writes_field")]);
+        assert!(cross_reference(&[(0, &core), (1, &field)]).is_empty());
+    }
+
+    #[test]
+    fn normalized_il_unifies_short_and_long_forms() {
+        let resolve = |token: u32| format!("tok{token:x}");
+        // ldloc.0; ldc.i4.1; br.s +0; ret
+        let short = [0x06, 0x17, 0x2B, 0x00, 0x2A];
+        // ldloc.s 0; ldc.i4 1; br +0; ret  (branch target = ret, ordinal 3)
+        let long = [
+            0x11, 0x00, 0x20, 0x01, 0x00, 0x00, 0x00, 0x38, 0x00, 0x00, 0x00,
+            0x00, 0x2A,
+        ];
+        assert_eq!(normalize_il(&short, &resolve), normalize_il(&long, &resolve));
+        // A different constant is a different fingerprint.
+        let different = [0x06, 0x18, 0x2B, 0x00, 0x2A];
+        assert_ne!(
+            normalize_il(&short, &resolve),
+            normalize_il(&different, &resolve)
+        );
+    }
+
+    #[test]
+    fn normalized_signature_resolves_type_tokens() {
+        // method conv20 (hasthis) params=1 return=void param=CLASS coded 9
+        let blob = [0x20, 0x01, 0x01, 0x12, 0x09];
+        let rendered = normalize_signature(&blob, &|coded_index| {
+            assert_eq!(coded_index, 9);
+            "Sims3.Gameplay.Actors.Sim".to_string()
+        });
+        assert!(rendered.contains("Sims3.Gameplay.Actors.Sim"), "{rendered}");
+    }
+
+    /// Regenerates src/vanilla_methods_{1..5}.tsv from a directory of
+    /// vanilla DLLs. Run manually when the reference game version
+    /// changes: VANILLA_DLL_DIR=/path/to/dlls
+    /// VANILLA_TSV_OUT=src/vanilla_methods.tsv
+    /// cargo test generate_vanilla_reference -- --ignored
+    #[test]
+    #[ignore]
+    fn generate_vanilla_reference() {
+        let dir = std::env::var("VANILLA_DLL_DIR").expect("VANILLA_DLL_DIR");
+        let out = std::env::var("VANILLA_TSV_OUT").expect("VANILLA_TSV_OUT");
+        let mut paths: Vec<_> = std::fs::read_dir(&dir)
+            .expect("read dll dir")
+            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+            .filter(|path| {
+                path.extension()
+                    .map(|ext| ext.eq_ignore_ascii_case("dll"))
+                    .unwrap_or(false)
+            })
+            .collect();
+        paths.sort();
+        let mut assemblies: Vec<String> = Vec::new();
+        let mut types: Vec<(usize, String)> = Vec::new();
+        let mut type_index: HashMap<(usize, String), usize> = HashMap::new();
+        let mut lines: Vec<String> = Vec::new();
+        let mut method_lines: Vec<String> = Vec::new();
+        for path in &paths {
+            let dll = std::fs::read(path).expect("read dll");
+            let Some(info) = analyze_dll(&dll) else {
+                eprintln!("skipping unparseable {}", path.display());
+                continue;
+            };
+            if info.methods.is_empty() {
+                eprintln!(
+                    "skipping {} ({}): no vanilla-method fingerprints",
+                    path.display(),
+                    info.identity.name
+                );
+                continue;
+            }
+            let assembly_index = assemblies.len();
+            assemblies.push(info.identity.name.clone());
+            lines.push(format!("A\t{}", info.identity.name));
+            let mut count = 0usize;
+            for method in &info.methods {
+                if method.type_name.contains('<') || method.name.contains('<') {
+                    continue;
+                }
+                let key = (assembly_index, method.type_name.clone());
+                let index = *type_index.entry(key).or_insert_with(|| {
+                    types.push((assembly_index, method.type_name.clone()));
+                    types.len() - 1
+                });
+                method_lines.push(format!(
+                    "M\t{index}\t{}\t{}\t{}",
+                    method.name, method.signature_hash, method.fingerprint
+                ));
+                count += 1;
+            }
+            eprintln!(
+                "{}: {} methods, {} defined types",
+                info.identity.name,
+                count,
+                info.identity.defined_types.len()
+            );
+        }
+        // Type lines must precede method lines; assembly lines are
+        // already first, but type indexes are global in discovery order.
+        let mut output = String::new();
+        output.push_str(
+            "# Vanilla method fingerprints for core-mod comparison.\n\
+             # Generated from the unprotected Simlogical DLLs (method IL is vanilla;\n\
+             # only access flags differ). Hashes and names only, no DLL content.\n\
+             # A=assembly T=type(assembly-index,name) M=method(type-index,name,signature-hash,fingerprint)\n",
+        );
+        for line in &lines {
+            output.push_str(line);
+            output.push('\n');
+        }
+        for (assembly_index, type_name) in &types {
+            output.push_str(&format!("T\t{assembly_index}\t{type_name}\n"));
+        }
+        for line in &method_lines {
+            output.push_str(line);
+            output.push('\n');
+        }
+        // Split into 5 parts (push size limit); VANILLA_TSV_OUT names
+        // the base file, parts get _1.._5 before the extension.
+        let lines: Vec<&str> = output.lines().collect();
+        let chunk = lines.len().div_ceil(5);
+        for part in 0..5 {
+            let start = part * chunk;
+            let end = ((part + 1) * chunk).min(lines.len());
+            let mut text = lines[start..end].join("\n");
+            text.push('\n');
+            let path = out.replace(".tsv", &format!("_{}.tsv", part + 1));
+            std::fs::write(&path, text).expect("write tsv part");
+        }
+        eprintln!(
+            "wrote {} assemblies, {} types, {} methods to {out}",
+            assemblies.len(),
+            types.len(),
+            method_lines.len()
+        );
+    }
+    /// Manual validation against real packages/DLLs:
+    /// VALIDATE_PATHS=/path/a.package:/path/b.dll cargo test \
+    ///   validate_real_packages -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn validate_real_packages() {
+        let paths = std::env::var("VALIDATE_PATHS").expect("VALIDATE_PATHS");
+        let mut names: Vec<String> = Vec::new();
+        let mut prints: Vec<ScriptTouchprint> = Vec::new();
+        for path in paths.split(':').filter(|path| !path.is_empty()) {
+            let name = std::path::Path::new(path)
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_else(|| path.to_string());
+            let print = if path.to_ascii_lowercase().ends_with(".dll") {
+                let dll = std::fs::read(path).expect("read dll");
+                build_touchprint(&name, &[dll], &[])
+            } else {
+                let loaded = crate::dbpf::Package::load(path).expect("load package");
+                let mut s3sa = Vec::new();
+                let mut xml = Vec::new();
+                let mut reader = loaded.open_reader().expect("reader");
+                for entry in &loaded.entries {
+                    match entry.type_id {
+                        0x073F_AA07 => {
+                            if let Ok(data) = loaded.data_from(&mut reader, entry) {
+                                s3sa.push(data);
+                            }
+                        }
+                        0x0333_406C | 0x03B3_3DDF => {
+                            if let Ok(data) = loaded.data_from(&mut reader, entry) {
+                                xml.push((
+                                    entry.key_string(),
+                                    String::from_utf8_lossy(&data).into_owned(),
+                                ));
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                build_touchprint(&name, &s3sa, &xml)
+            };
+            eprintln!(
+                "{name}: status={} assemblies={:?} touches={} vanilla modified={} added={} removed={} warnings={:?}",
+                print.parse_status,
+                print
+                    .assemblies
+                    .iter()
+                    .map(|asm| asm.name.clone())
+                    .collect::<Vec<_>>(),
+                print.touches.len(),
+                print.vanilla_methods_modified,
+                print.vanilla_methods_added,
+                print.vanilla_methods_removed,
+                print.warnings,
+            );
+            for touch in print
+                .touches
+                .iter()
+                .filter(|touch| touch.operation == "modifies_vanilla_method")
+                .take(10)
+            {
+                eprintln!("    modifies {}", touch.target_label);
+            }
+            names.push(name);
+            prints.push(print);
+        }
+        let refs: Vec<(usize, &ScriptTouchprint)> =
+            prints.iter().enumerate().map(|(i, p)| (i, p)).collect();
+        for result in cross_reference(&refs) {
+            eprintln!(
+                "{} x {}: score={} coexistence={}",
+                names[result.left_index],
+                names[result.right_index],
+                result.score,
+                result.coexistence
+            );
+            for evidence in result.evidence.iter().take(8) {
+                eprintln!(
+                    "    [{}] {} {} ({} / {})",
+                    evidence.score,
+                    evidence.kind,
+                    evidence.target,
+                    evidence.left_operation,
+                    evidence.right_operation
+                );
+            }
+        }
     }
 }
