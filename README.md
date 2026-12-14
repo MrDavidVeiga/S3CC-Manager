@@ -4,13 +4,12 @@ A Windows desktop tool for **The Sims 3** to analyze, classify and organize cust
 
 ## Goals
 
-The Manager is designed around six independent views:
+The Manager is designed around five views:
 
-- **Manager** — classify packages from their actual game resources and propose a folder structure.
-- **Duplicates** — distinguish exact copies, content duplicates, related variants/retextures and files that only share resources.
-- **Conflicts** — compare resource definitions and avoid treating every shared TGI/pattern as a real conflict.
+- **Organize** — classify packages from their actual game resources, protect folders that must not move, and propose a folder structure. Scanning only reads files; nothing moves until a plan is reviewed and confirmed.
+- **Cleanup** — every package that needs attention (duplicates, conflicts, unreadable or encrypted Store files, packages Resource.cfg does not load), with a recommendation of what stays and what can leave, bulk selection and quarantine. Includes the Resource.cfg load order and health findings. Clicking a duplicate or conflict opens its side-by-side details.
 - **Structure** — manually create nested folders, move files/folders, rename folders and safely undo recent manual structure actions.
-- **Tools** — profiles/rules, protected folders, package metadata, health/Resource.cfg, snapshots, folder comparison, Inbox/New CC, groups, technical search, side-by-side comparison, conservative dependencies, Sims3Pack→Package conversion and unified history.
+- **Tools** — Organization (custom rules, read-only mode and the analysis cache) and Sims3Pack → .package/.world conversion.
 - **Restore** — preview and execute transactional restoration from Manager manifests.
 
 The application is implemented in **Rust + Tauri 2 + Vite**, following the same desktop stack used by Veiga's S3CC Packer/Splitter. s3pi by Peter L Jones is used only as technical reference for known The Sims 3 resource/category information; s3pi code is not included.
@@ -138,7 +137,7 @@ See [docs/MANUAL-STRUCTURE-MANAGER.md](docs/MANUAL-STRUCTURE-MANAGER.md).
 
 ## Advanced tools
 
-The Tools workspace adds profiles and custom organization rules, protected folders, per-package tags/test status/favorites, Keep Together groups, read-only mode, before/after plan visualization, manual undo, empty-folder reporting, Resource.cfg coverage/load-order inspection, Mods snapshots, two-root comparison, safe New CC Inbox import, technical TGI/SHA search, package comparison, conservative dependency evidence, selection export and unified operation history.
+The Tools workspace adds profiles and custom organization rules, per-package tags, read-only mode, before/after plan visualization, manual undo, empty-folder reporting, Resource.cfg coverage/load-order inspection, Mods snapshots, two-root comparison, safe New CC Inbox import, technical TGI/SHA search, package comparison, conservative dependency evidence, selection export and unified operation history.
 
 Free-form package notes are intentionally not included in this phase.
 
@@ -150,7 +149,7 @@ Public releases are intentionally staged so each minor version adds a meaningful
 
 Planned progression:
 
-- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → Package, plus Structure + Undo, Health + Resource.cfg, Snapshots + Inbox, and Profiles/Metadata + Keep Together (originally planned for v1.1.0–v1.4.0).
+- **v1.0.0** — Manager + Duplicates + Conflicts + Restore + Sims3Pack → .package / .world, plus Structure + Undo, Health + Resource.cfg, and Organization rules (originally planned for v1.1.0–v1.4.0).
 - **v1.5.0** — Technical Search + Package Compare + Dependencies.
 - **v1.6.0** — Advanced Mesh Analyzer.
 - **v1.7.x–v1.9.x** — reserved for meaningful capabilities discovered through real testing and beta feedback.
@@ -187,33 +186,37 @@ Implemented in code:
 - manual Structure management for nested folder creation, file/folder moves and folder renaming;
 - persistent Intentional Override decisions keyed by package SHA-256 pairs;
 - Markdown + JSON audit reports including manual Structure history;
-- profiles, rules and protected folders;
-- tags, favorites and test status stored by SHA-256;
-- Keep Together package groups;
+- profiles and rules, with protected folders managed from the Organizer;
 - global read-only protection for the selected Mods tree;
 - manual Structure undo and empty-folder detection/removal;
 - Resource.cfg coverage and load-order inspection;
-- Mods snapshots and two-folder comparison;
-- safe Inbox/New CC scanning and verified copy import;
 - SHA-256-stable manual review destinations for unresolved packages;
-- dependency-based Keep Together group suggestions requiring explicit approval;
-- reversible duplicate Quarantine with a durable manifest, no-overwrite transfer, rollback, History restore and interrupted-transaction recovery;
+- reversible duplicate Quarantine with a durable manifest, no-overwrite transfer, rollback, restore from the Restore view and interrupted-transaction recovery;
 - advanced TGI/SHA technical search and TXT/CSV/JSON selection export;
 - on-demand GEOM/MLOD/MODL vertex and triangle/polycount analysis with LOD-aware summaries;
-- Sims3Pack conversion with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
+- Sims3Pack conversion to .package/.world with localized manifest naming, CASP fallback, set splitting and no-overwrite output;
 - side-by-side normalized package comparison;
 - conservative package dependency evidence;
-- unified visual operation history.
+- quarantine and restore history in the Restore view;
+- Windows Explorer-style checkbox selection with Ctrl+click and Shift+click ranges;
+- already-organized packages leaving the pending list after a rescan;
+- guided custom rules with live match preview, explicit priority and plain-language guidance;
+- global progress popups for Scan, Duplicates and Conflicts, visible from every tab.
+
+Validated so far:
+
+- the frontend builds successfully;
+- the Rust test suite passes (125 tests);
+- portable builds succeed for all eight targets: Windows x64/x86/ARM64, Linux x64/x86/ARM64 and macOS Intel/Apple Silicon;
+- portable package contents and SHA-256 checksums are verified after each build.
 
 Still pending before release:
 
-- successful Rust/Tauri build in an available execution environment;
-- runtime validation of write actions through the compiled Tauri application;
-- running the added Rust/ZIP audit regression suites in an available execution environment;
-- analyzing the already-supplied Store and mixed ZIPs at the resource/payload level;
+- runtime validation of write actions through the compiled application on Windows, including organize, restore and quarantine flows;
 - large mixed Mods-folder performance testing;
+- analyzing the already-supplied Store and mixed ZIPs at the resource/payload level;
 - additional authoritative package-family classifiers only when real samples prove safe resource-level rules;
-- portable/release workflows after runtime validation.
+- final release packaging and publication after runtime validation.
 
 ## License and credits
 

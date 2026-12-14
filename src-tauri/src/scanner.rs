@@ -29,6 +29,9 @@ pub struct ScanPackageItem {
     pub path: String,
     pub relative_path: String,
     pub file_size: u64,
+    /// Last modification time (Unix ms), used to prefer newer copies.
+    #[serde(default)]
+    pub modified_ms: Option<u64>,
     pub resource_count: usize,
     pub catalog_resource_count: usize,
     pub resource_types: Vec<String>,
@@ -126,6 +129,29 @@ pub fn cached_scan_paths(root: &Path) -> Option<Vec<PathBuf>> {
             .items
             .iter()
             .map(|item| PathBuf::from(&item.path))
+            .collect(),
+    )
+}
+
+pub fn relative_key(relative: &str) -> String {
+    relative.replace('\\', "/").trim_start_matches('/').to_lowercase()
+}
+
+/// Readability of each package from the latest scan of `root`, keyed by the
+/// relative path (lowercase, "/" separators). Lets other views skip re-reading files.
+pub fn cached_scan_readability(root: &Path) -> Option<std::collections::HashMap<String, bool>> {
+    let canonical = root.canonicalize().ok()?;
+    let slot = latest_scan_slot().lock().ok()?;
+    let cached = slot.as_ref()?;
+    if cached.root != canonical {
+        return None;
+    }
+    Some(
+        cached
+            .result
+            .items
+            .iter()
+            .map(|item| (relative_key(&item.relative_path), item.status != "invalid"))
             .collect(),
     )
 }
@@ -1169,7 +1195,17 @@ fn apply_named_mod_companions(items: &mut [ScanPackageItem]) {
 
 fn apply_manual_classifications(root: &Path, items: &mut [ScanPackageItem]) {
     let workspace = load_workspace_for_root(root);
-    if workspace.manual_classifications.is_empty() {
+    apply_manual_classification_map(items, &workspace.manual_classifications);
+}
+
+fn apply_manual_classification_map(
+    items: &mut [ScanPackageItem],
+    manual_classifications: &std::collections::BTreeMap<
+        String,
+        crate::workspace::ManualClassification,
+    >,
+) {
+    if manual_classifications.is_empty() {
         return;
     }
 
@@ -1186,10 +1222,13 @@ fn apply_manual_classifications(root: &Path, items: &mut [ScanPackageItem]) {
         let Ok((hash, _)) = sha256_file(&path) else {
             continue;
         };
-        let Some(manual) = workspace.manual_classifications.get(&hash) else {
+        let Some(manual) = manual_classifications.get(&hash) else {
             continue;
         };
         let mut parts = split_destination(&manual.destination);
+        if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("Packages")) {
+            parts.remove(0);
+        }
         if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("CAS")) {
             parts.remove(0);
         }
@@ -1329,7 +1368,13 @@ fn scan_one(
         .unwrap_or("package")
         .to_string();
     let id = path.to_string_lossy().to_string();
-    let file_size = fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    let metadata = fs::metadata(path).ok();
+    let file_size = metadata.as_ref().map(|m| m.len()).unwrap_or(0);
+    let modified_ms = metadata
+        .as_ref()
+        .and_then(|m| m.modified().ok())
+        .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|duration| duration.as_millis() as u64);
 
     let package = match Package::load(path) {
         Ok(package) => package,
@@ -1341,6 +1386,7 @@ fn scan_one(
                 path: path.to_string_lossy().to_string(),
                 relative_path: relative,
                 file_size,
+                modified_ms,
                 resource_count: 0,
                 catalog_resource_count: 0,
                 resource_types: Vec::new(),
@@ -1674,6 +1720,7 @@ fn scan_one(
         path: path.to_string_lossy().to_string(),
         relative_path: relative,
         file_size,
+        modified_ms,
         resource_count: package.entries.len(),
         catalog_resource_count,
         resource_types: type_set.into_iter().collect(),
@@ -1764,23 +1811,109 @@ pub fn scan_packages_core(
     let mut items = Vec::with_capacity(package_paths.len());
     let mut slider_instances = HashSet::<u64>::new();
 
-    for (index, path) in package_paths.iter().enumerate() {
-        if let Some(kind) = operation_kind {
-            if operation::is_cancelled(kind) {
-                return Err(CANCELLED_ERROR.to_string());
-            }
-        }
+    // One pass serves every tab: the scan also fills the shared DBPF fingerprint
+    // cache, so Duplicates and Conflicts reuse it instead of reading every
+    // package again. Unchanged packages are cache hits and cost nothing.
+    // Only the interactive scan (operation_kind set) does this; internal scans
+    // of other folders (Inbox, planner fallback) must not replace the cache.
+    let fill_fingerprints = operation_kind.is_some();
+    let mut fingerprint_cache = if fill_fingerprints {
+        let mut cache = crate::cache::load_cache(&root);
+        crate::cache::retain_existing(&mut cache, &package_paths);
+        cache
+    } else {
+        crate::cache::FingerprintCache::default()
+    };
 
-        items.push(scan_one(&root, path, language, &mut slider_instances));
+    // Packages are read in parallel; results keep the sorted path order.
+    let workers = std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(4)
+        .clamp(1, 8)
+        .min(package_paths.len().max(1));
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let processed = std::sync::atomic::AtomicUsize::new(0);
+    let cancelled = std::sync::atomic::AtomicBool::new(false);
+    type Fingerprint = Option<(String, crate::cache::CachedPackage, bool)>;
+    let mut slots: Vec<Option<(ScanPackageItem, Fingerprint)>> =
+        (0..package_paths.len()).map(|_| None).collect();
+    let cache_snapshot = &fingerprint_cache;
 
-        if let Some(kind) = operation_kind {
-            let processed = index + 1;
-            if processed == package_paths.len() || processed % 8 == 0 {
-                operation::update(kind, processed, None, "scanning");
-            }
+    let worker_results = std::thread::scope(|scope| {
+        let handles = (0..workers)
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut local_sliders = HashSet::<u64>::new();
+                    let mut local = Vec::new();
+                    loop {
+                        if let Some(kind) = operation_kind {
+                            if operation::is_cancelled(kind) {
+                                cancelled.store(true, std::sync::atomic::Ordering::Relaxed);
+                                break;
+                            }
+                        }
+                        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(path) = package_paths.get(index) else { break };
+                        let item = scan_one(&root, path, language, &mut local_sliders);
+                        // Fingerprint errors are reported by the Duplicates/Conflicts analyses.
+                        let fingerprint = if fill_fingerprints {
+                            crate::cache::lookup_or_build(path, cache_snapshot)
+                                .ok()
+                                .map(|(key, entry, metrics)| (key, entry, metrics.cache_hit))
+                        } else {
+                            None
+                        };
+                        local.push((index, item, fingerprint));
+                        let done = processed.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+                        if let Some(kind) = operation_kind {
+                            if done == package_paths.len() || done % 8 == 0 {
+                                operation::update(kind, done, None, "scanning");
+                            }
+                        }
+                    }
+                    (local, local_sliders)
+                })
+            })
+            .collect::<Vec<_>>();
+        handles
+            .into_iter()
+            .map(|handle| handle.join().expect("scan worker panicked"))
+            .collect::<Vec<_>>()
+    });
+
+    for (local, local_sliders) in worker_results {
+        slider_instances.extend(local_sliders);
+        for (index, item, fingerprint) in local {
+            slots[index] = Some((item, fingerprint));
         }
     }
+    for slot in slots.into_iter().flatten() {
+        let (item, fingerprint) = slot;
+        if let Some((key, entry, cache_hit)) = fingerprint {
+            if !cache_hit {
+                crate::cache::insert_entry(&mut fingerprint_cache, key, entry);
+            }
+        }
+        items.push(item);
+    }
 
+    if cancelled.load(std::sync::atomic::Ordering::Relaxed)
+        || operation_kind.is_some_and(operation::is_cancelled)
+    {
+        if fill_fingerprints {
+            let _ = crate::cache::save_cache(&root, &fingerprint_cache);
+        }
+        return Err(CANCELLED_ERROR.to_string());
+    }
+
+    // A cache that cannot be written only means the other tabs read packages again.
+    if fill_fingerprints {
+        let _ = crate::cache::save_cache(&root, &fingerprint_cache);
+    }
+
+    if operation_kind.is_some_and(operation::is_cancelled) {
+        return Err(CANCELLED_ERROR.to_string());
+    }
     apply_slider_companion_classification(&package_paths, &mut items, &slider_instances);
     apply_named_mod_companions(&mut items);
     apply_manual_classifications(&root, &mut items);
@@ -1997,7 +2130,7 @@ mod tests {
         let mut item = ScanPackageItem {
             id: String::new(), name: String::new(), path: String::new(),
             relative_path: "Baking Mod/Cakes/Example.package".into(),
-            file_size: 0, resource_count: 0, catalog_resource_count: 1,
+            file_size: 0, modified_ms: None, resource_count: 0, catalog_resource_count: 1,
             resource_types: Vec::new(), instances: Vec::new(),
             scripted: false, content_source: String::new(), source_confidence: None,
             status: "classified".into(), classification_confidence: "high".into(),
@@ -2017,6 +2150,85 @@ mod tests {
         item.classification_confidence = "low".into();
         item.status = "unknown".into();
         assert!(may_reclassify_as_companion(&item));
+    }
+
+    #[test]
+    fn manual_classification_applies_except_invalid_and_high_confidence() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("s3cc-manual-scan-{nonce}"));
+        fs::create_dir_all(&root).unwrap();
+        let make_item = |name: &str, status: &str, confidence: &str| {
+            let path = root.join(name);
+            fs::write(&path, name.as_bytes()).unwrap();
+            ScanPackageItem {
+                id: path.to_string_lossy().to_string(),
+                name: name.into(),
+                path: path.to_string_lossy().to_string(),
+                relative_path: name.into(),
+                file_size: name.len() as u64,
+                modified_ms: None,
+                resource_count: 0,
+                catalog_resource_count: 0,
+                resource_types: Vec::new(),
+                instances: Vec::new(),
+                scripted: false,
+                content_source: String::new(),
+                source_confidence: None,
+                status: status.into(),
+                classification_confidence: confidence.into(),
+                creator: None,
+                mod_name: None,
+                gameplay_category: None,
+                detected_from: Vec::new(),
+                category: Some("Unknown".into()),
+                sub_category: None,
+                gender: None,
+                age: None,
+                species: None,
+                usage_categories: Vec::new(),
+                destination_parts: Vec::new(),
+                destination_path: None,
+                already_organized: false,
+                candidate_destinations: Vec::new(),
+                classifications: Vec::new(),
+                classification_reason: None,
+                warnings: Vec::new(),
+            }
+        };
+        let mut items = vec![
+            make_item("mixed.package", "mixed", "medium"),
+            make_item("review.package", "needs_review", "medium"),
+            make_item("unknown.package", "unknown", "low"),
+            make_item("medium.package", "classified", "medium"),
+            make_item("invalid.package", "invalid", "low"),
+            make_item("high.package", "classified", "high"),
+        ];
+        let mut manual = std::collections::BTreeMap::new();
+        for item in &items {
+            let (hash, _) = sha256_file(Path::new(&item.path)).unwrap();
+            manual.insert(
+                hash.clone(),
+                crate::workspace::ManualClassification {
+                    sha256: hash,
+                    last_path: item.relative_path.clone(),
+                    destination: r"Packages\CAS\Hair\Female".into(),
+                    updated_at: String::new(),
+                },
+            );
+        }
+        apply_manual_classification_map(&mut items, &manual);
+        for item in &items[..4] {
+            assert_eq!(item.status, "classified", "{}", item.name);
+            assert_eq!(item.classification_confidence, "manual", "{}", item.name);
+            assert_eq!(item.destination_path.as_deref(), Some(r"Hair\Female"));
+        }
+        assert_eq!(items[4].status, "invalid");
+        assert_eq!(items[5].classification_confidence, "high");
+        assert!(items[5].destination_path.is_none());
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

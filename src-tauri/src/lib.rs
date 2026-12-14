@@ -5,6 +5,8 @@ pub mod catalog;
 pub mod cc_catalog;
 pub mod cache;
 pub mod compression;
+pub mod conflict_correction;
+pub mod content_patch;
 pub mod conflicts;
 pub mod dbpf;
 pub mod duplicates;
@@ -31,6 +33,8 @@ pub mod health;
 pub mod dependencies;
 pub mod technical_search;
 pub mod package_compare;
+pub mod package_compressor;
+pub mod refpack_compress;
 pub mod inbox;
 pub mod selection_export;
 pub mod history;
@@ -77,6 +81,8 @@ pub fn run() {
             cc_catalog::export_catalog_issues,
             duplicates::analyze_duplicates,
             conflicts::analyze_conflicts,
+            conflict_correction::move_conflict_package,
+            content_patch::move_content_patch,
             operation::get_operation_status,
             operation::cancel_operation,
             cache::get_cache_info,
@@ -87,6 +93,7 @@ pub fn run() {
             package_details::get_package_preview,
             package_details::get_package_technical_details,
             restore_history::list_restore_history,
+            restore_history::delete_restore_history_record,
             review_store::load_conflict_decisions,
             review_store::set_conflict_decision,
             audit_report::save_audit_report,
@@ -102,17 +109,21 @@ pub fn run() {
             workspace::set_read_only,
             workspace::set_package_metadata,
             workspace::set_manual_classification,
-            workspace::save_package_group,
-            workspace::delete_package_group,
+            workspace::set_manual_classifications,
             snapshots::create_snapshot,
             snapshots::list_snapshots,
             snapshots::compare_snapshot_to_current,
             snapshots::compare_mods_roots,
             health::analyze_mods_health,
             health::remove_empty_folder,
+            health::remove_empty_folders,
+            health::add_resource_cfg_folder,
+            health::move_uncovered_folder,
             dependencies::analyze_dependencies,
             technical_search::technical_search,
             package_compare::compare_packages,
+            package_compressor::analyze_package_compression,
+            package_compressor::compress_packages,
             inbox::scan_inbox,
             inbox::build_inbox_import_plan,
             inbox::execute_inbox_import,
@@ -122,8 +133,11 @@ pub fn run() {
             quarantine::execute_quarantine,
             quarantine::restore_quarantine,
             quarantine::recover_quarantine,
+            quarantine::delete_quarantine_history_record,
             planner::build_organization_plan,
+            planner::build_manual_organization_plan,
             executor::execute_organization,
+            executor::execute_manual_organization,
             restore::preview_restore,
             restore::execute_restore
         ])

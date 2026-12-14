@@ -1,8 +1,12 @@
 # Resource.cfg load-order support
 
-The Manager reads Resource.cfg only to add evidence to conflict analysis.
+The Manager reads Resource.cfg to add evidence to conflict analysis and to
+report grouped uncovered folders in Cleanup health.
 
-It does not modify Resource.cfg.
+It never modifies Resource.cfg automatically. Only an explicit, confirmed
+health fix may append previewed Priority/PackedFile lines for a chosen
+uncovered folder/depth, after creating a timestamped backup beside the file;
+advanced Scan/Select/End/StopScan directives block that edit.
 
 ## Supported commands
 

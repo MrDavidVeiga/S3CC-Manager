@@ -40,6 +40,16 @@ pub struct ManualOperationRecord {
     pub operation: String,
     pub source_relative_path: Option<String>,
     pub destination_relative_path: Option<String>,
+    /// Identity of a moved file (conflict correction), so undo can verify
+    /// it is bringing back the exact bytes that left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
+    /// Backup of a replaced destination file (ContentPatch move), restored
+    /// by undo after the moved file returns to Mods.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub backup_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -257,8 +267,9 @@ pub fn list_structure(folder: String, relative_path: String) -> Result<Structure
     })
 }
 
-#[tauri::command]
-pub fn list_structure_directories(folder: String) -> Result<Vec<StructureDirectory>, String> {
+pub fn list_structure_directories_blocking(
+    folder: String,
+) -> Result<Vec<StructureDirectory>, String> {
     let root = canonical_root(&folder)?;
     let mut directories = vec![StructureDirectory {
         name: "\\".to_string(),
@@ -285,6 +296,17 @@ pub fn list_structure_directories(folder: String) -> Result<Vec<StructureDirecto
 
     directories.sort_by_key(|item| item.relative_path.to_ascii_lowercase());
     Ok(directories)
+}
+
+#[tauri::command]
+pub async fn list_structure_directories(
+    folder: String,
+) -> Result<Vec<StructureDirectory>, String> {
+    // Walks every directory in the Mods root after moves; keep it off the
+    // main thread so the window never looks frozen.
+    tauri::async_runtime::spawn_blocking(move || list_structure_directories_blocking(folder))
+        .await
+        .map_err(|error| format!("Directory listing worker failed: {error}"))?
 }
 
 #[tauri::command]
@@ -348,6 +370,9 @@ pub fn create_structure_folder(
             operation: "create_folder".to_string(),
             source_relative_path: None,
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
+            backup_path: None,
         },
     );
 
@@ -401,6 +426,9 @@ pub fn move_structure_path(
             operation: "move".to_string(),
             source_relative_path: Some(relative_text(&source_relative)),
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
+            backup_path: None,
         },
     );
 
@@ -448,6 +476,9 @@ pub fn rename_structure_folder(
             operation: "rename_folder".to_string(),
             source_relative_path: Some(relative_text(&source_relative)),
             destination_relative_path: Some(destination_relative.clone()),
+            sha256: None,
+            size: None,
+            backup_path: None,
         },
     );
 
@@ -558,6 +589,95 @@ pub fn undo_last_manual_operation(folder: String) -> Result<StructureActionResul
                 .map_err(|error| format!("Could not undo manual operation: {error}"))?;
             (Some(destination_relative), source_relative)
         }
+        "conflict_correction_move" | "content_patch_move" => {
+            let source_relative = original
+                .source_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the original path.".to_string())?;
+            let destination_record = original
+                .destination_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the destination path.".to_string())?;
+            // Stored relative inside the root, absolute outside it.
+            // Recorded paths use backslashes; normalize so undo also
+            // resolves them on non-Windows builds.
+            let recorded = Path::new(&destination_record);
+            let current = if recorded.is_absolute() {
+                recorded.to_path_buf()
+            } else {
+                root.join(destination_record.replace('\\', "/"))
+            };
+            let previous = root.join(source_relative.replace('\\', "/"));
+            if !current.is_file() {
+                return Err("The moved package no longer exists at its recorded destination.".to_string());
+            }
+            if previous.exists() {
+                return Err("The original path is occupied, so undo would overwrite content.".to_string());
+            }
+            if let Some(parent) = previous.parent() {
+                if !parent.exists() {
+                    return Err("The original parent folder no longer exists.".to_string());
+                }
+            }
+            let (hash, size) = match (&original.sha256, original.size) {
+                (Some(hash), Some(size)) => (hash.clone(), size),
+                _ => crate::manifest::sha256_file(&current)
+                    .map_err(|error| format!("Could not verify moved package: {error}"))?,
+            };
+            crate::conflict_correction::transfer_no_replace(&current, &previous, &hash, size)
+                .map_err(|error| format!("Could not undo move: {error}"))?;
+            // ContentPatch replace backed up the previous destination file;
+            // put it back now that the moved file returned to Mods.
+            if let Some(backup) = &original.backup_path {
+                let backup = PathBuf::from(backup);
+                if backup.is_file() && !current.exists() {
+                    fs::rename(&backup, &current).map_err(|error| {
+                        format!("Moved package returned, but restoring the ContentPatch backup failed: {error}")
+                    })?;
+                }
+            }
+            (Some(destination_record), source_relative)
+        }
+        "content_patch_duplicate_removed" => {
+            // Only the Mods copy was removed; the identical destination file
+            // stays. Undo copies it back, verified, without overwriting.
+            let source_relative = original
+                .source_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the original path.".to_string())?;
+            let destination_record = original
+                .destination_relative_path
+                .clone()
+                .ok_or_else(|| "History is missing the destination path.".to_string())?;
+            let current = PathBuf::from(&destination_record);
+            let previous = root.join(source_relative.replace('\\', "/"));
+            if !current.is_file() {
+                return Err("The ContentPatch destination file no longer exists.".into());
+            }
+            if previous.exists() {
+                return Err("The original path is occupied, so undo would overwrite content.".into());
+            }
+            if let Some(parent) = previous.parent() {
+                fs::create_dir_all(parent)
+                    .map_err(|error| format!("Could not recreate the original folder: {error}"))?;
+            }
+            let (hash, size) = match (&original.sha256, original.size) {
+                (Some(hash), Some(size)) => (hash.clone(), size),
+                _ => crate::manifest::sha256_file(&current)
+                    .map_err(|error| format!("Could not verify ContentPatch file: {error}"))?,
+            };
+            let copied = fs::copy(&current, &previous)
+                .map_err(|error| format!("Could not copy ContentPatch.package back: {error}"))?;
+            let verified = copied == size
+                && crate::manifest::sha256_file(&previous)
+                    .map(|(actual, n)| actual.eq_ignore_ascii_case(&hash) && n == size)
+                    .unwrap_or(false);
+            if !verified {
+                let _ = fs::remove_file(&previous);
+                return Err("Copied-back ContentPatch.package failed identity verification.".into());
+            }
+            (Some(destination_record), source_relative)
+        }
         _ => return Err(format!("Operation '{}' is not reversible.", original.operation)),
     };
 
@@ -570,6 +690,9 @@ pub fn undo_last_manual_operation(folder: String) -> Result<StructureActionResul
         } else {
             Some(destination_relative.clone())
         },
+        sha256: None,
+        size: None,
+        backup_path: None,
     };
     let _ = append_log(&root, &record);
 

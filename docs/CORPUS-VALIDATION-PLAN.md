@@ -5,7 +5,7 @@
 The authoritative real-world corpus for the next classification audit is the user's complete local The Sims 3 Packages tree:
 
 ```text
-C:\Users\David\Documents\Electronic Arts\The Sims 3\Mods\Packages
+C:\Users\<user>\Documents\Electronic Arts\The Sims 3\Mods\Packages
 ```
 
 This replaces the earlier ZIP-batch plan as the primary audit source. The previously supplied ZIPs remain useful historical samples, but new classifier decisions should be validated against the complete folder whenever a local run is possible.

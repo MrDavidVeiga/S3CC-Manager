@@ -5,7 +5,7 @@ use crate::{
     scanner::{cached_scan_for, scan_packages_core, ScanPackageItem},
     workspace::{
         active_profile, is_protected, load_workspace_for_root, matching_rule,
-        split_destination, OrganizationProfile,
+        split_destination, validate_manual_destination, OrganizationProfile,
     },
 };
 use chrono::{Local, SecondsFormat};
@@ -44,6 +44,7 @@ pub struct PlanStats {
     pub collision_same_content: usize,
     pub collision_different_content: usize,
     pub blocked: usize,
+    pub review: usize,
     pub directories_to_create: usize,
 }
 
@@ -485,12 +486,20 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
                 );
             }
         } else {
-            for index in indices {
+            // Keep the first copy ready so the plan can still move one package
+            // to this destination; the preview shows which copy was kept and
+            // lets the user swap it for another copy before organizing. The
+            // other copies stay in place and are never overwritten.
+            items[first_index].warnings.push(
+                "Another copy with different data targets this destination. This copy is kept."
+                    .to_string(),
+            );
+            for index in indices.iter().skip(1) {
                 let item = &mut items[*index];
                 item.plan_status = "collision_different_content".to_string();
                 stats.collision_different_content += 1;
                 item.warnings.push(
-                    "Multiple selected packages resolve to the same destination but contain different data. These files will be left in place and skipped during organization."
+                    "Another copy is kept for this destination instead. This copy stays in place."
                         .to_string(),
                 );
             }
@@ -499,7 +508,157 @@ fn mark_intra_plan_destination_collisions(items: &mut [PlanItem], stats: &mut Pl
 }
 
 fn plan_can_execute(stats: &PlanStats, read_only: bool) -> bool {
-    !read_only && stats.ready > 0 && stats.blocked == 0
+    !read_only && stats.ready + stats.review > 0 && stats.blocked == 0
+}
+
+/// Name of the folder (inside Packages) that collects what Organize left behind.
+pub const REVIEW_FOLDER: &str = "Manager Review";
+
+fn in_review_folder(relative_path: &str) -> bool {
+    let normalized = relative_path.replace('/', "\\").to_ascii_lowercase();
+    let review = REVIEW_FOLDER.to_ascii_lowercase();
+    normalized.starts_with(&format!("{review}\\"))
+        || normalized.contains(&format!("\\{review}\\"))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn sweep_into_review(
+    root: &Path,
+    packages_root: Option<&Path>,
+    scan_by_canonical: &HashMap<PathBuf, &ScanPackageItem>,
+    selected: &HashSet<PathBuf>,
+    selected_hashes: &HashMap<PathBuf, String>,
+    profile: &crate::workspace::OrganizationProfile,
+    resource_cfg: Option<&ResourceCfgContext>,
+    selected_only: bool,
+    items: &mut Vec<PlanItem>,
+    directories: &mut BTreeSet<String>,
+) -> Result<(), String> {
+    let library = packages_root.unwrap_or(root);
+    // Destinations already taken by this plan.
+    let mut taken = items
+        .iter()
+        .filter(|item| item.plan_status.starts_with("ready"))
+        .filter_map(|item| item.destination_relative_path.as_ref())
+        .map(|path| path.to_ascii_lowercase())
+        .collect::<HashSet<_>>();
+
+    // Unselected packages that Organize cannot place automatically.
+    let mut unselected = scan_by_canonical
+        .iter()
+        .filter(|_| !selected_only)
+        .filter(|(path, _)| !selected.contains(*path))
+        .filter(|(path, _)| path_is_within_root(library, path))
+        .filter(|(_, item)| {
+            let rule = item.status != "invalid"
+                && matching_rule(
+                    profile,
+                    &item.name,
+                    &item.relative_path,
+                    item.category.as_deref(),
+                    item.sub_category.as_deref(),
+                    &item.detected_from,
+                )
+                .is_some();
+            let placeable = item.status == "classified"
+                && !item.destination_parts.is_empty()
+                && matches!(item.classification_confidence.as_str(), "high" | "manual");
+            !rule && !placeable
+        })
+        .filter(|(_, item)| !is_protected(&item.relative_path, profile) && !in_review_folder(&item.relative_path))
+        .map(|(path, item)| (path.clone(), *item))
+        .collect::<Vec<_>>();
+    unselected.sort_by_key(|(_, item)| item.relative_path.to_ascii_lowercase());
+    let unselected_paths = unselected.iter().map(|(path, _)| path.clone()).collect::<Vec<_>>();
+    let unselected_hashes = crate::cache::file_sha256_many(&unselected_paths);
+
+    let review_parts = |source: &Path| -> Vec<String> {
+        let mut parts = vec![REVIEW_FOLDER.to_string()];
+        if let Some(parent) = source.strip_prefix(library).ok().and_then(Path::parent) {
+            parts.extend(parent.components().filter_map(|component| match component {
+                Component::Normal(value) => Some(value.to_string_lossy().to_string()),
+                _ => None,
+            }));
+        }
+        parts
+    };
+
+    let place = |source: &Path,
+                     taken: &mut HashSet<String>,
+                     directories: &mut BTreeSet<String>|
+     -> Option<(PathBuf, String, Option<String>)> {
+        let file_name = source.file_name()?;
+        let (parts, note) =
+            fit_destination_to_resource_cfg(root, source, file_name, &review_parts(source), resource_cfg).ok()?;
+        validate_destination_parts(&parts).ok()?;
+        let destination = destination_path(root, &parts, file_name);
+        if destination.exists() {
+            return None;
+        }
+        let relative = relative_key(destination.strip_prefix(root).ok()?);
+        if !taken.insert(relative.to_ascii_lowercase()) {
+            return None;
+        }
+        add_missing_directories(root, &parts, directories);
+        Some((destination, relative, note))
+    };
+
+    // Selected packages that stayed behind.
+    for item in items.iter_mut() {
+        if !matches!(
+            item.plan_status.as_str(),
+            "keep_uncategorized" | "duplicate_skipped" | "collision_same_content" | "collision_different_content"
+        ) || in_review_folder(&item.source_relative_path)
+        {
+            continue;
+        }
+        if item.sha256.is_none() { continue; }
+        let source = PathBuf::from(&item.source_path);
+        let Ok(canonical) = source.canonicalize() else { continue };
+        if !path_is_within_root(library, &canonical) {
+            continue;
+        }
+        if let Some((destination, relative, note)) = place(&canonical, &mut taken, directories) {
+            item.warnings.push(format!(
+                "Organize could not place it ({}); it goes to {} for review.",
+                item.plan_status, REVIEW_FOLDER
+            ));
+            if let Some(note) = note {
+                item.warnings.push(note);
+            }
+            item.plan_status = "ready_review".to_string();
+            item.destination_path = Some(destination.to_string_lossy().to_string());
+            item.destination_relative_path = Some(relative);
+        }
+    }
+
+    // Packages that were not selected because they cannot be categorized.
+    for ((path, item), hash) in unselected.into_iter().zip(unselected_hashes) {
+        let Ok(hash) = hash else { continue };
+        let Some((destination, relative, note)) = place(&path, &mut taken, directories) else { continue };
+        let size = fs::metadata(&path).map(|metadata| metadata.len()).unwrap_or(item.file_size);
+        let mut warnings = vec![format!(
+            "The scan could not categorize this package ({}); it goes to {} for review.",
+            item.status, REVIEW_FOLDER
+        )];
+        warnings.extend(note);
+        items.push(PlanItem {
+            id: item.id.clone(),
+            name: item.name.clone(),
+            source_path: path.to_string_lossy().to_string(),
+            source_relative_path: item.relative_path.clone(),
+            destination_path: Some(destination.to_string_lossy().to_string()),
+            destination_relative_path: Some(relative),
+            classification_status: item.status.clone(),
+            classification_reason: item.classification_reason.clone(),
+            plan_status: "ready_review".to_string(),
+            sha256: Some(hash),
+            size,
+            warnings,
+        });
+    }
+    let _ = selected_hashes;
+    Ok(())
 }
 
 fn manifest_preview(
@@ -552,8 +711,34 @@ fn make_blocked(item: &ScanPackageItem, reason: String) -> PlanItem {
     }
 }
 
+fn destination_parts_with_prefix(parts: Vec<String>, prefix: &[String]) -> Vec<String> {
+    if prefix.is_empty() {
+        return parts;
+    }
+    // Scan destinations for a Mods root already start with Packages, while
+    // rule/manual destinations are relative to Packages. Normalize before
+    // applying the prefix so it lands inside Packages exactly once:
+    // Packages + prefix + destination, never prefix + Packages + destination.
+    let mut normalized = parts;
+    if normalized
+        .first()
+        .is_some_and(|part| part.eq_ignore_ascii_case("Packages"))
+    {
+        normalized.remove(0);
+    }
+    if normalized
+        .first()
+        .is_some_and(|part| part.eq_ignore_ascii_case("CAS"))
+    {
+        normalized.remove(0);
+    }
+    let mut prefixed = prefix.to_vec();
+    prefixed.extend(normalized);
+    prefixed
+}
+
 // Single source of truth for where automatic organization would put a
-// package: classification destination, custom rule / collapsed profile,
+// package: classification destination, custom rule,
 // destination prefix and Resource.cfg depth fitting. The Planner and the
 // scanner's already-organized detection must agree, otherwise organized
 // packages would reappear as pending after a rescan.
@@ -564,10 +749,27 @@ fn resolved_destination_parts(
     profile: &OrganizationProfile,
     resource_cfg: Option<&ResourceCfgContext>,
 ) -> Result<(Vec<String>, Option<String>), String> {
+    resolved_destination_parts_with_manual(root, source, item, profile, resource_cfg, None)
+}
+
+fn resolved_destination_parts_with_manual(
+    root: &Path,
+    source: &Path,
+    item: &ScanPackageItem,
+    profile: &OrganizationProfile,
+    resource_cfg: Option<&ResourceCfgContext>,
+    manual_destination: Option<&str>,
+) -> Result<(Vec<String>, Option<String>), String> {
     let mut destination_parts = item.destination_parts.clone();
     let mut classification_reason = item.classification_reason.clone();
 
-    if let Some(rule) = matching_rule(
+    if let Some(manual_destination) = manual_destination {
+        destination_parts = split_destination(manual_destination);
+        classification_reason = Some(format!(
+            "Manual organization destination => {}",
+            destination_parts.join("\\")
+        ));
+    } else if let Some(rule) = matching_rule(
         profile,
         &item.name,
         &item.relative_path,
@@ -582,24 +784,11 @@ fn resolved_destination_parts(
             rule.name,
             destination_parts.join("\\")
         ));
-    } else if profile.collapse_to_category {
-        if let Some(category) = &item.category {
-            destination_parts = vec![category.clone()];
-            classification_reason = Some(format!(
-                "{} | Profile '{}' collapsed destination to category '{}'.",
-                classification_reason.unwrap_or_default(),
-                profile.name,
-                category
-            ));
-        }
     }
-
-    let prefix = split_destination(&profile.destination_prefix);
-    if !prefix.is_empty() {
-        let mut prefixed = prefix;
-        prefixed.extend(destination_parts);
-        destination_parts = prefixed;
-    }
+    destination_parts = destination_parts_with_prefix(
+        destination_parts,
+        &split_destination(&profile.destination_prefix),
+    );
 
     let file_name = source
         .file_name()
@@ -637,9 +826,24 @@ pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageIt
 
     for item in items.iter_mut() {
         item.already_organized = false;
-        if item.status != "classified"
-            || item.destination_parts.is_empty()
-            || !matches!(item.classification_confidence.as_str(), "high" | "manual")
+        // Mirror the Planner: a custom rule can also cover a package the
+        // scanner could not classify (but never an unreadable one).
+        let rule = if item.status == "invalid" {
+            None
+        } else {
+            matching_rule(
+                &profile,
+                &item.name,
+                &item.relative_path,
+                item.category.as_deref(),
+                item.sub_category.as_deref(),
+                &item.detected_from,
+            )
+        };
+        if rule.is_none()
+            && (item.status != "classified"
+                || item.destination_parts.is_empty()
+                || !matches!(item.classification_confidence.as_str(), "high" | "manual"))
         {
             continue;
         }
@@ -668,15 +872,78 @@ pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageIt
     }
 }
 
-#[tauri::command]
-pub fn build_organization_plan(
+pub fn build_organization_plan_blocking(
     folder: String,
     language: AppLanguage,
     selected_paths: Vec<String>,
+    selected_only: Option<bool>,
+) -> Result<OrganizationPlan, String> {
+    build_organization_plan_inner(folder, language, selected_paths, selected_only, None)
+}
+
+#[tauri::command]
+pub async fn build_organization_plan(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    selected_only: Option<bool>,
+) -> Result<OrganizationPlan, String> {
+    // Planning canonicalizes/hashes packages and may fall back to a scan.
+    // A synchronous Tauri command would run that on the main thread and
+    // Windows would mark the window as not responding.
+    tauri::async_runtime::spawn_blocking(move || {
+        build_organization_plan_blocking(folder, language, selected_paths, selected_only)
+    })
+    .await
+    .map_err(|error| format!("Organization planner worker failed: {error}"))?
+}
+
+pub fn build_manual_organization_plan_blocking(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    destination: String,
+) -> Result<OrganizationPlan, String> {
+    let destination = validate_manual_destination(&destination)?;
+    if destination.is_empty() {
+        return Err("Manual organization destination is empty.".to_string());
+    }
+    build_organization_plan_inner(
+        folder,
+        language,
+        selected_paths,
+        Some(true),
+        Some(destination),
+    )
+}
+
+#[tauri::command]
+pub async fn build_manual_organization_plan(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    destination: String,
+) -> Result<OrganizationPlan, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        build_manual_organization_plan_blocking(folder, language, selected_paths, destination)
+    })
+    .await
+    .map_err(|error| format!("Manual organization planner worker failed: {error}"))?
+}
+
+fn build_organization_plan_inner(
+    folder: String,
+    language: AppLanguage,
+    selected_paths: Vec<String>,
+    selected_only: Option<bool>,
+    manual_destination: Option<String>,
 ) -> Result<OrganizationPlan, String> {
     if selected_paths.is_empty() {
         return Err("No packages were selected.".to_string());
     }
+    // When true, only the selected packages are swept to Manager Review; other
+    // uncategorizable packages are left alone (used by the per-item review action).
+    let selected_only = selected_only.unwrap_or(false);
 
     let root_input = PathBuf::from(folder.trim());
     let root = root_input
@@ -749,33 +1016,17 @@ pub fn build_organization_plan(
         ));
     }
 
+    // Hashes from the scan are reused; anything changed since then is hashed
+    // again, on several threads.
+    let selected_list = selected.iter().cloned().collect::<Vec<_>>();
     let mut selected_hashes = HashMap::<PathBuf, String>::new();
-    let mut selected_hash_set = HashSet::<String>::new();
-    for path in &selected {
-        let (hash, _) = sha256_file(path)
+    for (path, hash) in selected_list
+        .iter()
+        .zip(crate::cache::file_sha256_many(&selected_list))
+    {
+        let hash = hash
             .map_err(|error| format!("Could not hash selected package {}: {error}", path.display()))?;
         selected_hashes.insert(path.clone(), hash.clone());
-        selected_hash_set.insert(hash);
-    }
-
-    let mut partial_group_hashes = HashSet::<String>::new();
-
-    for group in workspace.groups.iter().filter(|group| group.keep_together) {
-        let intersects = group
-            .member_sha256
-            .iter()
-            .any(|hash| selected_hash_set.contains(hash));
-        let complete = group
-            .member_sha256
-            .iter()
-            .all(|hash| selected_hash_set.contains(hash));
-        if intersects && !complete {
-            for hash in &group.member_sha256 {
-                if selected_hash_set.contains(hash) {
-                    partial_group_hashes.insert(hash.clone());
-                }
-            }
-        }
     }
 
     let mut stats = PlanStats {
@@ -792,12 +1043,20 @@ pub fn build_organization_plan(
     ordered.sort_by_key(|item| item.relative_path.to_ascii_lowercase());
 
     for item in ordered {
+        // A protected package simply stays where it is; it never blocks the rest
+        // of the plan.
         if is_protected(&item.relative_path, &profile) {
-            stats.blocked += 1;
-            items.push(make_blocked(
+            if manual_destination.is_some() {
+                stats.blocked += 1;
+            } else {
+                stats.kept_uncategorized += 1;
+            }
+            let mut kept = make_blocked(
                 item,
-                "The active profile protects this folder from automatic organization.".to_string(),
-            ));
+                "This package is inside a protected folder and stays where it is.".to_string(),
+            );
+            kept.plan_status = "protected".to_string();
+            items.push(kept);
             continue;
         }
 
@@ -822,18 +1081,43 @@ pub fn build_organization_plan(
             continue;
         }
 
-        if partial_group_hashes.contains(&source_hash) {
+        // Custom rules also cover packages the scanner could not classify
+        // (but never unreadable ones).
+        let rule = if item.status == "invalid" {
+            None
+        } else {
+            matching_rule(
+                &profile,
+                &item.name,
+                &item.relative_path,
+                item.category.as_deref(),
+                item.sub_category.as_deref(),
+                &item.detected_from,
+            )
+        };
+
+        if manual_destination.is_some() && item.status == "invalid" {
             stats.blocked += 1;
             items.push(make_blocked(
                 item,
-                "This package belongs to a Keep Together group. Select every member of the group before organizing it.".to_string(),
+                "Invalid or unreadable packages cannot be organized manually.".to_string(),
+            ));
+            continue;
+        }
+        if manual_destination.is_some() && rule.is_some() {
+            stats.blocked += 1;
+            items.push(make_blocked(
+                item,
+                "A custom rule covers this package and takes precedence over manual organization.".to_string(),
             ));
             continue;
         }
 
-        if item.status != "classified"
-            || item.destination_parts.is_empty()
-            || !matches!(item.classification_confidence.as_str(), "high" | "manual")
+        if manual_destination.is_none()
+            && rule.is_none()
+            && (item.status != "classified"
+                || item.destination_parts.is_empty()
+                || !matches!(item.classification_confidence.as_str(), "high" | "manual"))
         {
             let source_size = fs::metadata(&source)
                 .map_err(|error| format!("Could not stat {}: {error}", source.display()))?
@@ -861,12 +1145,13 @@ pub fn build_organization_plan(
             continue;
         }
 
-        let (destination_parts, classification_reason) = match resolved_destination_parts(
+        let (destination_parts, classification_reason) = match resolved_destination_parts_with_manual(
             &root,
             &source_canonical,
             item,
             &profile,
             resource_cfg.as_ref(),
+            manual_destination.as_deref(),
         ) {
             Ok(resolved) => resolved,
             Err(reason) => {
@@ -900,7 +1185,6 @@ pub fn build_organization_plan(
             continue;
         }
         let destination_relative_text = relative_key(&destination_relative);
-
         if relative_key(Path::new(&item.relative_path)).eq_ignore_ascii_case(&destination_relative_text) {
             stats.already_organized += 1;
             items.push(PlanItem {
@@ -982,54 +1266,46 @@ pub fn build_organization_plan(
     // This catches multiple selected packages that resolve to the same final path.
     mark_intra_plan_destination_collisions(&mut items, &mut stats);
 
-    for group in workspace.groups.iter().filter(|group| group.keep_together) {
-        if !group
-            .member_sha256
-            .iter()
-            .all(|hash| selected_hash_set.contains(hash))
-        {
-            continue;
-        }
-
-        let destinations = items
-            .iter()
-            .filter(|item| {
-                item.sha256
-                    .as_ref()
-                    .map(|hash| group.member_sha256.contains(hash))
-                    .unwrap_or(false)
-            })
-            .filter_map(|item| item.destination_relative_path.as_ref())
-            .filter_map(|path| Path::new(path).parent().map(relative_key))
-            .collect::<HashSet<_>>();
-
-        if destinations.len() > 1 {
-            for item in items.iter_mut().filter(|item| {
-                item.sha256
-                    .as_ref()
-                    .map(|hash| group.member_sha256.contains(hash))
-                    .unwrap_or(false)
-            }) {
-                if item.plan_status.starts_with("ready") {
-                    item.plan_status = "blocked".to_string();
-                    item.warnings.push(format!(
-                        "Keep Together group '{}' would be split across multiple destination folders.",
-                        group.name
-                    ));
-                }
-            }
-        }
+    // Everything left behind goes to one review folder, keeping its original
+    // subfolders: packages the scan could not classify (selected or not),
+    // unreadable ones, and selected packages held back as duplicates or name
+    // collisions. Protected folders and packages that
+    // are already in the review folder stay where they are.
+    if manual_destination.is_none() {
+        sweep_into_review(
+        &root,
+        packages_root.as_deref(),
+        &scan_by_canonical,
+        &selected,
+        &selected_hashes,
+        &profile,
+        resource_cfg.as_ref(),
+        selected_only,
+        &mut items,
+        &mut directories,
+        )?;
     }
 
     stats.kept_uncategorized = items
         .iter()
-        .filter(|item| item.plan_status == "keep_uncategorized")
+        .filter(|item| matches!(item.plan_status.as_str(), "keep_uncategorized" | "protected"))
         .count();
     stats.ready = items
         .iter()
         .filter(|item| item.plan_status.starts_with("ready"))
         .count();
-    stats.blocked = items.iter().filter(|item| item.plan_status == "blocked").count();
+    stats.blocked = items.iter().filter(|item| item.plan_status == "blocked").count()
+        + if manual_destination.is_some() {
+            items.iter().filter(|item| item.plan_status == "protected").count()
+        } else {
+            0
+        };
+    stats.review = items.iter().filter(|item| item.plan_status == "ready_review").count();
+    let count = |status: &str| items.iter().filter(|item| item.plan_status == status).count();
+    stats.duplicate_skipped = count("duplicate_skipped");
+    stats.collision_same_content = count("collision_same_content");
+    stats.collision_different_content = count("collision_different_content");
+    stats.ready -= stats.review;
 
     let ready_items = items
         .iter()
@@ -1039,7 +1315,11 @@ pub fn build_organization_plan(
 
     stats.directories_to_create = directories.len();
 
-    let can_execute = plan_can_execute(&stats, workspace.read_only);
+    let can_execute = if manual_destination.is_some() {
+        !workspace.read_only && (stats.ready > 0 || stats.already_organized > 0)
+    } else {
+        plan_can_execute(&stats, workspace.read_only)
+    };
 
     Ok(OrganizationPlan {
         root: root.to_string_lossy().to_string(),
@@ -1079,6 +1359,7 @@ mod tests {
             path: root.join(relative_path).to_string_lossy().to_string(),
             relative_path: relative_path.into(),
             file_size: 0,
+            modified_ms: None,
             resource_count: 0,
             catalog_resource_count: 0,
             resource_types: Vec::new(),
@@ -1113,6 +1394,26 @@ mod tests {
         annotate_already_organized(&root, &mut items);
         assert!(items[0].already_organized);
         assert!(!items[1].already_organized);
+    }
+
+    #[test]
+    fn destination_prefix_lands_inside_packages_once() {
+        let prefix = vec!["CC".to_string(), "2026".to_string()];
+        assert_eq!(
+            destination_parts_with_prefix(
+                vec!["Packages".into(), "Hair".into(), "Female".into()],
+                &prefix,
+            ),
+            vec!["CC", "2026", "Hair", "Female"]
+        );
+        assert_eq!(
+            destination_parts_with_prefix(vec!["CAS".into(), "Hair".into()], &prefix),
+            vec!["CC", "2026", "Hair"]
+        );
+        assert_eq!(
+            destination_parts_with_prefix(vec!["Hair".into()], &[]),
+            vec!["Hair"]
+        );
     }
 
     #[test]
@@ -1240,7 +1541,7 @@ mod tests {
     }
 
     #[test]
-    fn planned_destination_collision_is_detected_before_execution() {
+    fn planned_destination_collision_keeps_first_copy_ready() {
         let mut items = vec![
             PlanItem {
                 id: "1".into(),
@@ -1275,10 +1576,9 @@ mod tests {
 
         mark_intra_plan_destination_collisions(&mut items, &mut stats);
 
-        assert_eq!(stats.collision_different_content, 2);
-        assert!(items
-            .iter()
-            .all(|item| item.plan_status == "collision_different_content"));
+        assert_eq!(stats.collision_different_content, 1);
+        assert_eq!(items[0].plan_status, "ready");
+        assert_eq!(items[1].plan_status, "collision_different_content");
     }
 
     #[test]

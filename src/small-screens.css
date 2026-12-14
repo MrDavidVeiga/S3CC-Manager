@@ -1,24 +1,415 @@
 /*
  * Small screens and short windows (laptops at 125–150% scaling, 768p displays).
- * Keeps the package list usable and never leaves content unreachable:
- * if a window is still too short, the page scrolls instead of clipping.
+ * Pages fit the viewport: headers/toolbars/footers stay visible and only the
+ * lists/previews that actually overflow get the Splitter-style scrollbar.
+ * There is deliberately no giant outer page scrollbar.
  */
 
-/* Fallback scrolling: inner lists shrink first; the page scrolls only when even
-   the minimum sizes no longer fit. */
-html[data-theme-choice] body.release-v1 .tool-page,
+html[data-theme-choice] body.release-v1 .tool-page {
+  overflow: hidden;
+}
+
 html[data-theme-choice] body.release-v1 .left-panel {
   overflow-x: hidden;
   overflow-y: auto;
 }
 
-/* The package list and preview always keep a usable height. */
-html[data-theme-choice] body.release-v1 #page-manager .results-state { min-height: 340px; }
-html[data-theme-choice] body.release-v1 #page-manager .results-layout { min-height: 220px; }
+html[data-theme-choice] body.release-v1 .tool-page:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .tool-page > * {
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .tool-page > .hero,
+html[data-theme-choice] body.release-v1 .tool-page > .stats {
+  flex: 0 0 auto;
+}
+
+/* Organize: one slim protected-folders strip; Needs Categorization lives
+   in the footer with Preview Plan/Clear List, so the list stays tall. */
+html[data-theme-choice] body.release-v1 #page-manager .results-state {
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar {
+  flex: 0 0 auto;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 7px 10px;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar-copy :is(strong, span) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .protected-folders-bar .secondary-btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+html[data-theme-choice] body.release-v1 #page-manager .results-layout {
+  min-height: 0;
+}
 
 /* Five statistics always fit in one row; they are short numbers. */
 @media (max-width: 1100px) {
   html[data-theme-choice] body.release-v1 .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Cleanup: the list keeps the remaining height; Game Loading and
+   Resource.cfg opens as a popup from the toolbar. */
+html[data-theme-choice] body.release-v1 #page-dashboard > :not(
+  .dashboard-results,
+  .empty
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-dashboard .dashboard-results {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 .dashboard-loading-btn {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal {
+  width: min(1180px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--winui-control-stroke);
+  border-radius: var(--winui-overlay-radius, 8px);
+  background: var(--winui-popup);
+  color: var(--winui-text-primary);
+  box-shadow: 0 22px 56px var(--winui-shadow);
+  box-sizing: border-box;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal-body {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 2px;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal-body > * {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .health-grid {
+  grid-auto-rows: clamp(260px, 42vh, 420px);
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .health-empty-folders-list {
+  max-height: 220px;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .health-empty-folders-card {
+  margin-top: 0;
+}
+
+html[data-theme-choice] body.release-v1 .health-modal .tools-stats {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  margin: 0;
+}
+
+/* Duplicates / Conflicts (Cleanup analyses): internal lists only. */
+html[data-theme-choice] body.release-v1 :is(
+  #page-duplicates,
+  #page-conflicts
+) > :not(.duplicates-results, .conflicts-results, .empty) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicates-results,
+  .conflicts-results
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicates-list,
+  .conflicts-list,
+  .conflicts-preview
+) {
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Structure: no forced 240px floor in a short window. */
+html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+@media (max-width: 900px) {
+  html[data-theme-choice] body.release-v1 #page-structure .structure-results:not(.hidden) {
+    grid-template-rows: minmax(0, 1fr) minmax(0, auto);
+  }
+
+  html[data-theme-choice] body.release-v1 #page-structure .structure-preview {
+    min-height: 0;
+    max-height: min(240px, 38vh);
+  }
+}
+
+/* Tools: the panel owns the remaining height; the page never scrolls. */
+html[data-theme-choice] body.release-v1 #page-tools > :is(
+  .hero,
+  .tools-subtabs,
+  .tools-panel-help
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-tools .tools-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Organization is a form: one panel scrollbar, no page scrollbar. */
+html[data-theme-choice] body.release-v1 #tools-profiles:not(.hidden) {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 #tools-profiles .tools-list {
+  max-height: min(300px, 38vh);
+}
+
+/* Converter / Compress fit exactly; results scroll inside the card. */
+html[data-theme-choice] body.release-v1 :is(
+  #tools-technical,
+  #tools-compress
+):not(.hidden) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-right: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-card,
+  .package-compressor-card
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-heading,
+  .sims3pack-converter-actions,
+  .sims3pack-converter-paths
+) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-actions :is(
+  .primary-btn,
+  .secondary-btn
+) {
+  flex: 0 1 230px;
+  width: 230px;
+  max-width: 100%;
+  min-width: min(190px, 100%);
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  max-height: none;
+  overflow: hidden;
+  margin-top: 0;
+  padding-right: 0;
+}
+
+/* Post-conversion summary and preview share what is left, each scrolling
+   on its own instead of pushing the whole Tools page taller. */
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results > section {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 .sims3pack-converter-results > .tools-empty {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-group-header,
+  .sims3pack-conversion-summary-head
+) {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--winui-card-fill, var(--surface));
+}
+
+
+@media (max-width: 700px) {
+  html[data-theme-choice] body.release-v1 .sims3pack-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-theme-choice] body.release-v1 .health-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  html[data-theme-choice] body.release-v1 .sims3pack-converter-paths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Restore: preview is a popup; both histories share the full remaining
+   height equally and their lists scroll internally. */
+html[data-theme-choice] body.release-v1 #page-restore:not(.hidden) {
+  overflow: hidden;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore > :not(
+  .restore-history-panel
+) {
+  flex: 0 0 auto;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-history-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 6px 0;
+}
+
+html[data-theme-choice] body.release-v1 #page-restore .restore-history-list {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: none;
+}
+
+html[data-theme-choice] body.release-v1 .restore-preview-modal {
+  width: min(1080px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
+}
+
+html[data-theme-choice] body.release-v1 .restore-preview-modal .restore-results {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Modals fit the viewport; only their body/list scrolls. */
+html[data-theme-choice] body.release-v1 .modal-backdrop {
+  padding: clamp(10px, 2.5vw, 32px);
+  overflow: hidden;
+}
+
+html[data-theme-choice] body.release-v1 .modal-backdrop > section {
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 20px);
+  min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+html[data-theme-choice] body.release-v1 .planner-modal {
+  width: min(1380px, calc(100vw - 20px));
+  height: min(860px, calc(100dvh - 20px));
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .load-order-modal,
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal,
+  .restore-preview-modal,
+  .categorization-modal,
+  .protected-folders-modal
+) {
+  max-height: calc(100dvh - 20px);
+}
+
+html[data-theme-choice] body.release-v1 .load-order-modal {
+  height: min(760px, calc(100dvh - 20px));
+}
+
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-content,
+  .conflict-details-content,
+  .collision-review-list,
+  .categorization-modal-body
+) {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+html[data-theme-choice] body.release-v1 .confirm-modal {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-theme-choice] body.release-v1 .protected-folders-modal-body {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+html[data-theme-choice] body.release-v1 .protected-folders-modal .protected-tree {
+  min-height: 0;
+  max-height: none;
+}
+
+html[data-theme-choice] body.release-v1 .categorization-destination-list {
+  max-height: min(300px, 34dvh);
 }
 
 /* Short windows: compact header and statistics strip. */
@@ -39,23 +430,292 @@ html[data-theme-choice] body.release-v1 #page-manager .results-layout { min-heig
     text-overflow: ellipsis;
   }
   html[data-theme-choice] body.release-v1 .hero h2 { margin-bottom: 2px; font-size: 1.05rem; }
+  html[data-theme-choice] body.release-v1 .tools-panel-help { margin: 6px 0 8px; }
+  html[data-theme-choice] body.release-v1 :is(
+    .duplicates-summary,
+    .conflicts-summary,
+    .restore-summary
+  ) article { padding: 7px 10px; }
+  html[data-theme-choice] body.release-v1 .restore-toolbar { margin: 10px 0 8px; }
+}
+
+@media (max-height: 700px) {
+  html[data-theme-choice] body.release-v1 .dashboard-actions-help { display: none; }
 }
 
 @media (max-height: 680px) {
   html[data-theme-choice] body.release-v1 .hero p { display: none; }
   html[data-theme-choice] body.release-v1 .sidebar-note { display: none; }
   html[data-theme-choice] body.release-v1 .left-panel .social-footer { margin-top: auto; }
+  html[data-theme-choice] body.release-v1 .tools-panel-help { display: none; }
+  html[data-theme-choice] body.release-v1 .sims3pack-converter-heading p { display: none; }
 }
 
-/* Tools sub-tabs: eight entries wrap to a second row instead of overlapping. */
-html[data-theme-choice] body.release-v1 .tools-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  overflow-x: visible;
+/* Organization Plan in a non-maximized window: one compact stats row and
+   tighter spacing so the item list keeps the remaining height. */
+@media (max-height: 900px) {
+  html[data-theme-choice] body.release-v1 .planner-modal {
+    padding: 14px;
+    gap: 10px;
+  }
+  html[data-theme-choice] body.release-v1 .planner-summary article {
+    padding: 6px 9px;
+  }
 }
-html[data-theme-choice] body.release-v1 .tools-subtabs .tools-subtab {
+
+/* Disabled primary actions must read as disabled, not as bright accent. */
+html[data-theme-choice] body.release-v1 .primary-btn:disabled {
+  background: var(--winui-control-fill);
+  border-color: var(--winui-control-stroke);
+  color: var(--winui-text-secondary);
+  opacity: .65;
+  box-shadow: none;
+}
+
+/* Responsive text at the default 1280x800 window: paths, file names, labels
+   and buttons stay on one line (ellipsis + tooltip) instead of wrapping,
+   and plan text scales with the viewport. */
+html[data-theme-choice] body.release-v1 :is(
+  .planner-modal-header p,
+  .planner-summary span,
+  .plan-item-top strong,
+  .plan-paths code,
+  .plan-reason code,
+  .plan-warning,
+  .planner-scroll-list code,
+  .plan-tree-row code,
+  .planner-footer > span,
+  .catalog-path,
+  .collision-review-paths code,
+  .restore-manifest-path,
+  .sims3pack-converter-paths code,
+  .tools-path-box code,
+  #folder-path
+) {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+html[data-theme-choice] body.release-v1 :is(button, .plan-status, .badge) {
+  white-space: nowrap;
+}
+html[data-theme-choice] body.release-v1 .plan-paths code,
+html[data-theme-choice] body.release-v1 .plan-reason code {
+  display: block;
+  font-size: clamp(.58rem, .62vw, .69rem);
+}
+html[data-theme-choice] body.release-v1 .plan-warning {
+  font-size: clamp(.6rem, .66vw, .72rem);
+}
+html[data-theme-choice] body.release-v1 .plan-tree-row code,
+html[data-theme-choice] body.release-v1 .planner-scroll-list code {
+  display: block;
+  font-size: clamp(.54rem, .58vw, .67rem);
+}
+html[data-theme-choice] body.release-v1 .planner-summary span {
+  font-size: clamp(.58rem, .62vw, .68rem);
+}
+@media (max-width: 1400px) {
+  html[data-theme-choice] body.release-v1 .planner-modal {
+    padding: 14px;
+    gap: 10px;
+  }
+  html[data-theme-choice] body.release-v1 .planner-body {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  html[data-theme-choice] body.release-v1 .plan-item {
+    padding: 9px 11px;
+  }
+  html[data-theme-choice] body.release-v1 .plan-reason {
+    padding: 6px 8px;
+  }
+}
+html[data-theme-choice] body.release-v1 :is(
+  .preview-header h3,
+  .meta-row strong,
+  .duplicate-member strong,
+  .duplicate-pair strong,
+  .conflict-pair strong,
+  .conflict-evidence-details strong,
+  .technical-summary strong
+) {
+  display: block;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+/* Details popups size to their content: a flex-basis of 0 collapsed the
+   Conflict/Duplicate Details body to zero height in an auto-height modal. */
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  height: min(880px, calc(100dvh - 20px));
+}
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-content,
+  .conflict-details-content,
+  .collision-review-list
+) {
   flex: 1 1 auto;
-  width: auto;
-  min-width: max-content;
-  padding-inline: 12px;
+}
+html[data-theme-choice] body.release-v1 #health-modal-message {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme-choice] body.release-v1 #health-modal-message.health-message-error {
+  color: #f2b7b7;
+}
+
+/* Tools subtab intros stay on one line at the default window size. */
+html[data-theme-choice] body.release-v1 #tools-panel-help,
+html[data-theme-choice] body.release-v1 #package-compressor-intro {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(.68rem, .92vw, .86rem);
+}
+
+/* Organize hero: description and scan state each stay on one line, and the
+   scan state gets its status pill back. */
+html[data-theme-choice] body.release-v1 .hero > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+html[data-theme-choice] body.release-v1 .hero p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: clamp(.68rem, .92vw, .86rem);
+}
+html[data-theme-choice] body.release-v1 .scan-state {
+  flex: 0 0 auto;
+  max-width: none;
+  white-space: nowrap;
+  word-break: normal;
+  align-self: center;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success,
+html[data-theme-choice] body.release-v1 .scan-state.busy,
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid transparent;
+  font-weight: 600;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success {
+  color: #b7e4a8;
+  background: rgba(84, 160, 72, .16);
+  border-color: rgba(120, 200, 100, .45);
+  animation: scan-complete-pop .45s ease-out;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(120, 200, 100, .85);
+  color: #10240c;
+  font-size: .68rem;
+  font-weight: 800;
+  animation: scan-complete-check .45s ease-out;
+}
+html[data-theme-choice] body.release-v1 .scan-state.busy {
+  color: #a8cdf0;
+  background: rgba(64, 120, 190, .16);
+  border-color: rgba(100, 160, 230, .45);
+}
+html[data-theme-choice] body.release-v1 .scan-state.busy::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(140, 190, 245, .35);
+  border-top-color: #a8cdf0;
+  animation: scan-state-spin .8s linear infinite;
+}
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  background: rgba(190, 64, 64, .16);
+  border-color: rgba(230, 110, 110, .45);
+}
+@keyframes scan-complete-pop {
+  0% { transform: scale(.85); opacity: 0; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes scan-complete-check {
+  0% { transform: scale(0) rotate(-30deg); }
+  70% { transform: scale(1.25) rotate(8deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes scan-state-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Tools subtabs share one spacing rhythm: intro line, then the card. */
+html[data-theme-choice] body.release-v1 .tools-panel-help {
+  margin: 10px 0 12px;
+}
+html[data-theme-choice] body.release-v1 :is(
+  .sims3pack-converter-card,
+  .package-compressor-card
+) {
+  margin-top: 0;
+}
+
+/* Conflict Details in a non-maximized window: names and paths stay on one
+   line, previews shrink, and the whole dialog fits the viewport height. */
+html[data-theme-choice] body.release-v1 .conflict-details-modal {
+  padding: 18px;
+}
+html[data-theme-choice] body.release-v1 .conflict-details-content {
+  margin: 10px 0;
+}
+html[data-theme-choice] body.release-v1 .conflict-details-modal .conflict-member-thumb {
+  height: clamp(96px, 15vh, 140px);
+}
+html[data-theme-choice] body.release-v1 .conflict-details-modal :is(
+  .conflict-member-name,
+  .conflict-member-path
+) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Popups keep the same breathing room top and bottom in a non-maximized
+   window: the backdrop padding and the dialog height agree. */
+html[data-theme-choice] body.release-v1 .modal-backdrop {
+  padding: 18px;
+}
+html[data-theme-choice] body.release-v1 :is(
+  .health-modal,
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  height: min(880px, calc(100dvh - 36px));
+  max-height: calc(100dvh - 36px);
+  width: min(1180px, calc(100vw - 36px));
+}
+html[data-theme-choice] body.release-v1 :is(
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  width: min(1080px, calc(100vw - 36px));
 }

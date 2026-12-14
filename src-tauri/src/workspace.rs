@@ -36,7 +36,6 @@ pub struct OrganizationProfile {
     pub id: String,
     pub name: String,
     pub destination_prefix: String,
-    pub collapse_to_category: bool,
     pub rules: Vec<CustomRule>,
     pub protected_folders: Vec<String>,
     #[serde(default)]
@@ -59,7 +58,6 @@ impl Default for OrganizationProfile {
             id: "default".to_string(),
             name: "Default".to_string(),
             destination_prefix: String::new(),
-            collapse_to_category: false,
             rules: Vec::new(),
             protected_folders: Vec::new(),
             catalog_sources: Vec::new(),
@@ -77,18 +75,6 @@ pub struct PackageMetadata {
     pub sha256: String,
     pub last_path: String,
     pub tags: Vec<String>,
-    pub test_status: String,
-    pub favorite: bool,
-    pub updated_at: String,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct PackageGroup {
-    pub id: String,
-    pub name: String,
-    pub keep_together: bool,
-    pub member_sha256: Vec<String>,
     pub updated_at: String,
 }
 
@@ -109,7 +95,6 @@ pub struct WorkspaceStore {
     pub active_profile_id: String,
     pub profiles: Vec<OrganizationProfile>,
     pub package_metadata: BTreeMap<String, PackageMetadata>,
-    pub groups: Vec<PackageGroup>,
     #[serde(default)]
     pub manual_classifications: BTreeMap<String, ManualClassification>,
 }
@@ -122,7 +107,6 @@ impl Default for WorkspaceStore {
             active_profile_id: "default".to_string(),
             profiles: vec![OrganizationProfile::default()],
             package_metadata: BTreeMap::new(),
-            groups: Vec::new(),
             manual_classifications: BTreeMap::new(),
         }
     }
@@ -167,16 +151,40 @@ fn valid_destination_component(value: &str) -> bool {
     true
 }
 
-fn validate_manual_destination(value: &str) -> Result<String, String> {
-    let normalized = value.replace('/', "\\").trim_matches('\\').trim().to_string();
+pub(crate) fn validate_manual_destination(value: &str) -> Result<String, String> {
+    let raw = value.trim();
+    // Reject absolute/drive/UNC destinations before trimming separators can
+    // disguise them as relative paths.
+    if raw.starts_with('\\')
+        || raw.starts_with('/')
+        || (raw.len() >= 2 && raw.as_bytes()[1] == b':' && raw.as_bytes()[0].is_ascii_alphabetic())
+    {
+        return Err("Manual destination must be a relative folder inside Packages.".to_string());
+    }
+    let normalized = raw.replace('/', "\\").trim_matches('\\').trim().to_string();
     if normalized.is_empty() {
         return Ok(normalized);
     }
-    let parts = normalized.split('\\').collect::<Vec<_>>();
-    if parts.is_empty() || parts.iter().any(|part| !valid_destination_component(part.trim())) {
+    let mut parts = normalized
+        .split('\\')
+        .map(str::trim)
+        .collect::<Vec<_>>();
+    if parts.iter().any(|part| !valid_destination_component(part)) {
         return Err("Manual destination contains an unsafe or invalid Windows folder component.".to_string());
     }
-    Ok(parts.into_iter().map(str::trim).collect::<Vec<_>>().join("\\"))
+    // Canonical stored form is relative to Packages. The scanner/planner
+    // also understand legacy Packages\\CAS\\... values, but new decisions
+    // should not accumulate those redundant levels.
+    if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("Packages")) {
+        parts.remove(0);
+    }
+    if parts.first().is_some_and(|part| part.eq_ignore_ascii_case("CAS")) {
+        parts.remove(0);
+    }
+    if parts.is_empty() {
+        return Err("Manual destination must name a folder inside Packages.".to_string());
+    }
+    Ok(parts.join("\\"))
 }
 
 fn store_path(root: &Path) -> PathBuf {
@@ -244,6 +252,85 @@ pub fn active_profile(store: &WorkspaceStore) -> OrganizationProfile {
         .unwrap_or_default()
 }
 
+fn relative_metadata_path(root: &Path, destination: &Path) -> String {
+    if let Ok(relative) = destination.strip_prefix(root) {
+        return relative.to_string_lossy().replace('/', "\\");
+    }
+    // Quarantine lives beside the Mods root; keep an accurate ../ path so a
+    // later restore can replace it with the in-root path again.
+    let mut relative = PathBuf::from("..");
+    if let Some(parent) = root.parent() {
+        if let Ok(rest) = destination.strip_prefix(parent) {
+            relative.push(rest);
+            return relative.to_string_lossy().replace('/', "\\");
+        }
+    }
+    destination.to_string_lossy().replace('/', "\\")
+}
+
+fn apply_package_metadata_paths(
+    store: &mut WorkspaceStore,
+    root: &Path,
+    moves: &[(String, PathBuf)],
+) -> usize {
+    let mut changed = 0;
+    for (sha256, destination) in moves {
+        let last_path = relative_metadata_path(root, destination);
+        let key = store
+            .package_metadata
+            .keys()
+            .find(|key| key.eq_ignore_ascii_case(sha256))
+            .cloned();
+        if let Some(key) = key {
+            if let Some(meta) = store.package_metadata.get_mut(&key) {
+                if meta.last_path != last_path {
+                    meta.last_path = last_path.clone();
+                    meta.updated_at = Local::now().to_rfc3339();
+                    changed += 1;
+                }
+            }
+        }
+        // Manual categorizations are also matched in the UI by last_path
+        // before a rescan hashes the package, so keep them findable too.
+        let manual_key = store
+            .manual_classifications
+            .keys()
+            .find(|key| key.eq_ignore_ascii_case(sha256))
+            .cloned();
+        if let Some(key) = manual_key {
+            if let Some(manual) = store.manual_classifications.get_mut(&key) {
+                if manual.last_path != last_path {
+                    manual.last_path = last_path;
+                    manual.updated_at = Local::now().to_rfc3339();
+                    changed += 1;
+                }
+            }
+        }
+    }
+    changed
+}
+
+/// Keep package metadata (tags) findable after the Manager itself
+/// moves a package: the UI matches metadata by last_path (it does not hash
+/// the whole scan), while the record stays keyed by SHA-256.
+pub fn update_package_metadata_paths(
+    root: &Path,
+    moves: &[(String, PathBuf)],
+) -> Result<usize, String> {
+    if moves.is_empty() {
+        return Ok(0);
+    }
+    let mut store = load_from_root(root);
+    if store.package_metadata.is_empty() && store.manual_classifications.is_empty() {
+        return Ok(0);
+    }
+    let changed = apply_package_metadata_paths(&mut store, root, moves);
+    if changed > 0 {
+        save_to_root(root, &store)?;
+    }
+    Ok(changed)
+}
+
 pub fn ensure_writable(root: &Path) -> Result<(), String> {
     if load_from_root(root).read_only {
         Err("The Manager is in read-only mode for this Mods root.".to_string())
@@ -261,7 +348,10 @@ pub fn is_protected(relative_path: &str, profile: &OrganizationProfile) -> bool 
     profile.protected_folders.iter().any(|folder| {
         let protected = normalize_relative_text(folder);
         !protected.is_empty()
-            && (relative == protected || relative.starts_with(&(protected + "\\")))
+            && (relative == protected
+                || relative.starts_with(&format!("{protected}\\"))
+                // "NRaas" also protects "Packages\NRaas\..." at any depth.
+                || relative.contains(&format!("\\{protected}\\")))
     })
 }
 
@@ -318,10 +408,17 @@ pub fn split_destination(value: &str) -> Vec<String> {
         .collect()
 }
 
-#[tauri::command]
-pub fn load_workspace(folder: String) -> Result<WorkspaceStore, String> {
+pub fn load_workspace_blocking(folder: String) -> Result<WorkspaceStore, String> {
     let root = canonical_root(&folder)?;
     Ok(load_from_root(&root))
+}
+
+#[tauri::command]
+pub async fn load_workspace(folder: String) -> Result<WorkspaceStore, String> {
+    // Reloaded right after a manual move; keep file IO off the main thread.
+    tauri::async_runtime::spawn_blocking(move || load_workspace_blocking(folder))
+        .await
+        .map_err(|error| format!("Workspace loader worker failed: {error}"))?
 }
 
 #[tauri::command]
@@ -338,6 +435,26 @@ pub fn save_workspace(folder: String, store: WorkspaceStore) -> Result<Workspace
         .any(|profile| profile.id == normalized.active_profile_id)
     {
         normalized.active_profile_id = "default".to_string();
+    }
+    // Rule destinations use the same relative-folder validation as manual
+    // organization. Saving a rule only records the destination; the folder
+    // itself is created by the executor when a package actually moves.
+    for profile in &mut normalized.profiles {
+        for rule in &mut profile.rules {
+            let destination = validate_manual_destination(&rule.destination).map_err(|error| {
+                format!(
+                    "Custom rule '{}' has an invalid destination: {error}",
+                    rule.name
+                )
+            })?;
+            if destination.is_empty() {
+                return Err(format!(
+                    "Custom rule '{}' must name a destination folder inside Packages.",
+                    rule.name
+                ));
+            }
+            rule.destination = destination;
+        }
     }
     save_to_root(&root, &normalized)?;
     Ok(normalized)
@@ -357,8 +474,6 @@ pub fn set_package_metadata(
     folder: String,
     package_path: String,
     tags: Vec<String>,
-    test_status: String,
-    favorite: bool,
 ) -> Result<WorkspaceStore, String> {
     let root = canonical_root(&folder)?;
     let path = PathBuf::from(package_path.trim())
@@ -387,8 +502,6 @@ pub fn set_package_metadata(
                 .to_string_lossy()
                 .replace('/', "\\"),
             tags: normalized_tags,
-            test_status: test_status.trim().to_string(),
-            favorite,
             updated_at: Local::now().to_rfc3339(),
         },
     );
@@ -396,103 +509,202 @@ pub fn set_package_metadata(
     Ok(store)
 }
 
+pub(crate) fn add_protected_folders(
+    root: &Path,
+    folders: &[String],
+) -> Result<Vec<String>, String> {
+    let mut store = load_from_root(root);
+    if store.read_only {
+        return Err("The Manager is in read-only mode for this Mods root.".to_string());
+    }
+    let active_id = store.active_profile_id.clone();
+    let profile = store
+        .profiles
+        .iter_mut()
+        .find(|profile| profile.id == active_id)
+        .ok_or_else(|| "Active workspace profile was not found.".to_string())?;
+    let mut added = Vec::new();
+    for folder in folders {
+        let normalized = folder
+            .replace('/', "\\")
+            .trim_matches('\\')
+            .trim()
+            .to_string();
+        if normalized.is_empty() {
+            continue;
+        }
+        if !profile
+            .protected_folders
+            .iter()
+            .any(|existing| existing.eq_ignore_ascii_case(&normalized))
+        {
+            profile.protected_folders.push(normalized.clone());
+            added.push(normalized);
+        }
+    }
+    if !added.is_empty() {
+        save_to_root(root, &store)?;
+    }
+    Ok(added)
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ManualClassificationFailure {
+    pub package_path: String,
+    pub error: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ManualClassificationBulkResult {
+    pub store: WorkspaceStore,
+    pub updated_paths: Vec<String>,
+    pub cleared_paths: Vec<String>,
+    pub failures: Vec<ManualClassificationFailure>,
+}
+
+fn root_is_mods(root: &Path) -> bool {
+    root.file_name()
+        .is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case("Mods"))
+        || (root.join("Resource.cfg").is_file() && root.join("Packages").is_dir())
+}
+
+pub(crate) fn set_manual_classifications_at_root(
+    root: &Path,
+    package_paths: &[String],
+    destination: &str,
+) -> Result<ManualClassificationBulkResult, String> {
+    let destination = validate_manual_destination(destination)?;
+    let mut store = load_from_root(root);
+    if store.read_only {
+        return Err("The Manager is in read-only mode for this Mods root.".to_string());
+    }
+    let profile = active_profile(&store);
+    let mods_root = root_is_mods(root);
+    let mut updated_paths = Vec::new();
+    let mut cleared_paths = Vec::new();
+    let mut failures = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
+
+    for raw_path in package_paths {
+        let package_path = raw_path.trim().to_string();
+        if package_path.is_empty() || !seen.insert(package_path.to_ascii_lowercase()) {
+            continue;
+        }
+        let result = (|| -> Result<bool, String> {
+            let requested = PathBuf::from(&package_path);
+            if fs::symlink_metadata(&requested)
+                .map(|metadata| metadata.file_type().is_symlink())
+                .unwrap_or(false)
+            {
+                return Err("Symbolic links cannot be manually categorized.".to_string());
+            }
+            let path = requested
+                .canonicalize()
+                .map_err(|error| format!("Could not resolve package: {error}"))?;
+            if !path.starts_with(root) || !path.is_file() || !is_package(&path) {
+                return Err(
+                    "Package is outside the selected root or is not a .package file.".to_string(),
+                );
+            }
+            let relative = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('/', "\\");
+            if !destination.is_empty() {
+                if mods_root
+                    && !relative
+                        .split('\\')
+                        .next()
+                        .is_some_and(|part| part.eq_ignore_ascii_case("Packages"))
+                {
+                    return Err("Package is outside Mods\\Packages.".to_string());
+                }
+                if is_protected(&relative, &profile) {
+                    return Err("Package is inside a protected folder.".to_string());
+                }
+                crate::dbpf::Package::load(&path)
+                    .map_err(|error| format!("Invalid or unreadable package: {error}"))?;
+            }
+            let (sha256, _) = sha256_file(&path)
+                .map_err(|error| format!("Could not hash package: {error}"))?;
+            if destination.is_empty() {
+                // Removing a stale decision is safe even if the package has
+                // since become protected/outside/invalid; only applying a
+                // new destination is gated above.
+                let existed = store.manual_classifications.remove(&sha256).is_some();
+                Ok(existed)
+            } else {
+                store.manual_classifications.insert(
+                    sha256.clone(),
+                    ManualClassification {
+                        sha256,
+                        last_path: relative,
+                        destination: destination.clone(),
+                        updated_at: Local::now().to_rfc3339(),
+                    },
+                );
+                Ok(true)
+            }
+        })();
+        match result {
+            Ok(true) if destination.is_empty() => cleared_paths.push(package_path),
+            Ok(true) => updated_paths.push(package_path),
+            Ok(false) => cleared_paths.push(package_path),
+            Err(error) => failures.push(ManualClassificationFailure {
+                package_path,
+                error,
+            }),
+        }
+    }
+
+    if !updated_paths.is_empty() || !cleared_paths.is_empty() {
+        save_to_root(root, &store)?;
+    }
+    Ok(ManualClassificationBulkResult {
+        store,
+        updated_paths,
+        cleared_paths,
+        failures,
+    })
+}
+
+pub fn set_manual_classifications_blocking(
+    folder: String,
+    package_paths: Vec<String>,
+    destination: String,
+) -> Result<ManualClassificationBulkResult, String> {
+    let root = canonical_root(&folder)?;
+    set_manual_classifications_at_root(&root, &package_paths, &destination)
+}
+
 #[tauri::command]
-pub fn set_manual_classification(
+pub async fn set_manual_classifications(
+    folder: String,
+    package_paths: Vec<String>,
+    destination: String,
+) -> Result<ManualClassificationBulkResult, String> {
+    // Hashes the selected packages; never block the main thread on it.
+    tauri::async_runtime::spawn_blocking(move || {
+        set_manual_classifications_blocking(folder, package_paths, destination)
+    })
+    .await
+    .map_err(|error| format!("Manual classification worker failed: {error}"))?
+}
+
+#[tauri::command]
+pub async fn set_manual_classification(
     folder: String,
     package_path: String,
     destination: String,
 ) -> Result<WorkspaceStore, String> {
-    let root = canonical_root(&folder)?;
-    let path = PathBuf::from(package_path.trim())
-        .canonicalize()
-        .map_err(|error| format!("Could not resolve package: {error}"))?;
-    if !path.starts_with(&root) || !path.is_file() || !is_package(&path) {
-        return Err("Package is outside the selected root or is not a .package file.".to_string());
+    let result = set_manual_classifications(folder, vec![package_path], destination).await?;
+    if let Some(failure) = result.failures.into_iter().next() {
+        return Err(failure.error);
     }
-
-    let (sha256, _) = sha256_file(&path)
-        .map_err(|error| format!("Could not hash package: {error}"))?;
-    let mut store = load_from_root(&root);
-    let destination = validate_manual_destination(&destination)?;
-
-    if destination.is_empty() {
-        store.manual_classifications.remove(&sha256);
-    } else {
-        store.manual_classifications.insert(
-            sha256.clone(),
-            ManualClassification {
-                sha256,
-                last_path: path
-                    .strip_prefix(&root)
-                    .unwrap_or(&path)
-                    .to_string_lossy()
-                    .replace('/', "\\"),
-                destination,
-                updated_at: Local::now().to_rfc3339(),
-            },
-        );
-    }
-
-    save_to_root(&root, &store)?;
-    Ok(store)
-}
-
-#[tauri::command]
-pub fn save_package_group(
-    folder: String,
-    id: String,
-    name: String,
-    keep_together: bool,
-    package_paths: Vec<String>,
-) -> Result<WorkspaceStore, String> {
-    let root = canonical_root(&folder)?;
-    let mut members = Vec::new();
-    for raw in package_paths {
-        let path = PathBuf::from(&raw)
-            .canonicalize()
-            .map_err(|error| format!("Could not resolve group package: {error}"))?;
-        if !path.starts_with(&root) || !path.is_file() || !is_package(&path) {
-            return Err(format!("Group member is outside the selected root or is not a .package file: {raw}"));
-        }
-        let (hash, _) = sha256_file(&path)
-            .map_err(|error| format!("Could not hash group package: {error}"))?;
-        members.push(hash);
-    }
-    members.sort();
-    members.dedup();
-    if members.is_empty() {
-        return Err("A package group must contain at least one package.".to_string());
-    }
-
-    let mut store = load_from_root(&root);
-    let group_id = if id.trim().is_empty() {
-        format!("group-{}", Local::now().timestamp_millis())
-    } else {
-        id.trim().to_string()
-    };
-    let group = PackageGroup {
-        id: group_id.clone(),
-        name: name.trim().to_string(),
-        keep_together,
-        member_sha256: members,
-        updated_at: Local::now().to_rfc3339(),
-    };
-    if let Some(existing) = store.groups.iter_mut().find(|item| item.id == group_id) {
-        *existing = group;
-    } else {
-        store.groups.push(group);
-    }
-    save_to_root(&root, &store)?;
-    Ok(store)
-}
-
-#[tauri::command]
-pub fn delete_package_group(folder: String, id: String) -> Result<WorkspaceStore, String> {
-    let root = canonical_root(&folder)?;
-    let mut store = load_from_root(&root);
-    store.groups.retain(|group| group.id != id);
-    save_to_root(&root, &store)?;
-    Ok(store)
+    Ok(result.store)
 }
 
 #[cfg(test)]
@@ -507,14 +719,22 @@ mod tests {
         };
         assert!(is_protected(r"NRaas\MasterController.package", &profile));
         assert!(!is_protected(r"CAS\Hair.package", &profile));
+        assert!(is_protected(r"Packages\NRaas\MasterController.package", &profile));
+        assert!(!is_protected(r"Packages\NRaasFake\Mod.package", &profile));
     }
 
     #[test]
     fn manual_destination_rejects_traversal_and_windows_reserved_names() {
-        assert!(validate_manual_destination(r"CAS\Sliders\Body").is_ok());
+        assert_eq!(
+            validate_manual_destination(r"Packages\CAS\Hair\Female").unwrap(),
+            r"Hair\Female"
+        );
         assert!(validate_manual_destination(r"CAS\..\Elsewhere").is_err());
         assert!(validate_manual_destination(r"CAS\CON").is_err());
         assert!(validate_manual_destination(r"C:\Mods").is_err());
+        assert!(validate_manual_destination(r"\Mods\Hair").is_err());
+        assert!(validate_manual_destination("Packages").is_err());
+        assert!(validate_manual_destination("").unwrap().is_empty());
     }
 
     #[test]
@@ -532,5 +752,257 @@ mod tests {
             ..OrganizationProfile::default()
         };
         assert!(matching_rule(&profile, "a.package", "x", Some("CAS"), Some("Hair"), &[]).is_some());
+    }
+
+    #[test]
+    fn saving_rule_destination_validates_and_does_not_create_folder() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let base = std::env::temp_dir().join(format!("s3cc-rule-destination-{nonce}"));
+        let root = base.join("Mods");
+        fs::create_dir_all(root.join("Packages")).unwrap();
+        let root = root.canonicalize().unwrap();
+        let folder = root.to_string_lossy().to_string();
+
+        let mut store = WorkspaceStore::default();
+        store.profiles[0].rules = vec![CustomRule {
+            id: "new-folder".into(),
+            name: "Creator hair".into(),
+            enabled: true,
+            destination: r"Packages\CAS\Creator\Hair\Favorites".into(),
+            ..CustomRule::default()
+        }];
+        let saved = save_workspace(folder.clone(), store).unwrap();
+        assert_eq!(
+            saved.profiles[0].rules[0].destination,
+            r"Creator\Hair\Favorites"
+        );
+        assert!(
+            !root.join("Packages").join("Creator").exists(),
+            "saving the rule must not create the destination folder yet"
+        );
+
+        let mut invalid = saved;
+        invalid.profiles[0].rules[0].destination = r"..\Elsewhere".into();
+        assert!(save_workspace(folder, invalid).is_err());
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn legacy_favorite_and_test_status_metadata_are_ignored_and_not_resaved() {
+        let store: WorkspaceStore = serde_json::from_str(
+            r#"{
+                "version": 1,
+                "readOnly": false,
+                "activeProfileId": "default",
+                "profiles": [{
+                    "id": "default",
+                    "name": "Default",
+                    "destinationPrefix": "",
+                    "rules": [],
+                    "protectedFolders": []
+                }],
+                "packageMetadata": {
+                    "ABC123": {
+                        "sha256": "ABC123",
+                        "lastPath": "Packages\\Hair\\hair.package",
+                        "tags": ["keep"],
+                        "testStatus": "working",
+                        "favorite": true,
+                        "updatedAt": "2026-12-08T00:00:00-03:00"
+                    }
+                },
+                "manualClassifications": {}
+            }"#,
+        )
+        .unwrap();
+        let meta = &store.package_metadata["ABC123"];
+        assert_eq!(meta.last_path, r"Packages\Hair\hair.package");
+        assert_eq!(meta.tags, ["keep"]);
+        let saved = serde_json::to_string(&store).unwrap();
+        assert!(!saved.contains("favorite"));
+        assert!(!saved.contains("testStatus"));
+    }
+
+    #[test]
+    fn metadata_last_path_follows_manager_moves() {
+        let root = Path::new("/home/david/The Sims 3/Mods");
+        let mut store = WorkspaceStore::default();
+        store.package_metadata.insert(
+            "ABC123".to_string(),
+            PackageMetadata {
+                sha256: "ABC123".to_string(),
+                last_path: r"Packages\Old\hair.package".to_string(),
+                tags: vec!["keep".to_string()],
+                ..PackageMetadata::default()
+            },
+        );
+        let destination = root.join("Packages/CAS/Hair/hair.package");
+        let changed = apply_package_metadata_paths(
+            &mut store,
+            root,
+            &[("abc123".to_string(), destination)],
+        );
+        assert_eq!(changed, 1);
+        assert_eq!(
+            store.package_metadata["ABC123"].last_path,
+            r"Packages\CAS\Hair\hair.package"
+        );
+        assert_eq!(store.package_metadata["ABC123"].tags, ["keep"]);
+
+        // Quarantine destination beside the root, then back inside on restore.
+        let quarantined = root
+            .parent()
+            .unwrap()
+            .join("S3CC Manager/Quarantine/session/Packages/CAS/Hair/hair.package");
+        apply_package_metadata_paths(&mut store, root, &[("ABC123".to_string(), quarantined)]);
+        assert_eq!(
+            store.package_metadata["ABC123"].last_path,
+            r"..\S3CC Manager\Quarantine\session\Packages\CAS\Hair\hair.package"
+        );
+        // Unknown hashes are ignored.
+        assert_eq!(
+            apply_package_metadata_paths(
+                &mut store,
+                root,
+                &[("missing".to_string(), root.join("x.package"))],
+            ),
+            0
+        );
+    }
+
+    fn write_valid_package(path: &Path, marker: u8) {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).unwrap();
+        }
+        let mut bytes = vec![0u8; 96];
+        bytes[0..4].copy_from_slice(b"DBPF");
+        bytes[4..8].copy_from_slice(&2u32.to_le_bytes());
+        bytes[60..64].copy_from_slice(&3u32.to_le_bytes());
+        bytes[95] = marker;
+        fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn bulk_manual_classification_validates_gates_and_clear() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let base = std::env::temp_dir().join(format!("s3cc-manual-bulk-{nonce}"));
+        let root = base.join("Mods");
+        fs::create_dir_all(root.join("Packages")).unwrap();
+        fs::write(root.join("Resource.cfg"), "Priority 500\nPackedFile Packages/*.package\n").unwrap();
+        let root = root.canonicalize().unwrap();
+        let one = root.join("Packages").join("one.package");
+        let two = root.join("Packages").join("two.package");
+        let outside = root.join("Overrides").join("outside.package");
+        let protected = root.join("Packages").join("NRaas").join("protected.package");
+        let invalid = root.join("Packages").join("invalid.package");
+        write_valid_package(&one, 1);
+        write_valid_package(&two, 2);
+        write_valid_package(&outside, 3);
+        write_valid_package(&protected, 4);
+        fs::write(&invalid, b"not dbpf").unwrap();
+
+        let mut store = WorkspaceStore::default();
+        store.profiles[0].protected_folders = vec!["NRaas".to_string()];
+        save_to_root(&root, &store).unwrap();
+
+        let paths = [&one, &two, &outside, &protected, &invalid]
+            .into_iter()
+            .map(|path| path.to_string_lossy().to_string())
+            .collect::<Vec<_>>();
+        let result = set_manual_classifications_at_root(
+            &root,
+            &paths,
+            r"Packages\CAS\Hair\Female",
+        )
+        .unwrap();
+        assert_eq!(result.updated_paths.len(), 2);
+        assert_eq!(result.failures.len(), 3);
+        assert_eq!(result.store.manual_classifications.len(), 2);
+        assert!(result
+            .store
+            .manual_classifications
+            .values()
+            .all(|entry| entry.destination == r"Hair\Female"));
+
+        let cleared = set_manual_classifications_at_root(
+            &root,
+            &[one.to_string_lossy().to_string()],
+            "",
+        )
+        .unwrap();
+        assert_eq!(cleared.cleared_paths.len(), 1);
+        assert_eq!(cleared.store.manual_classifications.len(), 1);
+
+        let mut readonly = load_from_root(&root);
+        readonly.read_only = true;
+        save_to_root(&root, &readonly).unwrap();
+        assert!(set_manual_classifications_at_root(
+            &root,
+            &[two.to_string_lossy().to_string()],
+            r"Hair\Male",
+        )
+        .is_err());
+        assert!(add_protected_folders(&root, &[r"Packages\Hair\Female".to_string()]).is_err());
+
+        let mut writable = load_from_root(&root);
+        writable.read_only = false;
+        save_to_root(&root, &writable).unwrap();
+        let added = add_protected_folders(
+            &root,
+            &[
+                r"Packages\Hair\Female".to_string(),
+                r"packages\hair\female".to_string(),
+            ],
+        )
+        .unwrap();
+        assert_eq!(added, vec![r"Packages\Hair\Female"]);
+        assert!(add_protected_folders(&root, &[r"Packages\Hair\Female".to_string()])
+            .unwrap()
+            .is_empty());
+        let profile = active_profile(&load_from_root(&root));
+        assert_eq!(
+            profile
+                .protected_folders
+                .iter()
+                .filter(|folder| folder.eq_ignore_ascii_case(r"Packages\Hair\Female"))
+                .count(),
+            1
+        );
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn old_workspace_json_with_groups_and_collapse_still_loads_and_drops_them() {
+        let old = r#"{
+            "version": 1,
+            "readOnly": false,
+            "activeProfileId": "default",
+            "profiles": [{
+                "id": "default",
+                "name": "Default",
+                "destinationPrefix": "",
+                "collapseToCategory": true,
+                "rules": [],
+                "protectedFolders": []
+            }],
+            "packageMetadata": {},
+            "groups": [{
+                "id": "group-1",
+                "name": "Old set",
+                "keepTogether": true,
+                "memberSha256": ["ABC"],
+                "updatedAt": "2026-12-08T00:00:00-03:00"
+            }]
+        }"#;
+        let store: WorkspaceStore = serde_json::from_str(old).unwrap();
+        let serialized = serde_json::to_string(&store).unwrap();
+        assert!(!serialized.contains("\"groups\""));
+        assert!(!serialized.contains("collapseToCategory"));
     }
 }

@@ -33,6 +33,19 @@ pub const TYPE_CWAL: u32 = 0x515C_A4CD; // wall / floor pattern
 pub const TYPE_CTTL: u32 = 0x04B3_0669; // terrain geometry brush
 pub const TYPE_CWAT: u32 = 0x060B_390C; // water brush
 
+// Overrides and default replacements without catalog resources.
+pub const TYPE_INI: u32 = 0x1F88_6EAD; // _INI configuration (lighting, camera)
+pub const TYPE_UI_IMAGE: u32 = 0x2F7D_0004; // interface images / icons
+pub const TYPE_VFX: u32 = 0xEA51_18B0; // visual effects (_SWB)
+pub const TYPE_VIDEO: u32 = 0xB1CC_1AF6; // video
+pub const TYPE_JAZZ: u32 = 0x02D5_DF13; // animation state machine
+pub const TYPE_GEOM: u32 = 0x015A_1849;
+pub const TYPE_VPXY: u32 = 0x7368_84F1;
+pub const TYPE_TXTC: u32 = 0x033A_1435;
+pub const TYPE_MODL: u32 = 0x0166_1233;
+pub const TYPE_MLOD: u32 = 0x01D1_0F34;
+pub const TYPE_MATD: u32 = 0x01D0_E75D;
+
 #[derive(Debug, Clone)]
 pub struct PackageFamilyClassification {
     pub main_category: String,
@@ -302,7 +315,52 @@ pub fn classify_package_family(
         ));
     }
 
+    if let Some(classification) = override_family(types, language) {
+        return PackageFamilyResult::Classified(classification);
+    }
+
     PackageFamilyResult::None
+}
+
+/// Last-resort families for packages that only replace game files: tweaks
+/// (lighting/camera configuration, interface, effects, video, animation) and
+/// default replacements made of textures or meshes.
+fn override_family(
+    types: &BTreeSet<u32>,
+    language: AppLanguage,
+) -> Option<PackageFamilyClassification> {
+    let tweaks = localized(language, "Tweaks", "Ajustes", "Ajustes");
+    let tweak_families: [(u32, &str, (&str, &str, &str)); 5] = [
+        (TYPE_INI, "INI", ("Lighting & Camera", "Iluminação e Câmera", "Iluminación y Cámara")),
+        (TYPE_VFX, "VFX", ("Visual Effects", "Efeitos Visuais", "Efectos Visuales")),
+        (TYPE_VIDEO, "Video", ("Videos", "Vídeos", "Vídeos")),
+        (TYPE_JAZZ, "JAZZ", ("Animations", "Animações", "Animaciones")),
+        (TYPE_UI_IMAGE, "UI", ("Interface", "Interface", "Interfaz")),
+    ];
+    for (type_id, label, (en, pt, es)) in tweak_families {
+        if types.contains(&type_id) {
+            let sub = localized(language, en, pt, es);
+            return Some(classification(tweaks, Some(sub), vec![tweaks, sub], vec![label]));
+        }
+    }
+
+    let texture_like = [
+        TYPE_IMG, TYPE_NMAP, TYPE_GEOM, TYPE_VPXY, TYPE_TXTC, TYPE_MODL, TYPE_MLOD, TYPE_MATD,
+    ];
+    if !types.is_empty()
+        && types.iter().all(|type_id| texture_like.contains(type_id))
+        && (types.contains(&TYPE_IMG) || types.contains(&TYPE_GEOM))
+    {
+        let root = localized(
+            language,
+            "Default Replacements",
+            "Substituições Padrão",
+            "Reemplazos Predeterminados",
+        );
+        let detected = if types.contains(&TYPE_GEOM) { vec!["GEOM"] } else { vec!["IMG"] };
+        return Some(classification(root, None, vec![root], detected));
+    }
+    None
 }
 
 #[cfg(test)]
@@ -347,6 +405,27 @@ mod tests {
         let PackageFamilyResult::Classified(terrain) = terrain else { panic!("terrain") };
         assert_eq!(terrain.folder_parts, vec!["Construcción", "Herramientas de Terreno"]);
         assert_eq!(terrain.detected_from, vec!["CTTL", "CWAT"]);
+    }
+
+    #[test]
+    fn override_only_packages_get_tweak_or_default_families() {
+        let lighting = classify_package_family(&set(&[TYPE_NMAP, TYPE_INI, TYPE_XML]), AppLanguage::Pt);
+        let PackageFamilyResult::Classified(lighting) = lighting else { panic!("lighting") };
+        assert_eq!(lighting.folder_parts, vec!["Ajustes", "Iluminação e Câmera"]);
+
+        let ui = classify_package_family(&set(&[TYPE_NMAP, TYPE_UI_IMAGE]), AppLanguage::En);
+        let PackageFamilyResult::Classified(ui) = ui else { panic!("ui") };
+        assert_eq!(ui.folder_parts, vec!["Tweaks", "Interface"]);
+
+        let skin = classify_package_family(&set(&[TYPE_NMAP, TYPE_IMG]), AppLanguage::Es);
+        let PackageFamilyResult::Classified(skin) = skin else { panic!("default") };
+        assert_eq!(skin.folder_parts, vec!["Reemplazos Predeterminados"]);
+
+        // Unknown resource types are not guessed.
+        assert!(matches!(
+            classify_package_family(&set(&[TYPE_NMAP, 0xDD32_23A7]), AppLanguage::En),
+            PackageFamilyResult::None
+        ));
     }
 
     #[test]

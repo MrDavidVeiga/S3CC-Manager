@@ -52,7 +52,7 @@ body:not(.release-v1) .right-panel {
    use WinUI 3 ControlCornerRadius, not legacy 18px+ rounded rectangles. */
 body :is(
   .list-card, .manager-list-card, .preview-card, .package-card,
-  .resource-row, .package-row, .merger-source-row, .list-row,
+  .resource-row, .package-row, .merger-source-row, .list-row, .dashboard-row,
   .sidebar-note, .sidebar-utility, .sidebar-diagnostics,
   .results-card, .progress-card, .stats article, .resource-item,
   .package-list-item, .preview-thumb-wrap, .thumbnail-card,
@@ -65,9 +65,26 @@ body :is(.list-card, .manager-list-card, .preview-card) {
   border-color: var(--winui-control-stroke, var(--fluent-control-stroke, rgba(128,128,128,.2)));
 }
 /* The listheader is joined to its list backplate. No doubled corner shape. */
-body :is(.manager-list-card, .list-card) > :is(.list-header, .list-toolbar),
-body :is(.package-list, .resource-list) {
+body :is(.manager-list-card, .list-card) > :is(.list-header, .list-toolbar) {
   border-radius: var(--veiga-winui-joined-radius) !important;
+}
+/* ListView backplate: WinUI layer/card surface, 8px radius, control stroke.
+   Items stay transparent until hover/selection, like native ListView. */
+body :is(.package-list, .resource-list, .dashboard-results) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: var(--veiga-winui-overlay-radius) !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+}
+body :is(.package-row, .dashboard-row) {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+body :is(.package-row, .dashboard-row):hover {
+  background: var(--winui-control-fill, rgba(255,255,255,.06)) !important;
+}
+body :is(.package-row, .dashboard-row).active {
+  background: var(--winui-control-fill-hover, rgba(255,255,255,.08)) !important;
+  box-shadow: inset 3px 0 0 var(--accent) !important;
 }
 body :is(.package-list, .resource-list) {
   min-height: 0;
@@ -105,7 +122,7 @@ body :is(
   .loading-dialog, .app-modal, #app-modal, #app-modal-panel,
   .analysis-results-dialog, .analysis-results-panel,
   .catalog-import-modal, .collision-review-modal, .structure-modal,
-  .duplicate-details-modal, .conflict-details-modal, .plan-modal,
+  .duplicate-details-modal, .conflict-details-modal, .restore-preview-modal, .plan-modal,
   .context-menu, .picker-menu
 ) {
   border-radius: var(--veiga-winui-overlay-radius) !important;
@@ -133,64 +150,7 @@ body :is(
   #preview-card, .content-filter-menu, #content-filter-menu,
   .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
 ) {
-  scrollbar-width: auto;
-  scrollbar-color: auto;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-track {
-  background: var(--fluent-scrollbar-track, transparent);
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb {
-  border: 4px solid transparent;
-  border-radius: var(--veiga-winui-control-radius) !important;
-  background: var(--fluent-scrollbar-thumb, var(--winui-text-tertiary, rgba(128,128,128,.5)));
-  background-clip: padding-box;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-):hover::-webkit-scrollbar-thumb,
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb:hover {
-  border-width: 2px;
-  background: var(--fluent-scrollbar-thumb-hover, var(--winui-text-secondary, rgba(128,128,128,.7)));
-  background-clip: padding-box;
-}
-body :is(
-  .package-list, .resource-list, #package-list, #resource-list,
-  #merger-source-list, .merger-source-list, .preview-card,
-  #preview-card, .content-filter-menu, #content-filter-menu,
-  .lang-menu, .sidebar, .left-panel, .right-panel, .results-grid
-)::-webkit-scrollbar-thumb:active {
-  border-width: 1px;
-  background: var(--fluent-scrollbar-thumb-pressed, var(--winui-text-primary, rgba(128,128,128,.9)));
-  background-clip: padding-box;
-}
-/* Respect system preferences. Avoid forced colors and hover-only focus. */
+}/* Respect system preferences. Avoid forced colors and hover-only focus. */
 @media (forced-colors: active) {
   body :is(.list-card, .preview-card, .manager-list-card,
     .modal-panel, .confirm-modal, #app-modal-panel) {
@@ -284,4 +244,719 @@ body :is(input[type="search"], input[type="text"], .text-input, select):focus {
   body :is(input, select, textarea, button) {
     forced-color-adjust: auto;
   }
+}
+
+/* WinUI 3 pass: Segoe UI Variable, Fluent radii, focus ring, field underline. */
+html, body, button, input, select, textarea {
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important;
+}
+h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif !important; }
+button, input, select, textarea, .card, section, article { border-radius: 4px !important; }
+[role="dialog"], .modal, .popup, .menu, .dropdown-menu { border-radius: 8px !important; }
+:focus-visible { outline: 2px solid #000 !important; outline-offset: 1px; box-shadow: 0 0 0 4px #fff !important; }
+input[type="text"], input[type="search"], select, textarea {
+  border-bottom: 1px solid rgba(128,128,128,.55) !important;
+}
+input[type="checkbox"], input[type="radio"] { accent-color: #618422; width: 16px; height: 16px; }
+
+body .manager-list-card .package-list { border: 0 !important; background: transparent !important; border-radius: 0 !important; }
+body .manager-list-card { border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important; border-radius: 8px !important; background: var(--winui-card-fill-alt, var(--surface, transparent)) !important; }
+
+body.release-v1 #page-manager .organize-list-head {
+  grid-template-columns: 28px minmax(150px, 2fr) minmax(100px, 1.4fr) minmax(90px, 1.1fr) 64px minmax(90px, 1fr) minmax(120px, 1.4fr) !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  font-weight: 400 !important;
+  white-space: nowrap !important;
+}
+
+body .dashboard-results, body .manager-list-card {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 8px !important;
+}
+
+/* Closest WinUI 3 adaptation for Tauri/WebView: Fluent type ramp, 32px
+   controls, ComboBox chevron, CheckBox/RadioButton/ToggleSwitch geometry,
+   acrylic-like flyouts, NavigationView density and Fluent-style line icons.
+   Native Mica/Acrylic and native WinUI controls require a native WinUI app. */
+:root {
+  --veiga-winui-accent: var(--accent, var(--green, #618422));
+  --veiga-winui-stroke: var(--winui-control-stroke, rgba(128,128,128,.35));
+  --veiga-winui-fill: var(--winui-control-fill, rgba(128,128,128,.10));
+  --veiga-winui-fill-hover: var(--winui-control-fill-hover, rgba(128,128,128,.16));
+  --veiga-winui-fill-pressed: rgba(128,128,128,.22);
+}
+body { font-size: 14px; line-height: 20px; }
+h1 { font-size: 28px !important; line-height: 36px !important; font-weight: 600 !important; }
+h2 { font-size: 20px !important; line-height: 28px !important; font-weight: 600 !important; }
+h3 { font-size: 16px !important; line-height: 22px !important; font-weight: 600 !important; }
+small, .caption, .hint, .helper-text { font-size: 12px; line-height: 16px; }
+
+/* Buttons: WinUI 32px minimum, 4px radius, subtle pressed state. */
+body button:not(.winui-caption-close):not(.winui-caption-buttons button) {
+  min-height: 32px;
+  padding-top: 5px; padding-bottom: 6px;
+  font-size: 14px; line-height: 20px; font-weight: 400;
+}
+body button:not(:disabled):active { filter: brightness(.92); }
+body button:disabled { opacity: .55; }
+
+/* TextBox / SearchBox / ComboBox. */
+body :is(input[type="text"], input[type="search"], input[type="number"],
+  input[type="password"], input[type="url"], input[type="email"], textarea, select) {
+  min-height: 32px;
+  padding: 5px 10px 6px;
+  border: 1px solid var(--veiga-winui-stroke) !important;
+  border-bottom-color: rgba(128,128,128,.65) !important;
+  border-radius: 4px !important;
+  background-color: var(--veiga-winui-fill);
+  font-size: 14px; line-height: 20px;
+}
+body :is(input[type="text"], input[type="search"], input[type="number"],
+  input[type="password"], input[type="url"], input[type="email"], textarea):hover:not(:disabled) {
+  background-color: var(--veiga-winui-fill-hover);
+}
+body :is(input[type="text"], input[type="search"], input[type="number"],
+  input[type="password"], input[type="url"], input[type="email"], textarea, select):focus {
+  border-bottom: 2px solid var(--veiga-winui-accent) !important;
+  padding-bottom: 5px;
+  outline: none;
+}
+body select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px 16px;
+  cursor: pointer;
+}
+body select:hover:not(:disabled) { background-color: var(--veiga-winui-fill-hover); }
+body select:disabled { opacity: .55; cursor: default; }
+
+/* CheckBox and RadioButton: 20px Fluent geometry. */
+body input[type="checkbox"]:not([role="switch"]),
+body input[type="radio"] {
+  appearance: none; -webkit-appearance: none;
+  width: 20px; height: 20px; flex: 0 0 20px;
+  margin: 0; cursor: pointer; vertical-align: middle;
+  border: 1px solid rgba(128,128,128,.75);
+  background-color: var(--veiga-winui-fill);
+  background-repeat: no-repeat; background-position: center; background-size: 14px 14px;
+}
+body input[type="checkbox"]:not([role="switch"]) { border-radius: 4px !important; }
+body input[type="radio"] { border-radius: 50% !important; }
+body input[type="checkbox"]:not([role="switch"]):hover:not(:disabled),
+body input[type="radio"]:hover:not(:disabled) { background-color: var(--veiga-winui-fill-hover); }
+body input[type="checkbox"]:not([role="switch"]):checked {
+  background-color: var(--veiga-winui-accent);
+  border-color: var(--veiga-winui-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E");
+}
+body input[type="checkbox"]:not([role="switch"]):indeterminate {
+  background-color: var(--veiga-winui-accent);
+  border-color: var(--veiga-winui-accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='white' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+body input[type="radio"]:checked {
+  border-color: var(--veiga-winui-accent);
+  background-image: radial-gradient(circle, var(--veiga-winui-accent) 0 5px, transparent 6px);
+  background-size: 20px 20px;
+}
+body :is(input[type="checkbox"], input[type="radio"]):disabled { opacity: .5; cursor: default; }
+
+/* ToggleSwitch: 40x20 track, 12px thumb, accent when on. */
+body :is(input[type="checkbox"][role="switch"], .toggle-switch input[type="checkbox"],
+  .switch input[type="checkbox"], input.toggle[type="checkbox"]) {
+  appearance: none; -webkit-appearance: none;
+  position: relative; width: 40px; height: 20px; flex: 0 0 40px;
+  margin: 0; cursor: pointer; vertical-align: middle;
+  border: 1px solid rgba(128,128,128,.75); border-radius: 10px !important;
+  background: var(--veiga-winui-fill); transition: background-color .12s ease;
+}
+body :is(input[type="checkbox"][role="switch"], .toggle-switch input[type="checkbox"],
+  .switch input[type="checkbox"], input.toggle[type="checkbox"])::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: currentColor; opacity: .75; transition: transform .12s ease, opacity .12s ease;
+}
+body :is(input[type="checkbox"][role="switch"], .toggle-switch input[type="checkbox"],
+  .switch input[type="checkbox"], input.toggle[type="checkbox"]):checked {
+  background: var(--veiga-winui-accent); border-color: var(--veiga-winui-accent);
+}
+body :is(input[type="checkbox"][role="switch"], .toggle-switch input[type="checkbox"],
+  .switch input[type="checkbox"], input.toggle[type="checkbox"]):checked::after {
+  transform: translateX(20px); background: #fff; opacity: 1;
+}
+
+/* NavigationView and menu density. */
+body :is(.nav-item, .sidebar-nav button, .navigation-item) {
+  min-height: 40px; padding-left: 12px; padding-right: 12px; border-radius: 4px !important;
+}
+body :is(.menu-item, .lang-menu-item, .content-filter-menu-item, .theme-option,
+  [role="menuitem"], [role="option"]) {
+  min-height: 32px; padding-top: 5px; padding-bottom: 6px;
+  font-size: 14px; line-height: 20px; border-radius: 4px !important;
+}
+/* Segmented control / mode switcher. */
+body :is(.mode-switcher, .topbar-mode-switcher, .segmented-control, .input-mode-switch) {
+  gap: 2px; padding: 2px; border-radius: 4px !important; background: var(--veiga-winui-fill);
+}
+body :is(.mode-switcher, .topbar-mode-switcher, .segmented-control, .input-mode-switch) button {
+  min-height: 28px; border-radius: 4px !important;
+}
+
+/* Acrylic-like flyouts and dialogs (approximation; no native material). */
+body :is(.lang-menu, .theme-flyout, .content-filter-menu, .menu-flyout,
+  .dropdown-menu, .context-menu, .popover, .flyout, .tooltip-panel) {
+  border: 1px solid var(--veiga-winui-stroke) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 16px rgba(0,0,0,.28);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+body :is([role="dialog"], .modal-content, .modal-panel, .modal-dialog,
+  .confirm-modal, .app-modal) {
+  border-radius: 8px !important;
+  box-shadow: 0 16px 32px rgba(0,0,0,.32);
+}
+
+/* ProgressBar and Slider. */
+body :is(.progress-track, .loading-progress-track, progress) { min-height: 3px; border-radius: 2px !important; }
+body input[type="range"] { accent-color: var(--veiga-winui-accent); }
+
+/* Fluent-style line icons replacing Font Awesome glyphs where mapped. */
+body :is(.fa-magnifying-glass, .fa-folder, .fa-folder-open, .fa-file, .fa-image,
+  .fa-chevron-right, .fa-chevron-down, .fa-chevron-up, .fa-angle-down, .fa-angle-up,
+  .fa-xmark, .fa-triangle-exclamation, .fa-shield-halved, .fa-pen, .fa-floppy-disk,
+  .fa-rotate, .fa-rotate-left, .fa-list-check, .fa-folder-plus, .fa-file-zipper,
+  .fa-file-lines, .fa-file-import, .fa-file-export, .fa-file-circle-plus, .fa-display,
+  .fa-code-compare, .fa-clone, .fa-arrow-up, .fa-arrow-right-arrow-left,
+  .fa-arrow-up-right-from-square, .fa-trash, .fa-gear, .fa-globe, .fa-download,
+  .fa-upload, .fa-plus, .fa-check, .fa-circle-info, .fa-filter, .fa-eye, .fa-lock,
+  .fa-play, .fa-pause, .fa-ellipsis, .fa-arrow-left, .fa-arrow-right, .fa-house,
+  .fa-star, .fa-copy, .fa-box-archive, .fa-wrench, .fa-palette, .fa-moon, .fa-sun)::before {
+  content: "" !important;
+  display: inline-block; width: 1em; height: 1em; vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-size: contain; mask-size: contain;
+}
+body .fa-magnifying-glass::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E"); }
+body :is(.fa-folder, .fa-folder-open, .fa-folder-plus)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'/%3E%3C/svg%3E"); }
+body :is(.fa-file, .fa-file-lines, .fa-file-zipper, .fa-file-circle-plus)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4'/%3E%3C/svg%3E"); }
+body .fa-image::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m5 17 5-5 3 3 3-3 3 3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='m5 17 5-5 3 3 3-3 3 3'/%3E%3C/svg%3E"); }
+body .fa-chevron-right::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); }
+body :is(.fa-chevron-down, .fa-angle-down)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 9 7 7 7-7'/%3E%3C/svg%3E"); }
+body :is(.fa-chevron-up, .fa-angle-up, .fa-arrow-up)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 15 7-7 7 7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 15 7-7 7 7'/%3E%3C/svg%3E"); }
+body .fa-xmark::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E"); }
+body .fa-triangle-exclamation::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4M12 17.2v.3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.5 20h19z'/%3E%3Cpath d='M12 10v4M12 17.2v.3'/%3E%3C/svg%3E"); }
+body .fa-shield-halved::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z'/%3E%3C/svg%3E"); }
+body .fa-pen::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z'/%3E%3C/svg%3E"); }
+body .fa-floppy-disk::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l3 3v15H5z'/%3E%3Cpath d='M8 3v5h8V3M8 21v-7h8v7'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M5 3h11l3 3v15H5z'/%3E%3Cpath d='M8 3v5h8V3M8 21v-7h8v7'/%3E%3C/svg%3E"); }
+body :is(.fa-rotate, .fa-rotate-left)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5v5h5'/%3E%3Cpath d='M4.5 10a8 8 0 1 1-.5 5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5v5h5'/%3E%3Cpath d='M4.5 10a8 8 0 1 1-.5 5'/%3E%3C/svg%3E"); }
+body .fa-list-check::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 2 2 4-4M11 6h10M3 14l2 2 4-4M11 14h10M11 20h10'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 2 2 4-4M11 6h10M3 14l2 2 4-4M11 14h10M11 20h10'/%3E%3C/svg%3E"); }
+body :is(.fa-file-import, .fa-download)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0 4-4m-4 4-4-4M4 19h16'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0 4-4m-4 4-4-4M4 19h16'/%3E%3C/svg%3E"); }
+body :is(.fa-file-export, .fa-upload)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4m0 0 4 4m-4-4L8 8M4 19h16'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4m0 0 4 4m-4-4L8 8M4 19h16'/%3E%3C/svg%3E"); }
+body .fa-display::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='12' rx='2'/%3E%3Cpath d='M9 21h6M12 17v4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='12' rx='2'/%3E%3Cpath d='M9 21h6M12 17v4'/%3E%3C/svg%3E"); }
+body :is(.fa-code-compare, .fa-arrow-right-arrow-left)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h13m0 0-3-3m3 3-3 3M20 16H7m0 0 3-3m-3 3 3 3'/%3E%3C/svg%3E"); }
+body :is(.fa-clone, .fa-copy)::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); }
+body .fa-arrow-up-right-from-square::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4 11 13M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4 11 13M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E"); }
+body .fa-trash::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6'/%3E%3C/svg%3E"); }
+body .fa-gear::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1'/%3E%3C/svg%3E"); }
+body .fa-globe::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z'/%3E%3C/svg%3E"); }
+body .fa-plus::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E"); }
+body .fa-check::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 12.5 5 5L20 6.5'/%3E%3C/svg%3E"); }
+body .fa-circle-info::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8v.3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5M12 8v.3'/%3E%3C/svg%3E"); }
+body .fa-filter::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16l-6 7v6l-4 2v-8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 5h16l-6 7v6l-4 2v-8z'/%3E%3C/svg%3E"); }
+body .fa-eye::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3C/svg%3E"); }
+body .fa-lock::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+body .fa-play::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m7 4 13 8-13 8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m7 4 13 8-13 8z'/%3E%3C/svg%3E"); }
+body .fa-pause::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M8 5v14M16 5v14'/%3E%3C/svg%3E"); }
+body .fa-ellipsis::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black'%3E%3Ccircle cx='5' cy='12' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='19' cy='12' r='1.8'/%3E%3C/svg%3E"); }
+body .fa-arrow-left::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4m0 0 6-6m-6 6 6 6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12H4m0 0 6-6m-6 6 6 6'/%3E%3C/svg%3E"); }
+body .fa-arrow-right::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m0 0-6-6m6 6-6 6'/%3E%3C/svg%3E"); }
+body .fa-house::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m3 11 9-8 9 8M5 10v10h14V10'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m3 11 9-8 9 8M5 10v10h14V10'/%3E%3C/svg%3E"); }
+body .fa-star::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='m12 3 2.7 5.8 6.3.8-4.6 4.3 1.2 6.1L12 17l-5.6 3 1.2-6.1L3 9.6l6.3-.8z'/%3E%3C/svg%3E"); }
+body .fa-box-archive::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='5' rx='1'/%3E%3Cpath d='M5 9v11h14V9M10 13h4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='5' rx='1'/%3E%3Cpath d='M5 9v11h14V9M10 13h4'/%3E%3C/svg%3E"); }
+body .fa-wrench::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M14.5 6.5a4 4 0 0 1 5-3.7l-2.8 2.8 1.5 2.5 3.2-.7a4 4 0 0 1-5.4 4.1L7 20.4a2 2 0 0 1-2.8-2.8l8.9-8.9a4 4 0 0 1 1.4-2.2z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M14.5 6.5a4 4 0 0 1 5-3.7l-2.8 2.8 1.5 2.5 3.2-.7a4 4 0 0 1-5.4 4.1L7 20.4a2 2 0 0 1-2.8-2.8l8.9-8.9a4 4 0 0 1 1.4-2.2z'/%3E%3C/svg%3E"); }
+body .fa-palette::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-1.5-.5-2.5S14.5 15 16 15h1a4 4 0 0 0 4-4c0-4.4-4-8-9-8z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.5-1.5-.5-2.5S14.5 15 16 15h1a4 4 0 0 0 4-4c0-4.4-4-8-9-8z'/%3E%3C/svg%3E"); }
+body .fa-moon::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'/%3E%3C/svg%3E"); }
+body .fa-sun::before { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4'/%3E%3C/svg%3E"); }
+
+/* Organize reuses the Cleanup list box literally: same container, header,
+   list, row geometry, gap, padding, radius and column tracks. The only
+   remaining difference is width, because Organize has the preview sidebar. */
+body .manager-list-card.dashboard-results {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 8px !important;
+  overflow: hidden;
+}
+body .manager-list-card .organize-list-head.dashboard-list-head,
+body .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(110px, 1.8fr) minmax(80px, 1.1fr) minmax(70px, .9fr) 64px minmax(80px, .9fr) minmax(150px, 1.5fr) !important;
+  gap: 8px !important;
+  padding: 6px 10px !important;
+}
+body .manager-list-card .organize-list-head.dashboard-list-head {
+  min-height: 32px;
+  color: var(--muted);
+  font-size: .74rem;
+  border-bottom: 1px solid rgba(128,128,128,.14);
+}
+body .manager-list-card .organize-list-head > span:last-child { grid-column: auto !important; }
+body .manager-list-card .package-list.dashboard-list {
+  border: 0 !important; background: transparent !important; border-radius: 0 !important;
+  padding: 0 !important; gap: 10px !important; overflow-y: auto; overflow-x: hidden;
+}
+body .manager-list-card .package-row {
+  min-height: 72px; height: 72px; box-sizing: border-box;
+  padding: 12px 10px !important; border-radius: 4px !important;
+}
+
+/* Preview sidebar: same WinUI layer surface as the list box. */
+body .preview-card {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 12px !important;
+}
+body .package-preview-thumb-wrap { border-radius: 4px !important; }
+
+/* Organize back to its original columns inside the same Cleanup list box. */
+body .manager-list-card .organize-list-head.dashboard-list-head,
+body .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) auto !important;
+}
+body .organize-head-detected { text-align: right; }
+/* Scan state as a WinUI InfoBar-style status: 4px radius, centered icon. */
+html[data-theme-choice] body.release-v1 .scan-state.success,
+html[data-theme-choice] body.release-v1 .scan-state.busy,
+html[data-theme-choice] body.release-v1 .scan-state.error {
+  border-radius: 4px !important;
+  min-height: 32px;
+  box-sizing: border-box;
+}
+html[data-theme-choice] body.release-v1 .scan-state.success::before {
+  content: "" !important;
+  width: 16px; height: 16px; flex: 0 0 16px;
+  border-radius: 50%;
+  background-color: rgba(120, 200, 100, .9);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310240c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.5 12.5 3.5 3.5L17.5 8.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 11px 11px;
+}
+
+/* WinUI 3 level-9 adaptation: material, motion, navigation, caption buttons,
+   spacing rhythm and icon sizing. Native material/controls remain native-only. */
+body :is(.topbar, .winui-navview, .titlebar) {
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+body :is(.left-panel, .sidebar) {
+  backdrop-filter: blur(20px) saturate(130%);
+  -webkit-backdrop-filter: blur(20px) saturate(130%);
+}
+body :is(button, .nav-item, .menu-item, .package-row, .dashboard-row,
+  .resource-row, .merger-source-row, input, select, textarea) {
+  transition: background-color .1s ease, border-color .1s ease, color .1s ease;
+}
+@keyframes veiga-winui-flyout-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+body :is(.lang-menu, .theme-flyout, .content-filter-menu, .menu-flyout,
+  .dropdown-menu, .context-menu, .popover, .flyout) {
+  animation: veiga-winui-flyout-in .14s ease-out;
+  transform-origin: top center;
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(.lang-menu, .theme-flyout, .content-filter-menu, .menu-flyout,
+    .dropdown-menu, .context-menu, .popover, .flyout) { animation: none; }
+}
+/* NavigationView selected indicator. */
+body :is(.nav-item, .navigation-item, .sidebar-nav button) { position: relative; }
+body :is(.nav-item, .navigation-item, .sidebar-nav button).active::before,
+body :is(.nav-item, .navigation-item, .sidebar-nav button)[aria-selected="true"]::before {
+  content: ""; position: absolute; left: 0; top: 50%;
+  width: 3px; height: 16px; border-radius: 2px;
+  background: var(--veiga-winui-accent, var(--accent, var(--green, #618422)));
+  transform: translateY(-50%);
+}
+/* Caption buttons: 46x32, close hover is Windows red. */
+body :is(.winui-caption-buttons button, .caption-btn, .window-control-btn) {
+  width: 46px; min-width: 46px; height: 32px; min-height: 32px;
+  padding: 0; border-radius: 0 !important;
+  display: inline-grid; place-items: center;
+}
+body :is(.winui-caption-close, .caption-close, .window-close-btn):hover {
+  background: #c42b1c !important; color: #fff !important;
+}
+/* ComboBox states closer to WinUI; the flyout itself is the native select list. */
+body select { min-height: 32px; }
+body select:focus { background-color: var(--veiga-winui-fill-hover, rgba(128,128,128,.16)); }
+body select option { font-size: 14px; line-height: 20px; padding: 6px 10px; }
+/* Icon sizing rhythm. */
+body :is(button, .nav-item, .menu-item) :is(i, svg) {
+  width: 16px; height: 16px; flex: 0 0 16px;
+}
+/* Card and section spacing on the 4px grid. */
+body :is(.card, .list-card, .manager-list-card, .preview-card, .dashboard-results) {
+  box-sizing: border-box;
+}
+body :is(h1, h2, h3) { margin-top: 0; }
+
+/* Organize header aligns with row values; thumb fills its frame. */
+body .manager-list-card .organize-list-head.dashboard-list-head,
+body .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body .organize-head-detected { justify-self: end; text-align: right; }
+body .package-side { justify-self: end; }
+body .package-preview-thumb-wrap {
+  padding: 0 !important; overflow: hidden;
+}
+body .package-preview-thumb {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center !important;
+  display: block;
+}
+/* List box and preview sidebar share the exact same 8px layer radius. */
+body :is(.manager-list-card, .preview-card, .duplicates-list, .conflicts-list,
+  .duplicates-preview, .conflicts-preview, #preview-card) {
+  border-radius: 8px !important;
+}
+
+/* Organize header: Package over file names, Resources over right-side values. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: end; text-align: right;
+}
+
+/* One list-box standard: Organize and Cleanup share the exact same box. */
+body.release-v1 #page-manager :is(.manager-list-card, .duplicates-list, .conflicts-list) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  padding: 8px !important;
+  box-sizing: border-box;
+}
+body.release-v1 #page-manager :is(.organize-list-head, .duplicates-list-head, .conflicts-list-head) {
+  min-height: 32px;
+  padding: 6px 10px !important;
+  color: var(--muted);
+  font-size: .74rem;
+  border-bottom: 1px solid rgba(128,128,128,.14);
+}
+body .package-preview-llama { width: 100%; height: 100%; object-fit: cover; display: block; }
+body .package-preview-thumb-empty { padding: 0 !important; }
+body .package-preview-thumb-empty small { display: none; }
+
+/* Protected folders popup never clips its content. */
+body .protected-folders-modal {
+  width: min(700px, calc(100vw - 48px)) !important;
+  max-width: calc(100vw - 48px) !important;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+body .protected-folders-modal :is(.protected-folders-modal-body, .protected-tree-toolbar,
+  .protected-checklist, .protected-tree) {
+  min-width: 0; max-width: 100%; box-sizing: border-box;
+}
+body .protected-tree-toolbar { flex-wrap: wrap; }
+body .protected-tree-toolbar .text-input { flex: 1 1 220px; min-width: 0; }
+body .protected-folders-modal p { overflow-wrap: anywhere; }
+
+/* Tools boxes use the same WinUI layer box as Organize and Cleanup. */
+body.release-v1 #page-manager :is(.tools-card, .tools-list, .health-card) {
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 8px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+  box-sizing: border-box;
+}
+body.release-v1 #page-manager .tools-card { padding: 12px !important; }
+body.release-v1 #page-manager .tools-list { padding: 8px !important; }
+
+/* Restore record path: WinUI control box aligned with boxes below. */
+body .restore-manifest-path {
+  width: 100%; max-width: 100%; box-sizing: border-box;
+  min-height: 32px;
+  display: flex; align-items: center;
+  padding: 6px 10px !important;
+  border: 1px solid var(--winui-control-stroke, rgba(128,128,128,.2)) !important;
+  border-radius: 4px !important;
+  background: var(--winui-card-fill-alt, var(--surface, transparent)) !important;
+}
+
+/* ===== Shared WinUI 3 standard: Manager, Splitter and Packer =====
+   One rule set for every common element. Do not diverge per app. */
+body :is(.topbar, .winui-navview, .titlebar) {
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+body :is(button, .primary-btn, .secondary-btn, .danger-btn) {
+  min-height: 32px; border-radius: 4px !important;
+  font-size: 14px; line-height: 20px;
+}
+body :is(input[type="text"], input[type="search"], select, textarea, .text-input) {
+  min-height: 32px; border-radius: 4px !important;
+  font-size: 14px; line-height: 20px;
+}
+body input[type="checkbox"], body input[type="radio"] {
+  width: 20px; height: 20px; border-radius: 4px;
+}
+body :is(.list-card, .manager-list-card, .preview-card, .duplicates-list,
+  .conflicts-list, .resource-list, .merger-source-list, .package-list,
+  .tools-card, .tools-list, .health-card, .aux-preview-card,
+  .library-preview, .save-list-panel, .save-detail) {
+  border: 1px solid rgba(128,128,128,.25) !important;
+  border-radius: 8px !important;
+  box-sizing: border-box;
+}
+body :is(.package-row, .resource-row, .merger-source-row, .dashboard-row,
+  .duplicate-row, .conflict-row, .save-game-row) {
+  min-height: 72px; padding: 12px 10px !important;
+  border: 0 !important; border-radius: 4px !important;
+  background: transparent !important; box-shadow: none;
+}
+body :is(.package-row, .resource-row, .merger-source-row, .dashboard-row,
+  .duplicate-row, .conflict-row, .save-game-row):hover {
+  background: rgba(128,128,128,.10) !important;
+}
+body :is(.package-row, .resource-row, .dashboard-row).active,
+body :is(.package-row, .resource-row, .dashboard-row)[aria-selected="true"] {
+  background: rgba(128,128,128,.14) !important;
+  box-shadow: inset 3px 0 0 var(--accent, #4cc2ff) !important;
+}
+body :is(.organize-list-head, .dashboard-list-head, .list-header) {
+  min-height: 32px; padding: 6px 10px !important;
+  font-size: 12px; line-height: 16px;
+  border-bottom: 1px solid rgba(128,128,128,.18) !important;
+}
+body :is(.preview-thumb-wrap, .package-preview-thumb-wrap,
+  .library-preview-thumb-wrap, .aux-preview-thumb-wrap) {
+  padding: 0 !important; overflow: hidden; border-radius: 4px !important;
+}
+body :is(.preview-thumb, .package-preview-thumb, .library-preview-thumb,
+  .preview-thumb-wrap img, .aux-preview-thumb-wrap img) {
+  width: 100% !important; height: 100% !important;
+  object-fit: cover !important; object-position: center !important;
+  display: block;
+}
+body :is(.lang-menu, .theme-flyout, .menu-flyout, .dropdown-menu,
+  .context-menu, .popover, .flyout, .modal-backdrop section, .card.modal) {
+  border-radius: 8px !important;
+}
+body :is(.badge, .pill, .kind-pill, .library-kind-pill, .type-pill) {
+  border-radius: 999px !important; font-size: 12px; line-height: 16px;
+}
+body :is(.drop-zone, .drop-hint) { border-radius: 8px !important; }
+body :focus-visible {
+  outline: 2px solid var(--accent, #4cc2ff); outline-offset: 1px;
+}
+body ::-webkit-scrollbar { width: 10px; height: 10px; }
+body ::-webkit-scrollbar-thumb {
+  border-radius: 999px; background: rgba(128,128,128,.45);
+  border: 2px solid transparent; background-clip: padding-box;
+}
+body ::-webkit-scrollbar-track { background: transparent; }
+
+/* Top mode tabs: no strip behind them, WinUI NavigationView style. */
+body :is(.topbar-mode-switcher, .mode-switcher, .tab-bar, .tabs, .nav-tabs) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Manage Protected Folders spans the preview sidebar width. */
+body #page-manager .results-selection-controls {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+body #protected-folders-manage-btn { width: 100% !important; min-width: 0; }
+/* Protected folders popup: Cleanup popup size, everything visible. */
+body .protected-folders-modal {
+  width: min(1180px, calc(100vw - 36px)) !important;
+  max-width: calc(100vw - 36px) !important;
+  height: min(880px, calc(100dvh - 36px)) !important;
+  max-height: calc(100dvh - 36px) !important;
+  box-sizing: border-box !important;
+}
+body .protected-folders-modal :is(header, .protected-folders-modal-body,
+  .protected-tree-toolbar, .protected-checklist, .protected-tree,
+  .protected-tree-row, footer) {
+  min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important;
+}
+body .protected-folders-modal :is(p, span) { overflow-wrap: anywhere; }
+body .protected-tree-row { width: 100% !important; }
+body .protected-tree-name { flex: 1 1 auto; min-width: 0 !important; }
+body .protected-tree-count { flex: 0 0 auto; margin-left: auto; }
+/* While analyzing, no status card; only the green Scan complete. */
+body .scan-state.busy { display: none !important; }
+
+/* Every popup centered in the window, maximized or not: the backdrop is a
+   full-viewport grid and the panel can never exceed the padded area. */
+body .modal-backdrop {
+  box-sizing: border-box !important;
+  padding: 16px !important;
+  display: grid !important;
+  place-items: center !important;
+}
+body .modal-backdrop > * {
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+}
+body .planner-modal {
+  width: min(1380px, 100%) !important;
+  height: min(860px, 100%) !important;
+}
+body .modal-backdrop.hidden { display: none !important; }
+/* Palette theme icon: outline with watercolor dots, like Cloud UI. */
+body #theme-button svg { fill: none !important; }
+body #theme-button svg circle { fill: currentColor !important; stroke: none !important; }
+
+/* Scan complete: strong green, readable in light mode too. */
+body .scan-state.success {
+  color: #d9f2c8 !important;
+  background: rgba(84, 160, 72, .38) !important;
+  border-color: rgba(120, 200, 100, .8) !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success {
+  color: #174d0e !important;
+  background: rgba(84, 160, 72, .32) !important;
+  border-color: #3f8a2e !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success::before {
+  background: #3f8a2e !important;
+  color: #ffffff !important;
+}
+/* Card text follows the theme instead of hardcoded dark-mode colors. */
+body .plan-paths code,
+body .plan-item code,
+body .classification-evidence,
+body .classification-evidence * {
+  color: var(--winui-text-secondary) !important;
+}
+body .plan-warning { color: #b26a00 !important; }
+html[data-resolved-mode="dark"] body .plan-warning { color: #e8c38a !important; }
+body .plan-status-collision_same_content,
+body .plan-status-collision_different_content { color: #9a5b00 !important; }
+html[data-resolved-mode="dark"] body :is(.plan-status-collision_same_content, .plan-status-collision_different_content) { color: #f0d3a3 !important; }
+/* EA App search field states, like the EA app: white static, subtle hover,
+   white with accent border when selected/focused. */
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):hover {
+  background: #f2f2f5 !important;
+}
+html[data-theme-choice="ea-app"] body :is(.text-input, select.text-input):focus {
+  background: #ffffff !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent) !important;
+}
+/* EA App field states on every text box and dropdown. */
+html[data-theme-choice="ea-app"] body :is(input[type="text"], input[type="search"], input[type="number"], textarea, select) {
+  background: #ffffff !important;
+  color: #282936 !important;
+  border-color: #6e7080 !important;
+}
+html[data-theme-choice="ea-app"] body :is(input[type="text"], input[type="search"], input[type="number"], textarea, select):hover {
+  background: #f2f2f5 !important;
+}
+html[data-theme-choice="ea-app"] body :is(input[type="text"], input[type="search"], input[type="number"], textarea, select):focus {
+  background: #ffffff !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent) !important;
+}
+/* EA App dropdown list follows the same field states. */
+html[data-theme-choice="ea-app"] body select option,
+html[data-theme-choice="ea-app"] body select optgroup {
+  background: #ffffff !important;
+  color: #282936 !important;
+}
+html[data-theme-choice="ea-app"] body select option:hover,
+html[data-theme-choice="ea-app"] body select option:focus {
+  background: #f2f2f5 !important;
+}
+html[data-theme-choice="ea-app"] body select option:checked {
+  background: var(--accent) !important;
+  color: #ffffff !important;
+}
+/* Resources header starts exactly where the resource values (OBJD, BGEO…) start. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) 250px !important;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: start !important;
+  text-align: left !important;
+}
+body.release-v1 #page-manager .package-side {
+  justify-self: start !important;
+  width: 100%;
+}
+/* Resources values keep their original position; only the header name moves
+   to start where the values start. */
+body.release-v1 #page-manager .manager-list-card .organize-list-head.dashboard-list-head,
+body.release-v1 #page-manager .manager-list-card .package-row {
+  grid-template-columns: 28px minmax(0, 1fr) minmax(190px, auto) !important;
+}
+body.release-v1 #page-manager .package-side {
+  justify-self: end !important;
+  width: auto;
+}
+body.release-v1 #page-manager .organize-head-detected {
+  justify-self: start !important;
+  text-align: left !important;
+}
+/* Scan complete: just a strong check, no circle, visible in every theme. */
+body .scan-state.success::before {
+  content: "✓" !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  color: #57a83e !important;
+  font-size: 1rem !important;
+  font-weight: 800 !important;
+}
+html[data-resolved-mode="light"] body .scan-state.success::before {
+  color: #2e7d1e !important;
+}
+/* Theme/language flyouts are opaque and above page content. */
+body :is(.theme-flyout, .lang-menu) {
+  background: var(--winui-popup, #f9f9f9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 3000 !important;
+}
+body .topbar { position: relative; z-index: 2500; }
+/* Every flyout/menu is opaque and above page content, not just theme/language. */
+body :is(.content-filter-menu, .menu-flyout, .dropdown-menu, .context-menu,
+  .popover, .flyout, .tooltip-panel) {
+  background: var(--winui-popup, #f9f9f9) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 3000 !important;
+}
+/* Popups cover the top menu; only the title bar stays usable above them. */
+body .topbar { z-index: 1 !important; }
+body :is(.theme-flyout, .lang-menu, .content-filter-menu, .menu-flyout,
+  .dropdown-menu, .context-menu, .popover, .flyout, .tooltip-panel) {
+  z-index: 1500 !important;
+}
+body .modal-backdrop {
+  top: var(--winui-titlebar-height, 32px) !important;
+  z-index: 2000 !important;
+}
+body .winui-titlebar {
+  position: relative !important;
+  z-index: 3000 !important;
 }

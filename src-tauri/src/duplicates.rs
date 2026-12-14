@@ -617,6 +617,9 @@ pub fn analyze_duplicates_core(
             .map(|entry| entry.into_path())
             .collect::<Vec<_>>()
     });
+    // ContentPatch.package is EA's Store patch, not CC: it never takes
+    // part in conflict/duplicate analysis (health surfaces it separately).
+    all_paths.retain(|path| !crate::content_patch::is_content_patch_package(path));
     all_paths.sort_by_key(|path| path.to_string_lossy().to_ascii_lowercase());
 
     let mut paths = if let Some(selected_paths) = selected_paths {

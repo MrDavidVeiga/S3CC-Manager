@@ -1,0 +1,89 @@
+/*
+ * Splitter scrollbar standard (veiga-s3cc-splitter main a1502f4:
+ * src/ui/fluent/scrollbars.css, src/manager-layout-parity.css and
+ * src/winui3-strict.css). Fixed 12px channel, transparent track, slim
+ * thumb (4px transparent border) that thickens on hover (2px) and
+ * press (1px). No arrow buttons, no corner painting and no stable
+ * gutter: the Splitter defines none of those. The universal selector
+ * applies the same bar to every Manager scroll container.
+ * scrollbar-width/color stay `auto`; setting them to anything else
+ * can make Chromium/WebView2 ignore the webkit parts.
+ */
+body.release-v1 {
+  --fluent-scrollbar-track: transparent;
+  --fluent-scrollbar-thumb: rgba(140, 147, 155, .72);
+  --fluent-scrollbar-thumb-hover: rgba(165, 172, 181, .88);
+  --fluent-scrollbar-thumb-pressed: rgba(188, 196, 204, .95);
+}
+html[data-resolved-mode="light"] body.release-v1 {
+  --fluent-scrollbar-thumb: rgba(73, 81, 91, .48);
+  --fluent-scrollbar-thumb-hover: rgba(73, 81, 91, .70);
+  --fluent-scrollbar-thumb-pressed: rgba(73, 81, 91, .86);
+}
+html[data-theme-choice] body.release-v1,
+html[data-theme-choice] body.release-v1 * {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  overscroll-behavior: contain;
+}
+/* Standalone list boxes share the Tools card surface; lists nested inside
+   a card keep the card's own border/background instead of doubling them. */
+html[data-theme-choice] body.release-v1 :is(
+  .duplicates-list, .conflicts-list, .structure-list, .plan-items
+) {
+  border: 1px solid var(--winui-control-stroke);
+  border-radius: var(--winui-overlay-radius, 8px);
+  background: var(--winui-card-fill);
+}
+html[data-theme-choice] body.release-v1::-webkit-scrollbar,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-track,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-track {
+  background: var(--fluent-scrollbar-track);
+}
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb {
+  min-height: 28px;
+  min-width: 28px;
+  border-radius: 99px;
+  border: 4px solid transparent;
+  background: var(--fluent-scrollbar-thumb);
+  background-clip: padding-box;
+}
+html[data-theme-choice] body.release-v1:hover::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1 *:hover::-webkit-scrollbar-thumb,
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb:hover,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb:hover {
+  border-width: 2px;
+  background: var(--fluent-scrollbar-thumb-hover);
+  background-clip: padding-box;
+}
+html[data-theme-choice] body.release-v1::-webkit-scrollbar-thumb:active,
+html[data-theme-choice] body.release-v1 *::-webkit-scrollbar-thumb:active {
+  border-width: 1px;
+  background: var(--fluent-scrollbar-thumb-pressed);
+  background-clip: padding-box;
+}
+@media (forced-colors: active) {
+  body.release-v1 {
+    --fluent-scrollbar-thumb: ButtonText;
+    --fluent-scrollbar-thumb-hover: Highlight;
+    --fluent-scrollbar-thumb-pressed: Highlight;
+  }
+  html[data-theme-choice] body.release-v1 :is(
+    .duplicates-list, .conflicts-list, .structure-list, .plan-items
+  ) {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}
+@media (pointer: coarse) {
+  html[data-theme-choice] body.release-v1 :is(
+    .package-list, .duplicates-list, .conflicts-list, .preview-card
+  ) {
+    scrollbar-width: thin;
+  }
+}

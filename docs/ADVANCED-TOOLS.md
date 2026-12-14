@@ -13,8 +13,6 @@ The Manager stores per-root workspace settings outside the selected package tree
 A profile can define:
 
 - a destination prefix;
-- category-only / minimalist organization;
-- protected folders;
 - custom rules.
 
 Custom rules may match:
@@ -39,9 +37,10 @@ Every custom destination still passes the Planner's Windows path and traversal v
 
 ### Protected folders
 
-Protected folders are picked from the real folder tree of the selected
-root instead of being typed by hand, so a typo cannot silently protect
-nothing. A protected folder and its descendants are blocked from automatic Planner moves.
+Protected folders are managed from the Organizer's "Don't move these
+folders" bar, which opens a checklist of the folders found in the scan as a checkbox tree (Shift+click applies the same
+state to a visible range). Choose folder adds a real folder inside Mods;
+existing name-only entries remain in the tree and can be removed. A protected folder and its descendants are blocked from automatic Planner moves.
 
 The files remain visible to Scan, Duplicates, Conflicts, Health and technical tools.
 
@@ -53,11 +52,27 @@ Read-only mode blocks modifications to the selected Mods tree:
 - Restore execution;
 - Structure create/move/rename/undo;
 - Inbox import;
-- empty-folder removal.
+- empty-folder removal;
+- Compress writes whose output would be inside the selected Mods root
+  (writing to an explicitly chosen folder outside the root remains allowed).
 
 Analysis remains available.
 
 Manager metadata, reports, cache and snapshots are stored outside the selected package tree and may still be updated.
+
+### Compress
+
+Tools > Compress analyzes one or more `.package` files (or a folder,
+recursively) before writing: current size, estimated size and savings, and
+compressed/stored resource counts. Stored resources are compressed with the
+same RefPack compressor the Splitter and s3pe use (flag `0xFFFF`); resources
+that are already compressed keep their original bytes, and incompressible or
+tiny resources stay stored. Every written package is reloaded and verified
+resource by resource (TGI/order/sizes and decompressed payload) before it is
+committed. By default output goes to a chosen destination folder or beside
+the original with a `_compressed` suffix and never overwrites an existing
+file; replacing originals in place requires explicit confirmation and leaves
+a `.before-compression.package` backup beside each original.
 
 ## Package metadata
 
@@ -66,23 +81,10 @@ Package-local metadata is stored by SHA-256 rather than being written into the p
 Available fields:
 
 - tags;
-- test status: Untested / Working / Problem / Removed;
-- favorite.
 
 No free-form package notes are implemented in this phase.
 
-Tags and status participate in Manager search.
-
-## Keep Together groups
-
-A user can create a content-stable group from package SHA-256 values.
-
-When **Keep Together** is enabled, the Planner blocks:
-
-- selecting only part of the group;
-- a plan that would distribute selected group members across different destination folders.
-
-Related Duplicates findings and conservative dependency findings can be sent to the group selection UI.
+Tags participate in Manager search.
 
 ## Before / After tree
 
@@ -106,11 +108,16 @@ Automated organization is reversed through the existing Restore system instead.
 
 ## Empty folders
 
-Health analysis reports empty folders.
+Health analysis reports recursively empty folder trees separately from
+Problems Found, grouped under their topmost folder. Empty folders are
+housekeeping and do not affect game loading.
 
-Removal is always an explicit user action and succeeds only when the folder is still empty at execution time.
-
-There is no automatic folder cleanup.
+Removal is always an explicit, confirmed user action (one tree or all
+unprotected trees) and succeeds only when the tree is still recursively empty
+except for OS junk files (`desktop.ini`, `Thumbs.db`, `.DS_Store`) at execution
+time. Protected folders are kept and enforced in the backend. Organizer
+cleanup removes only source folders emptied by its own moves, never unrelated
+or protected empty folders.
 
 ## Resource.cfg and Load Order
 
@@ -129,6 +136,15 @@ It displays:
 - the matching rule.
 
 Advanced traversal/conditional directives remain conservative and mark precedence as unreliable.
+
+Uncovered packages are grouped by top-level folder in Problems Found. For each
+group the user may explicitly choose to append the exact previewed
+`Priority`/`PackedFile` lines for the observed depths (Packages/custom 500,
+Overrides 1000; timestamped backup first, comments and newline style preserved)
+or, for a non-standard top-level folder, move it into `Packages\<Folder>` with
+collision blocking and no overwrites. Resource.cfg is never edited and folders
+are never moved automatically; advanced Scan/Select/End/StopScan directives,
+protected folders and read-only mode block the relevant fix.
 
 Conflict pair load-order evidence continues to use the existing Conflict analyzer.
 
@@ -250,8 +266,7 @@ Timestamps use a common RFC3339 representation where available.
 Audit JSON/Markdown now also captures the available state for:
 
 - workspace profiles/rules/protected folders;
-- tags/status/favorites;
-- Keep Together groups;
+- tags;
 - Mods Health;
 - snapshots and current snapshot comparison;
 - conservative dependencies;
@@ -279,14 +294,6 @@ The decision:
 - never overrides a later authoritative automatic classification.
 
 Manual destinations are validated against traversal and Windows-invalid/reserved folder names before being stored.
-
-## Dependency group suggestions
-
-Dependency analysis now aggregates connected evidence into suggested Keep Together groups.
-
-Suggestions are never created automatically. The user reviews the suggested member list and explicitly saves it through the existing Keep Together workflow.
-
-This is intentionally conservative because binary TGI evidence can still contain false positives.
 
 ## Reversible Duplicate Quarantine
 

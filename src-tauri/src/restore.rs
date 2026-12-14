@@ -1,5 +1,5 @@
 use crate::{
-    workspace::ensure_writable,
+    workspace::{ensure_writable, update_package_metadata_paths},
     i18n::AppLanguage,
     manifest::{read_manifest, replace_manifest_atomic, sha256_file, RestoreManifest},
 };
@@ -807,6 +807,12 @@ pub fn execute_restore(
     remove_organized_directories(&root, &manifest);
     manifest.status = "RESTORED".to_string();
     replace_manifest_atomic(&manifest_file, &manifest)?;
+
+    let metadata_moves = moved
+        .iter()
+        .map(|(_, destination, hash, _, _)| (hash.clone(), destination.clone()))
+        .collect::<Vec<_>>();
+    let _ = update_package_metadata_paths(&root, &metadata_moves);
 
     Ok(RestoreExecutionResult {
         status: "RESTORED".to_string(),

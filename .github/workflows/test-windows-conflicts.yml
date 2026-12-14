@@ -43,6 +43,12 @@ jobs:
       - name: Generate icons
         run: npm run tauri icon src-tauri/icons/manager-icon.png
 
+      - name: Stamp build id
+        shell: pwsh
+        run: |
+          $sha = "$env:GITHUB_SHA".Substring(0,7)
+          "export const BUILD_ID = `"$sha`";" | Set-Content -NoNewline src/build-info.js
+
       - name: Build frontend
         run: npm run build
 

@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const read = (relative) => readFileSync(new URL(relative, import.meta.url), "utf8");
 const html = read("../index.html");
 const css = read("./winui3-strict.css");
+const scrollbarCss = read("./ui/fluent/scrollbars.css");
 
 test("WinUI 3 geometry stylesheet loads after every previous CSS layer", () => {
   const head = html.slice(0, html.indexOf("</head>"));
@@ -31,10 +32,10 @@ test("navigation, themed controls, dialogs and WebView2 scrollbars retain Fluent
     ".primary-btn", ".lang-menu", ".theme-flyout", ".confirm-modal",
     ".modal-overlay", ".resource-list", ".package-list", "#merger-source-list",
   ]) assert.ok(css.includes(className), "Missing selector " + className);
-  assert.match(css, /scrollbar-width: auto/);
-  assert.match(css, /width: 12px/);
-  assert.match(css, /border-width: 2px/);
-  assert.match(css, /border-width: 1px/);
+  assert.match(scrollbarCss, /scrollbar-width: auto/);
+  assert.match(scrollbarCss, /width: 12px/);
+  assert.match(scrollbarCss, /border-width: 2px/);
+  assert.match(scrollbarCss, /border-width: 1px/);
   assert.match(css, /@media \(forced-colors: active\)/);
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
 });

@@ -81,7 +81,7 @@ The first public release must already make the application clearly more than a C
 - preservation of files added after organization;
 - localized Not Categorized destination.
 
-### Sims3Pack → Package
+### Sims3Pack → .package / .world
 
 - one or multiple Sims3Pack inputs;
 - embedded DBPF detection;
@@ -156,11 +156,7 @@ Primary new capability: control what changes in the user's library.
 Primary new capability: user-maintained organization that survives file moves/renames.
 
 - tags;
-- favorites;
-- test status;
 - SHA-256-stable manual classifications;
-- Keep Together groups;
-- dependency-based group suggestions requiring explicit approval;
 - protected folder integration.
 
 Free-form notes remain intentionally excluded unless there is a later concrete need.
