@@ -83,6 +83,7 @@ pub fn run() {
             cc_catalog::export_catalog_issues,
             duplicates::analyze_duplicates,
             conflicts::analyze_conflicts,
+            mesh_info::analyze_meshes,
             conflict_correction::move_conflict_package,
             content_patch::move_content_patch,
             operation::get_operation_status,

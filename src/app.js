@@ -529,6 +529,18 @@ const I18N = {
     toolsHelp_snapshots: "Capture the Mods folder state and compare what changed later.",
     toolsHelp_inbox: "Analyze new CC before it enters Mods, then import it safely.",
     toolsHelp_techsearch: "Search by type, group, instance or SHA, compare packages and inspect dependencies.",
+    toolsHelp_mesh: "Inspect mesh polycount by LOD and find heavy meshes without a light LOD, read-only.",
+    meshAnalyzer: "Mesh Analyzer",
+    meshAnalyzerHint: "Read-only polycount analysis of every package with GEOM/MLOD/MODL meshes, heaviest first. Nothing is modified.",
+    meshAnalyze: "Analyze Meshes",
+    meshSortWeight: "Sort by weight",
+    meshSortName: "Sort by name",
+    meshHeavyNoLowLod: "Heavy, no low LOD",
+    meshMorphs: "Morphs",
+    meshBones: "Bones",
+    meshUvChannels: "UV channels",
+    meshNoResults: "No mesh analysis yet. Choose Analyze Meshes.",
+    meshSummary: "{withMeshes} of {scanned} packages have meshes · {heavy} heavy without a low LOD",
     snapshotHint: "Capture the Mods folder state and compare later what was added, removed, modified or moved.",
     inboxHint: "Analyze newly downloaded CC before it enters Mods. Import copies to Packages/New CC, never overwrites and writes a manifest.",
     noSnapshots: "No snapshots yet for this Mods folder.",
@@ -1380,6 +1392,18 @@ const I18N = {
     toolsHelp_snapshots: "Capture o estado da pasta Mods e compare depois o que mudou.",
     toolsHelp_inbox: "Analise CC novo antes de entrar nos Mods e importe com segurança.",
     toolsHelp_techsearch: "Busque por type, group, instance ou SHA, compare packages e inspecione dependências.",
+    toolsHelp_mesh: "Inspecione o polycount das meshes por LOD e ache meshes pesadas sem LOD leve, somente leitura.",
+    meshAnalyzer: "Mesh Analyzer",
+    meshAnalyzerHint: "Análise somente leitura do polycount de todo package com meshes GEOM/MLOD/MODL, do mais pesado para o mais leve. Nada é modificado.",
+    meshAnalyze: "Analisar Meshes",
+    meshSortWeight: "Ordenar por peso",
+    meshSortName: "Ordenar por nome",
+    meshHeavyNoLowLod: "Pesada, sem LOD baixo",
+    meshMorphs: "Morphs",
+    meshBones: "Bones",
+    meshUvChannels: "Canais UV",
+    meshNoResults: "Nenhuma análise de mesh ainda. Escolha Analisar Meshes.",
+    meshSummary: "{withMeshes} de {scanned} packages têm meshes · {heavy} pesadas sem LOD baixo",
     snapshotHint: "Capture o estado da pasta Mods e compare depois o que foi adicionado, removido, modificado ou movido.",
     inboxHint: "Analise CC recém-baixado antes de entrar nos Mods. A importação copia para Packages/New CC, nunca sobrescreve e grava um manifesto.",
     noSnapshots: "Nenhum snapshot ainda para esta pasta Mods.",
@@ -2231,6 +2255,18 @@ const I18N = {
     toolsHelp_snapshots: "Captura el estado de la carpeta Mods y compara después qué cambió.",
     toolsHelp_inbox: "Analiza CC nuevo antes de que entre en Mods e impórtalo con seguridad.",
     toolsHelp_techsearch: "Busca por type, group, instance o SHA, compara packages e inspecciona dependencias.",
+    toolsHelp_mesh: "Inspecciona el polycount de las meshes por LOD y encuentra meshes pesadas sin LOD ligero, solo lectura.",
+    meshAnalyzer: "Mesh Analyzer",
+    meshAnalyzerHint: "Análisis de solo lectura del polycount de cada paquete con meshes GEOM/MLOD/MODL, del más pesado al más ligero. Nada se modifica.",
+    meshAnalyze: "Analizar Meshes",
+    meshSortWeight: "Ordenar por peso",
+    meshSortName: "Ordenar por nombre",
+    meshHeavyNoLowLod: "Pesada, sin LOD bajo",
+    meshMorphs: "Morphs",
+    meshBones: "Bones",
+    meshUvChannels: "Canales UV",
+    meshNoResults: "Aún no hay análisis de mesh. Elige Analizar Meshes.",
+    meshSummary: "{withMeshes} de {scanned} paquetes tienen meshes · {heavy} pesadas sin LOD bajo",
     snapshotHint: "Captura el estado de la carpeta Mods y compara después qué se añadió, eliminó, modificó o movió.",
     inboxHint: "Analiza CC recién descargado antes de que entre en Mods. La importación copia a Packages/New CC, nunca sobrescribe y guarda un manifiesto.",
     noSnapshots: "Aún no hay snapshots para esta carpeta Mods.",
@@ -2687,6 +2723,8 @@ const state = {
   manualOperations: [],
   toolsTab: "profiles",
   snapshots: [],
+  meshAnalysis: null,
+  meshSort: "weight",
   snapshotDiff: null,
   inboxFolder: "",
   inboxItems: [],
@@ -3058,6 +3096,10 @@ const el = {
   snapshotRefresh: document.querySelector("#snapshot-refresh"),
   snapshotCompareRoots: document.querySelector("#snapshot-compare-roots"),
   snapshotList: document.querySelector("#snapshot-list"),
+  meshAnalyze: document.querySelector("#mesh-analyze"),
+  meshSort: document.querySelector("#mesh-sort"),
+  meshSummary: document.querySelector("#mesh-summary"),
+  meshList: document.querySelector("#mesh-list"),
   snapshotDiff: document.querySelector("#snapshot-diff"),
   inboxChoose: document.querySelector("#inbox-choose"),
   inboxAnalyze: document.querySelector("#inbox-analyze"),
@@ -8750,6 +8792,57 @@ function renderSnapshots() {
   }
   renderSnapshotDiff();
 }
+function renderMeshAnalyzer() {
+  if (!el.meshList) return;
+  el.meshList.innerHTML = "";
+  const analysis = state.meshAnalysis;
+  if (el.meshSort) el.meshSort.value = state.meshSort;
+  if (!analysis) {
+    if (el.meshSummary) el.meshSummary.textContent = "";
+    el.meshList.appendChild(toolsRow(t("meshNoResults")));
+    return;
+  }
+  if (el.meshSummary) {
+    el.meshSummary.textContent = t("meshSummary")
+      .replace("{withMeshes}", analysis.packagesWithMeshes ?? 0)
+      .replace("{scanned}", analysis.packagesScanned ?? 0)
+      .replace("{heavy}", analysis.heavyWithoutLowLod ?? 0);
+  }
+  const entries = [...(analysis.entries || [])];
+  if (state.meshSort === "name") {
+    entries.sort((a, b) => String(a.relativePath).localeCompare(String(b.relativePath)));
+  } else {
+    entries.sort((a, b) => (b.mesh?.weightTriangles ?? -1) - (a.mesh?.weightTriangles ?? -1));
+  }
+  const fmt = (value) => value == null ? "—" : Number(value).toLocaleString();
+  for (const entry of entries) {
+    const mesh = entry.mesh || {};
+    const lods = (mesh.lods || [])
+      .map((lod) => `${lod.lod}: ${fmt(lod.triangles)} ${t("meshTriangles").toLowerCase()} / ${fmt(lod.vertices)} ${t("meshVertices").toLowerCase()}`)
+      .join(" · ");
+    const details = [
+      lods,
+      `${t("meshMorphs")}: ${mesh.morphCount ?? 0}`,
+      `${t("meshBones")}: ${fmt(mesh.boneCount)}`,
+      `${t("meshUvChannels")}: ${fmt(mesh.uvChannels)}`,
+      mesh.heavyWithoutLowLod ? `⚠ ${t("meshHeavyNoLowLod")}` : "",
+    ].filter(Boolean).join(" · ");
+    const row = toolsRow(
+      `${entry.name} — ${fmt(mesh.weightTriangles)} ${t("meshTriangles").toLowerCase()} · ${details}`,
+      `${entry.relativePath}\n${details}`,
+    );
+    if (mesh.heavyWithoutLowLod) row.classList.add("mesh-heavy");
+    el.meshList.appendChild(row);
+  }
+}
+async function analyzeMeshesTool() {
+  if (!state.folder || state.toolsBusy) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    state.meshAnalysis = await invoke("analyze_meshes", { folder: state.folder });
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
 async function refreshSnapshots() {
   if (!state.folder) return;
   try {
@@ -8935,7 +9028,7 @@ function buildTagsEditor(item) {
 
 function renderTools() {
   if (!el.toolsState) return;
-  if (!["profiles", "technical", "converter", "compress", "snapshots", "inbox", "techsearch"].includes(state.toolsTab)) state.toolsTab = "profiles";
+  if (!["profiles", "technical", "converter", "compress", "snapshots", "inbox", "techsearch", "mesh"].includes(state.toolsTab)) state.toolsTab = "profiles";
   for (const button of el.toolsSubtabs) {
     const active = button.dataset.toolsTab === state.toolsTab;
     button.classList.toggle("active", active);
@@ -8948,6 +9041,7 @@ function renderTools() {
 
   renderSnapshots();
   renderInbox();
+  renderMeshAnalyzer();
   if (state.toolsBusy) {
     el.toolsState.textContent = t("scanning");
     el.toolsState.className = "scan-state busy";
@@ -11598,6 +11692,11 @@ el.toolsExportJson.addEventListener("click", () => exportTechnicalSelection("jso
 el.toolsComparePackages.addEventListener("click", comparePackagesTool);
 el.toolsDependencies.addEventListener("click", analyzeDependenciesTool);
 el.snapshotCreate?.addEventListener("click", createSnapshot);
+el.meshAnalyze?.addEventListener("click", analyzeMeshesTool);
+el.meshSort?.addEventListener("change", () => {
+  state.meshSort = el.meshSort.value || "weight";
+  renderMeshAnalyzer();
+});
 el.snapshotRefresh?.addEventListener("click", refreshSnapshots);
 el.snapshotCompareRoots?.addEventListener("click", compareModsRoots);
 el.inboxChoose?.addEventListener("click", chooseInboxFolder);

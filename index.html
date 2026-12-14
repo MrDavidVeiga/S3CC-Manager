@@ -408,6 +408,7 @@
               <button class="tools-subtab" data-tools-tab="snapshots" data-i18n="snapshots" type="button" role="tab" aria-selected="false">Snapshots</button>
               <button class="tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button" role="tab" aria-selected="false">Inbox</button>
               <button class="tools-subtab" data-tools-tab="techsearch" data-i18n="technicalTools" type="button" role="tab" aria-selected="false">Technical</button>
+              <button class="tools-subtab" data-tools-tab="mesh" data-i18n="meshAnalyzer" type="button" role="tab" aria-selected="false">Mesh Analyzer</button>
             </div>
             <p id="tools-panel-help" class="tools-panel-help" aria-live="polite"></p>
 
@@ -564,7 +565,23 @@
 
                           </div>
 
-<div id="tools-compress" class="tools-panel hidden">
+<div id="tools-mesh" class="tools-panel hidden">
+              <section class="tools-card">
+                <h3 data-i18n="meshAnalyzer">Mesh Analyzer</h3>
+                <p class="tools-card-note" data-i18n="meshAnalyzerHint">Read-only polycount analysis of every package with GEOM/MLOD/MODL meshes, heaviest first. Nothing is modified.</p>
+                <div class="tool-actions">
+                  <button id="mesh-analyze" class="primary-btn" type="button" data-i18n="meshAnalyze">Analyze Meshes</button>
+                  <select id="mesh-sort" class="text-input" aria-label="Mesh sort">
+                    <option value="weight" data-i18n="meshSortWeight">Sort by weight</option>
+                    <option value="name" data-i18n="meshSortName">Sort by name</option>
+                  </select>
+                </div>
+                <p id="mesh-summary" class="tools-card-note"></p>
+                <div id="mesh-list" class="tools-list"></div>
+              </section>
+            </div>
+
+            <div id="tools-compress" class="tools-panel hidden">
               <section class="tools-card sims3pack-converter-card package-compressor-card">
                 <div class="sims3pack-converter-heading">
                   <div>

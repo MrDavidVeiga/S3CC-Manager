@@ -879,11 +879,8 @@ pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageIt
         // the classifier would propose for the same package loose.
         if is_under_store_root(&item.relative_path) {
             item.already_organized = true;
-            let parent_parts = item
-                .relative_path
-                .replace('/', "\\")
-                .split('\\')
-                .collect::<Vec<_>>();
+            let normalized = item.relative_path.replace('/', "\\");
+            let parent_parts = normalized.split('\\').collect::<Vec<_>>();
             if parent_parts.len() > 1 {
                 item.destination_parts = parent_parts[..parent_parts.len() - 1]
                     .iter()

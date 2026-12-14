@@ -1,14 +1,25 @@
 use crate::dbpf::Package;
 use serde::Serialize;
 use std::{
-    collections::{BTreeMap, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     path::{Path, PathBuf},
 };
+use walkdir::WalkDir;
 
 pub const TYPE_GEOM: u32 = 0x015A_1849;
 pub const TYPE_MODL: u32 = 0x0166_1233;
 pub const TYPE_MLOD: u32 = 0x01D1_0F34;
 const TYPE_NMAP: u32 = 0x0166_038C;
+const TYPE_BGEO: u32 = 0x067C_AA11;
+const TYPE_FACE: u32 = 0x0358_B08A;
+const TYPE_CBLN: u32 = 0x051D_F2DD;
+/// GEOM vertex element types (SimsWiki GEOM vertex format).
+const VERTEX_UV: u32 = 3;
+const VERTEX_BONE_ASSIGNMENT: u32 = 4;
+const VERTEX_BONE_WEIGHTS: u32 = 5;
+/// Highest-LOD triangle count at or above which a mesh counts as heavy
+/// for the missing-low-LOD warning.
+pub const HEAVY_TRIANGLE_THRESHOLD: u64 = 15_000;
 const MAX_MESH_RESOURCE_BYTES: u32 = 256 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize)]
@@ -36,6 +47,10 @@ pub struct MeshResourceInfo {
     pub vertices: u64,
     pub triangles: Option<u64>,
     pub groups: Vec<MeshGroupInfo>,
+    /// UV channels declared in the GEOM vertex format, when readable.
+    pub uv_channels: Option<usize>,
+    /// Distinct bones actually weighted by GEOM vertices, when readable.
+    pub bone_count: Option<usize>,
     pub warnings: Vec<String>,
 }
 
@@ -56,7 +71,37 @@ pub struct PackageMeshInfo {
     pub highest_visible_vertices: Option<u64>,
     pub lods: Vec<LodPolycountInfo>,
     pub resources: Vec<MeshResourceInfo>,
+    /// Morph resources (BGEO/FACE/CBLN) carried by the package.
+    pub morph_count: usize,
+    /// Largest distinct-bone count among readable GEOM resources.
+    pub bone_count: Option<usize>,
+    /// Largest UV channel count among readable GEOM resources.
+    pub uv_channels: Option<usize>,
+    /// Weight used to sort the Mesh Analyzer: highest LOD triangles, or
+    /// the heaviest single resource when LOD identity is unknown.
+    pub weight_triangles: Option<u64>,
+    /// Heavy highest LOD with no meaningfully lighter LOD to fall back to.
+    pub heavy_without_low_lod: bool,
     pub warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MeshPackageEntry {
+    pub name: String,
+    pub path: String,
+    pub relative_path: String,
+    pub mesh: PackageMeshInfo,
+}
+
+#[derive(Debug, Clone, Serialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct MeshAnalysis {
+    pub root: String,
+    pub packages_scanned: usize,
+    pub packages_with_meshes: usize,
+    pub heavy_without_low_lod: usize,
+    pub entries: Vec<MeshPackageEntry>,
 }
 
 fn read_u32(data: &[u8], offset: usize) -> Option<u32> {
@@ -64,7 +109,15 @@ fn read_u32(data: &[u8], offset: usize) -> Option<u32> {
         .map(|bytes| u32::from_le_bytes(bytes.try_into().unwrap()))
 }
 
-fn geom_at(data: &[u8], mut cursor: usize) -> Result<(u64, u64), String> {
+#[derive(Debug, Clone, Default)]
+struct GeomDetails {
+    vertices: u64,
+    triangles: u64,
+    uv_channels: Option<usize>,
+    bone_count: Option<usize>,
+}
+
+fn geom_at(data: &[u8], mut cursor: usize) -> Result<GeomDetails, String> {
     // mergeGroup, sortOrder, NumVerts, FCount
     if cursor.checked_add(16).map(|v| v <= data.len()) != Some(true) {
         return Err("GEOM header is truncated.".into());
@@ -85,10 +138,22 @@ fn geom_at(data: &[u8], mut cursor: usize) -> Result<(u64, u64), String> {
     }
 
     let mut vertex_stride = 0usize;
+    let mut uv_channels = 0usize;
+    let mut bone_assignment: Option<(usize, usize)> = None;
+    let mut bone_weights: Option<(usize, usize)> = None;
     for index in 0..format_count {
+        let element_type = read_u32(data, cursor + index * 9).unwrap();
         let bytes_per_element = data[cursor + index * 9 + 8] as usize;
         if bytes_per_element == 0 || bytes_per_element > 64 {
             return Err("GEOM vertex element width is invalid.".into());
+        }
+        match element_type {
+            VERTEX_UV => uv_channels += 1,
+            VERTEX_BONE_ASSIGNMENT => {
+                bone_assignment = Some((vertex_stride, bytes_per_element))
+            }
+            VERTEX_BONE_WEIGHTS => bone_weights = Some((vertex_stride, bytes_per_element)),
+            _ => {}
         }
         vertex_stride = vertex_stride
             .checked_add(bytes_per_element)
@@ -102,6 +167,35 @@ fn geom_at(data: &[u8], mut cursor: usize) -> Result<(u64, u64), String> {
     let vertex_bytes = (num_vertices as usize)
         .checked_mul(vertex_stride)
         .ok_or_else(|| "GEOM vertex data size overflow.".to_string())?;
+    let vertex_data_start = cursor;
+    // Distinct bones actually weighted: bone assignment bytes whose
+    // matching weight is non-zero. Without weights, every assigned bone
+    // byte counts. Unreadable layouts report None instead of guessing.
+    let bone_count = bone_assignment.and_then(|(offset, width)| {
+        if width == 0 || width > 8 {
+            return None;
+        }
+        let mut bones = BTreeSet::new();
+        for vertex in 0..num_vertices as usize {
+            let base = vertex_data_start + vertex * vertex_stride + offset;
+            for slot in 0..width {
+                let bone = *data.get(base + slot)?;
+                let weighted = match bone_weights {
+                    Some((weight_offset, weight_width)) if weight_width >= (slot + 1) * 4 => {
+                        let at = vertex_data_start + vertex * vertex_stride + weight_offset
+                            + slot * 4;
+                        let bytes = data.get(at..at + 4)?;
+                        f32::from_le_bytes(bytes.try_into().unwrap()) > 0.0
+                    }
+                    _ => true,
+                };
+                if weighted {
+                    bones.insert(bone);
+                }
+            }
+        }
+        Some(bones.len())
+    });
     cursor = cursor
         .checked_add(vertex_bytes)
         .ok_or_else(|| "GEOM vertex data offset overflow.".to_string())?;
@@ -138,26 +232,28 @@ fn geom_at(data: &[u8], mut cursor: usize) -> Result<(u64, u64), String> {
         return Err("GEOM face data is truncated.".into());
     }
 
-    Ok((num_vertices, face_points / 3))
+    Ok(GeomDetails {
+        vertices: num_vertices,
+        triangles: face_points / 3,
+        uv_channels: (uv_channels > 0).then_some(uv_channels),
+        bone_count,
+    })
 }
 
-fn parse_geom(data: &[u8]) -> Result<(u64, u64), String> {
-    if data.len() < 36 || data.get(..4) != Some(&b"GEOM"[..]) {
-        return Err("Resource does not start with a GEOM tag.".into());
-    }
-    let version = read_u32(data, 4).unwrap();
+fn parse_geom_chunk(data: &[u8], base: usize) -> Result<GeomDetails, String> {
+    let version = read_u32(data, base + 4).unwrap_or(0);
     if version != 5 {
         return Err(format!("Unsupported The Sims 3 GEOM version 0x{version:08X}."));
     }
-    let embedded_id = read_u32(data, 16).unwrap();
+    let embedded_id = read_u32(data, base + 16).unwrap_or(0);
     if embedded_id == 0 {
-        return geom_at(data, 20);
+        return geom_at(data, base + 20);
     }
 
-    if data.len() < 24 {
+    if data.len() < base + 24 {
         return Err("Embedded GEOM material header is truncated.".into());
     }
-    let chunk_size = read_u32(data, 20).unwrap() as usize;
+    let chunk_size = read_u32(data, base + 20).unwrap() as usize;
     if chunk_size == 0 || chunk_size > data.len() {
         return Err("Embedded GEOM material chunk size is invalid.".into());
     }
@@ -167,8 +263,8 @@ fn parse_geom(data: &[u8]) -> Result<(u64, u64), String> {
     // size DWORD, so accept only a candidate that fully validates downstream.
     let mut errors = Vec::new();
     for cursor in [
-        24usize.checked_add(chunk_size),
-        20usize.checked_add(chunk_size),
+        (base + 24).checked_add(chunk_size),
+        (base + 20).checked_add(chunk_size),
     ]
     .into_iter()
     .flatten()
@@ -185,6 +281,25 @@ fn parse_geom(data: &[u8]) -> Result<(u64, u64), String> {
         "Could not locate GEOM counts after embedded material: {}",
         errors.join(" | ")
     ))
+}
+
+fn parse_geom(data: &[u8]) -> Result<GeomDetails, String> {
+    if data.len() < 36 {
+        return Err("GEOM resource is truncated.".into());
+    }
+    // In packages the GEOM chunk sits inside an RCOL wrapper, after the
+    // chunk table; accept a candidate only when it fully validates.
+    let mut last_error = None;
+    for (offset, window) in data.windows(4).enumerate() {
+        if window != b"GEOM" {
+            continue;
+        }
+        match parse_geom_chunk(data, offset) {
+            Ok(details) => return Ok(details),
+            Err(error) => last_error = Some(error),
+        }
+    }
+    Err(last_error.unwrap_or_else(|| "No GEOM chunk was found.".into()))
 }
 
 fn primitive_name(value: u32) -> &'static str {
@@ -399,6 +514,11 @@ pub fn analyze_package_meshes(path: &Path) -> PackageMeshInfo {
         }
     }
 
+    let morph_count = package
+        .entries
+        .iter()
+        .filter(|entry| matches!(entry.type_id, TYPE_BGEO | TYPE_FACE | TYPE_CBLN))
+        .count();
     let mut resources = Vec::new();
     let mut package_warnings = Vec::new();
     for entry in &package.entries {
@@ -436,7 +556,8 @@ pub fn analyze_package_meshes(path: &Path) -> PackageMeshInfo {
 
         if entry.type_id == TYPE_GEOM {
             match parse_geom(&data) {
-                Ok((vertices, triangles)) => {
+                Ok(details) => {
+                    let (vertices, triangles) = (details.vertices, details.triangles);
                     let lod = internal_name
                         .as_deref()
                         .and_then(lod_from_name)
@@ -460,6 +581,8 @@ pub fn analyze_package_meshes(path: &Path) -> PackageMeshInfo {
                             primitive_type: "TriangleList".into(),
                             shadow: false,
                         }],
+                        uv_channels: details.uv_channels,
+                        bone_count: details.bone_count,
                         warnings: Vec::new(),
                     });
                 }
@@ -501,6 +624,8 @@ pub fn analyze_package_meshes(path: &Path) -> PackageMeshInfo {
                     vertices,
                     triangles,
                     groups,
+                    uv_channels: None,
+                    bone_count: None,
                     warnings,
                 });
             }
@@ -535,14 +660,129 @@ pub fn analyze_package_meshes(path: &Path) -> PackageMeshInfo {
         (highest_visible_triangles, highest_visible_vertices)
     };
 
+    let bone_count = resources.iter().filter_map(|resource| resource.bone_count).max();
+    let uv_channels = resources
+        .iter()
+        .filter_map(|resource| resource.uv_channels)
+        .max();
+    let weight_triangles = highest_visible_triangles.or_else(|| {
+        resources
+            .iter()
+            .filter(|resource| !resource.shadow)
+            .filter_map(|resource| resource.triangles)
+            .max()
+    });
+    let heavy_without_low_lod = match weight_triangles {
+        Some(weight) if weight >= HEAVY_TRIANGLE_THRESHOLD => {
+            let lightest = lods.iter().map(|lod| lod.triangles).min();
+            match lightest {
+                // No identified LOD ladder, or the lightest LOD is still
+                // more than half the heaviest: nothing light to fall back to.
+                None => true,
+                Some(lightest) => lightest * 2 > weight,
+            }
+        }
+        _ => false,
+    };
+
     PackageMeshInfo {
         has_meshes: !resources.is_empty(),
         highest_visible_triangles,
         highest_visible_vertices,
         lods,
         resources,
+        morph_count,
+        bone_count,
+        uv_channels,
+        weight_triangles,
+        heavy_without_low_lod,
         warnings: package_warnings,
     }
+}
+
+/// Read-only Mesh Analyzer over a Mods folder: every package carrying
+/// GEOM/MLOD/MODL meshes, heaviest first. Nothing is modified.
+pub fn analyze_meshes_core(folder: &str) -> Result<MeshAnalysis, String> {
+    if folder.trim().is_empty() {
+        return Err("No folder was selected.".to_string());
+    }
+    let root = PathBuf::from(folder.trim())
+        .canonicalize()
+        .map_err(|error| format!("Could not resolve root folder: {error}"))?;
+    if !root.is_dir() {
+        return Err(format!("Folder does not exist: {}", root.display()));
+    }
+
+    let mut paths = crate::scanner::cached_scan_paths(&root).unwrap_or_else(|| {
+        WalkDir::new(&root)
+            .follow_links(false)
+            .into_iter()
+            .filter_map(Result::ok)
+            .filter(|entry| {
+                entry.file_type().is_file()
+                    && entry
+                        .path()
+                        .extension()
+                        .and_then(|value| value.to_str())
+                        .map(|value| value.eq_ignore_ascii_case("package"))
+                        .unwrap_or(false)
+            })
+            .map(|entry| entry.into_path())
+            .collect::<Vec<_>>()
+    });
+    paths.retain(|path| !crate::content_patch::is_content_patch_package(path));
+    paths.sort_by_key(|path| path.to_string_lossy().to_ascii_lowercase());
+
+    let mut entries = Vec::new();
+    for path in &paths {
+        let mesh = analyze_package_meshes(path);
+        if !mesh.has_meshes {
+            continue;
+        }
+        let relative_path = path
+            .strip_prefix(&root)
+            .map(|value| value.to_string_lossy().replace('/', "\\"))
+            .unwrap_or_else(|_| path.to_string_lossy().to_string());
+        entries.push(MeshPackageEntry {
+            name: path
+                .file_name()
+                .map(|value| value.to_string_lossy().to_string())
+                .unwrap_or_else(|| "package".to_string()),
+            path: path.to_string_lossy().to_string(),
+            relative_path,
+            mesh,
+        });
+    }
+    // Heaviest first; unknown weight last, then by name for stability.
+    entries.sort_by(|left, right| {
+        right
+            .mesh
+            .weight_triangles
+            .cmp(&left.mesh.weight_triangles)
+            .then_with(|| {
+                left.relative_path
+                    .to_ascii_lowercase()
+                    .cmp(&right.relative_path.to_ascii_lowercase())
+            })
+    });
+
+    Ok(MeshAnalysis {
+        root: root.to_string_lossy().to_string(),
+        packages_scanned: paths.len(),
+        packages_with_meshes: entries.len(),
+        heavy_without_low_lod: entries
+            .iter()
+            .filter(|entry| entry.mesh.heavy_without_low_lod)
+            .count(),
+        entries,
+    })
+}
+
+#[tauri::command]
+pub async fn analyze_meshes(folder: String) -> Result<MeshAnalysis, String> {
+    tauri::async_runtime::spawn_blocking(move || analyze_meshes_core(&folder))
+        .await
+        .map_err(|error| format!("Mesh analyzer worker failed: {error}"))?
 }
 
 #[cfg(test)]
@@ -573,7 +813,55 @@ mod tests {
         data.push(2);        // WORD indices
         u32le(&mut data, 6); // two triangles
         data.extend_from_slice(&[0u8; 12]);
-        assert_eq!(parse_geom(&data).unwrap(), (4, 2));
+        let details = parse_geom(&data).unwrap();
+        assert_eq!((details.vertices, details.triangles), (4, 2));
+    }
+
+    #[test]
+    fn geom_inside_rcol_wrapper_reads_uv_and_bones() {
+        let mut geom = Vec::new();
+        geom.extend_from_slice(b"GEOM");
+        u32le(&mut geom, 5);
+        u32le(&mut geom, 0);
+        u32le(&mut geom, 0);
+        u32le(&mut geom, 0); // no embedded material
+        u32le(&mut geom, 0); // merge
+        u32le(&mut geom, 0); // sort
+        u32le(&mut geom, 3); // vertices
+        u32le(&mut geom, 4); // vertex elements
+        for (kind, subtype, width) in [(1u32, 1u32, 12u8), (3, 1, 8), (4, 2, 4), (5, 1, 16)] {
+            u32le(&mut geom, kind);
+            u32le(&mut geom, subtype);
+            geom.push(width);
+        }
+        // Stride 40: position 12, UV 8, bone assignment 4, bone weights 16.
+        let bones: [[u8; 4]; 3] = [[1, 2, 0, 0], [2, 3, 0, 0], [1, 0, 0, 0]];
+        let weights: [[f32; 4]; 3] = [
+            [0.5, 0.5, 0.0, 0.0],
+            [0.25, 0.75, 0.0, 0.0],
+            [1.0, 0.0, 0.0, 0.0],
+        ];
+        for vertex in 0..3 {
+            geom.extend_from_slice(&[0u8; 20]);
+            geom.extend_from_slice(&bones[vertex]);
+            for weight in weights[vertex] {
+                geom.extend_from_slice(&weight.to_le_bytes());
+            }
+        }
+        u32le(&mut geom, 1);
+        geom.push(2);
+        u32le(&mut geom, 3); // one triangle
+        geom.extend_from_slice(&[0u8; 6]);
+
+        // RCOL wrapper: chunk table before the GEOM chunk, as in packages.
+        let mut wrapped = vec![0u8; 44];
+        wrapped[0..4].copy_from_slice(&3u32.to_le_bytes());
+        wrapped.extend_from_slice(&geom);
+
+        let details = parse_geom(&wrapped).unwrap();
+        assert_eq!((details.vertices, details.triangles), (3, 1));
+        assert_eq!(details.uv_channels, Some(1));
+        assert_eq!(details.bone_count, Some(3));
     }
 
     #[test]
@@ -592,6 +880,86 @@ mod tests {
         let groups = parse_mlod(&data).unwrap();
         assert_eq!(groups[0].vertices, 120);
         assert_eq!(groups[0].triangles, Some(200));
+    }
+
+    #[test]
+    fn heavy_mesh_without_low_lod_is_flagged() {
+        fn mlod_payload(triangles: u32) -> Vec<u8> {
+            let mut body = vec![0u8; 88];
+            body[20..24].copy_from_slice(&3u32.to_le_bytes());
+            body[40..44].copy_from_slice(&100u32.to_le_bytes());
+            body[44..48].copy_from_slice(&triangles.to_le_bytes());
+            let mut data = Vec::new();
+            data.extend_from_slice(b"MLOD");
+            u32le(&mut data, 0x201);
+            u32le(&mut data, 1);
+            u32le(&mut data, body.len() as u32);
+            data.extend_from_slice(&body);
+            data
+        }
+        fn fixture_package(path: &Path, resources: &[(u32, u32, u64, Vec<u8>)]) {
+            let mut bytes = vec![0u8; 96];
+            bytes[0..4].copy_from_slice(b"DBPF");
+            bytes[4..8].copy_from_slice(&2u32.to_le_bytes());
+            let mut entries = Vec::new();
+            for (type_id, group, instance, payload) in resources {
+                let offset = bytes.len() as u32;
+                bytes.extend_from_slice(payload);
+                entries.push((*type_id, *group, *instance, offset, payload.len() as u32));
+            }
+            let index_position = bytes.len() as u32;
+            bytes.extend_from_slice(&0u32.to_le_bytes());
+            for (type_id, group, instance, offset, size) in &entries {
+                for value in [
+                    *type_id,
+                    *group,
+                    (instance >> 32) as u32,
+                    *instance as u32,
+                    *offset,
+                    size | 0x8000_0000,
+                    *size,
+                    0,
+                ] {
+                    bytes.extend_from_slice(&value.to_le_bytes());
+                }
+            }
+            bytes[36..40].copy_from_slice(&(entries.len() as u32).to_le_bytes());
+            bytes[44..48].copy_from_slice(&(4 + 32 * entries.len() as u32).to_le_bytes());
+            bytes[60..64].copy_from_slice(&3u32.to_le_bytes());
+            bytes[64..68].copy_from_slice(&index_position.to_le_bytes());
+            std::fs::write(path, bytes).unwrap();
+        }
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("s3cc-mesh-heavy-{nonce}"));
+        std::fs::create_dir_all(&root).unwrap();
+
+        let heavy_only = root.join("heavy.package");
+        fixture_package(&heavy_only, &[(TYPE_MLOD, 0, 1, mlod_payload(20_000))]);
+        let info = analyze_package_meshes(&heavy_only);
+        assert_eq!(info.weight_triangles, Some(20_000));
+        assert!(info.heavy_without_low_lod);
+
+        let with_low = root.join("with-low.package");
+        fixture_package(
+            &with_low,
+            &[
+                (TYPE_MLOD, 0, 1, mlod_payload(20_000)),
+                (TYPE_MODL, 1, 1, mlod_payload(1_000)),
+                (TYPE_BGEO, 0, 2, vec![0u8; 16]),
+            ],
+        );
+        let info = analyze_package_meshes(&with_low);
+        assert!(!info.heavy_without_low_lod);
+        assert_eq!(info.morph_count, 1);
+
+        let analysis = analyze_meshes_core(root.to_str().unwrap()).unwrap();
+        assert_eq!(analysis.packages_with_meshes, 2);
+        assert_eq!(analysis.heavy_without_low_lod, 1);
+        assert_eq!(analysis.entries[0].mesh.weight_triangles, Some(20_000));
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
