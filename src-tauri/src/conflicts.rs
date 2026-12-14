@@ -150,6 +150,7 @@ pub struct ConflictStats {
     pub script_packages_analyzed: usize,
     pub script_unparseable: usize,
     pub script_touch_pairs: usize,
+    pub script_family_pairs: usize,
     pub text_overrides: usize,
     pub potential_conflicts: usize,
     pub mixed_overrides: usize,
@@ -183,6 +184,7 @@ struct PairAccumulator {
     evidence_truncated: bool,
     script_evidence: Vec<ScriptConflictEvidence>,
     script_risk_score: Option<u8>,
+    script_coexistence: bool,
 }
 
 fn is_package(path: &Path) -> bool {
@@ -302,6 +304,7 @@ fn impact_priority(kind: &str) -> u8 {
     match kind {
         "script_conflict" => 70,
         "script_touch_conflict" => 65,
+        "script_family_coexistence" => 1,
         "gameplay_override" => 60,
         "catalog_override" => 50,
         "visual_override" => 40,
@@ -318,9 +321,14 @@ fn primary_kind(kinds: &BTreeSet<String>, different_payload_count: usize) -> Str
         return "shared_identical".to_string();
     }
 
+    // A same-family coexistence note never promotes a pair to a mixed
+    // override; the real resource difference decides the kind alone.
     let non_shared = kinds
         .iter()
-        .filter(|kind| kind.as_str() != "shared_identical")
+        .filter(|kind| {
+            kind.as_str() != "shared_identical"
+                && kind.as_str() != "script_family_coexistence"
+        })
         .collect::<Vec<_>>();
 
     if non_shared.len() > 1 {
@@ -338,6 +346,7 @@ fn severity_for(kind: &str) -> &'static str {
     match kind {
         "script_conflict" => "high",
         "script_touch_conflict" => "review",
+        "script_family_coexistence" => "info",
         "gameplay_override" => "high",
         "mixed_override" => "high",
         "catalog_override" => "warning",
@@ -387,6 +396,7 @@ fn explanation_key(kind: &str) -> &'static str {
         "gameplay_override" => "same_tgi_different_gameplay_payload",
         "script_conflict" => "same_tgi_different_script_payload",
         "script_touch_conflict" => "script_touch_overlap",
+        "script_family_coexistence" => "script_family_coexistence",
         "text_override" => "same_tgi_different_text_payload",
         "mixed_override" => "multiple_override_classes",
         _ => "same_tgi_different_unknown_payload",
@@ -784,6 +794,7 @@ pub fn analyze_conflicts_core(
     let mut script_packages_analyzed = 0usize;
     let mut script_unparseable = 0usize;
     let mut script_touch_pairs = 0usize;
+    let mut script_family_pairs = 0usize;
     if script_package_indexes.len() >= 2 {
         if let Some(kind) = operation_kind {
             operation::set_message(kind, Some("Analyzing script mods".to_string()));
@@ -807,12 +818,25 @@ pub fn analyze_conflicts_core(
                 truncated = true;
                 continue;
             }
-            script_touch_pairs += 1;
             let accumulator = pairs.entry(key).or_default();
-            accumulator
-                .impact_kinds
-                .insert("script_touch_conflict".to_string());
-            accumulator.script_risk_score = Some(result.score);
+            if result.coexistence {
+                // Same mod family: informational note only. It must not
+                // count as a script conflict or carry a risk score; any
+                // real TGI conflict on the same pair still stands on its
+                // own through the resource evidence.
+                script_family_pairs += 1;
+                accumulator
+                    .impact_kinds
+                    .insert("script_family_coexistence".to_string());
+                accumulator.script_coexistence = true;
+                accumulator.script_risk_score = None;
+            } else {
+                script_touch_pairs += 1;
+                accumulator
+                    .impact_kinds
+                    .insert("script_touch_conflict".to_string());
+                accumulator.script_risk_score = Some(result.score);
+            }
             accumulator.script_evidence = result.evidence;
         }
     }
@@ -832,6 +856,7 @@ pub fn analyze_conflicts_core(
         script_packages_analyzed,
         script_unparseable,
         script_touch_pairs,
+        script_family_pairs,
         ..ConflictStats::default()
     };
 
@@ -845,6 +870,10 @@ pub fn analyze_conflicts_core(
 
     for ((left_index, right_index), accumulator) in ordered_pairs {
         let kind = if accumulator.different_payload_count == 0
+            && accumulator.script_coexistence
+        {
+            "script_family_coexistence".to_string()
+        } else if accumulator.different_payload_count == 0
             && !accumulator.script_evidence.is_empty()
         {
             "script_touch_conflict".to_string()
@@ -860,6 +889,8 @@ pub fn analyze_conflicts_core(
             "gameplay_override" => stats.gameplay_overrides += 1,
             "script_conflict" => stats.script_conflicts += 1,
             "script_touch_conflict" => stats.script_conflicts += 1,
+            // Informational coexistence: not a conflict statistic.
+            "script_family_coexistence" => {}
             "text_override" => stats.text_overrides += 1,
             "potential_conflict" => stats.potential_conflicts += 1,
             "mixed_override" => stats.mixed_overrides += 1,
@@ -925,14 +956,18 @@ pub fn analyze_conflicts_core(
             different_payload_count: accumulator.different_payload_count,
             evidence,
             evidence_truncated: accumulator.evidence_truncated,
-            script_risk_band: accumulator.script_risk_score.map(|score| {
-                match score {
-                    85..=100 => "collision_likely",
-                    60..=84 => "interference_likely",
-                    _ => "possible",
-                }
-                .to_string()
-            }),
+            script_risk_band: if accumulator.script_coexistence {
+                Some("coexistence".to_string())
+            } else {
+                accumulator.script_risk_score.map(|score| {
+                    match score {
+                        85..=100 => "collision_likely",
+                        60..=84 => "interference_likely",
+                        _ => "possible",
+                    }
+                    .to_string()
+                })
+            },
             script_risk_score: accumulator.script_risk_score,
             script_evidence: accumulator.script_evidence,
             load_order_status,

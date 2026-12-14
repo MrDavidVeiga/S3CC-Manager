@@ -74,7 +74,13 @@ pub struct ScriptConflictEvidence {
 pub struct ScriptPairResult {
     pub left_index: usize,
     pub right_index: usize,
+    /// Risk score 0-100. Zero when `coexistence` is set: a same-family
+    /// pair carries no risk score at all, only an informational note.
     pub score: u8,
+    /// Same mod family (substantial shared library) with no strong
+    /// identity collision: designed to coexist, reported as information
+    /// only, never as possible interference.
+    pub coexistence: bool,
     pub evidence: Vec<ScriptConflictEvidence>,
 }
 
@@ -1312,13 +1318,14 @@ pub fn cross_reference(
     // MasterController and Overwatch: ~195 shared defined types) are one
     // codebase family designed to coexist. Generalized heuristic, no
     // hardcoded mod names: at least 10 shared non-vanilla defined types
-    // and at least 10% of the smaller package's defined types. Evidence
-    // coming from the shared library code itself is capped weak; evidence
-    // from each mod's own code still counts but is capped below the
-    // "interference likely" band, so family alone never raises that
-    // alert. Strong identity signals (same vanilla type, same assembly
-    // name with different code, same declared logical identity) are not
-    // discounted: those are genuine collisions even inside a family.
+    // and at least 10% of the smaller package's defined types. Such a
+    // pair is not a possible incompatibility at all: it leaves the risk
+    // list and becomes an informational coexistence note with its
+    // evidence still visible, carrying no risk score. The only
+    // exception is a strong identity signal (same vanilla type, same
+    // assembly name with different code, same declared logical
+    // identity): that stays an alert, family or not. Evidence caps
+    // below only matter for ordering and for that exception case.
     let mut family_pairs: BTreeMap<(usize, usize), BTreeSet<String>> = BTreeMap::new();
     for a in 0..prints.len() {
         for b in (a + 1)..prints.len() {
@@ -1489,7 +1496,7 @@ pub fn cross_reference(
             };
             evidence.push(ScriptConflictEvidence {
                 kind: "family_coexistence".into(),
-                score: 35,
+                score: 0,
                 target: library_name,
                 left_operation: "shared_library".into(),
                 right_operation: "shared_library".into(),
@@ -1533,8 +1540,21 @@ pub fn cross_reference(
                     _ => 0.05,
                 };
         }
-        let score = total.min(band_ceiling).round() as u8;
-        if score < 35 {
+        let mut score = total.min(band_ceiling).round() as u8;
+        // Same family without a strong identity collision is coexistence
+        // information, not possible interference: no risk score, and the
+        // pair is kept as a note even if every touch was weak.
+        let strong_identity = evidence.iter().any(|item| {
+            matches!(
+                item.kind.as_str(),
+                "same_defined_type" | "same_assembly" | "same_logical_identity"
+            )
+        });
+        let coexistence =
+            family_pairs.contains_key(&(left_pos, right_pos)) && !strong_identity;
+        if coexistence {
+            score = 0;
+        } else if score < 35 {
             continue; // same area only: hidden by default
         }
         // Keep the family-coexistence explanation visible right after the
@@ -1551,6 +1571,7 @@ pub fn cross_reference(
             left_index: prints[left_pos].0,
             right_index: prints[right_pos].0,
             score,
+            coexistence,
             evidence,
         });
     }
@@ -1749,9 +1770,14 @@ mod tests {
         let b = make("FamBeta", "Fam.BetaSpace.Main", "adds_interaction");
         let results = cross_reference(&[(0, &a), (1, &b)]);
         assert_eq!(results.len(), 1);
-        // Own-code evidence still counts, capped below interference band;
-        // library-code static write (90) discounted to weak.
-        assert!(results[0].score <= 59, "score {}", results[0].score);
+        // Same family, no strong identity collision: informational
+        // coexistence with no risk score, evidence still visible.
+        assert!(results[0].coexistence);
+        assert_eq!(results[0].score, 0);
+        assert!(results[0]
+            .evidence
+            .iter()
+            .any(|e| e.kind == "interaction_removed_added"));
         assert!(results[0]
             .evidence
             .iter()
@@ -1768,7 +1794,25 @@ mod tests {
         c.assemblies[0].defined_types.retain(|t| !t.contains("CommonSpace"));
         d.assemblies[0].defined_types.retain(|t| !t.contains("CommonSpace"));
         let unrelated = cross_reference(&[(0, &c), (1, &d)]);
+        assert!(!unrelated[0].coexistence);
         assert!(unrelated[0].score >= 90, "score {}", unrelated[0].score);
+
+        // Strong identity inside a family stays an alert: both packages
+        // also define the same vanilla Sims3.* type.
+        let mut e = a.clone();
+        let mut f = b.clone();
+        for print in [&mut e, &mut f] {
+            print.touches.push(ScriptTouch {
+                target_key: "defined:Sims3.Gameplay.Actors.Sim".into(),
+                target_label: "Sims3.Gameplay.Actors.Sim".into(),
+                operation: "defines_type".into(),
+                source_assembly: print.assemblies[0].name.clone(),
+                source: "Sims3.Gameplay.Actors.Sim".into(),
+            });
+        }
+        let collision = cross_reference(&[(0, &e), (1, &f)]);
+        assert!(!collision[0].coexistence);
+        assert_eq!(collision[0].score, 100);
     }
 
     #[test]

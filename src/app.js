@@ -798,6 +798,9 @@ const I18N = {
     conflictGameplayExplanation: "The same gameplay tuning TGI exists in both packages but its payload differs. Load order may change gameplay behavior.",
     conflictScriptExplanation: "The same script assembly TGI exists in both packages with a different payload. This is a high-risk script collision.",
     scriptTouchConflict: "Script Incompatibility",
+    scriptFamilyCoexistence: "Same Mod Family",
+    conflictScriptFamilyExplanation: "These script mods share a substantial library and belong to the same mod family, designed to coexist. This is an informational note, not an incompatibility: the shared touches below are shown only for reference.",
+    scriptRiskCoexistence: "Coexistence, informational",
     conflictScriptTouchExplanation: "These script mods touch the same game class, method or interaction without sharing a resource. This is graded evidence of possible interference, not proof of incompatibility: both scripts can still load and coexist.",
     scriptRiskCollision: "Collision likely",
     scriptRiskInterference: "Interference likely",
@@ -1641,6 +1644,9 @@ const I18N = {
     conflictGameplayExplanation: "O mesmo TGI de tuning/gameplay existe nos dois packages, mas o payload difere. A ordem de carregamento pode alterar o comportamento no jogo.",
     conflictScriptExplanation: "O mesmo TGI de assembly/script existe nos dois packages com payload diferente. É uma colisão de script de alto risco.",
     scriptTouchConflict: "Incompatibilidade de Script",
+    scriptFamilyCoexistence: "Mesma Família de Mods",
+    conflictScriptFamilyExplanation: "Estes mods de script compartilham uma biblioteca substancial e pertencem à mesma família de mods, feitos para coexistir. É uma nota informativa, não uma incompatibilidade: os toques compartilhados abaixo aparecem só como referência.",
+    scriptRiskCoexistence: "Coexistência, informativo",
     conflictScriptTouchExplanation: "Estes mods de script mexem na mesma classe, método ou interação do jogo sem compartilhar recurso. É evidência graduada de possível interferência, não prova de incompatibilidade: os dois scripts ainda podem carregar e coexistir.",
     scriptRiskCollision: "Colisão provável",
     scriptRiskInterference: "Interferência provável",
@@ -2484,6 +2490,9 @@ const I18N = {
     conflictGameplayExplanation: "El mismo TGI de tuning/gameplay existe en ambos packages, pero el payload es diferente. El orden de carga puede cambiar el comportamiento del juego.",
     conflictScriptExplanation: "El mismo TGI de assembly/script existe en ambos packages con un payload diferente. Es una colisión de script de alto riesgo.",
     scriptTouchConflict: "Incompatibilidad de Script",
+    scriptFamilyCoexistence: "Misma Familia de Mods",
+    conflictScriptFamilyExplanation: "Estos mods de script comparten una biblioteca sustancial y pertenecen a la misma familia de mods, diseñados para coexistir. Es una nota informativa, no una incompatibilidad: los toques compartidos siguientes se muestran solo como referencia.",
+    scriptRiskCoexistence: "Coexistencia, informativo",
     conflictScriptTouchExplanation: "Estos mods de script tocan la misma clase, método o interacción del juego sin compartir un recurso. Es evidencia graduada de posible interferencia, no prueba de incompatibilidad: ambos scripts aún pueden cargar y coexistir.",
     scriptRiskCollision: "Colisión probable",
     scriptRiskInterference: "Interferencia probable",
@@ -4801,6 +4810,7 @@ function renderConflictFilter() {
     ["inactive", t("conflictOutsideLoad")],
     ["script_conflict", t("scriptConflict")],
     ["script_touch_conflict", t("scriptTouchConflict")],
+    ["script_family_coexistence", t("scriptFamilyCoexistence")],
     ["gameplay_override", t("gameplayOverride")],
     ["catalog_override", t("catalogOverride")],
     ["visual_override", t("visualOverride")],
@@ -4835,6 +4845,7 @@ function conflictKindLabel(kind) {
     gameplay_override: t("gameplayOverride"),
     script_conflict: t("scriptConflict"),
     script_touch_conflict: t("scriptTouchConflict"),
+    script_family_coexistence: t("scriptFamilyCoexistence"),
     text_override: t("textOverride"),
     potential_conflict: t("potentialConflict"),
     cas_morph_overlap: t("casMorphOverlap"),
@@ -4861,6 +4872,7 @@ function conflictExplanation(kind) {
     gameplay_override: t("conflictGameplayExplanation"),
     script_conflict: t("conflictScriptExplanation"),
     script_touch_conflict: t("conflictScriptTouchExplanation"),
+    script_family_coexistence: t("conflictScriptFamilyExplanation"),
     text_override: t("conflictTextExplanation"),
     potential_conflict: t("conflictPotentialExplanation"),
     cas_morph_overlap: t("conflictCasMorphExplanation"),
@@ -5435,6 +5447,7 @@ function renderConflictsPreview() {
       collision_likely: t("scriptRiskCollision"),
       interference_likely: t("scriptRiskInterference"),
       possible: t("scriptRiskPossible"),
+      coexistence: t("scriptRiskCoexistence"),
     }[finding.scriptRiskBand] || "";
     scriptTitle.textContent =
       `${t("scriptEvidenceTitle")}${band ? ` · ${band}` : ""}` +
@@ -5488,7 +5501,9 @@ function renderConflictsPreview() {
       label.textContent = kindLabel(evidence.kind);
       label.title = label.textContent;
       const impact = document.createElement("span");
-      impact.textContent = `${evidence.score}/100`;
+      // Coexistence notes carry no risk score, per evidence either.
+      impact.textContent =
+        finding.scriptRiskBand === "coexistence" ? "" : `${evidence.score}/100`;
       top.append(label, impact);
       const target = document.createElement("code");
       target.textContent = evidence.target;
@@ -11979,6 +11994,8 @@ function dashboardEntries() {
   }
   for (const finding of state.conflictsAnalysis?.findings || []) {
     if (finding.kind === "shared_identical") continue;
+    // Same-family coexistence is informational, never a Cleanup conflict.
+    if (finding.kind === "script_family_coexistence") continue;
     // Weak pure-script evidence (same class touched) stays in Conflicts for
     // review without coloring the package as conflicted in Cleanup.
     if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;
@@ -12408,6 +12425,8 @@ function dashboardRecommendations() {
   const items = dashboardItemsByPath();
   for (const finding of state.conflictsAnalysis?.findings || []) {
     if (finding.kind === "shared_identical") continue;
+    // Same-family coexistence is informational, never a Cleanup conflict.
+    if (finding.kind === "script_family_coexistence") continue;
     // Weak pure-script evidence (same class touched) stays in Conflicts for
     // review without coloring the package as conflicted in Cleanup.
     if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;
