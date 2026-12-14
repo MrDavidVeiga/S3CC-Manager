@@ -12068,8 +12068,10 @@ async function organizeReviewItem() {
   const label = !BUILD_ID ? version
     : /^Beta\s+\d+$/i.test(BUILD_ID) ? `${version} | ${BUILD_ID.toUpperCase()}`
     : `${version} · build ${BUILD_ID}`;
+  // The in-app title bar shows the app name only; the version lives in the
+  // footer badge (above the social divider) and in the OS window/<title>.
   const title = document.querySelector(".winui-window-title");
-  if (title) title.textContent = `Veiga's S3CC Manager ${label}`;
+  if (title) title.textContent = `Veiga's S3CC Manager`;
   const badge = document.querySelector("#build-id");
   if (badge) {
     badge.textContent = label;

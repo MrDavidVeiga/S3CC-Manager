@@ -334,13 +334,18 @@ html[data-theme-choice] body.release-v1 .topbar #lang-toggle-btn {
   padding:0 12px 0 10px;
 }
 
-/* Small build marker on its own line below the social icons, so a test build
-   is identifiable. The footer is a flex row, so force a full-width wrap. */
+/* Build marker on its own full-width line ABOVE the social divider: it shows
+   first, a hairline divider sits between it and the icons, and the footer's own
+   top divider is dropped. The title bar no longer carries the version. */
 html[data-theme-choice] body.release-v1 .social-footer { flex-wrap:wrap; }
+html[data-theme-choice] body.release-v1 .winui-social-footer { border-top:0; padding-top:0; }
 html[data-theme-choice] body.release-v1 .build-id {
+  order:-1;
   flex:0 0 100%;
   width:100%;
-  margin-top:6px;
+  margin:0 0 10px;
+  padding:0 0 10px;
+  border-bottom:1px solid var(--winui-divider);
   text-align:center;
   color:var(--winui-text-tertiary);
   font:400 11px/14px var(--fluent-body-font);
