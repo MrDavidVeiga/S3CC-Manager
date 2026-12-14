@@ -19,7 +19,8 @@ Detailed release notes: `docs/RELEASE-NOTES-v1.0.0-BETA3.md`.
 - **Standard geometry** aligned with the Packer/Splitter: header height, dropdown position, and the search field (magnifier and placeholder).
 - The **no-preview image** now matches the Packer and Splitter.
 - "Scan complete" is shown as a **WinUI 3 InfoBar**.
-- Cleanup popup bottom spacing tidied.
+- Cleanup popup bottom spacing tidied (18px below the title bar and at the bottom in a non-maximized window).
+- List header "Resources" label right-aligned like the Packer/Splitter category header; search placeholder is "Search by name, Instance ID or TGI" in all three tools.
 
 ### Build
 
