@@ -146,6 +146,33 @@ fn snapshot_entries(root: &Path, ready: &[&PlanItem]) -> Result<Vec<RestoreEntry
         });
     }
 
+    // Planned non-package companions (Store .png thumbnails) are not in
+    // the package snapshot walk, but they move with the plan and must be
+    // in the restore manifest like everything else that moves.
+    let snapshotted = entries
+        .iter()
+        .map(|entry| entry.original_relative_path.clone())
+        .collect::<std::collections::HashSet<_>>();
+    for (source, (item, destination)) in &planned {
+        let Ok(original_relative) = source.strip_prefix(root) else {
+            continue;
+        };
+        if snapshotted.contains(original_relative) {
+            continue;
+        }
+        let sha256 = item
+            .sha256
+            .clone()
+            .ok_or_else(|| format!("Planner item {} is missing SHA-256.", item.name))?;
+        verify_identity(source, &sha256, item.size)?;
+        entries.push(RestoreEntry {
+            sha256,
+            size: item.size,
+            original_relative_path: original_relative.to_path_buf(),
+            organized_relative_path: destination.clone(),
+        });
+    }
+
     entries.sort_by_key(|entry| {
         entry
             .original_relative_path

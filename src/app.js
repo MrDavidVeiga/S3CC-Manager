@@ -491,6 +491,7 @@ const I18N = {
     protectedPackage: "Stays in place: inside the protected folder {folder}.",
     ruleSendsTo: "Custom rule {rule} sends it to {destination}.",
     protectedStatus: "Protected",
+    storeOutsidePackages: "Store lot/world, outside Packages",
     protectedCount: "Protects {count} packages from the last scan",
     ruleMatchCount: "matches {count} packages",
     protectedOutsideRoot: "Choose a folder inside the selected Mods folder.",
@@ -799,6 +800,8 @@ const I18N = {
     conflictScriptExplanation: "The same script assembly TGI exists in both packages with a different payload. This is a high-risk script collision.",
     scriptTouchConflict: "Script Incompatibility",
     scriptFamilyCoexistence: "Same Mod Family",
+    storeFamilyCoexistence: "The Sims 3 Store",
+    conflictStoreFamilyExplanation: "Both packages belong to The Sims 3 Store. Store packages embed shared resources (fixes, strings, textures) and sets, venues and worlds embed the loose items, so shared TGIs are coexistence by design, resolved by load order. This is an informational note, not a conflict.",
     conflictScriptFamilyExplanation: "These script mods share a substantial library and belong to the same mod family, designed to coexist. This is an informational note, not an incompatibility: the shared touches below are shown only for reference.",
     scriptRiskCoexistence: "Coexistence, informational",
     conflictScriptTouchExplanation: "These script mods touch the same game class, method or interaction without sharing a resource. This is graded evidence of possible interference, not proof of incompatibility: both scripts can still load and coexist.",
@@ -1339,6 +1342,7 @@ const I18N = {
     protectedPackage: "Fica onde está: dentro da pasta protegida {folder}.",
     ruleSendsTo: "A regra personalizada {rule} manda para {destination}.",
     protectedStatus: "Protegido",
+    storeOutsidePackages: "Lote/mundo da Store, fora de Packages",
     protectedCount: "Protege {count} pacotes da última análise",
     ruleMatchCount: "combina com {count} pacotes",
     protectedOutsideRoot: "Escolha uma pasta dentro da pasta Mods selecionada.",
@@ -1647,6 +1651,8 @@ const I18N = {
     conflictScriptExplanation: "O mesmo TGI de assembly/script existe nos dois packages com payload diferente. É uma colisão de script de alto risco.",
     scriptTouchConflict: "Incompatibilidade de Script",
     scriptFamilyCoexistence: "Mesma Família de Mods",
+    storeFamilyCoexistence: "The Sims 3 Store",
+    conflictStoreFamilyExplanation: "Os dois packages são da The Sims 3 Store. Packages da Store embutem recursos compartilhados (fixes, strings, texturas) e sets, venues e mundos embutem os itens avulsos, então TGIs compartilhados são coexistência por desenho, resolvida pela ordem de carga. É uma nota informativa, não um conflito.",
     conflictScriptFamilyExplanation: "Estes mods de script compartilham uma biblioteca substancial e pertencem à mesma família de mods, feitos para coexistir. É uma nota informativa, não uma incompatibilidade: os toques compartilhados abaixo aparecem só como referência.",
     scriptRiskCoexistence: "Coexistência, informativo",
     conflictScriptTouchExplanation: "Estes mods de script mexem na mesma classe, método ou interação do jogo sem compartilhar recurso. É evidência graduada de possível interferência, não prova de incompatibilidade: os dois scripts ainda podem carregar e coexistir.",
@@ -2187,6 +2193,7 @@ const I18N = {
     protectedPackage: "Se queda donde está: dentro de la carpeta protegida {folder}.",
     ruleSendsTo: "La regla personalizada {rule} lo envía a {destination}.",
     protectedStatus: "Protegido",
+    storeOutsidePackages: "Lote/mundo de la Store, fuera de Packages",
     protectedCount: "Protege {count} paquetes del último análisis",
     ruleMatchCount: "coincide con {count} paquetes",
     protectedOutsideRoot: "Elige una carpeta dentro de la carpeta Mods seleccionada.",
@@ -2495,6 +2502,8 @@ const I18N = {
     conflictScriptExplanation: "El mismo TGI de assembly/script existe en ambos packages con un payload diferente. Es una colisión de script de alto riesgo.",
     scriptTouchConflict: "Incompatibilidad de Script",
     scriptFamilyCoexistence: "Misma Familia de Mods",
+    storeFamilyCoexistence: "The Sims 3 Store",
+    conflictStoreFamilyExplanation: "Ambos paquetes son de The Sims 3 Store. Los paquetes de la Store incrustan recursos compartidos (fixes, strings, texturas) y los sets, venues y mundos incrustan los objetos sueltos, así que los TGI compartidos son coexistencia por diseño, resuelta por el orden de carga. Es una nota informativa, no un conflicto.",
     conflictScriptFamilyExplanation: "Estos mods de script comparten una biblioteca sustancial y pertenecen a la misma familia de mods, diseñados para coexistir. Es una nota informativa, no una incompatibilidad: los toques compartidos siguientes se muestran solo como referencia.",
     scriptRiskCoexistence: "Coexistencia, informativo",
     conflictScriptTouchExplanation: "Estos mods de script tocan la misma clase, método o interacción del juego sin compartir un recurso. Es evidencia graduada de posible interferencia, no prueba de incompatibilidad: ambos scripts aún pueden cargar y coexistir.",
@@ -3950,6 +3959,7 @@ function planStatusLabel(status) {
     blocked: t("blocked"),
     protected: t("protectedStatus"),
     ready_review: t("goesToReview"),
+    store_outside_packages: t("storeOutsidePackages"),
   }[status] || status;
 }
 
@@ -4817,6 +4827,7 @@ function renderConflictFilter() {
     ["script_conflict", t("scriptConflict")],
     ["script_touch_conflict", t("scriptTouchConflict")],
     ["script_family_coexistence", t("scriptFamilyCoexistence")],
+    ["store_family_coexistence", t("storeFamilyCoexistence")],
     ["gameplay_override", t("gameplayOverride")],
     ["catalog_override", t("catalogOverride")],
     ["visual_override", t("visualOverride")],
@@ -4852,6 +4863,7 @@ function conflictKindLabel(kind) {
     script_conflict: t("scriptConflict"),
     script_touch_conflict: t("scriptTouchConflict"),
     script_family_coexistence: t("scriptFamilyCoexistence"),
+    store_family_coexistence: t("storeFamilyCoexistence"),
     text_override: t("textOverride"),
     potential_conflict: t("potentialConflict"),
     cas_morph_overlap: t("casMorphOverlap"),
@@ -4879,6 +4891,7 @@ function conflictExplanation(kind) {
     script_conflict: t("conflictScriptExplanation"),
     script_touch_conflict: t("conflictScriptTouchExplanation"),
     script_family_coexistence: t("conflictScriptFamilyExplanation"),
+    store_family_coexistence: t("conflictStoreFamilyExplanation"),
     text_override: t("conflictTextExplanation"),
     potential_conflict: t("conflictPotentialExplanation"),
     cas_morph_overlap: t("conflictCasMorphExplanation"),
@@ -12004,6 +12017,8 @@ function dashboardEntries() {
     if (finding.kind === "shared_identical") continue;
     // Same-family coexistence is informational, never a Cleanup conflict.
     if (finding.kind === "script_family_coexistence") continue;
+    // Store family coexistence is informational, never a Cleanup conflict.
+    if (finding.kind === "store_family_coexistence") continue;
     // Weak pure-script evidence (same class touched) stays in Conflicts for
     // review without coloring the package as conflicted in Cleanup.
     if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;
@@ -12435,6 +12450,8 @@ function dashboardRecommendations() {
     if (finding.kind === "shared_identical") continue;
     // Same-family coexistence is informational, never a Cleanup conflict.
     if (finding.kind === "script_family_coexistence") continue;
+    // Store family coexistence is informational, never a Cleanup conflict.
+    if (finding.kind === "store_family_coexistence") continue;
     // Weak pure-script evidence (same class touched) stays in Conflicts for
     // review without coloring the package as conflicted in Cleanup.
     if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;

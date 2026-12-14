@@ -8,6 +8,7 @@ use crate::{
     catalog::{TYPE_CASP, TYPE_OBJD},
     operation::{self, CANCELLED_ERROR},
     resource_cfg::{find_resource_cfg, package_priority, parse_resource_cfg, relative_package_path, ResourceCfgInfo},
+    store_family::is_store_package,
 };
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -73,6 +74,7 @@ struct PackageInfo {
     relative_path: PathBuf,
     file_sha256: String,
     readable: bool,
+    is_store: bool,
     load_priority: Option<i32>,
     load_rule: Option<String>,
 }
@@ -151,6 +153,7 @@ pub struct ConflictStats {
     pub script_unparseable: usize,
     pub script_touch_pairs: usize,
     pub script_family_pairs: usize,
+    pub store_family_pairs: usize,
     pub text_overrides: usize,
     pub potential_conflicts: usize,
     pub mixed_overrides: usize,
@@ -185,6 +188,7 @@ struct PairAccumulator {
     script_evidence: Vec<ScriptConflictEvidence>,
     script_risk_score: Option<u8>,
     script_coexistence: bool,
+    store_coexistence: bool,
 }
 
 fn is_package(path: &Path) -> bool {
@@ -305,6 +309,7 @@ fn impact_priority(kind: &str) -> u8 {
         "script_conflict" => 70,
         "script_touch_conflict" => 65,
         "script_family_coexistence" => 1,
+        "store_family_coexistence" => 1,
         "gameplay_override" => 60,
         "catalog_override" => 50,
         "visual_override" => 40,
@@ -328,6 +333,7 @@ fn primary_kind(kinds: &BTreeSet<String>, different_payload_count: usize) -> Str
         .filter(|kind| {
             kind.as_str() != "shared_identical"
                 && kind.as_str() != "script_family_coexistence"
+                && kind.as_str() != "store_family_coexistence"
         })
         .collect::<Vec<_>>();
 
@@ -335,6 +341,9 @@ fn primary_kind(kinds: &BTreeSet<String>, different_payload_count: usize) -> Str
         return "mixed_override".to_string();
     }
 
+    if non_shared.is_empty() && kinds.contains("store_family_coexistence") {
+        return "store_family_coexistence".to_string();
+    }
     non_shared
         .into_iter()
         .max_by_key(|kind| impact_priority(kind))
@@ -347,6 +356,7 @@ fn severity_for(kind: &str) -> &'static str {
         "script_conflict" => "high",
         "script_touch_conflict" => "review",
         "script_family_coexistence" => "info",
+        "store_family_coexistence" => "info",
         "gameplay_override" => "high",
         "mixed_override" => "high",
         "catalog_override" => "warning",
@@ -397,6 +407,7 @@ fn explanation_key(kind: &str) -> &'static str {
         "script_conflict" => "same_tgi_different_script_payload",
         "script_touch_conflict" => "script_touch_overlap",
         "script_family_coexistence" => "script_family_coexistence",
+        "store_family_coexistence" => "store_family_coexistence",
         "text_override" => "same_tgi_different_text_payload",
         "mixed_override" => "multiple_override_classes",
         _ => "same_tgi_different_unknown_payload",
@@ -604,12 +615,18 @@ pub fn analyze_conflicts_core(
         let (cached, metrics) = match get_or_build_with_metrics(path, &mut cache) {
             Ok(value) => value,
             Err(error) => {
+                let is_store = is_store_package(
+                    &relative_path.to_string_lossy(),
+                    "",
+                    std::iter::empty(),
+                );
                 packages.push(PackageInfo {
                     name,
                     path: path.clone(),
                     relative_path,
                     file_sha256: String::new(),
                     readable: false,
+                    is_store,
                     load_priority,
                     load_rule,
                 });
@@ -632,12 +649,21 @@ pub fn analyze_conflicts_core(
             errors.push(format!("{}: {error}", path.display()));
         }
 
+        let is_store = is_store_package(
+            &relative_path.to_string_lossy(),
+            &cached.file_sha256,
+            cached
+                .resources
+                .iter()
+                .map(|resource| (resource.type_id, resource.group, resource.instance)),
+        );
         packages.push(PackageInfo {
             name,
             path: path.clone(),
             relative_path,
             file_sha256: cached.file_sha256.clone(),
             readable,
+            is_store,
             load_priority,
             load_rule,
         });
@@ -743,9 +769,21 @@ pub fn analyze_conflicts_core(
 
                 let same_payload = left.payload_hash == right.payload_hash
                     && left.payload_size == right.payload_size;
-                let impact = impact_for(left.type_id, same_payload).to_string();
+                // Store packages embed shared resources by design; a shared
+                // TGI between two Store packages is coexistence, not a
+                // conflict. Store against non-Store keeps normal review.
+                let both_store = packages[left.package_index].is_store
+                    && packages[right.package_index].is_store;
+                let impact = if both_store && !same_payload {
+                    "store_family_coexistence".to_string()
+                } else {
+                    impact_for(left.type_id, same_payload).to_string()
+                };
 
                 let accumulator = pairs.entry(key).or_default();
+                if both_store {
+                    accumulator.store_coexistence = true;
+                }
                 accumulator.shared_resource_count += 1;
                 if same_payload {
                     accumulator.identical_payload_count += 1;
@@ -818,8 +856,18 @@ pub fn analyze_conflicts_core(
                 truncated = true;
                 continue;
             }
+            let both_store = packages[key.0].is_store && packages[key.1].is_store;
             let accumulator = pairs.entry(key).or_default();
-            if result.coexistence {
+            if both_store && !result.coexistence {
+                // Script touches between two Store packages are part of the
+                // same Store family coexistence; evidence stays visible,
+                // without a risk score.
+                accumulator
+                    .impact_kinds
+                    .insert("store_family_coexistence".to_string());
+                accumulator.store_coexistence = true;
+                accumulator.script_risk_score = None;
+            } else if result.coexistence {
                 // Same mod family: informational note only. It must not
                 // count as a script conflict or carry a risk score; any
                 // real TGI conflict on the same pair still stands on its
@@ -873,6 +921,20 @@ pub fn analyze_conflicts_core(
             && accumulator.script_coexistence
         {
             "script_family_coexistence".to_string()
+        } else if accumulator.store_coexistence
+            && accumulator
+                .impact_kinds
+                .iter()
+                .all(|kind| {
+                    matches!(
+                        kind.as_str(),
+                        "shared_identical"
+                            | "store_family_coexistence"
+                            | "script_family_coexistence"
+                    )
+                })
+        {
+            "store_family_coexistence".to_string()
         } else if accumulator.different_payload_count == 0
             && !accumulator.script_evidence.is_empty()
         {
@@ -891,6 +953,7 @@ pub fn analyze_conflicts_core(
             "script_touch_conflict" => stats.script_conflicts += 1,
             // Informational coexistence: not a conflict statistic.
             "script_family_coexistence" => {}
+            "store_family_coexistence" => stats.store_family_pairs += 1,
             "text_override" => stats.text_overrides += 1,
             "potential_conflict" => stats.potential_conflicts += 1,
             "mixed_override" => stats.mixed_overrides += 1,
@@ -1150,6 +1213,68 @@ mod tests {
     }
 
     #[test]
+    fn store_family_shared_tgi_is_coexistence_not_conflict() {
+        fn fixture_package(path: &std::path::Path, payload: &[u8]) {
+            let mut bytes = vec![0u8; 96];
+            bytes[0..4].copy_from_slice(b"DBPF");
+            bytes[4..8].copy_from_slice(&2u32.to_le_bytes());
+            let offset = bytes.len() as u32;
+            bytes.extend_from_slice(payload);
+            let index_position = bytes.len() as u32;
+            bytes.extend_from_slice(&0u32.to_le_bytes());
+            for value in [
+                TYPE_CASP,
+                0,
+                0,
+                1,
+                offset,
+                (payload.len() as u32) | 0x8000_0000,
+                payload.len() as u32,
+            ] {
+                bytes.extend_from_slice(&value.to_le_bytes());
+            }
+            bytes.extend_from_slice(&0u16.to_le_bytes());
+            bytes.extend_from_slice(&0u16.to_le_bytes());
+            bytes[36..40].copy_from_slice(&1u32.to_le_bytes());
+            bytes[44..48].copy_from_slice(&36u32.to_le_bytes());
+            bytes[60..64].copy_from_slice(&3u32.to_le_bytes());
+            bytes[64..68].copy_from_slice(&index_position.to_le_bytes());
+            std::fs::write(path, bytes).unwrap();
+        }
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("s3cc-conflicts-store-{nonce}"));
+        let store_dir = root.join("Packages").join("The Sims 3 Store").join("Sets");
+        std::fs::create_dir_all(&store_dir).unwrap();
+        std::fs::create_dir_all(root.join("Packages")).unwrap();
+        // Two Store packages sharing a CASP TGI with different payloads:
+        // coexistence. The same TGI against a non-Store package: review.
+        fixture_package(&store_dir.join("set-a.package"), b"store-casp-a");
+        fixture_package(&store_dir.join("set-b.package"), b"store-casp-b");
+        fixture_package(&root.join("Packages").join("loose.package"), b"loose-casp");
+        let analysis =
+            analyze_conflicts_core(root.to_string_lossy().into_owned(), None, None).unwrap();
+        let store_pair = analysis
+            .findings
+            .iter()
+            .find(|finding| {
+                finding.left.name.starts_with("set-") && finding.right.name.starts_with("set-")
+            })
+            .expect("store pair finding");
+        assert_eq!(store_pair.kind, "store_family_coexistence");
+        assert_eq!(store_pair.severity, "info");
+        assert_eq!(analysis.stats.store_family_pairs, 1);
+        assert!(analysis.findings.iter().any(|finding| {
+            finding.kind == "catalog_override"
+                && (finding.left.name == "loose.package"
+                    || finding.right.name == "loose.package")
+        }));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn mixed_text_and_unknown_overlap_requires_review_not_high_warning() {
         let impacts = ["potential_conflict".to_string(), "text_override".to_string()]
             .into_iter()
@@ -1191,6 +1316,7 @@ mod tests {
             relative_path: PathBuf::from(name),
             file_sha256: format!("test-{name}"),
             readable: true,
+            is_store: false,
             load_priority: Some(priority),
             load_rule: Some("Packages/*.package".to_string()),
         };

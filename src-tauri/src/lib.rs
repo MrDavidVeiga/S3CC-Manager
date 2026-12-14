@@ -26,6 +26,7 @@ pub mod review_store;
 pub mod resource_cfg;
 pub mod scanner;
 pub mod script_touchprint;
+pub mod store_family;
 pub mod sims3pack_converter;
 pub mod structure_manager;
 pub mod workspace;

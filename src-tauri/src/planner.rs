@@ -3,6 +3,9 @@ use crate::{
     manifest::sha256_file,
     resource_cfg::{find_resource_cfg, package_priority, parse_resource_cfg, ResourceCfgInfo},
     scanner::{cached_scan_for, scan_packages_core, ScanPackageItem},
+    store_family::{
+        catalog_path_for_sha, is_outside_packages, is_under_store_root, store_destination_parts,
+    },
     workspace::{
         active_profile, is_protected, load_workspace_for_root, matching_rule,
         split_destination, validate_manual_destination, OrganizationProfile,
@@ -46,6 +49,7 @@ pub struct PlanStats {
     pub blocked: usize,
     pub review: usize,
     pub directories_to_create: usize,
+    pub store_outside_packages: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -635,6 +639,11 @@ fn sweep_into_review(
     // Packages that were not selected because they cannot be categorized.
     for ((path, item), hash) in unselected.into_iter().zip(unselected_hashes) {
         let Ok(hash) = hash else { continue };
+        // Known Store packages are never swept to Manager Review: selecting
+        // them organizes them into The Sims 3 Store instead.
+        if catalog_path_for_sha(&hash).is_some() {
+            continue;
+        }
         let Some((destination, relative, note)) = place(&path, &mut taken, directories) else { continue };
         let size = fs::metadata(&path).map(|metadata| metadata.len()).unwrap_or(item.file_size);
         let mut warnings = vec![format!(
@@ -749,7 +758,7 @@ fn resolved_destination_parts(
     profile: &OrganizationProfile,
     resource_cfg: Option<&ResourceCfgContext>,
 ) -> Result<(Vec<String>, Option<String>), String> {
-    resolved_destination_parts_with_manual(root, source, item, profile, resource_cfg, None)
+    resolved_destination_parts_with_manual(root, source, item, profile, resource_cfg, None, None)
 }
 
 fn resolved_destination_parts_with_manual(
@@ -759,9 +768,11 @@ fn resolved_destination_parts_with_manual(
     profile: &OrganizationProfile,
     resource_cfg: Option<&ResourceCfgContext>,
     manual_destination: Option<&str>,
+    store_destination: Option<Vec<String>>,
 ) -> Result<(Vec<String>, Option<String>), String> {
     let mut destination_parts = item.destination_parts.clone();
     let mut classification_reason = item.classification_reason.clone();
+    let mut store_literal = false;
 
     if let Some(manual_destination) = manual_destination {
         destination_parts = split_destination(manual_destination);
@@ -785,22 +796,60 @@ fn resolved_destination_parts_with_manual(
             destination_parts.join("\\")
         ));
     }
-    destination_parts = destination_parts_with_prefix(
-        destination_parts,
-        &split_destination(&profile.destination_prefix),
-    );
+    if manual_destination.is_none()
+        && matching_rule(
+            profile,
+            &item.name,
+            &item.relative_path,
+            item.category.as_deref(),
+            item.sub_category.as_deref(),
+            &item.detected_from,
+        )
+        .is_none()
+    {
+        if let Some(store_parts) = store_destination {
+            // Known Store package: literal Store folder structure under
+            // The Sims 3 Store, without destination prefix or Resource.cfg
+            // depth compaction renaming the folders.
+            destination_parts = store_parts;
+            classification_reason = Some(format!(
+                "The Sims 3 Store catalog => {}",
+                destination_parts.join("\\")
+            ));
+            store_literal = true;
+        }
+    }
+    if !store_literal {
+        destination_parts = destination_parts_with_prefix(
+            destination_parts,
+            &split_destination(&profile.destination_prefix),
+        );
+    }
 
     let file_name = source
         .file_name()
         .ok_or_else(|| format!("Source has no filename: {}", source.display()))?;
 
-    let (fitted, note) = fit_destination_to_resource_cfg(
-        root,
-        source,
-        file_name,
-        &destination_parts,
-        resource_cfg,
-    )?;
+    let (fitted, note) = if store_literal {
+        let fitted = ensure_packages_destination(root, &destination_parts);
+        let note = resource_cfg.and_then(|context| {
+            let direct = destination_path(root, &fitted, file_name);
+            package_priority(&context.info, &context.directory, &direct)
+                .is_none()
+                .then(|| {
+                    "Resource.cfg does not cover this folder depth; the literal Store structure was kept. Add a PackedFile rule for deeper folders so the game loads it.".to_string()
+                })
+        });
+        (fitted, note)
+    } else {
+        fit_destination_to_resource_cfg(
+            root,
+            source,
+            file_name,
+            &destination_parts,
+            resource_cfg,
+        )?
+    };
     if let Some(note) = note {
         classification_reason = Some(format!(
             "{} | {}",
@@ -826,6 +875,24 @@ pub(crate) fn annotate_already_organized(root: &Path, items: &mut [ScanPackageIt
 
     for item in items.iter_mut() {
         item.already_organized = false;
+        // Already under The Sims 3 Store: organized by definition, whatever
+        // the classifier would propose for the same package loose.
+        if is_under_store_root(&item.relative_path) {
+            item.already_organized = true;
+            let parent_parts = item
+                .relative_path
+                .replace('/', "\\")
+                .split('\\')
+                .collect::<Vec<_>>();
+            if parent_parts.len() > 1 {
+                item.destination_parts = parent_parts[..parent_parts.len() - 1]
+                    .iter()
+                    .map(|part| part.to_string())
+                    .collect();
+                item.destination_path = Some(item.destination_parts.join("\\"));
+            }
+            continue;
+        }
         // Mirror the Planner: a custom rule can also cover a package the
         // scanner could not classify (but never an unreadable one).
         let rule = if item.status == "invalid" {
@@ -1033,6 +1100,9 @@ fn build_organization_plan_inner(
         selected: selected.len(),
         ..PlanStats::default()
     };
+    // Store packages placed by this plan, for .png thumbnails that
+    // accompany the package to the same destination folder.
+    let mut store_placed: Vec<(String, PathBuf, String)> = Vec::new();
     let mut items = Vec::with_capacity(selected.len());
     let mut directories = BTreeSet::new();
 
@@ -1068,6 +1138,32 @@ fn build_organization_plan_inner(
             .get(&source_canonical)
             .cloned()
             .ok_or_else(|| format!("Missing selected package hash: {}", source.display()))?;
+
+        // Known Store package, identified by SHA-256 against the embedded
+        // catalog even when loose in Mods.
+        let store_catalog_path = if manual_destination.is_none() {
+            catalog_path_for_sha(&source_hash)
+        } else {
+            None
+        };
+        if let Some(catalog_path) = store_catalog_path {
+            if is_outside_packages(catalog_path) {
+                // Lots and worlds do not belong in Mods/Packages. Mark
+                // them in the plan; never move them automatically.
+                let mut marked = make_blocked(
+                    item,
+                    format!(
+                        "The Sims 3 Store lot/world ({catalog_path}) does not belong in Mods/Packages: lots go to the Library and worlds to GameData/Shared/NonPackaged/Worlds. It stays where it is; move it manually."
+                    ),
+                );
+                marked.plan_status = "store_outside_packages".to_string();
+                marked.classification_reason =
+                    Some(format!("The Sims 3 Store catalog => {catalog_path}"));
+                marked.sha256 = Some(source_hash.clone());
+                items.push(marked);
+                continue;
+            }
+        }
 
         if packages_root
             .as_ref()
@@ -1115,6 +1211,7 @@ fn build_organization_plan_inner(
 
         if manual_destination.is_none()
             && rule.is_none()
+            && store_catalog_path.is_none()
             && (item.status != "classified"
                 || item.destination_parts.is_empty()
                 || !matches!(item.classification_confidence.as_str(), "high" | "manual"))
@@ -1152,6 +1249,7 @@ fn build_organization_plan_inner(
             &profile,
             resource_cfg.as_ref(),
             manual_destination.as_deref(),
+            store_catalog_path.map(store_destination_parts),
         ) {
             Ok(resolved) => resolved,
             Err(reason) => {
@@ -1187,6 +1285,13 @@ fn build_organization_plan_inner(
         let destination_relative_text = relative_key(&destination_relative);
         if relative_key(Path::new(&item.relative_path)).eq_ignore_ascii_case(&destination_relative_text) {
             stats.already_organized += 1;
+            if store_catalog_path.is_some() {
+                store_placed.push((
+                    item.id.clone(),
+                    source_canonical.clone(),
+                    destination_relative_text.clone(),
+                ));
+            }
             items.push(PlanItem {
                 id: item.id.clone(),
                 name: item.name.clone(),
@@ -1246,6 +1351,13 @@ fn build_organization_plan_inner(
 
         add_missing_directories(&root, &destination_parts, &mut directories);
         stats.ready += 1;
+        if store_catalog_path.is_some() {
+            store_placed.push((
+                item.id.clone(),
+                source_canonical.clone(),
+                destination_relative_text.clone(),
+            ));
+        }
         items.push(PlanItem {
             id: item.id.clone(),
             name: item.name.clone(),
@@ -1258,6 +1370,92 @@ fn build_organization_plan_inner(
             plan_status: "ready".to_string(),
             sha256: Some(source_hash),
             size: source_size,
+            warnings: Vec::new(),
+        });
+    }
+
+    // Store .png thumbnails accompany their package to the same folder.
+    for (item_id, source_canonical, destination_relative_text) in &store_placed {
+        let png_source = source_canonical.with_extension("png");
+        if !png_source.is_file() {
+            continue;
+        }
+        let Some(png_name) = png_source.file_name().map(|name| name.to_string_lossy().to_string())
+        else {
+            continue;
+        };
+        let destination_folder = destination_relative_text
+            .rsplit_once('\\')
+            .map(|(folder, _)| folder.to_string())
+            .unwrap_or_default();
+        let png_destination_relative = if destination_folder.is_empty() {
+            png_name.clone()
+        } else {
+            format!("{destination_folder}\\{png_name}")
+        };
+        let png_destination = root.join(png_destination_relative.replace('\\', "/"));
+        let png_source_relative = png_source
+            .strip_prefix(&root)
+            .map(|path| relative_key(path))
+            .unwrap_or_else(|_| png_source.to_string_lossy().to_string());
+        if relative_key(Path::new(&png_source_relative))
+            .eq_ignore_ascii_case(&png_destination_relative)
+        {
+            continue; // thumbnail already beside the organized package
+        }
+        let Ok((png_hash, png_size)) = sha256_file(&png_source) else {
+            continue;
+        };
+        if png_destination.exists() {
+            let same = sha256_file(&png_destination)
+                .map(|(hash, size)| size == png_size && hash.eq_ignore_ascii_case(&png_hash))
+                .unwrap_or(false);
+            items.push(PlanItem {
+                id: format!("{item_id}:store-png"),
+                name: png_name,
+                source_path: png_source.to_string_lossy().to_string(),
+                source_relative_path: png_source_relative,
+                destination_path: Some(png_destination.to_string_lossy().to_string()),
+                destination_relative_path: Some(png_destination_relative),
+                classification_status: "classified".to_string(),
+                classification_reason: Some(
+                    "The Sims 3 Store thumbnail accompanies its package".to_string(),
+                ),
+                plan_status: if same {
+                    "duplicate_skipped".to_string()
+                } else {
+                    "collision_different_content".to_string()
+                },
+                sha256: Some(png_hash),
+                size: png_size,
+                warnings: vec![if same {
+                    "The destination folder already contains a byte-identical thumbnail. This copy will stay in place.".to_string()
+                } else {
+                    "The destination folder already contains a different thumbnail with the same name. This copy will stay in place.".to_string()
+                }],
+            });
+            continue;
+        }
+        let destination_parts = destination_folder
+            .split('\\')
+            .filter(|part| !part.is_empty())
+            .map(str::to_string)
+            .collect::<Vec<_>>();
+        add_missing_directories(&root, &destination_parts, &mut directories);
+        items.push(PlanItem {
+            id: format!("{item_id}:store-png"),
+            name: png_name,
+            source_path: png_source.to_string_lossy().to_string(),
+            source_relative_path: png_source_relative,
+            destination_path: Some(png_destination.to_string_lossy().to_string()),
+            destination_relative_path: Some(png_destination_relative),
+            classification_status: "classified".to_string(),
+            classification_reason: Some(
+                "The Sims 3 Store thumbnail accompanies its package".to_string(),
+            ),
+            plan_status: "ready".to_string(),
+            sha256: Some(png_hash),
+            size: png_size,
             warnings: Vec::new(),
         });
     }
@@ -1302,6 +1500,7 @@ fn build_organization_plan_inner(
         };
     stats.review = items.iter().filter(|item| item.plan_status == "ready_review").count();
     let count = |status: &str| items.iter().filter(|item| item.plan_status == status).count();
+    stats.store_outside_packages = count("store_outside_packages");
     stats.duplicate_skipped = count("duplicate_skipped");
     stats.collision_same_content = count("collision_same_content");
     stats.collision_different_content = count("collision_different_content");
@@ -1394,6 +1593,56 @@ mod tests {
         annotate_already_organized(&root, &mut items);
         assert!(items[0].already_organized);
         assert!(!items[1].already_organized);
+    }
+
+    #[test]
+    fn annotate_marks_store_root_packages_already_organized() {
+        let root = Path::new("The Sims 3").join("Mods");
+        let item = ScanPackageItem {
+            id: "store".into(),
+            name: "afShoesClassPumpBow.package".into(),
+            path: root
+                .join(r"Packages\The Sims 3 Store\CAS\Shoes\afShoesClassPumpBow.package")
+                .to_string_lossy()
+                .to_string(),
+            relative_path: r"Packages\The Sims 3 Store\CAS\Shoes\afShoesClassPumpBow.package"
+                .into(),
+            file_size: 0,
+            modified_ms: None,
+            resource_count: 0,
+            catalog_resource_count: 0,
+            resource_types: Vec::new(),
+            instances: Vec::new(),
+            scripted: false,
+            content_source: String::new(),
+            source_confidence: None,
+            status: "unknown".into(),
+            classification_confidence: "low".into(),
+            creator: None,
+            mod_name: None,
+            gameplay_category: None,
+            detected_from: Vec::new(),
+            category: None,
+            sub_category: None,
+            gender: None,
+            age: None,
+            species: None,
+            usage_categories: Vec::new(),
+            destination_parts: Vec::new(),
+            destination_path: None,
+            already_organized: false,
+            candidate_destinations: Vec::new(),
+            classifications: Vec::new(),
+            classification_reason: None,
+            warnings: Vec::new(),
+        };
+        let mut items = vec![item];
+        annotate_already_organized(&root, &mut items);
+        assert!(items[0].already_organized);
+        assert_eq!(
+            items[0].destination_parts,
+            vec!["Packages", "The Sims 3 Store", "CAS", "Shoes"]
+        );
     }
 
     #[test]
