@@ -1,5 +1,10 @@
 use crate::{
-    cache::{get_or_build_with_metrics, load_cache, retain_existing, save_cache},
+    cache::{cache_dir, get_or_build_with_metrics, load_cache, retain_existing, save_cache},
+    dbpf::Package,
+    script_touchprint::{
+        build_touchprint, cross_reference, ScriptConflictEvidence, ScriptTouchprint,
+        ANALYZER_VERSION,
+    },
     catalog::{TYPE_CASP, TYPE_OBJD},
     operation::{self, CANCELLED_ERROR},
     resource_cfg::{find_resource_cfg, package_priority, parse_resource_cfg, relative_package_path, ResourceCfgInfo},
@@ -117,6 +122,9 @@ pub struct ConflictFinding {
     pub different_payload_count: usize,
     pub evidence: Vec<ConflictEvidence>,
     pub evidence_truncated: bool,
+    pub script_evidence: Vec<ScriptConflictEvidence>,
+    pub script_risk_score: Option<u8>,
+    pub script_risk_band: Option<String>,
     pub explanation_key: String,
     pub load_order_status: String,
     pub higher_priority_path: Option<String>,
@@ -139,6 +147,9 @@ pub struct ConflictStats {
     pub catalog_overrides: usize,
     pub gameplay_overrides: usize,
     pub script_conflicts: usize,
+    pub script_packages_analyzed: usize,
+    pub script_unparseable: usize,
+    pub script_touch_pairs: usize,
     pub text_overrides: usize,
     pub potential_conflicts: usize,
     pub mixed_overrides: usize,
@@ -170,6 +181,8 @@ struct PairAccumulator {
     impact_kinds: BTreeSet<String>,
     evidence: Vec<ConflictEvidence>,
     evidence_truncated: bool,
+    script_evidence: Vec<ScriptConflictEvidence>,
+    script_risk_score: Option<u8>,
 }
 
 fn is_package(path: &Path) -> bool {
@@ -288,6 +301,7 @@ fn impact_for(type_id: u32, same_payload: bool) -> &'static str {
 fn impact_priority(kind: &str) -> u8 {
     match kind {
         "script_conflict" => 70,
+        "script_touch_conflict" => 65,
         "gameplay_override" => 60,
         "catalog_override" => 50,
         "visual_override" => 40,
@@ -323,6 +337,7 @@ fn primary_kind(kinds: &BTreeSet<String>, different_payload_count: usize) -> Str
 fn severity_for(kind: &str) -> &'static str {
     match kind {
         "script_conflict" => "high",
+        "script_touch_conflict" => "review",
         "gameplay_override" => "high",
         "mixed_override" => "high",
         "catalog_override" => "warning",
@@ -371,6 +386,7 @@ fn explanation_key(kind: &str) -> &'static str {
         "catalog_override" => "same_tgi_different_catalog_payload",
         "gameplay_override" => "same_tgi_different_gameplay_payload",
         "script_conflict" => "same_tgi_different_script_payload",
+        "script_touch_conflict" => "script_touch_overlap",
         "text_override" => "same_tgi_different_text_payload",
         "mixed_override" => "multiple_override_classes",
         _ => "same_tgi_different_unknown_payload",
@@ -530,6 +546,7 @@ pub fn analyze_conflicts_core(
     retain_existing(&mut cache, &all_paths);
 
     let mut packages = Vec::<PackageInfo>::with_capacity(paths.len());
+    let mut script_package_indexes = Vec::<usize>::new();
     let mut resource_index =
         BTreeMap::<(u32, u32, u64), Vec<ResourceOccurrence>>::new();
     let mut errors = Vec::new();
@@ -615,6 +632,14 @@ pub fn analyze_conflicts_core(
             load_rule,
         });
 
+        if readable
+            && cached
+                .resources
+                .iter()
+                .any(|resource| resource.type_id == TYPE_S3SA)
+        {
+            script_package_indexes.push(package_index);
+        }
         if readable {
             for resource in &cached.resources {
                 // NMAP and Manager merge manifests are package-local metadata.
@@ -753,6 +778,45 @@ pub fn analyze_conflicts_core(
         }
     }
 
+    // Script Touchprint phase: static, read-only analysis of script mods
+    // that may interfere without sharing any TGI. Evidence merges into the
+    // same pair accumulator as TGI conflicts.
+    let mut script_packages_analyzed = 0usize;
+    let mut script_unparseable = 0usize;
+    let mut script_touch_pairs = 0usize;
+    if script_package_indexes.len() >= 2 {
+        if let Some(kind) = operation_kind {
+            operation::set_message(kind, Some("Analyzing script mods".to_string()));
+        }
+        let prints = load_or_build_touchprints(&root, &packages, &script_package_indexes);
+        script_packages_analyzed = prints.len();
+        script_unparseable = prints
+            .iter()
+            .filter(|(_, print)| print.parse_status == "unparseable")
+            .count();
+        let refs = prints
+            .iter()
+            .map(|(index, print)| (*index, print))
+            .collect::<Vec<_>>();
+        for result in cross_reference(&refs) {
+            let key = (
+                result.left_index.min(result.right_index),
+                result.left_index.max(result.right_index),
+            );
+            if !pairs.contains_key(&key) && pairs.len() >= MAX_FINDINGS {
+                truncated = true;
+                continue;
+            }
+            script_touch_pairs += 1;
+            let accumulator = pairs.entry(key).or_default();
+            accumulator
+                .impact_kinds
+                .insert("script_touch_conflict".to_string());
+            accumulator.script_risk_score = Some(result.score);
+            accumulator.script_evidence = result.evidence;
+        }
+    }
+
     let mut findings = Vec::with_capacity(pairs.len());
     let mut stats = ConflictStats {
         packages_scanned: packages.len(),
@@ -765,6 +829,9 @@ pub fn analyze_conflicts_core(
         dbpf_load_ms,
         resource_decode_ms,
         comparison_ms: comparison_started.elapsed().as_millis(),
+        script_packages_analyzed,
+        script_unparseable,
+        script_touch_pairs,
         ..ConflictStats::default()
     };
 
@@ -777,7 +844,13 @@ pub fn analyze_conflicts_core(
     });
 
     for ((left_index, right_index), accumulator) in ordered_pairs {
-        let kind = primary_kind(&accumulator.impact_kinds, accumulator.different_payload_count);
+        let kind = if accumulator.different_payload_count == 0
+            && !accumulator.script_evidence.is_empty()
+        {
+            "script_touch_conflict".to_string()
+        } else {
+            primary_kind(&accumulator.impact_kinds, accumulator.different_payload_count)
+        };
 
         match kind.as_str() {
             "shared_identical" => stats.shared_identical += 1,
@@ -786,6 +859,7 @@ pub fn analyze_conflicts_core(
             "catalog_override" => stats.catalog_overrides += 1,
             "gameplay_override" => stats.gameplay_overrides += 1,
             "script_conflict" => stats.script_conflicts += 1,
+            "script_touch_conflict" => stats.script_conflicts += 1,
             "text_override" => stats.text_overrides += 1,
             "potential_conflict" => stats.potential_conflicts += 1,
             "mixed_override" => stats.mixed_overrides += 1,
@@ -823,12 +897,24 @@ pub fn analyze_conflicts_core(
         findings.push(ConflictFinding {
             id: pair_id(left, right),
             decision_key: decision_key(left, right),
-            severity: finding_severity(
-                &kind,
-                &accumulator.impact_kinds,
-                &load_order_status,
-                reliable_resource_cfg,
-            ).to_string(),
+            severity: {
+                let base = finding_severity(
+                    &kind,
+                    &accumulator.impact_kinds,
+                    &load_order_status,
+                    reliable_resource_cfg,
+                );
+                if kind == "script_touch_conflict" && base != "info" {
+                    match accumulator.script_risk_score.unwrap_or(0) {
+                        85..=100 => "high",
+                        60..=84 => "warning",
+                        _ => "review",
+                    }
+                } else {
+                    base
+                }
+            }
+            .to_string(),
             explanation_key: explanation_key(&kind).to_string(),
             kind,
             impact_kinds,
@@ -839,6 +925,16 @@ pub fn analyze_conflicts_core(
             different_payload_count: accumulator.different_payload_count,
             evidence,
             evidence_truncated: accumulator.evidence_truncated,
+            script_risk_band: accumulator.script_risk_score.map(|score| {
+                match score {
+                    85..=100 => "collision_likely",
+                    60..=84 => "interference_likely",
+                    _ => "possible",
+                }
+                .to_string()
+            }),
+            script_risk_score: accumulator.script_risk_score,
+            script_evidence: accumulator.script_evidence,
             load_order_status,
             higher_priority_path,
             load_order_explanation_key,
@@ -855,6 +951,80 @@ pub fn analyze_conflicts_core(
         stats,
         errors,
     })
+}
+
+/// Touchprints are cached separately from resource fingerprints, keyed by
+/// package SHA-256 and analyzer version, so improving the analyzer only
+/// rebuilds script prints.
+fn load_or_build_touchprints(
+    root: &Path,
+    packages: &[PackageInfo],
+    script_indexes: &[usize],
+) -> Vec<(usize, ScriptTouchprint)> {
+    let cache_file = cache_dir(root).join("script-touchprints-v1.json");
+    let mut cache: std::collections::HashMap<String, ScriptTouchprint> = std::fs::read(&cache_file)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default();
+    let mut dirty = false;
+    let mut prints = Vec::new();
+    for &index in script_indexes {
+        let package = &packages[index];
+        if package.file_sha256.is_empty() {
+            continue;
+        }
+        if let Some(cached) = cache.get(&package.file_sha256) {
+            if cached.analyzer_version == ANALYZER_VERSION {
+                prints.push((index, cached.clone()));
+                continue;
+            }
+        }
+        let print = match Package::load(&package.path) {
+            Ok(loaded) => {
+                let mut s3sa = Vec::new();
+                let mut xml = Vec::new();
+                if let Ok(mut reader) = loaded.open_reader() {
+                    for entry in &loaded.entries {
+                        match entry.type_id {
+                            TYPE_S3SA => {
+                                if let Ok(data) = loaded.data_from(&mut reader, entry) {
+                                    s3sa.push(data);
+                                }
+                            }
+                            TYPE_XML | TYPE_ITUN => {
+                                if let Ok(data) = loaded.data_from(&mut reader, entry) {
+                                    xml.push((
+                                        entry.key_string(),
+                                        String::from_utf8_lossy(&data).into_owned(),
+                                    ));
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+                }
+                build_touchprint(&package.file_sha256, &s3sa, &xml)
+            }
+            Err(_) => ScriptTouchprint {
+                analyzer_version: ANALYZER_VERSION,
+                file_sha256: package.file_sha256.clone(),
+                parse_status: "unparseable".into(),
+                ..ScriptTouchprint::default()
+            },
+        };
+        cache.insert(package.file_sha256.clone(), print.clone());
+        dirty = true;
+        prints.push((index, print));
+    }
+    if dirty {
+        if let Some(parent) = cache_file.parent() {
+            let _ = std::fs::create_dir_all(parent);
+        }
+        if let Ok(bytes) = serde_json::to_vec(&cache) {
+            let _ = std::fs::write(&cache_file, bytes);
+        }
+    }
+    prints
 }
 
 #[tauri::command]

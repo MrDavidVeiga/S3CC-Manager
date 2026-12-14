@@ -797,6 +797,39 @@ const I18N = {
     conflictCatalogExplanation: "The same catalog resource TGI exists in both packages but its payload differs. Catalog behavior or categorization may be overridden.",
     conflictGameplayExplanation: "The same gameplay tuning TGI exists in both packages but its payload differs. Load order may change gameplay behavior.",
     conflictScriptExplanation: "The same script assembly TGI exists in both packages with a different payload. This is a high-risk script collision.",
+    scriptTouchConflict: "Script Incompatibility",
+    conflictScriptTouchExplanation: "These script mods touch the same game class, method or interaction without sharing a resource. This is graded evidence of possible interference, not proof of incompatibility: both scripts can still load and coexist.",
+    scriptRiskCollision: "Collision likely",
+    scriptRiskInterference: "Interference likely",
+    scriptRiskPossible: "Possible, review",
+    scriptEvidenceTitle: "Script evidence",
+    scriptEvidenceNote: "Static analysis only: no mod code was executed. Load order does not necessarily resolve script interference.",
+    scriptPureBadge: "Pure script",
+    scriptOpDefinesType: "defines this class",
+    scriptOpAssembly: "same assembly name",
+    scriptOpWritesStatic: "writes this static field",
+    scriptOpReadsStatic: "reads this static field",
+    scriptOpWritesField: "writes this field",
+    scriptOpCalls: "calls this method",
+    scriptOpConstructs: "constructs this type",
+    scriptOpReferences: "touches this class",
+    scriptOpAddsInteraction: "adds interactions here",
+    scriptOpRemovesInteraction: "removes interactions here",
+    scriptOpDefinesInteraction: "defines this interaction",
+    scriptOpSubscribes: "listens to this event",
+    scriptOpDefinesLogical: "declares this identity",
+    scriptEvidenceSameDefinedType: "Both define the same class",
+    scriptEvidenceSameAssembly: "Same assembly name, different code",
+    scriptEvidenceSameLogical: "Same declared identity",
+    scriptEvidenceStaticWrite: "Both write the same static field",
+    scriptEvidenceStaticWriteRead: "One writes, the other reads the same static field",
+    scriptEvidenceInteractionRemovedAdded: "One removes interactions the other adds to",
+    scriptEvidenceInteractionBothRemoved: "Both remove interactions from the same object",
+    scriptEvidenceSameInteractionDef: "Both define the same interaction",
+    scriptEvidenceSharedFieldWrite: "Both write the same field",
+    scriptEvidenceSameMethod: "Both call the same game method",
+    scriptEvidenceSameEvent: "Both listen to the same event",
+    scriptEvidenceSameClass: "Both touch the same game class",
     conflictTextExplanation: "The same STBL TGI exists with different text payloads. This is a text/localization override.",
     conflictPotentialExplanation: "The same TGI exists with a different payload, but its resource family is not yet classified deeply enough for a stronger conclusion.",
     conflictMixedExplanation: "This package pair contains multiple classes of differing shared resources.",
@@ -1605,6 +1638,39 @@ const I18N = {
     conflictCatalogExplanation: "O mesmo TGI de catálogo existe nos dois packages, mas o payload difere. O comportamento ou a categorização de catálogo pode ser sobrescrito.",
     conflictGameplayExplanation: "O mesmo TGI de tuning/gameplay existe nos dois packages, mas o payload difere. A ordem de carregamento pode alterar o comportamento no jogo.",
     conflictScriptExplanation: "O mesmo TGI de assembly/script existe nos dois packages com payload diferente. É uma colisão de script de alto risco.",
+    scriptTouchConflict: "Incompatibilidade de Script",
+    conflictScriptTouchExplanation: "Estes mods de script mexem na mesma classe, método ou interação do jogo sem compartilhar recurso. É evidência graduada de possível interferência, não prova de incompatibilidade: os dois scripts ainda podem carregar e coexistir.",
+    scriptRiskCollision: "Colisão provável",
+    scriptRiskInterference: "Interferência provável",
+    scriptRiskPossible: "Possível, revisar",
+    scriptEvidenceTitle: "Evidência de script",
+    scriptEvidenceNote: "Análise estática apenas: nenhum código de mod foi executado. A ordem de carregamento não resolve necessariamente interferência de script.",
+    scriptPureBadge: "Script puro",
+    scriptOpDefinesType: "define esta classe",
+    scriptOpAssembly: "mesmo nome de assembly",
+    scriptOpWritesStatic: "escreve neste campo estático",
+    scriptOpReadsStatic: "lê este campo estático",
+    scriptOpWritesField: "escreve neste campo",
+    scriptOpCalls: "chama este método",
+    scriptOpConstructs: "constrói este tipo",
+    scriptOpReferences: "mexe nesta classe",
+    scriptOpAddsInteraction: "adiciona interações aqui",
+    scriptOpRemovesInteraction: "remove interações daqui",
+    scriptOpDefinesInteraction: "define esta interação",
+    scriptOpSubscribes: "escuta este evento",
+    scriptOpDefinesLogical: "declara esta identidade",
+    scriptEvidenceSameDefinedType: "Ambos definem a mesma classe",
+    scriptEvidenceSameAssembly: "Mesmo nome de assembly, código diferente",
+    scriptEvidenceSameLogical: "Mesma identidade declarada",
+    scriptEvidenceStaticWrite: "Ambos escrevem no mesmo campo estático",
+    scriptEvidenceStaticWriteRead: "Um escreve e o outro lê o mesmo campo estático",
+    scriptEvidenceInteractionRemovedAdded: "Um remove interações do objeto em que o outro adiciona",
+    scriptEvidenceInteractionBothRemoved: "Ambos removem interações do mesmo objeto",
+    scriptEvidenceSameInteractionDef: "Ambos definem a mesma interação",
+    scriptEvidenceSharedFieldWrite: "Ambos escrevem no mesmo campo",
+    scriptEvidenceSameMethod: "Ambos chamam o mesmo método do jogo",
+    scriptEvidenceSameEvent: "Ambos escutam o mesmo evento",
+    scriptEvidenceSameClass: "Ambos mexem na mesma classe do jogo",
     conflictTextExplanation: "O mesmo TGI STBL existe com textos diferentes. É um override de texto/localização.",
     conflictPotentialExplanation: "O mesmo TGI existe com payload diferente, mas a família do resource ainda não está classificada em profundidade suficiente para uma conclusão mais forte.",
     conflictMixedExplanation: "Este par de packages contém várias classes de resources compartilhados com conteúdo diferente.",
@@ -2413,6 +2479,39 @@ const I18N = {
     conflictCatalogExplanation: "El mismo TGI de catálogo existe en ambos packages, pero el payload es diferente. El comportamiento o la categorización del catálogo puede quedar sobrescrito.",
     conflictGameplayExplanation: "El mismo TGI de tuning/gameplay existe en ambos packages, pero el payload es diferente. El orden de carga puede cambiar el comportamiento del juego.",
     conflictScriptExplanation: "El mismo TGI de assembly/script existe en ambos packages con un payload diferente. Es una colisión de script de alto riesgo.",
+    scriptTouchConflict: "Incompatibilidad de Script",
+    conflictScriptTouchExplanation: "Estos mods de script tocan la misma clase, método o interacción del juego sin compartir un recurso. Es evidencia graduada de posible interferencia, no prueba de incompatibilidad: ambos scripts aún pueden cargar y coexistir.",
+    scriptRiskCollision: "Colisión probable",
+    scriptRiskInterference: "Interferencia probable",
+    scriptRiskPossible: "Posible, revisar",
+    scriptEvidenceTitle: "Evidencia de script",
+    scriptEvidenceNote: "Solo análisis estático: no se ejecutó código de ningún mod. El orden de carga no resuelve necesariamente la interferencia de script.",
+    scriptPureBadge: "Script puro",
+    scriptOpDefinesType: "define esta clase",
+    scriptOpAssembly: "mismo nombre de assembly",
+    scriptOpWritesStatic: "escribe en este campo estático",
+    scriptOpReadsStatic: "lee este campo estático",
+    scriptOpWritesField: "escribe en este campo",
+    scriptOpCalls: "llama a este método",
+    scriptOpConstructs: "construye este tipo",
+    scriptOpReferences: "toca esta clase",
+    scriptOpAddsInteraction: "añade interacciones aquí",
+    scriptOpRemovesInteraction: "elimina interacciones de aquí",
+    scriptOpDefinesInteraction: "define esta interacción",
+    scriptOpSubscribes: "escucha este evento",
+    scriptOpDefinesLogical: "declara esta identidad",
+    scriptEvidenceSameDefinedType: "Ambos definen la misma clase",
+    scriptEvidenceSameAssembly: "Mismo nombre de assembly, código diferente",
+    scriptEvidenceSameLogical: "Misma identidad declarada",
+    scriptEvidenceStaticWrite: "Ambos escriben en el mismo campo estático",
+    scriptEvidenceStaticWriteRead: "Uno escribe y el otro lee el mismo campo estático",
+    scriptEvidenceInteractionRemovedAdded: "Uno elimina interacciones del objeto donde el otro añade",
+    scriptEvidenceInteractionBothRemoved: "Ambos eliminan interacciones del mismo objeto",
+    scriptEvidenceSameInteractionDef: "Ambos definen la misma interacción",
+    scriptEvidenceSharedFieldWrite: "Ambos escriben en el mismo campo",
+    scriptEvidenceSameMethod: "Ambos llaman al mismo método del juego",
+    scriptEvidenceSameEvent: "Ambos escuchan el mismo evento",
+    scriptEvidenceSameClass: "Ambos tocan la misma clase del juego",
     conflictTextExplanation: "El mismo TGI STBL existe con textos diferentes. Es un override de texto/localización.",
     conflictPotentialExplanation: "El mismo TGI existe con un payload diferente, pero la familia del resource todavía no está clasificada con suficiente profundidad para una conclusión más fuerte.",
     conflictMixedExplanation: "Este par de packages contiene varias clases de resources compartidos con contenido diferente.",
@@ -4695,6 +4794,7 @@ function renderConflictFilter() {
     ["all", t("allConflictTypes")],
     ["inactive", t("conflictOutsideLoad")],
     ["script_conflict", t("scriptConflict")],
+    ["script_touch_conflict", t("scriptTouchConflict")],
     ["gameplay_override", t("gameplayOverride")],
     ["catalog_override", t("catalogOverride")],
     ["visual_override", t("visualOverride")],
@@ -4728,6 +4828,7 @@ function conflictKindLabel(kind) {
     catalog_override: t("catalogOverride"),
     gameplay_override: t("gameplayOverride"),
     script_conflict: t("scriptConflict"),
+    script_touch_conflict: t("scriptTouchConflict"),
     text_override: t("textOverride"),
     potential_conflict: t("potentialConflict"),
     cas_morph_overlap: t("casMorphOverlap"),
@@ -4753,6 +4854,7 @@ function conflictExplanation(kind) {
     catalog_override: t("conflictCatalogExplanation"),
     gameplay_override: t("conflictGameplayExplanation"),
     script_conflict: t("conflictScriptExplanation"),
+    script_touch_conflict: t("conflictScriptTouchExplanation"),
     text_override: t("conflictTextExplanation"),
     potential_conflict: t("conflictPotentialExplanation"),
     cas_morph_overlap: t("conflictCasMorphExplanation"),
@@ -4788,7 +4890,8 @@ function visibleConflictFindings() {
       if (outsideLoadRules &&
           !["all", "inactive"].includes(state.conflictsFilter)) return false;
       if (state.conflictsFilter === "attention" &&
-          (item.severity === "info" || mark === "intentional" || item.differentPayloadCount === 0)) return false;
+          (item.severity === "info" || mark === "intentional" ||
+           (item.differentPayloadCount === 0 && !(item.scriptEvidence || []).length))) return false;
       if (state.conflictsFilter === "inactive" && !outsideLoadRules) return false;
       if (state.conflictsFilter !== "all" &&
           state.conflictsFilter !== "attention" && state.conflictsFilter !== "inactive") {
@@ -4805,6 +4908,7 @@ function visibleConflictFindings() {
       item.right?.name,
       item.right?.relativePath,
       ...(item.evidence || []).map((evidence) => evidence.instanceHex),
+      ...(item.scriptEvidence || []).map((evidence) => evidence.target),
     ].filter(Boolean);
     const haystack = values.join("\n").toLocaleLowerCase();
     if (haystack.includes(search)) return true;
@@ -5319,6 +5423,89 @@ function renderConflictsPreview() {
 
   el.conflictsPreview.appendChild(loadOrder);
 
+  if ((finding.scriptEvidence || []).length) {
+    const scriptTitle = document.createElement("h4");
+    const band = {
+      collision_likely: t("scriptRiskCollision"),
+      interference_likely: t("scriptRiskInterference"),
+      possible: t("scriptRiskPossible"),
+    }[finding.scriptRiskBand] || "";
+    scriptTitle.textContent =
+      `${t("scriptEvidenceTitle")}${band ? ` · ${band}` : ""}` +
+      `${finding.differentPayloadCount === 0 ? ` · ${t("scriptPureBadge")}` : ""}` +
+      `${finding.scriptRiskScore != null ? ` · ${finding.scriptRiskScore}/100` : ""}`;
+    el.conflictsPreview.appendChild(scriptTitle);
+    const scriptNote = document.createElement("p");
+    scriptNote.className = "conflict-evidence-note";
+    scriptNote.textContent = t("scriptEvidenceNote");
+    el.conflictsPreview.appendChild(scriptNote);
+    const scriptList = document.createElement("div");
+    scriptList.className = "conflict-evidence-list";
+    const opLabel = (op) => ({
+      defines_type: t("scriptOpDefinesType"),
+      assembly_identity: t("scriptOpAssembly"),
+      writes_static: t("scriptOpWritesStatic"),
+      reads_static: t("scriptOpReadsStatic"),
+      writes_field: t("scriptOpWritesField"),
+      reads_field: t("scriptOpReadsField"),
+      calls_method: t("scriptOpCalls"),
+      constructs: t("scriptOpConstructs"),
+      references_type: t("scriptOpReferences"),
+      adds_interaction: t("scriptOpAddsInteraction"),
+      removes_interaction: t("scriptOpRemovesInteraction"),
+      defines_interaction: t("scriptOpDefinesInteraction"),
+      subscribes_event: t("scriptOpSubscribes"),
+      defines_logical: t("scriptOpDefinesLogical"),
+    })[op] || op;
+    const kindLabel = (kind) => ({
+      same_defined_type: t("scriptEvidenceSameDefinedType"),
+      same_assembly: t("scriptEvidenceSameAssembly"),
+      same_logical_identity: t("scriptEvidenceSameLogical"),
+      shared_static_write: t("scriptEvidenceStaticWrite"),
+      static_write_read: t("scriptEvidenceStaticWriteRead"),
+      interaction_removed_added: t("scriptEvidenceInteractionRemovedAdded"),
+      interaction_both_removed: t("scriptEvidenceInteractionBothRemoved"),
+      same_interaction_definition: t("scriptEvidenceSameInteractionDef"),
+      shared_field_write: t("scriptEvidenceSharedFieldWrite"),
+      same_method_touched: t("scriptEvidenceSameMethod"),
+      same_event: t("scriptEvidenceSameEvent"),
+      same_class_touched: t("scriptEvidenceSameClass"),
+    })[kind] || kind;
+    for (const evidence of finding.scriptEvidence) {
+      const card = document.createElement("article");
+      card.className = "conflict-evidence different";
+      const top = document.createElement("div");
+      top.className = "conflict-evidence-top";
+      const label = document.createElement("strong");
+      label.textContent = kindLabel(evidence.kind);
+      label.title = label.textContent;
+      const impact = document.createElement("span");
+      impact.textContent = `${evidence.score}/100`;
+      top.append(label, impact);
+      const target = document.createElement("code");
+      target.textContent = evidence.target;
+      target.title = evidence.target;
+      const details = document.createElement("div");
+      details.className = "conflict-evidence-details";
+      for (const [metaLabel, value] of [
+        ["A", `${opLabel(evidence.leftOperation)} · ${evidence.leftSource || ""}`],
+        ["B", `${opLabel(evidence.rightOperation)} · ${evidence.rightSource || ""}`],
+      ]) {
+        const row = document.createElement("div");
+        const span = document.createElement("span");
+        span.textContent = metaLabel;
+        const strong = document.createElement("strong");
+        strong.textContent = value;
+        strong.title = value;
+        row.append(span, strong);
+        details.appendChild(row);
+      }
+      card.append(top, target, details);
+      scriptList.appendChild(card);
+    }
+    el.conflictsPreview.appendChild(scriptList);
+  }
+
   const evidenceTitle = document.createElement("h4");
   evidenceTitle.textContent = t("evidence");
   el.conflictsPreview.appendChild(evidenceTitle);
@@ -5513,10 +5700,12 @@ function renderConflicts() {
   const needsReview = (analysis?.findings || []).filter(
     (finding) => finding.kind !== "shared_identical" && finding.severity !== "info"
   );
+  // needsReview already includes pure-script findings (kind script_touch_conflict).
   el.confStatPairs.textContent = stats.packagePairs ?? 0;
   el.confStatReal.textContent = needsReview.length;
   el.confStatScript.textContent = needsReview.filter(
-    (finding) => (finding.impactKinds || []).includes("script_conflict")
+    (finding) => (finding.impactKinds || []).some((kind) =>
+      kind === "script_conflict" || kind === "script_touch_conflict")
   ).length;
   el.confStatPotential.textContent = needsReview.filter(
     (finding) => ["potential_conflict", "cas_morph_overlap"].includes(finding.kind)
@@ -11782,6 +11971,9 @@ function dashboardEntries() {
   }
   for (const finding of state.conflictsAnalysis?.findings || []) {
     if (finding.kind === "shared_identical") continue;
+    // Weak pure-script evidence (same class touched) stays in Conflicts for
+    // review without coloring the package as conflicted in Cleanup.
+    if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;
     if (typeof isInactiveConflictFinding === "function" && isInactiveConflictFinding(finding)) continue;
     const sessionMark = typeof effectiveConflictMark === "function" ? effectiveConflictMark(finding) : "";
     if (sessionMark === "intentional" || sessionMark === "ignored") continue;
@@ -12208,6 +12400,9 @@ function dashboardRecommendations() {
   const items = dashboardItemsByPath();
   for (const finding of state.conflictsAnalysis?.findings || []) {
     if (finding.kind === "shared_identical") continue;
+    // Weak pure-script evidence (same class touched) stays in Conflicts for
+    // review without coloring the package as conflicted in Cleanup.
+    if (finding.kind === "script_touch_conflict" && (finding.scriptRiskScore || 0) < 60) continue;
     if (typeof isInactiveConflictFinding === "function" && isInactiveConflictFinding(finding)) continue;
     const sessionMark = typeof effectiveConflictMark === "function" ? effectiveConflictMark(finding) : "";
     if (sessionMark === "intentional" || sessionMark === "ignored") continue;

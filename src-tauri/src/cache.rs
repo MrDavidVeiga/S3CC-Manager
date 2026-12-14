@@ -323,7 +323,7 @@ fn legacy_cache_path(root: &Path) -> PathBuf {
         .join("fingerprints-v1.json")
 }
 
-fn cache_dir(root: &Path) -> PathBuf {
+pub(crate) fn cache_dir(root: &Path) -> PathBuf {
     let base = dirs::cache_dir()
         .or_else(dirs::data_local_dir)
         .or_else(dirs::home_dir)
