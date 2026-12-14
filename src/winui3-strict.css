@@ -1175,3 +1175,17 @@ html[data-resolved-mode="light"] body.release-v1 .scan-state.success::before {
   background: #0f7b0f !important;
   color: #fff !important;
 }
+
+/* Snapshots/Inbox rows and preview tags editor: one line, ellipsis, tooltip. */
+body .tools-row {
+  display: flex; align-items: center; gap: 8px;
+  min-height: 32px; padding: 4px 10px; border-radius: 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body .tools-row > span {
+  flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+body .preview-tags-editor { display: grid; gap: 6px; margin-top: 8px; }
+body .preview-tags-editor .tool-inline { display: flex; gap: 8px; }
+body .preview-tags-editor .text-input { flex: 1 1 auto; min-width: 0; }

@@ -12,6 +12,7 @@ pub struct InboxPlanItem{
     pub sha256:String,
     pub size:u64,
     pub status:String,
+    pub note:String,
 }
 #[derive(Debug,Clone,Serialize)]
 #[serde(rename_all="camelCase")]
@@ -48,7 +49,7 @@ pub fn build_inbox_import_plan(folder:String,source_folder:String,selected_paths
     if source_root.starts_with(&root) || root.starts_with(&source_root) {
         return Err("Inbox must be outside the selected Mods root and its parent tree.".into());
     }
-    let destination_root=root.join("New CC");
+    let destination_root=root.join("Packages").join("New CC");
     let mut items=Vec::new();let mut ready=0;let mut blocked=0;
     for raw in selected_paths{
         let source=PathBuf::from(&raw).canonicalize().map_err(|e|format!("Could not resolve inbox file: {e}"))?;
@@ -56,10 +57,30 @@ pub fn build_inbox_import_plan(folder:String,source_folder:String,selected_paths
         let rel=source.strip_prefix(&source_root).unwrap_or(&source);
         let destination=destination_root.join(rel);
         let (sha,size)=sha256_file(&source).map_err(|e|format!("Could not hash {}: {e}",source.display()))?;
+        let cache=crate::cache::load_cache(&root);
+        let mut note=String::new();
+        let duplicate=cache.entries.values().any(|e|e.file_sha256==sha);
+        let loaded=Package::load(&source);
+        if duplicate{note="duplicate".into();}
+        else if let Ok(pkg)=&loaded{
+            let mut mods_tgi=std::collections::HashMap::new();
+            for e in cache.entries.values(){for r in &e.resources{mods_tgi.entry((r.type_id,r.group,r.instance)).or_insert_with(||r.payload_sha256.clone());}}
+            for entry in &pkg.entries{
+                if let Some(existing)=mods_tgi.get(&(entry.type_id,entry.group,entry.instance)){
+                    if let Ok(raw)=pkg.data(entry){
+                        use sha2::{Digest,Sha256};
+                        let h=format!("{:X}",Sha256::digest(&raw));
+                        if &h!=existing{note="conflict".into();break;}
+                    }
+                }
+            }
+        }
         let status=if destination.exists(){
             "collision"
-        }else if Package::load(&source).is_err(){
+        }else if loaded.is_err(){
             "invalid"
+        }else if duplicate{
+            "duplicate"
         }else{
             "ready"
         }.to_string();
@@ -67,7 +88,7 @@ pub fn build_inbox_import_plan(folder:String,source_folder:String,selected_paths
         items.push(InboxPlanItem{
             source_path:source.to_string_lossy().to_string(),
             relative_path:rel.to_string_lossy().replace('/',"\\"),
-            destination_path:destination.to_string_lossy().to_string(),sha256:sha,size,status
+            destination_path:destination.to_string_lossy().to_string(),sha256:sha,size,status,note
         });
     }
     Ok(InboxImportPlan{

@@ -405,6 +405,9 @@
               <button class="tools-subtab active" data-tools-tab="profiles" data-i18n="organizationTools" type="button" role="tab" aria-selected="true">Organization</button>
               <button class="tools-subtab" data-tools-tab="technical" data-i18n="converter" type="button" role="tab" aria-selected="false">Converter</button>
               <button class="tools-subtab" data-tools-tab="compress" data-i18n="compressTools" type="button" role="tab" aria-selected="false">Compress</button>
+              <button class="tools-subtab" data-tools-tab="snapshots" data-i18n="snapshots" type="button" role="tab" aria-selected="false">Snapshots</button>
+              <button class="tools-subtab" data-tools-tab="inbox" data-i18n="inboxNewCc" type="button" role="tab" aria-selected="false">Inbox</button>
+              <button class="tools-subtab" data-tools-tab="techsearch" data-i18n="technicalTools" type="button" role="tab" aria-selected="false">Technical</button>
             </div>
             <p id="tools-panel-help" class="tools-panel-help" aria-live="polite"></p>
 
@@ -467,26 +470,6 @@
             </div>
 
             <div id="tools-technical" class="tools-panel hidden">
-              <div class="tools-grid two hidden">
-                <section class="tools-card">
-                  <h3 data-i18n="advancedSearch">Advanced Technical Search</h3>
-                  <div class="tool-inline"><input id="tools-tech-query" class="text-input" type="text" placeholder="type:034AEECB / instance:... / sha:..."/><button id="tools-tech-search" class="primary-btn" type="button" data-i18n="searchAction">Search</button></div>
-                  <div class="tool-actions"><button id="tools-export-txt" class="secondary-btn" type="button">TXT</button><button id="tools-export-csv" class="secondary-btn" type="button">CSV</button><button id="tools-export-json" class="secondary-btn" type="button">JSON</button></div>
-                  <div id="tools-tech-results" class="tools-list selectable"></div>
-                </section>
-                <section class="tools-card">
-                  <h3 data-i18n="sideBySideCompare">Side-by-side Package Compare</h3>
-                  <select id="tools-compare-left" class="text-input"></select>
-                  <select id="tools-compare-right" class="text-input"></select>
-                  <button id="tools-compare-packages" class="secondary-btn" type="button" data-i18n="compare">Compare</button>
-                  <div id="tools-package-compare" class="tools-list"></div>
-                </section>
-              </div>
-              <div class="tools-card hidden">
-                <div class="tool-actions"><button id="tools-dependencies" class="secondary-btn" type="button" data-i18n="analyzeDependencies">Analyze Dependencies</button></div>
-                <div id="tools-dependency-results" class="tools-list"></div>
-              </div>
-
               <section class="tools-card sims3pack-converter-card">
                 <div class="sims3pack-converter-heading">
                   <div>
@@ -527,7 +510,61 @@
             </div>
 
 
-            <div id="tools-compress" class="tools-panel hidden">
+            
+            <div id="tools-snapshots" class="tools-panel hidden">
+              <section class="tools-card">
+                <h3 data-i18n="snapshotsCompare">Snapshots &amp; Compare</h3>
+                <p class="tools-card-note" data-i18n="snapshotHint">Capture the Mods folder state and compare later what was added, removed, modified or moved.</p>
+                <div class="tool-actions">
+                  <button id="snapshot-create" class="primary-btn" type="button" data-i18n="createSnapshot">Create Snapshot</button>
+                  <button id="snapshot-refresh" class="secondary-btn" type="button" data-i18n="analyzeHealth">Analyze Again</button>
+                  <button id="snapshot-compare-roots" class="secondary-btn" type="button" data-i18n="compareFolders">Compare Two Mods Folders</button>
+                </div>
+                <div id="snapshot-list" class="tools-list"></div>
+                <div id="snapshot-diff" class="tools-list"></div>
+              </section>
+            </div>
+
+            <div id="tools-inbox" class="tools-panel hidden">
+              <section class="tools-card">
+                <h3 data-i18n="inboxNewCc">Inbox</h3>
+                <p class="tools-card-note" data-i18n="inboxHint">Analyze newly downloaded CC before it enters Mods. Import copies to Packages/New CC, never overwrites and writes a manifest.</p>
+                <div class="tool-actions">
+                  <button id="inbox-choose" class="secondary-btn" type="button" data-i18n="chooseInbox">Choose Inbox Folder</button>
+                  <button id="inbox-analyze" class="primary-btn" type="button" data-i18n="analyzeInbox">Analyze Inbox</button>
+                  <button id="inbox-preview" class="secondary-btn" type="button" data-i18n="previewImport">Preview Import</button>
+                  <button id="inbox-import" class="primary-btn" type="button" data-i18n="importNewCc">Import to New CC</button>
+                </div>
+                <p id="inbox-source" class="tools-card-note"></p>
+                <div id="inbox-list" class="tools-list"></div>
+                <div id="inbox-plan" class="tools-list"></div>
+              </section>
+            </div>
+
+            <div id="tools-techsearch" class="tools-panel hidden">
+<div class="tools-grid two" id="techsearch-grid">
+                <section class="tools-card">
+                  <h3 data-i18n="advancedSearch">Advanced Technical Search</h3>
+                  <div class="tool-inline"><input id="tools-tech-query" class="text-input" type="text" placeholder="type:034AEECB / instance:... / sha:..."/><button id="tools-tech-search" class="primary-btn" type="button" data-i18n="searchAction">Search</button></div>
+                  <div class="tool-actions"><button id="tools-export-txt" class="secondary-btn" type="button">TXT</button><button id="tools-export-csv" class="secondary-btn" type="button">CSV</button><button id="tools-export-json" class="secondary-btn" type="button">JSON</button></div>
+                  <div id="tools-tech-results" class="tools-list selectable"></div>
+                </section>
+                <section class="tools-card">
+                  <h3 data-i18n="sideBySideCompare">Side-by-side Package Compare</h3>
+                  <select id="tools-compare-left" class="text-input"></select>
+                  <select id="tools-compare-right" class="text-input"></select>
+                  <button id="tools-compare-packages" class="secondary-btn" type="button" data-i18n="compare">Compare</button>
+                  <div id="tools-package-compare" class="tools-list"></div>
+                </section>
+              </div>
+              <div class="tools-card" id="techsearch-deps">
+                <div class="tool-actions"><button id="tools-dependencies" class="secondary-btn" type="button" data-i18n="analyzeDependencies">Analyze Dependencies</button></div>
+                <div id="tools-dependency-results" class="tools-list"></div>
+              </div>
+
+                          </div>
+
+<div id="tools-compress" class="tools-panel hidden">
               <section class="tools-card sims3pack-converter-card package-compressor-card">
                 <div class="sims3pack-converter-heading">
                   <div>

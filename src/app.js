@@ -524,6 +524,20 @@ const I18N = {
     toolsHelp_technical: "Turns .Sims3Pack files into .package or .world files with readable names.",
     compressTools: "Compress",
     toolsHelp_compress: "Compress stored resources with RefPack, like s3pe and the Splitter.",
+    technicalTools: "Technical",
+    toolsHelp_snapshots: "Capture the Mods folder state and compare what changed later.",
+    toolsHelp_inbox: "Analyze new CC before it enters Mods, then import it safely.",
+    toolsHelp_techsearch: "Search by type, group, instance or SHA, compare packages and inspect dependencies.",
+    snapshotHint: "Capture the Mods folder state and compare later what was added, removed, modified or moved.",
+    inboxHint: "Analyze newly downloaded CC before it enters Mods. Import copies to Packages/New CC, never overwrites and writes a manifest.",
+    noSnapshots: "No snapshots yet for this Mods folder.",
+    packagesWord: "packages",
+    duplicateInMods: "Already in Mods (identical file)",
+    conflictInMods: "Shares changed resources with Mods (possible conflict)",
+    importDone: "Imported {count} package(s) to Packages/New CC.",
+    addTag: "Add",
+    tagPlaceholder: "New tag",
+    removeTag: "Remove tag",
     destinationPrefixExample: "e.g. CC\\2026",
     customRulesHint: "Optional. Use a rule only when you want certain packages to go somewhere other than the automatic destination \u2014 for example, hair whose name contains a creator's name, sent to Hair\\Favorites. A package must match every filled field; empty fields are ignored. Rules also work for packages the scan could not classify. Rule name is only an optional label to identify the rule.",
     ruleDetected: "Detected Resource",
@@ -1318,6 +1332,20 @@ const I18N = {
     toolsHelp_technical: "Transforma arquivos .Sims3Pack em arquivos .package ou .world com nomes legíveis.",
     compressTools: "Comprimir",
     toolsHelp_compress: "Comprima resources armazenados com RefPack, como o s3pe e o Splitter.",
+    technicalTools: "Técnico",
+    toolsHelp_snapshots: "Capture o estado da pasta Mods e compare depois o que mudou.",
+    toolsHelp_inbox: "Analise CC novo antes de entrar nos Mods e importe com segurança.",
+    toolsHelp_techsearch: "Busque por type, group, instance ou SHA, compare packages e inspecione dependências.",
+    snapshotHint: "Capture o estado da pasta Mods e compare depois o que foi adicionado, removido, modificado ou movido.",
+    inboxHint: "Analise CC recém-baixado antes de entrar nos Mods. A importação copia para Packages/New CC, nunca sobrescreve e grava um manifesto.",
+    noSnapshots: "Nenhum snapshot ainda para esta pasta Mods.",
+    packagesWord: "packages",
+    duplicateInMods: "Já está nos Mods (arquivo idêntico)",
+    conflictInMods: "Compartilha resources alterados com os Mods (possível conflito)",
+    importDone: "{count} package(s) importado(s) para Packages/New CC.",
+    addTag: "Adicionar",
+    tagPlaceholder: "Nova tag",
+    removeTag: "Remover tag",
     destinationPrefixExample: "ex.: CC\\2026",
     customRulesHint: "Opcional. Use uma regra só quando quiser que certos pacotes vão para um destino diferente do automático \u2014 por exemplo, cabelos cujo nome contém o nome de um criador, enviados para Cabelos\\Favoritos. O pacote precisa combinar com todos os campos preenchidos; campos vazios são ignorados. As regras também valem para pacotes que a análise não conseguiu classificar. O nome da regra é só um rótulo opcional para identificar a regra.",
     ruleDetected: "Recurso detectado",
@@ -2112,6 +2140,20 @@ const I18N = {
     toolsHelp_technical: "Convierte archivos .Sims3Pack en archivos .package o .world con nombres legibles.",
     compressTools: "Comprimir",
     toolsHelp_compress: "Comprime resources almacenados con RefPack, como s3pe y el Splitter.",
+    technicalTools: "Técnico",
+    toolsHelp_snapshots: "Captura el estado de la carpeta Mods y compara después qué cambió.",
+    toolsHelp_inbox: "Analiza CC nuevo antes de que entre en Mods e impórtalo con seguridad.",
+    toolsHelp_techsearch: "Busca por type, group, instance o SHA, compara packages e inspecciona dependencias.",
+    snapshotHint: "Captura el estado de la carpeta Mods y compara después qué se añadió, eliminó, modificó o movió.",
+    inboxHint: "Analiza CC recién descargado antes de que entre en Mods. La importación copia a Packages/New CC, nunca sobrescribe y guarda un manifiesto.",
+    noSnapshots: "Aún no hay snapshots para esta carpeta Mods.",
+    packagesWord: "packages",
+    duplicateInMods: "Ya está en Mods (archivo idéntico)",
+    conflictInMods: "Comparte resources cambiados con Mods (posible conflicto)",
+    importDone: "{count} package(s) importado(s) a Packages/New CC.",
+    addTag: "Añadir",
+    tagPlaceholder: "Nueva etiqueta",
+    removeTag: "Eliminar etiqueta",
     destinationPrefixExample: "p. ej.: CC\\2026",
     customRulesHint: "Opcional. Usa una regla solo cuando quieras que ciertos paquetes vayan a un destino distinto del automático \u2014 por ejemplo, cabellos cuyo nombre contiene el nombre de un creador, enviados a Cabello\\Favoritos. El paquete debe coincidir con todos los campos llenos; los campos vacíos se ignoran. Las reglas también sirven para paquetes que el análisis no pudo clasificar. El nombre de la regla es solo una etiqueta opcional para identificarla.",
     ruleDetected: "Recurso detectado",
@@ -2515,6 +2557,12 @@ const state = {
   structureModalAction: "",
   manualOperations: [],
   toolsTab: "profiles",
+  snapshots: [],
+  snapshotDiff: null,
+  inboxFolder: "",
+  inboxItems: [],
+  inboxSelected: new Set(),
+  inboxPlan: null,
   workspaceStore: null,
   toolsBusy: false,
   toolsError: "",
@@ -2877,6 +2925,18 @@ const el = {
   toolsChooseProtected: document.querySelector("#tools-choose-protected"),
   restoreQuarantineList: document.querySelector("#restore-quarantine-list"),
   toolsPanels: [...document.querySelectorAll(".tools-panel")],
+  snapshotCreate: document.querySelector("#snapshot-create"),
+  snapshotRefresh: document.querySelector("#snapshot-refresh"),
+  snapshotCompareRoots: document.querySelector("#snapshot-compare-roots"),
+  snapshotList: document.querySelector("#snapshot-list"),
+  snapshotDiff: document.querySelector("#snapshot-diff"),
+  inboxChoose: document.querySelector("#inbox-choose"),
+  inboxAnalyze: document.querySelector("#inbox-analyze"),
+  inboxPreview: document.querySelector("#inbox-preview"),
+  inboxImport: document.querySelector("#inbox-import"),
+  inboxSource: document.querySelector("#inbox-source"),
+  inboxList: document.querySelector("#inbox-list"),
+  inboxPlan: document.querySelector("#inbox-plan"),
   toolsReadOnly: document.querySelector("#tools-readonly"),
   toolsProfilePrefix: document.querySelector("#tools-profile-prefix"),
   toolsSaveProfile: document.querySelector("#tools-save-profile"),
@@ -8412,9 +8472,237 @@ async function undoManualOperation() {
   }
 }
 
+function toolsRow(text, title) {
+  const row = document.createElement("div");
+  row.className = "tools-row";
+  row.textContent = text;
+  row.title = title || text;
+  return row;
+}
+function renderSnapshotDiff() {
+  if (!el.snapshotDiff) return;
+  el.snapshotDiff.innerHTML = "";
+  const diff = state.snapshotDiff;
+  if (!diff) return;
+  const groups = [
+    [t("addedFiles"), (diff.added || []).map((e) => e.relativePath)],
+    [t("removedFiles"), (diff.removed || []).map((e) => e.relativePath)],
+    [t("modifiedFiles"), (diff.modified || []).map((e) => e.relativePath)],
+    [t("movedFiles"), (diff.moved || []).map((e) => `${e.oldPath} → ${e.newPath}`)],
+  ];
+  for (const [label, paths] of groups) {
+    el.snapshotDiff.appendChild(toolsRow(`${label}: ${paths.length}`));
+    for (const path of paths.slice(0, 200)) el.snapshotDiff.appendChild(toolsRow(`  ${path}`));
+  }
+}
+function renderSnapshots() {
+  if (!el.snapshotList) return;
+  el.snapshotList.innerHTML = "";
+  if (!state.snapshots.length) {
+    el.snapshotList.appendChild(toolsRow(t("noSnapshots")));
+  }
+  for (const snap of state.snapshots) {
+    const row = document.createElement("div");
+    row.className = "tools-row";
+    const label = document.createElement("span");
+    label.textContent = `${snap.id} · ${snap.entries?.length ?? 0} ${t("packagesWord")}`;
+    label.title = snap.createdAt || snap.id;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "secondary-btn";
+    btn.textContent = t("snapshotCompare");
+    btn.addEventListener("click", () => compareSnapshot(snap.id));
+    row.append(label, btn);
+    el.snapshotList.appendChild(row);
+  }
+  renderSnapshotDiff();
+}
+async function refreshSnapshots() {
+  if (!state.folder) return;
+  try {
+    state.snapshots = await invoke("list_snapshots", { folder: state.folder });
+  } catch (error) { state.toolsError = String(error); }
+  renderTools();
+}
+async function createSnapshot() {
+  if (!state.folder || state.toolsBusy) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    await invoke("create_snapshot", { folder: state.folder });
+    state.toolsNotice = t("snapshotCreated");
+    state.snapshots = await invoke("list_snapshots", { folder: state.folder });
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+async function compareSnapshot(snapshotId) {
+  if (!state.folder || state.toolsBusy) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    state.snapshotDiff = await invoke("compare_snapshot_to_current",
+      { folder: state.folder, snapshotId });
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+async function compareModsRoots() {
+  if (!state.folder || state.toolsBusy) return;
+  const selected = await open({ directory: true, multiple: false,
+    title: t("compareFolders") });
+  if (!selected || Array.isArray(selected)) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    state.snapshotDiff = await invoke("compare_mods_roots",
+      { leftFolder: state.folder, rightFolder: selected });
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+function renderInbox() {
+  if (!el.inboxList) return;
+  if (el.inboxSource) {
+    el.inboxSource.textContent = state.inboxFolder
+      ? `${t("inboxSource")}: ${state.inboxFolder}` : t("noInbox");
+    el.inboxSource.title = el.inboxSource.textContent;
+  }
+  el.inboxList.innerHTML = "";
+  for (const item of state.inboxItems) {
+    const row = document.createElement("label");
+    row.className = "tools-row";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = state.inboxSelected.has(item.path);
+    check.addEventListener("change", () => {
+      if (check.checked) state.inboxSelected.add(item.path);
+      else state.inboxSelected.delete(item.path);
+      state.inboxPlan = null; renderInbox();
+    });
+    const label = document.createElement("span");
+    label.textContent = `${item.relativePath} · ${statusLabel(item.status)}`;
+    label.title = item.path;
+    row.append(check, label);
+    el.inboxList.appendChild(row);
+  }
+  if (el.inboxPlan) {
+    el.inboxPlan.innerHTML = "";
+    const plan = state.inboxPlan;
+    if (plan) {
+      el.inboxPlan.appendChild(toolsRow(
+        `${t("importReady")}: ${plan.ready} · ${plan.destinationRoot}`));
+      for (const item of plan.items) {
+        const note = item.note === "duplicate" ? ` · ${t("duplicateInMods")}`
+          : item.note === "conflict" ? ` · ${t("conflictInMods")}` : "";
+        el.inboxPlan.appendChild(toolsRow(
+          `${item.relativePath} · ${item.status}${note} → ${item.destinationPath}`));
+      }
+    }
+  }
+}
+async function chooseInboxFolder() {
+  const selected = await open({ directory: true, multiple: false,
+    title: t("chooseInbox") });
+  if (!selected || Array.isArray(selected)) return;
+  state.inboxFolder = selected;
+  state.inboxItems = []; state.inboxSelected.clear(); state.inboxPlan = null;
+  renderTools();
+}
+async function analyzeInbox() {
+  if (!state.inboxFolder || state.toolsBusy) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    const result = await invoke("scan_inbox",
+      { sourceFolder: state.inboxFolder, language: state.language });
+    state.inboxItems = result.items || [];
+    state.inboxSelected = new Set(state.inboxItems
+      .filter((item) => item.status !== "invalid").map((item) => item.path));
+    state.inboxPlan = null;
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+async function previewInboxImport() {
+  if (!state.folder || !state.inboxFolder || state.toolsBusy) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    state.inboxPlan = await invoke("build_inbox_import_plan", {
+      folder: state.folder, sourceFolder: state.inboxFolder,
+      selectedPaths: [...state.inboxSelected],
+    });
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+async function executeInboxImport() {
+  if (!state.folder || !state.inboxFolder || state.toolsBusy) return;
+  if (!state.inboxPlan) await previewInboxImport();
+  if (!state.inboxPlan?.canExecute) return;
+  state.toolsBusy = true; state.toolsError = ""; renderTools();
+  try {
+    const result = await invoke("execute_inbox_import", {
+      folder: state.folder, sourceFolder: state.inboxFolder,
+      selectedPaths: [...state.inboxSelected],
+    });
+    state.toolsNotice = t("importDone").replace("{count}", String(result.imported));
+    state.inboxPlan = null;
+  } catch (error) { state.toolsError = String(error); }
+  state.toolsBusy = false; renderTools();
+}
+async function savePackageTags(item, tags) {
+  if (!state.folder) return;
+  try {
+    state.workspaceStore = await invoke("set_package_metadata", {
+      folder: state.folder, packagePath: item.path, tags,
+    });
+    previewRenderKey = null;
+    renderPreview();
+  } catch (error) {
+    state.toolsError = String(error);
+  }
+}
+function buildTagsEditor(item) {
+  const wrap = document.createElement("div");
+  wrap.className = "preview-tags-editor";
+  const title = document.createElement("strong");
+  title.textContent = t("tags");
+  wrap.appendChild(title);
+  const tags = metadataForItem(item)?.tags || [];
+  const chips = document.createElement("div");
+  chips.className = "preview-why-chips";
+  for (const tag of tags) {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "preview-why-chip";
+    chip.textContent = `${tag} ×`;
+    chip.title = `${t("removeTag")}: ${tag}`;
+    chip.disabled = workspaceReadOnly();
+    chip.addEventListener("click", () =>
+      savePackageTags(item, tags.filter((value) => value !== tag)));
+    chips.appendChild(chip);
+  }
+  wrap.appendChild(chips);
+  const row = document.createElement("div");
+  row.className = "tool-inline";
+  const input = document.createElement("input");
+  input.className = "text-input";
+  input.type = "text";
+  input.placeholder = t("tagPlaceholder");
+  input.disabled = workspaceReadOnly();
+  const add = document.createElement("button");
+  add.type = "button";
+  add.className = "secondary-btn";
+  add.textContent = t("addTag");
+  add.disabled = workspaceReadOnly();
+  const submit = () => {
+    const value = input.value.trim();
+    if (value) savePackageTags(item, [...tags, value]);
+  };
+  add.addEventListener("click", submit);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") submit();
+  });
+  row.append(input, add);
+  wrap.appendChild(row);
+  return wrap;
+}
+
 function renderTools() {
   if (!el.toolsState) return;
-  if (!["profiles", "technical", "converter", "compress"].includes(state.toolsTab)) state.toolsTab = "profiles";
+  if (!["profiles", "technical", "converter", "compress", "snapshots", "inbox", "techsearch"].includes(state.toolsTab)) state.toolsTab = "profiles";
   for (const button of el.toolsSubtabs) {
     const active = button.dataset.toolsTab === state.toolsTab;
     button.classList.toggle("active", active);
@@ -8425,6 +8713,8 @@ function renderTools() {
     panel.classList.toggle("hidden", panel.id !== `tools-${state.toolsTab}`);
   }
 
+  renderSnapshots();
+  renderInbox();
   if (state.toolsBusy) {
     el.toolsState.textContent = t("scanning");
     el.toolsState.className = "scan-state busy";
@@ -9355,8 +9645,7 @@ function renderPreview() {
   const outsidePackages = isOutsidePackages(item);
   appendMeta(meta, t("suggestedDestination"), outsidePackages ? t("outsidePackages") : (item.destinationPath || t("noDestination")));
   meta.appendChild(buildClassificationEvidence(item));
-  const localMetadata = metadataForItem(item);
-  appendMeta(meta, t("tags"), localMetadata?.tags);
+  meta.appendChild(buildTagsEditor(item));
   const notes = buildPreviewNotes(item);
 
   const rule = customRuleFor(item);
@@ -10986,6 +11275,7 @@ for (const button of el.toolsSubtabs) {
     if (state.toolsTab === button.dataset.toolsTab) return;
     state.toolsTab = button.dataset.toolsTab || "profiles";
     renderTools();
+    if (state.toolsTab === "snapshots") refreshSnapshots();
   });
 }
 el.toolsReadOnly.addEventListener("change", toggleReadOnly);
@@ -11074,6 +11364,13 @@ el.toolsExportCsv.addEventListener("click", () => exportTechnicalSelection("csv"
 el.toolsExportJson.addEventListener("click", () => exportTechnicalSelection("json"));
 el.toolsComparePackages.addEventListener("click", comparePackagesTool);
 el.toolsDependencies.addEventListener("click", analyzeDependenciesTool);
+el.snapshotCreate?.addEventListener("click", createSnapshot);
+el.snapshotRefresh?.addEventListener("click", refreshSnapshots);
+el.snapshotCompareRoots?.addEventListener("click", compareModsRoots);
+el.inboxChoose?.addEventListener("click", chooseInboxFolder);
+el.inboxAnalyze?.addEventListener("click", analyzeInbox);
+el.inboxPreview?.addEventListener("click", previewInboxImport);
+el.inboxImport?.addEventListener("click", executeInboxImport);
 
 el.scanBtn.addEventListener("click", () => scanFolder(false));
 el.clearListBtn.addEventListener("click", clearLoadedLibrary);
