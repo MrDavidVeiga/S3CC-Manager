@@ -2611,8 +2611,9 @@ button:disabled {
 
 .structure-row-main {
   min-width: 0;
-  display: grid;
-  gap: 3px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
 }
 
 .structure-row-main strong,
@@ -2623,10 +2624,12 @@ button:disabled {
 }
 
 .structure-row-main strong {
+  flex: 1 1 auto;
   font-size: .72rem;
 }
 
-.structure-row-main span {
+.structure-row-size {
+  flex: 0 0 auto;
   color: var(--muted);
   font-size: .62rem;
 }

@@ -6338,11 +6338,15 @@ function renderStructure() {
       main.className = "structure-row-main";
       const name = document.createElement("strong");
       name.textContent = entry.name;
-      const meta = document.createElement("span");
-      meta.textContent = entry.isDirectory
-        ? t("folderType")
-        : `${t("fileType")} · ${bytesLabel(entry.size)}`;
-      main.append(name, meta);
+      main.append(name);
+      // Drop the "folder"/"file" type word; show the file size inline on the
+      // same row (right-aligned) so the icon lines up with the single title row.
+      if (!entry.isDirectory) {
+        const size = document.createElement("span");
+        size.className = "structure-row-size";
+        size.textContent = bytesLabel(entry.size);
+        main.append(size);
+      }
 
       row.append(icon, main);
       row.addEventListener("click", () => {
