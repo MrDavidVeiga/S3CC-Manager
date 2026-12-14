@@ -2552,11 +2552,35 @@ fn evidence_for_pair(
     if both("writes_static") {
         return Some(("shared_static_write", 90));
     }
-    if either("removes_interaction", "adds_interaction") {
-        return Some(("interaction_removed_added", 80));
-    }
-    if both("removes_interaction") {
-        return Some(("interaction_both_removed", 75));
+    if either("removes_interaction", "adds_interaction")
+        || both("removes_interaction")
+    {
+        // The interaction target is the declaring type the interaction
+        // API was called on. On a specific object (Fridge, Computer)
+        // remove-vs-add is a real fight over that object's menu. On a
+        // generic abstract base it is routine script-mod behavior:
+        // Sims3.Gameplay.Abstracts.GameObject is the base of nearly
+        // every object in the game, so any mod removing an interaction
+        // anywhere and any mod adding one anywhere share that target
+        // without ever meeting (Prism x NRaas all scored 80 on this
+        // alone). Types in a vanilla Abstracts namespace are base
+        // classes by construction, so that signal is weak there; the
+        // rarity cap in cross_reference covers other ubiquitous
+        // targets. Specific signals (static writes, altered vanilla
+        // methods, overrides) are unaffected.
+        let generic_base = target_key
+            .strip_prefix("interaction:")
+            .map(|target| target.contains(".Abstracts."))
+            .unwrap_or(false);
+        let kind = if both("removes_interaction") {
+            "interaction_both_removed"
+        } else {
+            "interaction_removed_added"
+        };
+        if generic_base {
+            return Some((kind, 35));
+        }
+        return Some((kind, if both("removes_interaction") { 75 } else { 80 }));
     }
     if both("defines_interaction") {
         return Some(("same_interaction_definition", 75));
@@ -2808,8 +2832,19 @@ pub fn cross_reference(
                             }
                         }
                         // Rarity: weak/medium evidence on targets touched by
-                        // a large share of all scripts is noise.
-                        if score < 60 && frequency > common_limit {
+                        // a large share of all scripts is noise. The same
+                        // applies to the interaction remove/add signal:
+                        // when more than a quarter of all analyzed scripts
+                        // touch the same interaction target, that target is
+                        // a ubiquitous base/menu, not a specific object two
+                        // mods are fighting over, so it caps at weak.
+                        if matches!(
+                            kind,
+                            "interaction_removed_added" | "interaction_both_removed"
+                        ) && frequency > common_limit
+                        {
+                            score = score.min(35);
+                        } else if score < 60 && frequency > common_limit {
                             score = score.saturating_sub(25);
                         }
                         if score == 0 {
@@ -3306,6 +3341,50 @@ mod tests {
         let b = print_with(vec![(key, label, "adds_interaction")]);
         let results = cross_reference(&[(0, &a), (1, &b)]);
         assert_eq!(results[0].score, 80);
+    }
+
+    #[test]
+    fn interaction_on_generic_abstract_base_is_weak() {
+        // GameObject is the base of nearly every object: remove-vs-add
+        // there is routine, not a fight (Prism x NRaas scored 80 on
+        // this alone). Weak note only, even in a two-package set where
+        // rarity cannot see it.
+        let key = "interaction:Sims3.Gameplay.Abstracts.GameObject";
+        let label = "Sims3.Gameplay.Abstracts.GameObject";
+        let a = print_with(vec![(key, label, "removes_interaction")]);
+        let b = print_with(vec![(key, label, "adds_interaction")]);
+        let results = cross_reference(&[(0, &a), (1, &b)]);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].score, 35);
+        assert_eq!(results[0].evidence[0].kind, "interaction_removed_added");
+        assert_eq!(results[0].evidence[0].score, 35);
+
+        // Both removing on the generic base is weak too, kind preserved.
+        let c = print_with(vec![(key, label, "removes_interaction")]);
+        let both = cross_reference(&[(0, &a), (1, &c)]);
+        assert_eq!(both[0].score, 35);
+        assert_eq!(both[0].evidence[0].kind, "interaction_both_removed");
+    }
+
+    #[test]
+    fn ubiquitous_interaction_target_is_capped_by_rarity() {
+        // A specific-looking target touched by most analyzed scripts is
+        // a ubiquitous menu, not a specific object: cap at weak. In a
+        // small set the same pair keeps the strong signal.
+        let key = "interaction:Sims3.Gameplay.Actors.Sim";
+        let label = "Sims3.Gameplay.Actors.Sim";
+        let remover = || print_with(vec![(key, label, "removes_interaction")]);
+        let adder = || print_with(vec![(key, label, "adds_interaction")]);
+        let small = cross_reference(&[(0, &remover()), (1, &adder())]);
+        assert_eq!(small[0].score, 80);
+
+        let mut prints: Vec<ScriptTouchprint> = (0..8).map(|_| adder()).collect();
+        prints.push(remover());
+        let refs: Vec<(usize, &ScriptTouchprint)> =
+            prints.iter().enumerate().map(|(i, p)| (i, p)).collect();
+        let results = cross_reference(&refs);
+        assert!(!results.is_empty());
+        assert!(results.iter().all(|r| r.score <= 35), "{results:?}");
     }
 
     #[test]
