@@ -1307,6 +1307,42 @@ pub fn cross_reference(
         })
         .collect();
 
+    // Same-family coexistence: two packages that compile a substantial
+    // shared library into both assemblies (e.g. NRaas.CommonSpace inside
+    // MasterController and Overwatch: ~195 shared defined types) are one
+    // codebase family designed to coexist. Generalized heuristic, no
+    // hardcoded mod names: at least 10 shared non-vanilla defined types
+    // and at least 10% of the smaller package's defined types. Evidence
+    // coming from the shared library code itself is capped weak; evidence
+    // from each mod's own code still counts but is capped below the
+    // "interference likely" band, so family alone never raises that
+    // alert. Strong identity signals (same vanilla type, same assembly
+    // name with different code, same declared logical identity) are not
+    // discounted: those are genuine collisions even inside a family.
+    let mut family_pairs: BTreeMap<(usize, usize), BTreeSet<String>> = BTreeMap::new();
+    for a in 0..prints.len() {
+        for b in (a + 1)..prints.len() {
+            let shared: BTreeSet<String> = defined_sets[a]
+                .intersection(&defined_sets[b])
+                .filter(|name| !name.starts_with("Sims3.") && !name.contains('<'))
+                .map(|name| name.to_string())
+                .collect();
+            let smaller = defined_sets[a].len().min(defined_sets[b].len());
+            if shared.len() >= 10 && shared.len() * 10 >= smaller {
+                family_pairs.insert((a, b), shared);
+            }
+        }
+    }
+    let source_in_library = |source: &str, library: &BTreeSet<String>| {
+        if library.contains(source) {
+            return true;
+        }
+        match source.rsplit_once('.') {
+            Some((owner, _)) => library.contains(owner.trim_end_matches('.')),
+            None => false,
+        }
+    };
+
     // pair (pos,pos) -> evidence list
     let mut pairs: BTreeMap<(usize, usize), Vec<ScriptConflictEvidence>> = BTreeMap::new();
     for (target_key, entries) in &index {
@@ -1375,6 +1411,21 @@ pub fn cross_reference(
                                 score = score.min(35);
                             }
                         }
+                        // Same-family discount (see family_pairs above).
+                        if let Some(library) = family_pairs.get(&(left_pos, right_pos)) {
+                            if !matches!(
+                                kind,
+                                "same_defined_type" | "same_assembly" | "same_logical_identity"
+                            ) {
+                                if source_in_library(&left_touch.source, library)
+                                    || source_in_library(&right_touch.source, library)
+                                {
+                                    score = score.min(35);
+                                } else {
+                                    score = score.min(59);
+                                }
+                            }
+                        }
                         // Rarity: weak/medium evidence on targets touched by
                         // a large share of all scripts is noise.
                         if score < 60 && frequency > common_limit {
@@ -1411,6 +1462,42 @@ pub fn cross_reference(
 
     let mut results = Vec::new();
     for ((left_pos, right_pos), mut evidence) in pairs {
+        if let Some(library) = family_pairs.get(&(left_pos, right_pos)) {
+            // Name the shared library by its most common two-segment
+            // namespace prefix (e.g. NRaas.CommonSpace).
+            let mut prefixes: BTreeMap<String, usize> = BTreeMap::new();
+            for name in library {
+                let prefix = name
+                    .split('.')
+                    .take(2)
+                    .collect::<Vec<_>>()
+                    .join(".");
+                *prefixes.entry(prefix).or_default() += 1;
+            }
+            let library_name = prefixes
+                .into_iter()
+                .max_by_key(|(_, count)| *count)
+                .map(|(prefix, _)| prefix)
+                .unwrap_or_default();
+            let assembly_of = |pos: usize| {
+                prints[pos]
+                    .1
+                    .assemblies
+                    .first()
+                    .map(|asm| asm.name.clone())
+                    .unwrap_or_default()
+            };
+            evidence.push(ScriptConflictEvidence {
+                kind: "family_coexistence".into(),
+                score: 35,
+                target: library_name,
+                left_operation: "shared_library".into(),
+                right_operation: "shared_library".into(),
+                left_source: assembly_of(left_pos),
+                right_source: assembly_of(right_pos),
+                frequency: 2,
+            });
+        }
         evidence.sort_by(|a, b| {
             b.score.cmp(&a.score).then_with(|| {
                 let rank = |kind: &str| match kind {
@@ -1449,6 +1536,15 @@ pub fn cross_reference(
         let score = total.min(band_ceiling).round() as u8;
         if score < 35 {
             continue; // same area only: hidden by default
+        }
+        // Keep the family-coexistence explanation visible right after the
+        // strongest evidence instead of letting truncation bury it.
+        if let Some(position) = evidence
+            .iter()
+            .position(|item| item.kind == "family_coexistence")
+        {
+            let family = evidence.remove(position);
+            evidence.insert(1.min(evidence.len()), family);
         }
         evidence.truncate(12);
         results.push(ScriptPairResult {
@@ -1611,6 +1707,68 @@ mod tests {
         let shared = cross_reference(&[(0, &c), (1, &d)]);
         assert_eq!(shared[0].score, 35);
         assert_eq!(shared[0].evidence[0].kind, "shared_defined_type");
+    }
+
+    #[test]
+    fn same_family_coexistence_is_discounted() {
+        // Two mods compiling the same 12-type library into differently
+        // named assemblies, plus own-code interaction remove/add and a
+        // library-code shared static write.
+        let library: Vec<String> = (0..12)
+            .map(|i| format!("Fam.CommonSpace.Helper{i}"))
+            .collect();
+        let make = |assembly: &str, own: &str, interaction_op: &str| {
+            let mut print = print_with(vec![
+                (
+                    "interaction:Sims3.Gameplay.Socializing.LongTermRelationship",
+                    "Sims3.Gameplay.Socializing.LongTermRelationship",
+                    interaction_op,
+                ),
+                (
+                    "member:Sims3.Gameplay.PetSystems.PetAdoption::sNeighborAdoption",
+                    "Sims3.Gameplay.PetSystems.PetAdoption::sNeighborAdoption",
+                    "writes_static",
+                ),
+            ]);
+            print.touches[0].source_assembly = assembly.into();
+            print.touches[0].source = format!("{own}.Run");
+            print.touches[1].source_assembly = assembly.into();
+            print.touches[1].source = "Fam.CommonSpace.Helper0.Perform".into();
+            print.assemblies.push(ScriptAssemblyIdentity {
+                name: assembly.into(),
+                dll_sha256: assembly.into(),
+                defined_types: library
+                    .iter()
+                    .cloned()
+                    .chain([own.to_string()])
+                    .collect(),
+            });
+            print
+        };
+        let a = make("FamAlpha", "Fam.AlphaSpace.Main", "removes_interaction");
+        let b = make("FamBeta", "Fam.BetaSpace.Main", "adds_interaction");
+        let results = cross_reference(&[(0, &a), (1, &b)]);
+        assert_eq!(results.len(), 1);
+        // Own-code evidence still counts, capped below interference band;
+        // library-code static write (90) discounted to weak.
+        assert!(results[0].score <= 59, "score {}", results[0].score);
+        assert!(results[0]
+            .evidence
+            .iter()
+            .any(|e| e.kind == "family_coexistence" && e.target == "Fam.CommonSpace"));
+        assert!(results[0]
+            .evidence
+            .iter()
+            .filter(|e| e.kind == "shared_static_write")
+            .all(|e| e.score <= 35));
+
+        // Without the shared library the same touches stay strong.
+        let mut c = a.clone();
+        let mut d = b.clone();
+        c.assemblies[0].defined_types.retain(|t| !t.contains("CommonSpace"));
+        d.assemblies[0].defined_types.retain(|t| !t.contains("CommonSpace"));
+        let unrelated = cross_reference(&[(0, &c), (1, &d)]);
+        assert!(unrelated[0].score >= 90, "score {}", unrelated[0].score);
     }
 
     #[test]
