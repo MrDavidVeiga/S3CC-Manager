@@ -23,7 +23,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager.exe
             packaged_binary: "Veiga's S3CC Manager.exe"
-            artifact_name: S3CC-Manager-Windows-x64
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Windows_x64
             release_slug: Windows_x64
 
           - platform: windows-2022
@@ -31,7 +31,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager.exe
             packaged_binary: "Veiga's S3CC Manager.exe"
-            artifact_name: S3CC-Manager-Windows-x86
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Windows_x86
             release_slug: Windows_x86
 
           - platform: windows-11-arm
@@ -39,7 +39,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager.exe
             packaged_binary: "Veiga's S3CC Manager.exe"
-            artifact_name: S3CC-Manager-Windows-ARM64
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Windows_ARM64
             release_slug: Windows_ARM64
 
           - platform: ubuntu-22.04
@@ -47,7 +47,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
-            artifact_name: S3CC-Manager-Linux-x64
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Linux_x64
             release_slug: Linux_x64
 
           - platform: ubuntu-22.04
@@ -55,7 +55,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
-            artifact_name: S3CC-Manager-Linux-x86
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Linux_x86
             release_slug: Linux_x86
             linux_x86: true
 
@@ -64,7 +64,7 @@ jobs:
             build_args: --no-bundle
             binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
-            artifact_name: S3CC-Manager-Linux-ARM64
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_Linux_ARM64
             release_slug: Linux_ARM64
 
           - platform: macos-15-intel
@@ -72,7 +72,7 @@ jobs:
             build_args: --bundles app
             binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
-            artifact_name: S3CC-Manager-macOS-Intel
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_macOS_Intel
             release_slug: macOS_Intel
             macos: true
 
@@ -81,7 +81,7 @@ jobs:
             build_args: --bundles app
             binary_name: s3cc-manager
             packaged_binary: "Veiga's S3CC Manager"
-            artifact_name: S3CC-Manager-macOS-Apple-Silicon
+            artifact_name: Veigas_S3CC_Manager_V1.0.0_macOS_Apple_Silicon
             release_slug: macOS_Apple_Silicon
             macos: true
 
@@ -234,7 +234,7 @@ jobs:
           Copy-Item "LICENSE.txt" (Join-Path $stage "LICENSE.txt")
           Copy-Item "THIRD-PARTY-NOTICES.md" (Join-Path $stage "THIRD-PARTY-NOTICES.md")
 
-          $zip = "VeigasS3CCManager_${{ matrix.release_slug }}.zip"
+          $zip = "${{ matrix.artifact_name }}.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
           $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
           "$hash  $zip" | Out-File -Encoding ascii "VeigasS3CCManager_${{ matrix.release_slug }}_SHA256.txt"
@@ -253,7 +253,7 @@ jobs:
           cp README.md "$stage/README.md"
           cp LICENSE.txt "$stage/LICENSE.txt"
           cp THIRD-PARTY-NOTICES.md "$stage/THIRD-PARTY-NOTICES.md"
-          zip_name="VeigasS3CCManager_${{ matrix.release_slug }}.zip"
+          zip_name="${{ matrix.artifact_name }}.zip"
           (cd "$stage" && zip -q -r "../../$zip_name" .)
           sha256sum "$zip_name" > "VeigasS3CCManager_${{ matrix.release_slug }}_SHA256.txt"
 
@@ -270,7 +270,7 @@ jobs:
           cp README.md "$stage/README.md"
           cp LICENSE.txt "$stage/LICENSE.txt"
           cp THIRD-PARTY-NOTICES.md "$stage/THIRD-PARTY-NOTICES.md"
-          zip_name="VeigasS3CCManager_${{ matrix.release_slug }}.zip"
+          zip_name="${{ matrix.artifact_name }}.zip"
           ditto -c -k --sequesterRsrc --keepParent "$stage" "$zip_name"
           shasum -a 256 "$zip_name" > "VeigasS3CCManager_${{ matrix.release_slug }}_SHA256.txt"
 
@@ -287,7 +287,7 @@ jobs:
           cp LICENSE.txt "$stage/LICENSE.txt"
           cp THIRD-PARTY-NOTICES.md "$stage/THIRD-PARTY-NOTICES.md"
 
-          zip_name="VeigasS3CCManager_${{ matrix.release_slug }}.zip"
+          zip_name="${{ matrix.artifact_name }}.zip"
           (cd "$stage" && zip -r "../../$zip_name" .)
 
           if command -v sha256sum >/dev/null 2>&1; then
@@ -299,10 +299,8 @@ jobs:
       - name: Upload portable package
         uses: actions/upload-artifact@v7
         with:
-          name: S3CC-Manager-${{ matrix.release_slug }}
-          path: |
-            VeigasS3CCManager_${{ matrix.release_slug }}.zip
-            VeigasS3CCManager_${{ matrix.release_slug }}_SHA256.txt
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_name }}.zip
           if-no-files-found: error
           retention-days: 30
 
