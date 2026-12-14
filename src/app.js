@@ -819,6 +819,7 @@ const I18N = {
     scriptOpSubscribes: "listens to this event",
     scriptOpDefinesLogical: "declares this identity",
     scriptEvidenceSameDefinedType: "Both define the same class",
+    scriptEvidenceSharedDefinedType: "Shared library class in both",
     scriptEvidenceSameAssembly: "Same assembly name, different code",
     scriptEvidenceSameLogical: "Same declared identity",
     scriptEvidenceStaticWrite: "Both write the same static field",
@@ -1660,6 +1661,7 @@ const I18N = {
     scriptOpSubscribes: "escuta este evento",
     scriptOpDefinesLogical: "declara esta identidade",
     scriptEvidenceSameDefinedType: "Ambos definem a mesma classe",
+    scriptEvidenceSharedDefinedType: "Classe de biblioteca compartilhada nos dois",
     scriptEvidenceSameAssembly: "Mesmo nome de assembly, código diferente",
     scriptEvidenceSameLogical: "Mesma identidade declarada",
     scriptEvidenceStaticWrite: "Ambos escrevem no mesmo campo estático",
@@ -2501,6 +2503,7 @@ const I18N = {
     scriptOpSubscribes: "escucha este evento",
     scriptOpDefinesLogical: "declara esta identidad",
     scriptEvidenceSameDefinedType: "Ambos definen la misma clase",
+    scriptEvidenceSharedDefinedType: "Clase de biblioteca compartida en ambos",
     scriptEvidenceSameAssembly: "Mismo nombre de assembly, código diferente",
     scriptEvidenceSameLogical: "Misma identidad declarada",
     scriptEvidenceStaticWrite: "Ambos escriben en el mismo campo estático",
@@ -5459,6 +5462,7 @@ function renderConflictsPreview() {
     })[op] || op;
     const kindLabel = (kind) => ({
       same_defined_type: t("scriptEvidenceSameDefinedType"),
+      shared_defined_type: t("scriptEvidenceSharedDefinedType"),
       same_assembly: t("scriptEvidenceSameAssembly"),
       same_logical_identity: t("scriptEvidenceSameLogical"),
       shared_static_write: t("scriptEvidenceStaticWrite"),

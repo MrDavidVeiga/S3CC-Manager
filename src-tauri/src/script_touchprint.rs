@@ -1205,15 +1205,28 @@ pub fn build_touchprint(
 }
 
 fn evidence_for_pair(
-    left_op: &str,
-    right_op: &str,
+    left: &ScriptTouch,
+    right: &ScriptTouch,
     target_key: &str,
 ) -> Option<(&'static str, u8)> {
-    let pair = (left_op, right_op);
+    let pair = (left.operation.as_str(), right.operation.as_str());
     let both = |op: &str| pair == (op, op);
     let either = |a: &str, b: &str| pair == (a, b) || pair == (b, a);
     if both("defines_type") {
-        return Some(("same_defined_type", 100));
+        // Same full type name in two differently-named assemblies is a
+        // shared library compiled into both (NRaas.CommonSpace inside
+        // MasterController and Overwatch): distinct runtime identities,
+        // designed to coexist. It is only a collision when the type is a
+        // vanilla Sims3.* type (core mods redefining EA types) or both
+        // definitions live in the same-named assembly.
+        if target_key.starts_with("defined:Sims3.")
+            || left
+                .source_assembly
+                .eq_ignore_ascii_case(&right.source_assembly)
+        {
+            return Some(("same_defined_type", 100));
+        }
+        return Some(("shared_defined_type", 35));
     }
     if both("assembly_identity") {
         return Some(("same_assembly", 95));
@@ -1281,6 +1294,18 @@ pub fn cross_reference(
     }
     let script_count = prints.len().max(1);
     let common_limit = (script_count / 4).max(6);
+    // Defined types per package, to recognize shared-library code compiled
+    // into both assemblies (identical source type + method on both sides).
+    let defined_sets: Vec<BTreeSet<&str>> = prints
+        .iter()
+        .map(|(_, print)| {
+            print
+                .assemblies
+                .iter()
+                .flat_map(|asm| asm.defined_types.iter().map(|name| name.as_str()))
+                .collect()
+        })
+        .collect();
 
     // pair (pos,pos) -> evidence list
     let mut pairs: BTreeMap<(usize, usize), Vec<ScriptConflictEvidence>> = BTreeMap::new();
@@ -1301,11 +1326,9 @@ pub fn cross_reference(
                 let mut best: Option<ScriptConflictEvidence> = None;
                 for left_touch in &by_package[&left_pos] {
                     for right_touch in &by_package[&right_pos] {
-                        let Some((kind, mut score)) = evidence_for_pair(
-                            &left_touch.operation,
-                            &right_touch.operation,
-                            target_key,
-                        ) else {
+                        let Some((kind, mut score)) =
+                            evidence_for_pair(left_touch, right_touch, target_key)
+                        else {
                             continue;
                         };
                         // Same assembly name with identical DLL = shared
@@ -1329,6 +1352,27 @@ pub fn cross_reference(
                                 .map(|asm| asm.dll_sha256.clone());
                             if left_hash.is_some() && left_hash == right_hash {
                                 continue;
+                            }
+                        }
+                        // Shared-library code: identical source type+method
+                        // on both sides, defined in both packages under
+                        // differently-named assemblies (NRaas.CommonSpace).
+                        // That is one codebase shipped twice, not two mods
+                        // fighting; cap it at weak.
+                        if left_touch.source == right_touch.source
+                            && !left_touch
+                                .source_assembly
+                                .eq_ignore_ascii_case(&right_touch.source_assembly)
+                        {
+                            let owner = left_touch
+                                .source
+                                .rsplit_once('.')
+                                .map(|(owner, _)| owner.trim_end_matches('.'))
+                                .unwrap_or("");
+                            if defined_sets[left_pos].contains(owner)
+                                && defined_sets[right_pos].contains(owner)
+                            {
+                                score = score.min(35);
                             }
                         }
                         // Rarity: weak/medium evidence on targets touched by
@@ -1553,6 +1597,20 @@ mod tests {
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].score, 100);
         assert_eq!(results[0].evidence[0].kind, "same_defined_type");
+
+        // Shared library types in differently-named assemblies coexist
+        // (NRaas.CommonSpace in MasterController + Overwatch): weak only.
+        let mut c = print_with(vec![(
+            "defined:NRaas.CommonSpace.Helpers.CASParts",
+            "NRaas.CommonSpace.Helpers.CASParts",
+            "defines_type",
+        )]);
+        c.touches[0].source_assembly = "NRaasMasterController".into();
+        let mut d = c.clone();
+        d.touches[0].source_assembly = "NRaasOverwatch".into();
+        let shared = cross_reference(&[(0, &c), (1, &d)]);
+        assert_eq!(shared[0].score, 35);
+        assert_eq!(shared[0].evidence[0].kind, "shared_defined_type");
     }
 
     #[test]
