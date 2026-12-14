@@ -3,6 +3,9 @@ name: Portable Builds
 # Eight targets: Windows x64/x86/ARM64, Linux x64/x86/ARM64,
 # macOS Intel and macOS Apple Silicon. Artifacts only; publishes nothing.
 on:
+  push:
+      branches:
+            - main
   workflow_dispatch:
 
 permissions:
