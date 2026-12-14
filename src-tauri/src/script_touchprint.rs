@@ -11,10 +11,14 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-pub const ANALYZER_VERSION: u32 = 1;
+pub const ANALYZER_VERSION: u32 = 2;
 const MAX_DLL_BYTES: usize = 64 * 1024 * 1024;
 const MAX_TABLE_ROWS: u32 = 2_000_000;
-const MAX_TOUCHES: usize = 20_000;
+/// Touch cap per package (and per assembly). Core mods redefine whole
+/// vanilla assemblies, so this is generous; non-vanilla assemblies are
+/// recorded first so their touches are never crowded out (see
+/// build_touchprint).
+const MAX_TOUCHES: usize = 60_000;
 const MAX_IL_BYTES_PER_METHOD: usize = 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
@@ -74,13 +78,24 @@ pub struct ScriptPairResult {
     pub evidence: Vec<ScriptConflictEvidence>,
 }
 
-/// Extract the DLL from an S3SA payload. TS3 wraps the assembly in a signed
-/// prefix: 71 bytes, block count at bytes 69-70 (little-endian), then 8 zero
-/// bytes per 512-byte block of DLL, then the DLL itself. A payload that is
-/// already a raw .NET DLL is accepted as a controlled fallback. We never
-/// search for an arbitrary MZ inside the payload.
+/// Extract the DLL from an S3SA payload. Two signed-prefix layouts exist:
+///
+/// * Version 1 (regular script mods): 71-byte prefix, block count at bytes
+///   69-70 (little-endian), then 8 bytes per 512-byte block of DLL, then
+///   the DLL itself.
+/// * Version 2 (core mods, e.g. simler90's Gameplay Core Mod, ErrorTrap):
+///   byte 0 is 2, followed by a u32 character count and that many UTF-16LE
+///   version characters (e.g. "1.0.0.18"); the version-1 layout then
+///   follows shifted by 4 + 2*count bytes, so the block count sits at
+///   69 + 4 + 2*count and the DLL at 71 + 4 + 2*count + blocks*8.
+///
+/// A payload that is already a raw .NET DLL is accepted as a controlled
+/// fallback. We never search for an arbitrary MZ inside the payload: the
+/// DLL offset comes only from the parsed header, and for version 2 the
+/// bytes at that offset must additionally parse as a PE image with a CLI
+/// header and in-bounds metadata.
 pub fn extract_s3sa_dll(payload: &[u8]) -> Option<Vec<u8>> {
-    if payload.len() > MAX_DLL_BYTES + 4096 {
+    if payload.len() > MAX_DLL_BYTES + 2 * 1024 * 1024 {
         return None;
     }
     if payload.starts_with(b"MZ") {
@@ -89,8 +104,34 @@ pub fn extract_s3sa_dll(payload: &[u8]) -> Option<Vec<u8>> {
     if payload.len() < 71 {
         return None;
     }
-    let blocks = u16::from_le_bytes([payload[69], payload[70]]) as usize;
-    let header = 71 + blocks * 8;
+    // Header base = offset where the 8-bytes-per-block table starts.
+    let (header_base, validate_pe) = match payload[0] {
+        0 | 1 => (71usize, false),
+        2 => {
+            let chars = u32le(payload, 1)? as usize;
+            if chars == 0 || chars > 32 {
+                return None;
+            }
+            // Version string: UTF-16LE digits and dots only.
+            let version = payload.get(5..5 + chars * 2)?;
+            for pair in version.chunks_exact(2) {
+                let unit = u16::from_le_bytes([pair[0], pair[1]]);
+                if !(unit == b'.' as u16 || (b'0' as u16..=b'9' as u16).contains(&unit)) {
+                    return None;
+                }
+            }
+            (71 + 4 + chars * 2, true)
+        }
+        _ => return None,
+    };
+    if payload.len() < header_base {
+        return None;
+    }
+    let blocks = u16::from_le_bytes([
+        payload[header_base - 2],
+        payload[header_base - 1],
+    ]) as usize;
+    let header = header_base + blocks * 8;
     if blocks == 0 || payload.len() <= header {
         return None;
     }
@@ -101,6 +142,9 @@ pub fn extract_s3sa_dll(payload: &[u8]) -> Option<Vec<u8>> {
     // Block count must be compatible with the remaining size.
     let expected = dll.len().div_ceil(512);
     if expected.abs_diff(blocks) > 1 {
+        return None;
+    }
+    if validate_pe && PeImage::parse(dll).is_none() {
         return None;
     }
     Some(dll.to_vec())
@@ -1105,14 +1149,39 @@ pub fn build_touchprint(
         ..ScriptTouchprint::default()
     };
     let mut failures = 0usize;
+    let mut infos: Vec<AssemblyInfo> = Vec::new();
     for payload in s3sa_payloads {
         match extract_s3sa_dll(payload).and_then(|dll| analyze_dll(&dll)) {
-            Some(info) => {
-                print.assemblies.push(info.identity);
-                print.touches.extend(info.touches);
-            }
+            Some(info) => infos.push(info),
             None => failures += 1,
         }
+    }
+    // Core mods bundle their own small assembly (e.g. simler90Extras) with
+    // redefined vanilla assemblies (Sims3GameplaySystems/Objects) whose
+    // tens of thousands of touches would otherwise crowd the cap and win
+    // source attribution in dedup. Record non-vanilla assemblies first.
+    let is_vanilla = |name: &str| {
+        name.to_ascii_lowercase().starts_with("sims3")
+            || name.eq_ignore_ascii_case("ScriptCore")
+    };
+    infos.sort_by_key(|info| is_vanilla(&info.identity.name));
+    for mut info in infos {
+        if is_vanilla(&info.identity.name) {
+            // A redefined vanilla assembly is mostly EA code: its calls,
+            // field writes and interaction removals are vanilla behavior,
+            // not mod interference, and would flag a core mod against
+            // nearly every script mod. Keep only identity evidence: the
+            // assembly name and the types it defines (which is what
+            // collides with another core mod redefining the same types).
+            info.touches.retain(|touch| {
+                matches!(
+                    touch.operation.as_str(),
+                    "assembly_identity" | "defines_type"
+                )
+            });
+        }
+        print.assemblies.push(info.identity);
+        print.touches.extend(info.touches);
     }
     for (source, text) in xml_texts {
         print.touches.extend(logical_touches_from_xml(text, source));
@@ -1307,9 +1376,20 @@ pub fn cross_reference(
                 rank(&a.kind).cmp(&rank(&b.kind))
             })
         });
-        // Diminishing aggregation: strongest + 25% of second + 10% of rest.
+        // Diminishing aggregation: strongest + 15% of second + 5% of rest.
         // Only medium/strong evidence aggregates; dozens of weak shared
-        // calls must not fabricate a strong alert.
+        // calls must not fabricate a strong alert. Accumulation alone never
+        // promotes the pair to a higher band: the total is capped at the
+        // ceiling of the strongest single evidence's band, so "collision
+        // likely" (>= 85) requires an individually strong signal and a
+        // pile of medium evidence stays "interference likely" (<= 84).
+        let strongest = evidence.first().map(|item| item.score).unwrap_or(0);
+        let band_ceiling = match strongest {
+            85..=100 => 100.0,
+            60..=84 => 84.0,
+            35..=59 => 59.0,
+            _ => 34.0,
+        };
         let mut total = 0f32;
         for (index, item) in evidence.iter().enumerate() {
             if index > 0 && item.score < 45 {
@@ -1318,11 +1398,11 @@ pub fn cross_reference(
             total += item.score as f32
                 * match index {
                     0 => 1.0,
-                    1 => 0.25,
-                    _ => 0.10,
+                    1 => 0.15,
+                    _ => 0.05,
                 };
         }
-        let score = total.min(100.0).round() as u8;
+        let score = total.min(band_ceiling).round() as u8;
         if score < 35 {
             continue; // same area only: hidden by default
         }
@@ -1378,6 +1458,91 @@ mod tests {
         corrupt[71 + blocks * 8] = b'X';
         assert!(extract_s3sa_dll(&corrupt).is_none());
         assert_eq!(extract_s3sa_dll(&dll).unwrap(), dll);
+    }
+
+    /// Minimal PE with a CLI header and in-bounds metadata, enough for
+    /// PeImage::parse structural validation.
+    fn minimal_pe_dll() -> Vec<u8> {
+        let mut dll = vec![0u8; 1024];
+        dll[0] = b'M';
+        dll[1] = b'Z';
+        dll[0x3c..0x40].copy_from_slice(&0x80u32.to_le_bytes());
+        dll[0x80..0x84].copy_from_slice(b"PE\0\0");
+        dll[0x86..0x88].copy_from_slice(&1u16.to_le_bytes()); // sections
+        dll[0x94..0x96].copy_from_slice(&224u16.to_le_bytes()); // opt size
+        let opt = 0x98usize;
+        dll[opt..opt + 2].copy_from_slice(&0x10bu16.to_le_bytes());
+        let cli_dir = opt + 96 + 14 * 8;
+        dll[cli_dir..cli_dir + 4].copy_from_slice(&0x2000u32.to_le_bytes());
+        let section = opt + 224;
+        dll[section + 8..section + 12].copy_from_slice(&512u32.to_le_bytes());
+        dll[section + 12..section + 16].copy_from_slice(&0x2000u32.to_le_bytes());
+        dll[section + 16..section + 20].copy_from_slice(&512u32.to_le_bytes());
+        dll[section + 20..section + 24].copy_from_slice(&512u32.to_le_bytes());
+        // CLI header at raw 512: metadata RVA/size at +8/+12.
+        dll[520..524].copy_from_slice(&0x2008u32.to_le_bytes());
+        dll[524..528].copy_from_slice(&16u32.to_le_bytes());
+        dll
+    }
+
+    #[test]
+    fn s3sa_core_mod_v2_header_extraction() {
+        let dll = minimal_pe_dll();
+        let version: Vec<u16> = "1.0.0.18".encode_utf16().collect();
+        let header_base = 71 + 4 + version.len() * 2;
+        let blocks = dll.len().div_ceil(512);
+        let mut payload = vec![0u8; header_base];
+        payload[0] = 2;
+        payload[1..5].copy_from_slice(&(version.len() as u32).to_le_bytes());
+        for (i, unit) in version.iter().enumerate() {
+            payload[5 + i * 2..7 + i * 2].copy_from_slice(&unit.to_le_bytes());
+        }
+        payload[header_base - 2..header_base]
+            .copy_from_slice(&(blocks as u16).to_le_bytes());
+        payload.extend(vec![0u8; blocks * 8]);
+        payload.extend_from_slice(&dll);
+        assert_eq!(extract_s3sa_dll(&payload).unwrap(), dll);
+        // Non-version string in the header: rejected, no MZ search.
+        let mut bad_version = payload.clone();
+        bad_version[5] = b'X';
+        assert!(extract_s3sa_dll(&bad_version).is_none());
+        // MZ at the computed offset but not a valid PE/CLI: rejected.
+        let mut fake = payload.clone();
+        let dll_start = header_base + blocks * 8;
+        fake[dll_start + 0x80] = b'X';
+        assert!(extract_s3sa_dll(&fake).is_none());
+    }
+
+    #[test]
+    fn medium_evidence_accumulation_stays_in_band() {
+        // Strongest 80 (interaction removed x added) plus many 55s must not
+        // promote the pair to "collision likely" (>= 85).
+        let mut left = vec![(
+            "interaction:Sims3.Gameplay.Objects.Fridge",
+            "Sims3.Gameplay.Objects.Fridge",
+            "removes_interaction",
+        )];
+        let mut right = vec![(
+            "interaction:Sims3.Gameplay.Objects.Fridge",
+            "Sims3.Gameplay.Objects.Fridge",
+            "adds_interaction",
+        )];
+        let fields: Vec<(String, String)> = (0..10)
+            .map(|i| {
+                let key = format!("member:Sims3.Gameplay.Actors.Sim::mField{i}");
+                (key.clone(), key)
+            })
+            .collect();
+        for (key, label) in &fields {
+            left.push((key, label, "writes_field"));
+            right.push((key, label, "writes_field"));
+        }
+        let a = print_with(left);
+        let b = print_with(right);
+        let results = cross_reference(&[(0, &a), (1, &b)]);
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0].evidence[0].score, 80);
+        assert!(results[0].score > 80 && results[0].score <= 84);
     }
 
     #[test]
