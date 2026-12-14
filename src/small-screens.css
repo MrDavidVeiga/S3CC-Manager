@@ -719,3 +719,19 @@ html[data-theme-choice] body.release-v1 :is(
 ) {
   width: min(1080px, calc(100vw - 36px));
 }
+
+/* Backdrop starts below the 32px titlebar, so dialog height must subtract
+   it too, or the bottom spacing disappears in a non-maximized window. */
+html[data-theme-choice] body.release-v1 .modal-backdrop > section {
+  max-height: calc(100dvh - var(--winui-titlebar-height, 32px) - 36px);
+}
+html[data-theme-choice] body.release-v1 :is(
+  .health-modal,
+  .planner-modal,
+  .duplicate-details-modal,
+  .conflict-details-modal,
+  .collision-review-modal
+) {
+  height: min(880px, calc(100dvh - var(--winui-titlebar-height, 32px) - 36px));
+  max-height: calc(100dvh - var(--winui-titlebar-height, 32px) - 36px);
+}

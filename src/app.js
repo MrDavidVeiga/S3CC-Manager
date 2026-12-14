@@ -2,6 +2,7 @@ import "./ui/icons.css";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { BUILD_ID } from "./build-info.js";
+import noPreviewImage from "./no-preview.js";
 import {
   buildProtectedFolderTree,
   protectedFolderTreeStates,
@@ -9381,7 +9382,7 @@ function renderPreview() {
   } else {
     const empty = document.createElement("span");
     empty.className = "package-preview-thumb-empty";
-    empty.innerHTML = '<img class="package-preview-llama" src="/no-preview-llama.svg" alt="" aria-hidden="true" />';
+    empty.innerHTML = `<img class="package-preview-llama" src="${noPreviewImage}" alt="" aria-hidden="true" />`;
     const label = document.createElement("small");
     label.textContent = state.packagePreviewLoading[item.path]
       ? t("previewLoading")
