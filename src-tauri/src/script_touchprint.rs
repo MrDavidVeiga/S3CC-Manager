@@ -1183,7 +1183,12 @@ fn is_redefined_vanilla_assembly(identity: &ScriptAssemblyIdentity) -> bool {
         return true;
     }
     let total = identity.defined_types.len();
-    if total < 10 {
+    // Content detection needs a whole vanilla assembly's worth of types:
+    // regular mods often define their types inside a Sims3.* namespace
+    // (e.g. Prism modules under Sims3...VeigaSims.*) without replacing
+    // any vanilla assembly. XCAS's "UI" core assembly defines 1,837
+    // Sims3.UI.* types; Prism modules define a few hundred at most.
+    if total < 1000 {
         return false;
     }
     let vanilla = identity
@@ -1380,12 +1385,59 @@ pub fn cross_reference(
         for b in (a + 1)..prints.len() {
             let shared: BTreeSet<String> = defined_sets[a]
                 .intersection(&defined_sets[b])
-                .filter(|name| !name.starts_with("Sims3.") && !name.contains('<'))
+                .filter(|name| !name.contains('<'))
                 .map(|name| name.to_string())
                 .collect();
             let smaller = defined_sets[a].len().min(defined_sets[b].len());
-            if shared.len() >= 10 && shared.len() * 10 >= smaller {
+            if shared.len() >= 10 && shared.len() * 20 >= smaller {
                 family_pairs.insert((a, b), shared);
+                continue;
+            }
+            // Namespace family: modules of one ecosystem may share almost
+            // no compiled types (PrismHub vs PrismBook share one) while
+            // defining their types under a common author namespace segment
+            // that also appears in both assembly names (VeigaSims in
+            // VeigaSimsPrismBook/VeigaSimsPrismHub, NRaas in NRaas*).
+            // Generalized, no hardcoded family names: a non-vanilla
+            // namespace segment of at least 4 characters, present in both
+            // assembly names, with at least 10 defined types under it on
+            // each side.
+            const VANILLA_SEGMENTS: &[&str] = &[
+                "sims3", "gameplay", "objects", "electronics", "ui", "simiface",
+                "metadata", "abstracts", "actors", "interactions", "socializing",
+                "utilities", "core", "system", "microsoft",
+            ];
+            let segment_counts = |pos: usize| {
+                let mut counts: BTreeMap<String, usize> = BTreeMap::new();
+                let assembly_names: Vec<String> = prints[pos]
+                    .1
+                    .assemblies
+                    .iter()
+                    .map(|asm| asm.name.to_ascii_lowercase())
+                    .collect();
+                for name in &defined_sets[pos] {
+                    let segments: Vec<&str> = name.split('.').collect();
+                    for segment in &segments[..segments.len().saturating_sub(1)] {
+                        let lower = segment.to_ascii_lowercase();
+                        if lower.len() >= 4
+                            && !VANILLA_SEGMENTS.contains(&lower.as_str())
+                            && assembly_names.iter().any(|asm| asm.contains(&lower))
+                        {
+                            *counts.entry(segment.to_string()).or_default() += 1;
+                        }
+                    }
+                }
+                counts
+            };
+            let counts_a = segment_counts(a);
+            let counts_b = segment_counts(b);
+            for (segment, count_a) in &counts_a {
+                if *count_a >= 10 && counts_b.get(segment).copied().unwrap_or(0) >= 10 {
+                    let mut library = shared.clone();
+                    library.insert(segment.clone());
+                    family_pairs.insert((a, b), library);
+                    break;
+                }
             }
         }
     }
@@ -1468,8 +1520,20 @@ pub fn cross_reference(
                             }
                         }
                         // Same-family discount (see family_pairs above).
+                        // A same-defined-type hit on a type that is part of
+                        // the shared library itself is shared-library code
+                        // (Prism modules compile the same Sims3.*.VeigaSims
+                        // types into each assembly), not a vanilla-type
+                        // collision: downgrade it to weak shared type.
+                        let mut kind = kind;
                         if let Some(library) = family_pairs.get(&(left_pos, right_pos)) {
-                            if !matches!(
+                            if (kind == "same_defined_type"
+                                || kind == "same_logical_identity")
+                                && library.contains(&left_touch.target_label)
+                            {
+                                kind = "shared_defined_type";
+                                score = score.min(35);
+                            } else if !matches!(
                                 kind,
                                 "same_defined_type" | "same_assembly" | "same_logical_identity"
                             ) {
@@ -2048,7 +2112,7 @@ mod tests {
             print.assemblies.push(ScriptAssemblyIdentity {
                 name: name.into(),
                 dll_sha256: hash.into(),
-                defined_types: (0..20)
+                defined_types: (0..1200)
                     .map(|i| format!("Sims3.{prefix}.Type{i}"))
                     .collect(),
             });
