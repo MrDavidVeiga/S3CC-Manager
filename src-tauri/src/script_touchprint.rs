@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-pub const ANALYZER_VERSION: u32 = 2;
+pub const ANALYZER_VERSION: u32 = 3;
 const MAX_DLL_BYTES: usize = 64 * 1024 * 1024;
 const MAX_TABLE_ROWS: u32 = 2_000_000;
 /// Touch cap per package (and per assembly). Core mods redefine whole
@@ -130,30 +130,61 @@ pub fn extract_s3sa_dll(payload: &[u8]) -> Option<Vec<u8>> {
         }
         _ => return None,
     };
-    if payload.len() < header_base {
-        return None;
+    // AwesomeMod's version-2 header carries its own signature text in the
+    // prefix and the block count sits 2 bytes before the offset computed
+    // from the version string. Try the standard base first, then the
+    // shifted one; either way the offset comes only from the parsed
+    // header and the reconstructed bytes must validate as a PE/CLI image.
+    //
+    // The block table has one 8-byte entry per 512-byte DLL block; an
+    // entry whose first u32 is 1 marks an omitted all-zero block (header
+    // and tail padding in AwesomeMod), which is not stored in the
+    // payload. Reconstruct by inserting zero blocks at marked positions.
+    let candidates: &[usize] = if validate_pe {
+        &[header_base, header_base - 2]
+    } else {
+        &[header_base]
+    };
+    for &base in candidates {
+        if payload.len() < base {
+            continue;
+        }
+        let blocks =
+            u16::from_le_bytes([payload[base - 2], payload[base - 1]]) as usize;
+        let table_end = base + blocks * 8;
+        if blocks == 0 || payload.len() <= table_end {
+            continue;
+        }
+        let stored = &payload[table_end..];
+        let omitted = (0..blocks)
+            .filter(|&i| u32le(payload, base + i * 8) == Some(1))
+            .count();
+        let stored_blocks = blocks - omitted;
+        if stored.len() > stored_blocks * 512
+            || stored.len() <= stored_blocks.saturating_sub(1) * 512
+        {
+            continue;
+        }
+        let mut dll = Vec::with_capacity(blocks * 512);
+        let mut offset = 0usize;
+        for i in 0..blocks {
+            if u32le(payload, base + i * 8) == Some(1) {
+                dll.extend_from_slice(&[0u8; 512]);
+            } else {
+                let end = (offset + 512).min(stored.len());
+                dll.extend_from_slice(&stored[offset..end]);
+                offset = end;
+            }
+        }
+        if !dll.starts_with(b"MZ") {
+            continue;
+        }
+        if validate_pe && PeImage::parse(&dll).is_none() {
+            continue;
+        }
+        return Some(dll);
     }
-    let blocks = u16::from_le_bytes([
-        payload[header_base - 2],
-        payload[header_base - 1],
-    ]) as usize;
-    let header = header_base + blocks * 8;
-    if blocks == 0 || payload.len() <= header {
-        return None;
-    }
-    let dll = &payload[header..];
-    if !dll.starts_with(b"MZ") {
-        return None;
-    }
-    // Block count must be compatible with the remaining size.
-    let expected = dll.len().div_ceil(512);
-    if expected.abs_diff(blocks) > 1 {
-        return None;
-    }
-    if validate_pe && PeImage::parse(dll).is_none() {
-        return None;
-    }
-    Some(dll.to_vec())
+    None
 }
 
 // ---------- minimal PE / CLI metadata reader ----------
@@ -1141,6 +1172,28 @@ fn attribute_value(element: &str, attribute: &str) -> Option<String> {
     Some(element[start..end].trim().to_string())
 }
 
+
+/// A redefined vanilla (core-mod) assembly: recognized by name
+/// (Sims3*, ScriptCore) or by content — most of the types it defines are
+/// Sims3.* types, whatever the assembly is called (XCAS ships its core
+/// assembly named "UI", full of Sims3.UI.* types).
+fn is_redefined_vanilla_assembly(identity: &ScriptAssemblyIdentity) -> bool {
+    let name = identity.name.to_ascii_lowercase();
+    if name.starts_with("sims3") || name.eq_ignore_ascii_case("ScriptCore") {
+        return true;
+    }
+    let total = identity.defined_types.len();
+    if total < 10 {
+        return false;
+    }
+    let vanilla = identity
+        .defined_types
+        .iter()
+        .filter(|t| t.starts_with("Sims3."))
+        .count();
+    vanilla * 2 > total
+}
+
 /// Build the touchprint for one package from its S3SA payloads and XML/ITUN
 /// texts. Pure function of the inputs; caching lives in the caller.
 pub fn build_touchprint(
@@ -1166,13 +1219,9 @@ pub fn build_touchprint(
     // redefined vanilla assemblies (Sims3GameplaySystems/Objects) whose
     // tens of thousands of touches would otherwise crowd the cap and win
     // source attribution in dedup. Record non-vanilla assemblies first.
-    let is_vanilla = |name: &str| {
-        name.to_ascii_lowercase().starts_with("sims3")
-            || name.eq_ignore_ascii_case("ScriptCore")
-    };
-    infos.sort_by_key(|info| is_vanilla(&info.identity.name));
+    infos.sort_by_key(|info| is_redefined_vanilla_assembly(&info.identity));
     for mut info in infos {
-        if is_vanilla(&info.identity.name) {
+        if is_redefined_vanilla_assembly(&info.identity) {
             // A redefined vanilla assembly is mostly EA code: its calls,
             // field writes and interaction removals are vanilla behavior,
             // not mod interference, and would flag a core mod against
@@ -1467,6 +1516,52 @@ pub fn cross_reference(
         }
     }
 
+    // Core mod x core mod: two packages that each redefine vanilla
+    // assemblies replace EA code wholesale and generally cannot run
+    // together, even when they redefine different assemblies (simler90
+    // Sims3GameplaySystems/Objects x XCAS "UI"). That is strong evidence
+    // by itself, explained as vanilla-assembly replacement, and it is
+    // never family-discounted: same-family core mods still collide.
+    // Identical DLLs are shared content, not a collision.
+    let core_assemblies: Vec<Vec<&ScriptAssemblyIdentity>> = prints
+        .iter()
+        .map(|(_, print)| {
+            print
+                .assemblies
+                .iter()
+                .filter(|asm| is_redefined_vanilla_assembly(asm))
+                .collect()
+        })
+        .collect();
+    for a in 0..prints.len() {
+        for b in (a + 1)..prints.len() {
+            let mut found: Option<(&ScriptAssemblyIdentity, &ScriptAssemblyIdentity)> = None;
+            for left in &core_assemblies[a] {
+                for right in &core_assemblies[b] {
+                    if left.dll_sha256 != right.dll_sha256 {
+                        found = Some((left, right));
+                        break;
+                    }
+                }
+                if found.is_some() {
+                    break;
+                }
+            }
+            if let Some((left, right)) = found {
+                pairs.entry((a, b)).or_default().push(ScriptConflictEvidence {
+                    kind: "core_mod_collision".into(),
+                    score: 90,
+                    target: format!("{} \u{00d7} {}", left.name, right.name),
+                    left_operation: "redefines_vanilla_assembly".into(),
+                    right_operation: "redefines_vanilla_assembly".into(),
+                    left_source: left.name.clone(),
+                    right_source: right.name.clone(),
+                    frequency: 2,
+                });
+            }
+        }
+    }
+
     let mut results = Vec::new();
     for ((left_pos, right_pos), mut evidence) in pairs {
         if let Some(library) = family_pairs.get(&(left_pos, right_pos)) {
@@ -1547,7 +1642,10 @@ pub fn cross_reference(
         let strong_identity = evidence.iter().any(|item| {
             matches!(
                 item.kind.as_str(),
-                "same_defined_type" | "same_assembly" | "same_logical_identity"
+                "same_defined_type"
+                    | "same_assembly"
+                    | "same_logical_identity"
+                    | "core_mod_collision"
             )
         });
         let coexistence =
@@ -1920,5 +2018,66 @@ mod tests {
         assert_eq!(seen.len(), 2);
         assert!(seen[0].0 == Op::StoreStaticField && seen[0].1 == 0x0A00_0001);
         assert!(seen[1].0 == Op::Call && seen[1].1 == 0x0A00_0002);
+    }
+
+    #[test]
+    fn s3sa_shifted_v2_header_extraction() {
+        // AwesomeMod layout: signature text in the prefix, block count 2
+        // bytes before the base computed from the version string.
+        let dll = minimal_pe_dll();
+        let version: Vec<u16> = "0.2.0.209".encode_utf16().collect();
+        let base = 71 + 4 + version.len() * 2 - 2;
+        let blocks = dll.len().div_ceil(512);
+        let mut payload = vec![0u8; base];
+        payload[0] = 2;
+        payload[1..5].copy_from_slice(&(version.len() as u32).to_le_bytes());
+        for (i, unit) in version.iter().enumerate() {
+            payload[5 + i * 2..7 + i * 2].copy_from_slice(&unit.to_le_bytes());
+        }
+        payload[27..27 + 10].copy_from_slice(b"SEMPER FID");
+        payload[base - 2..base].copy_from_slice(&(blocks as u16).to_le_bytes());
+        payload.extend(vec![0u8; blocks * 8]);
+        payload.extend_from_slice(&dll);
+        assert_eq!(extract_s3sa_dll(&payload).unwrap(), dll);
+    }
+
+    #[test]
+    fn core_mod_pair_is_strong_even_across_assemblies() {
+        let core = |name: &str, hash: &str, prefix: &str| {
+            let mut print = print_with(vec![]);
+            print.assemblies.push(ScriptAssemblyIdentity {
+                name: name.into(),
+                dll_sha256: hash.into(),
+                defined_types: (0..20)
+                    .map(|i| format!("Sims3.{prefix}.Type{i}"))
+                    .collect(),
+            });
+            print
+        };
+        // Different redefined assemblies, one recognized only by content
+        // (XCAS-style "UI"): still a strong core x core alert.
+        let a = core("Sims3GameplaySystems", "aaa", "Gameplay");
+        let b = core("UI", "bbb", "UI");
+        assert!(is_redefined_vanilla_assembly(&b.assemblies[0]));
+        let results = cross_reference(&[(0, &a), (1, &b)]);
+        assert_eq!(results.len(), 1);
+        assert!(!results[0].coexistence);
+        assert!(results[0].score >= 85, "score {}", results[0].score);
+        assert!(results[0]
+            .evidence
+            .iter()
+            .any(|e| e.kind == "core_mod_collision"));
+        // Identical core DLL shipped twice: shared content, no alert.
+        let c = core("UI", "bbb", "UI");
+        assert!(cross_reference(&[(0, &b), (1, &c)]).is_empty());
+        // A regular script mod against a core mod: no core evidence.
+        let mut regular = print_with(vec![]);
+        regular.assemblies.push(ScriptAssemblyIdentity {
+            name: "RegularMod".into(),
+            dll_sha256: "ccc".into(),
+            defined_types: (0..20).map(|i| format!("Regular.Type{i}")).collect(),
+        });
+        assert!(!is_redefined_vanilla_assembly(&regular.assemblies[0]));
+        assert!(cross_reference(&[(0, &a), (1, &regular)]).is_empty());
     }
 }
