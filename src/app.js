@@ -868,6 +868,10 @@ const I18N = {
     scriptEvidenceVanillaAddedCalled: "Calls a method only this core mod provides",
     scriptEvidenceSameVirtualOverride: "Both override the same vanilla method",
     scriptEvidenceVirtualOverrideCalled: "One overrides a vanilla method the other calls",
+    scriptExplainDirect: "Direct overwrite at {short}: both mods replace the same game code, so only one version can win and the other is silently overridden. No setting fixes this; choose one of the two, or check whether the authors publish a combined or compatible version.",
+    scriptExplainAlteredUse: "Changed ground at {short}: a core mod altered this game method and the other mod was written against the original, so behavior here can differ or break even though both load. It cannot be switched off inside the other mod; check the core mod's settings or documentation for anything about {short}, and test this area in game.",
+    scriptExplainShared: "Shared point at {short}: both mods change the same game state or interaction, so one can overwrite the other's state. If either mod has a setting to turn off the feature that touches {short}, disabling it on one side usually removes this conflict. The Manager cannot see mod settings, so check both mods' options for that feature; if there is no such option, test in game.",
+    scriptExplainWeak: "Weak note at {short}: this is normal coexistence for script mods (shared library, listening to the same event, or a common game call). Nothing to disable and nothing to fix.",
     conflictTextExplanation: "The same STBL TGI exists with different text payloads. This is a text/localization override.",
     conflictPotentialExplanation: "The same TGI exists with a different payload, but its resource family is not yet classified deeply enough for a stronger conclusion.",
     conflictMixedExplanation: "This package pair contains multiple classes of differing shared resources.",
@@ -1747,6 +1751,10 @@ const I18N = {
     scriptEvidenceVanillaAddedCalled: "Chama um método que só este core mod fornece",
     scriptEvidenceSameVirtualOverride: "Ambos sobrescrevem o mesmo método vanilla",
     scriptEvidenceVirtualOverrideCalled: "Um sobrescreve um método vanilla que o outro chama",
+    scriptExplainDirect: "Sobrescrita direta em {short}: os dois mods substituem o mesmo código do jogo, então só uma versão vence e a outra é sobrescrita em silêncio. Nenhuma configuração resolve isso; escolha um dos dois, ou veja se os autores publicam uma versão combinada ou compatível.",
+    scriptExplainAlteredUse: "Chão mudado em {short}: um core mod alterou este método do jogo e o outro mod foi escrito contra o original, então o comportamento aqui pode mudar ou quebrar mesmo com os dois carregando. Não dá para desligar isso dentro do outro mod; procure nas configurações ou na documentação do core mod algo sobre {short} e teste esta área no jogo.",
+    scriptExplainShared: "Ponto compartilhado em {short}: os dois mods mexem no mesmo estado ou interação do jogo, então um pode sobrescrever o estado do outro. Se algum dos mods tiver opção de desligar a função que mexe em {short}, desligar de um lado costuma remover este conflito. O Manager não enxerga as configurações dos mods, então procure essa função nas opções dos dois; se não houver essa opção, teste no jogo.",
+    scriptExplainWeak: "Nota fraca em {short}: isto é coexistência normal de mods de script (biblioteca compartilhada, escutar o mesmo evento ou uma chamada comum do jogo). Nada para desligar e nada para corrigir.",
     conflictTextExplanation: "O mesmo TGI STBL existe com textos diferentes. É um override de texto/localização.",
     conflictPotentialExplanation: "O mesmo TGI existe com payload diferente, mas a família do resource ainda não está classificada em profundidade suficiente para uma conclusão mais forte.",
     conflictMixedExplanation: "Este par de packages contém várias classes de resources compartilhados com conteúdo diferente.",
@@ -2626,6 +2634,10 @@ const I18N = {
     scriptEvidenceVanillaAddedCalled: "Llama un método que solo este core mod proporciona",
     scriptEvidenceSameVirtualOverride: "Ambos sobrescriben el mismo método vanilla",
     scriptEvidenceVirtualOverrideCalled: "Uno sobrescribe un método vanilla que el otro llama",
+    scriptExplainDirect: "Sobrescritura directa en {short}: ambos mods reemplazan el mismo código del juego, así que solo una versión gana y la otra queda sobrescrita en silencio. Ninguna configuración lo resuelve; elige uno de los dos, o mira si los autores publican una versión combinada o compatible.",
+    scriptExplainAlteredUse: "Terreno cambiado en {short}: un core mod alteró este método del juego y el otro mod fue escrito contra el original, así que el comportamiento aquí puede cambiar o romperse aunque ambos carguen. No se puede desactivar dentro del otro mod; busca en la configuración o documentación del core mod algo sobre {short} y prueba esta área en el juego.",
+    scriptExplainShared: "Punto compartido en {short}: ambos mods tocan el mismo estado o interacción del juego, así que uno puede sobrescribir el estado del otro. Si alguno de los mods tiene una opción para desactivar la función que toca {short}, desactivarla de un lado suele eliminar este conflicto. El Manager no puede ver la configuración de los mods, así que busca esa función en las opciones de ambos; si no existe esa opción, pruébalo en el juego.",
+    scriptExplainWeak: "Nota débil en {short}: esto es coexistencia normal de mods de script (biblioteca compartida, escuchar el mismo evento o una llamada común del juego). Nada que desactivar y nada que corregir.",
     conflictTextExplanation: "El mismo TGI STBL existe con textos diferentes. Es un override de texto/localización.",
     conflictPotentialExplanation: "El mismo TGI existe con un payload diferente, pero la familia del resource todavía no está clasificada con suficiente profundidad para una conclusión más fuerte.",
     conflictMixedExplanation: "Este par de packages contiene varias clases de resources compartidos con contenido diferente.",
@@ -5619,6 +5631,51 @@ function renderConflictsPreview() {
       same_virtual_override: t("scriptEvidenceSameVirtualOverride"),
       virtual_override_called: t("scriptEvidenceVirtualOverrideCalled"),
     })[kind] || kind;
+    // Player-language explanation per evidence: what the fight is and
+    // whether it can be worked around. Never invents a mod setting; it
+    // names the exact point to look for in the mods' own options.
+    const explainEvidence = (evidence) => {
+      const target = String(evidence.target || "");
+      const short = (target.split("::").pop() || target)
+        .split("(")[0]
+        .split(".")
+        .pop()
+        .trim() || target;
+      const direct = new Set([
+        "vanilla_method_both_modified",
+        "vanilla_method_removed_modified",
+        "vanilla_method_both_removed",
+        "vanilla_method_both_added",
+        "same_defined_type",
+        "same_assembly",
+        "same_logical_identity",
+        "core_mod_collision",
+      ]);
+      const alteredUse = new Set([
+        "vanilla_method_modified_called",
+        "vanilla_method_removed_called",
+        "vanilla_method_added_called",
+        "vanilla_method_modified_overridden",
+        "vanilla_method_removed_overridden",
+        "vanilla_method_modified_interaction",
+      ]);
+      const weak = new Set([
+        "family_coexistence",
+        "shared_defined_type",
+        "same_event",
+        "same_method_touched",
+        "same_class_touched",
+      ]);
+      let key = "scriptExplainShared";
+      if (finding.scriptRiskBand === "coexistence" || weak.has(evidence.kind) || evidence.score <= 35) {
+        key = "scriptExplainWeak";
+      } else if (direct.has(evidence.kind)) {
+        key = "scriptExplainDirect";
+      } else if (alteredUse.has(evidence.kind)) {
+        key = "scriptExplainAlteredUse";
+      }
+      return t(key).replaceAll("{short}", short);
+    };
     for (const evidence of finding.scriptEvidence) {
       const card = document.createElement("article");
       card.className = "conflict-evidence different";
@@ -5650,7 +5707,10 @@ function renderConflictsPreview() {
         row.append(span, strong);
         details.appendChild(row);
       }
-      card.append(top, target, details);
+      const explanation = document.createElement("p");
+      explanation.className = "conflict-evidence-note";
+      explanation.textContent = explainEvidence(evidence);
+      card.append(top, target, explanation, details);
       scriptList.appendChild(card);
     }
     el.conflictsPreview.appendChild(scriptList);
