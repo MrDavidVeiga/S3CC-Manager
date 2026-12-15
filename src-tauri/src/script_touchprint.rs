@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-pub const ANALYZER_VERSION: u32 = 4;
+pub const ANALYZER_VERSION: u32 = 5;
 const MAX_DLL_BYTES: usize = 64 * 1024 * 1024;
 const MAX_TABLE_ROWS: u32 = 2_000_000;
 /// Touch cap per package (and per assembly). Core mods redefine whole
@@ -1707,19 +1707,59 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
                 fingerprint: short_hash(&canonical, 16),
             });
         }
-        scan_il(code, &mut |opcode, token| {
+        // Event subscription compiles to load + Delegate.Combine/Remove
+        // + store of the same static field. That is `+=`/`-=`, not a
+        // conflicting write: subscribers coexist by design. Mark those
+        // field accesses so they become subscribes_event (weak) instead
+        // of writes_static (90). A direct `=` store keeps the strong
+        // signal.
+        let instructions = il_instructions(code);
+        let mut subscription_fields: std::collections::BTreeSet<usize> =
+            std::collections::BTreeSet::new();
+        for (index, &(opcode, token)) in instructions.iter().enumerate() {
+            if opcode != Op::StoreStaticField {
+                continue;
+            }
+            let window_start = index.saturating_sub(20);
+            let combine_at = (window_start..index).rev().find(|&at| {
+                let (op, tok) = instructions[at];
+                if op != Op::Call && op != Op::CallVirt {
+                    return false;
+                }
+                if tok >> 24 != 10 {
+                    return false;
+                }
+                member_ref(tok & 0x00FF_FFFF)
+                    .map(|(declaring, member, _)| {
+                        declaring == "System.Delegate"
+                            && (member == "Combine" || member == "Remove")
+                    })
+                    .unwrap_or(false)
+            });
+            let Some(combine_at) = combine_at else { continue };
+            if let Some(load_at) = (window_start..combine_at).rev().find(|&at| {
+                instructions[at] == (Op::LoadStaticField, token)
+            }) {
+                subscription_fields.insert(load_at);
+                subscription_fields.insert(index);
+            }
+        }
+        for (instruction_index, (opcode, token)) in
+            instructions.into_iter().enumerate()
+        {
+            let subscribing = subscription_fields.contains(&instruction_index);
             let table = (token >> 24) as usize;
             let token_row = token & 0x00FF_FFFF;
             match opcode {
                 Op::Call | Op::CallVirt | Op::NewObj => {
                     if table != 10 {
-                        return; // own MethodDef / MethodSpec: not external
+                        continue; // own MethodDef / MethodSpec: not external
                     }
                     let Some((declaring, member, external)) = member_ref(token_row) else {
-                        return;
+                        continue;
                     };
                     if !external {
-                        return;
+                        continue;
                     }
                     let operation = if member.contains("RemoveInteraction")
                         || member.contains("RemoveAllInteractions")
@@ -1771,19 +1811,23 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
                 Op::LoadStaticField | Op::StoreStaticField | Op::LoadField
                 | Op::StoreField => {
                     if table != 10 {
-                        return;
+                        continue;
                     }
                     let Some((declaring, member, external)) = member_ref(token_row) else {
-                        return;
+                        continue;
                     };
                     if !external {
-                        return;
+                        continue;
                     }
-                    let operation = match opcode {
+                    let operation = if subscribing {
+                        "subscribes_event"
+                    } else {
+                        match opcode {
                         Op::StoreStaticField => "writes_static",
                         Op::LoadStaticField => "reads_static",
                         Op::StoreField => "writes_field",
                         _ => "reads_field",
+                        }
                     };
                     push(
                         &mut touches,
@@ -1810,7 +1854,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
                     let tag = match table {
                         2 => 0,
                         1 => 1,
-                        _ => return,
+                        _ => continue,
                     };
                     if let Some((name, external)) = resolve_type(tag, token_row) {
                         if external {
@@ -1829,7 +1873,7 @@ fn analyze_dll(dll: &[u8]) -> Option<AssemblyInfo> {
                 }
                 Op::Other => {}
             }
-        });
+        }
     }
 
     // Explicit interface/virtual overrides (MethodImpl table): the
@@ -1994,6 +2038,51 @@ fn scan_il(code: &[u8], emit: &mut dyn FnMut(Op, u32)) {
         }
         i += len;
     }
+}
+
+/// All IL instructions as (kind, token), including non-token ops, so
+/// multi-instruction patterns (event subscription) can be recognized.
+fn il_instructions(code: &[u8]) -> Vec<(Op, u32)> {
+    let mut out = Vec::new();
+    let mut i = 0usize;
+    while i < code.len() {
+        let op = code[i];
+        i += 1;
+        if op == 0xFE {
+            let Some(&second) = code.get(i) else { break };
+            i += 1;
+            let len = match second {
+                0x06 | 0x07 | 0x15 | 0x16 | 0x1C => 4,
+                0x09..=0x0E => 2,
+                _ => 0,
+            };
+            out.push((Op::Other, 0));
+            i += len;
+            continue;
+        }
+        if op == 0x45 {
+            let Some(count) = u32le(code, i) else { break };
+            i += 4 + (count as usize).saturating_mul(4);
+            out.push((Op::Other, 0));
+            continue;
+        }
+        let Some(len) = operand_len(op) else { break };
+        let token = if len == 4 { u32le(code, i).unwrap_or(0) } else { 0 };
+        let kind = match op {
+            0x28 => Op::Call,
+            0x6F => Op::CallVirt,
+            0x73 => Op::NewObj,
+            0x7B | 0x7C => Op::LoadField,
+            0x7D => Op::StoreField,
+            0x7E | 0x7F => Op::LoadStaticField,
+            0x80 => Op::StoreStaticField,
+            0x74 | 0x75 | 0x79 | 0x8C | 0x8D | 0xB4 | 0xD0 => Op::TypeToken,
+            _ => Op::Other,
+        };
+        out.push((kind, token));
+        i += len;
+    }
+    out
 }
 
 /// Logical identities declared in XML/ITUN resources of a script package:
@@ -3285,6 +3374,25 @@ mod tests {
         let b = print_with(vec![(key, label, "writes_static")]);
         let results = cross_reference(&[(0, &a), (1, &b)]);
         assert_eq!(results[0].score, 90);
+    }
+
+    #[test]
+    fn event_subscription_is_not_a_static_write_conflict() {
+        // `+=` on a static event field is subscribes_event on both
+        // sides: weak note, never the 90 of a direct shared write.
+        let key = "member:Sims3.Gameplay.Core.World::sOnWorldLoadFinishedEventHandler";
+        let label = "Sims3.Gameplay.Core.World::sOnWorldLoadFinishedEventHandler";
+        let a = print_with(vec![(key, label, "subscribes_event")]);
+        let b = print_with(vec![(key, label, "subscribes_event")]);
+        let results = cross_reference(&[(0, &a), (1, &b)]);
+        assert!(results.is_empty() || results[0].score < 35);
+        // One side subscribing, other side directly writing: the
+        // direct write still pairs, but not as shared_static_write.
+        let c = print_with(vec![(key, label, "writes_static")]);
+        let mixed = cross_reference(&[(0, &a), (1, &c)]);
+        assert!(mixed
+            .iter()
+            .all(|r| r.evidence.iter().all(|e| e.kind != "shared_static_write")));
     }
 
     #[test]
