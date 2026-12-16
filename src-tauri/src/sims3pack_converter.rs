@@ -1309,18 +1309,57 @@ fn items_are_variants(
     result
 }
 
-fn packages_are_variants(packages: &[Package]) -> bool {
-    // Internal titles equal modulo numeric suffix.
+/// Internal-title candidates for one package, reduced to variant bases.
+/// Only names that identify the item itself count: the manifest package
+/// title (e.g. `lightingOutdoorStreet_DOT08_01`), the CASP internal name,
+/// and _KEY names attached to catalog (OBJD/CASP) instances. The other
+/// _KEY entries name meshes, materials and textures, so treating every
+/// _KEY name as a title made object variants never match.
+fn internal_variant_title_bases(package: &Package) -> HashSet<String> {
     let mut bases = HashSet::new();
-    for package in packages {
-        for name in key_names(package).values() {
+    if let Some(title) = package_manifest_names(package).package_title {
+        let base = variant_base_name(&title);
+        if !base.is_empty() {
+            bases.insert(base);
+        }
+    }
+    if let Some(name) = package_casp_name(package) {
+        let base = variant_base_name(&name);
+        if !base.is_empty() {
+            bases.insert(base);
+        }
+    }
+    let names = key_names(package);
+    for entry in package
+        .entries
+        .iter()
+        .filter(|e| matches!(e.type_id, TYPE_OBJD | TYPE_CASP))
+    {
+        if let Some(name) = names.get(&entry.instance) {
             let base = variant_base_name(name);
             if !base.is_empty() {
                 bases.insert(base);
             }
         }
     }
-    if bases.len() != 1 {
+    bases
+}
+
+fn packages_are_variants(packages: &[Package]) -> bool {
+    // Internal titles equal modulo numeric suffix: every package must
+    // carry a title candidate, and one base must be common to all.
+    let mut common: Option<HashSet<String>> = None;
+    for package in packages {
+        let bases = internal_variant_title_bases(package);
+        if bases.is_empty() {
+            return false;
+        }
+        common = Some(match common {
+            None => bases,
+            Some(previous) => previous.intersection(&bases).cloned().collect(),
+        });
+    }
+    if common.map(|bases| bases.is_empty()).unwrap_or(true) {
         return false;
     }
     // Distinct catalog instances (OBJD/CASP): merging must not drop an entry.
@@ -1802,6 +1841,108 @@ mod tests {
         assert_eq!(result.converted, 2);
         assert_eq!(fs::read(destination.join("Mixed World.world")).unwrap(), world_payload);
         assert_eq!(fs::read(destination.join("Companion.package")).unwrap(), package_payload);
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    fn synthetic_variant_dbpf(title: &str, objd_instance: u64, unique_instance: u64) -> Vec<u8> {
+        let nonce = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let path = std::env::temp_dir().join(format!(
+            "veigas-sims3pack-variant-{}-{nonce}.package",
+            std::process::id()
+        ));
+        let manifest = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?><manifest><packagetitle>{title}</packagetitle><localizednames><localizedname language=\"en-US\">Ignite the Night Streetlight</localizedname></localizednames></manifest>"
+        );
+        let mut resources = vec![
+            OwnedRawResource {
+                type_id: TYPE_MANIFEST,
+                group: 0,
+                instance: 0,
+                raw: manifest.into_bytes(),
+                mem_size: 0,
+                compressed: 0,
+                unknown2: 0,
+            },
+            OwnedRawResource {
+                type_id: TYPE_OBJD,
+                group: 0,
+                instance: objd_instance,
+                raw: vec![9, 9, 9, 9],
+                mem_size: 4,
+                compressed: 0,
+                unknown2: 0,
+            },
+            OwnedRawResource {
+                type_id: 0x00B2_D882,
+                group: 0,
+                instance: unique_instance,
+                raw: vec![7, 7, 7, 7],
+                mem_size: 4,
+                compressed: 0,
+                unknown2: 0,
+            },
+        ];
+        resources[0].mem_size = resources[0].raw.len() as u32;
+        // Shared mesh/texture resources, identical in both variants.
+        for instance in 10..14u64 {
+            resources.push(OwnedRawResource {
+                type_id: 0x00B2_D882,
+                group: 0,
+                instance,
+                raw: vec![1, 2, 3, 4],
+                mem_size: 4,
+                compressed: 0,
+                unknown2: 0,
+            });
+        }
+        // _KEY names for meshes/materials must not block variant matching.
+        let names = BTreeMap::from([
+            (100u64, "lightingOutdoorStreet_DOT08mesh".to_string()),
+            (101u64, "lightingOutdoorStreet_DOT08Pattern A".to_string()),
+            (102u64, "glass".to_string()),
+        ]);
+        write_owned_package_no_replace(&path, &resources, &names).unwrap();
+        let bytes = fs::read(&path).unwrap();
+        let _ = fs::remove_file(path);
+        bytes
+    }
+
+    #[test]
+    fn object_variants_convert_together_in_one_package() {
+        let dir = fixture_dir("variants");
+        let base = synthetic_variant_dbpf("lightingOutdoorStreet_DOT08", 0xF5A00, 20);
+        let community = synthetic_variant_dbpf("lightingOutdoorStreet_DOT08_01", 0xF59FC, 21);
+        let source = synthetic_sims3pack(
+            &dir,
+            "AuroraSkies.Sims3Pack",
+            "object",
+            "Aurora Skies",
+            &[
+                ("0x1111.package", "object", base),
+                ("0x2222.package", "object", community),
+            ],
+        );
+        let destination = dir.join("out");
+        let result = convert_sims3packs(
+            vec![source.to_string_lossy().to_string()],
+            destination.to_string_lossy().to_string(),
+            AppLanguage::En,
+            false,
+        )
+        .unwrap();
+        assert_eq!(result.converted, 1);
+        assert_eq!(
+            result.items[0].output_file_name,
+            "Ignite the Night Streetlight.package"
+        );
+        let merged = Package::load(Path::new(&result.items[0].output_path)).unwrap();
+        let objd_instances: HashSet<u64> = merged
+            .entries
+            .iter()
+            .filter(|entry| entry.type_id == TYPE_OBJD)
+            .map(|entry| entry.instance)
+            .collect();
+        assert_eq!(objd_instances, HashSet::from([0xF5A00, 0xF59FC]));
         let _ = fs::remove_dir_all(dir);
     }
 
